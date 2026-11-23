@@ -260,7 +260,8 @@ def compile_extension(pool_symbols, linked):
     N.layout()
     tc = _tc(); work = WORK / ('ext_linked' if linked else 'ext_prelink'); work.mkdir(parents=True, exist_ok=True)
     meter_o, ext_o = work / 'meter_hud.o', work / 'gfx_ext.o'
-    _run([tc['gcc'], *_unit_flags(), *T.SOURCES[T.METER_HUD], '-c', T.METER_HUD, '-o', meter_o])
+    # -DCE_GFX_EXTENSION (2026-11-23, combat feedback): code that exists only in the extension (meter_hud.c #ifdef)
+    _run([tc['gcc'], *_unit_flags(), *T.SOURCES[T.METER_HUD], '-DCE_GFX_EXTENSION', '-c', T.METER_HUD, '-o', meter_o])
     _run([tc['gcc'], *_unit_flags(), *T.REBUILT, '-c', EXT_SRC, '-o', ext_o])
     need = set(_undefined(tc, meter_o)) | set(_undefined(tc, ext_o))
     bind = {**T.BINDINGS, **EXE_LIB, **EXT_GLOBALS}

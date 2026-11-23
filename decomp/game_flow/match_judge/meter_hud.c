@@ -135,6 +135,14 @@ static void tri(const int *v, u32 c0, u32 c1)
 
 static int sn(int a) { return g_SinTable[a & 0xFFF]; }
 
+#ifdef CE_GFX_EXTENSION
+/* the score-loss feedback's state (2026-11-23; losses() below) */
+#define LOSS_FRAMES 54
+typedef struct Loss { s16 v; u8 t, side, plus, pad; } Loss;
+static Loss Losses[4] = {{0}};
+static s32 Seen[2] = {0};
+#endif
+
 void Meter_Reset(void)
 {
     int s, start = Combat_Classic() ? CB_CLASSIC_START_Q8 : CB_START_Q8;
@@ -145,6 +153,14 @@ void Meter_Reset(void)
         V->shown = V->disp = V->seen = start;
         V->shake = V->slosh = V->aura = V->flashed = 0;
     }
+#ifdef CE_GFX_EXTENSION
+    {
+        MATCH_BSS;
+        Seen[0] = g_Score[0]; Seen[1] = g_Score[1];
+        for (s = 0; s < 4; s++)
+            Losses[s].t = 0;
+    }
+#endif
 }
 
 /* A gain: one orb per 6 points (1..4), each carrying whole points; what no orb carries (the rounding
@@ -261,11 +277,82 @@ static __attribute__((noinline)) void cues(int s, int wave)
     mode[1] = 0xE1000200;                        /* 50/50 blend (abr 0): added light saturated on bright stages */
 }
 
+#ifdef CE_GFX_EXTENSION
+/* ---- NEW CE (2026-11-23), Game Flow Extension builds only (tools/game_flow_extension.py compiles this file with
+ * -DCE_GFX_EXTENSION; the default pool build leaves it out): score-loss feedback, ATTACK_FEEDBACK.md ----
+ * Every score loss (a hit's transfer, a guard's chip, a Counter's cost, a trap penalty, a score floor) shows its exact
+ * amount as a red "-N" rising from the loser's score, read as the drop between two frames of g_Score; when the other
+ * side gains on that frame (a transfer), "+N" (the smaller of the two) rises from its score in warm white. Dance
+ * awards never lower a score and a Copy never touches the victim's, so neither shows here (Curse, Siphon and Copy
+ * show their own amounts from their effect modules). Bigger losses (500+) are drawn larger. The digits are the score
+ * panel's own (HUD sheet 0, v - 0x70, 16 x 5, CLUT g_HudSprites[4]; order 1..9, 0), scaled by the exe's routine. */
+extern void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+                                           u16 tpage, int scale, int semi, void *ot);   /* exe 8002D68C */
+
+static void loss_new(int side, int v, int plus)
+{
+    Loss *l = Losses, *k;
+    for (k = Losses; k < Losses + 4; k++)         /* a free slot, else the oldest */
+        if (k->t < l->t)
+            l = k;
+    l->v = v > 9999 ? 9999 : v; l->t = LOSS_FRAMES; l->side = side; l->plus = plus;
+}
+
+static void losses(void)
+{
+    MATCH_BSS;
+    int s, d[2];
+    Loss *l;
+    for (s = 0; s < 2; s++) {
+        d[s] = g_Score[s] - Seen[s];
+        Seen[s] = g_Score[s];
+    }
+    for (s = 0; s < 2; s++)
+        if (d[s] < 0) {
+            loss_new(s, -d[s], 0);
+            if (d[s ^ 1] > 0)
+                loss_new(s ^ 1, -d[s] < d[s ^ 1] ? -d[s] : d[s ^ 1], 1);
+        }
+    for (l = Losses; l < Losses + 4; l++) {
+        int e = LOSS_FRAMES - l->t, x = l->side ? 0x1A7 + 16 : 0xA2 + 16, y = 0xD5 - 8 - e / 4, v = l->v;
+        int k = l->t < 12 ? l->t * 10 : 120, sc = l->v >= 500 ? 7168 : 6144, w = sc * 22 >> 12;
+        u8 r = l->plus ? 0xF0 : 0xFF, g = l->plus ? 0xE0 : 0x58, b = l->plus ? 0x90 : 0x48;
+        u32 *p;
+        if (!l->t)
+            continue;
+        y -= l->plus * 10;                        /* a gain sits above a loss on the same score */
+        do {
+            int dg = v % 10;
+            x -= w;
+            PolyFT4_DrawScaledCentered_Exe(r * k >> 7, g * k >> 7, b * k >> 7, x + w / 2, y,
+                                           g_HudSprites[0].u + ((dg + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
+                                           g_HudSprites[4].clut, 16, 5, g_HudSprites[0].tpage, sc, 0,
+                                           g_OrderingTableTop);
+            v /= 10;
+        } while (v);
+        p = packet(4, 0);                         /* the sign's bar, and the upright of a "+" */
+        p[1] = 0x60000000 | (b * k >> 7) << 16 | (g * k >> 7) << 8 | (r * k >> 7);
+        p[2] = (u16)(x - 9) | (u32)(u16)(y - 1) << 16;
+        p[3] = 8 | 2 << 16;
+        if (l->plus) {
+            p = packet(4, 0);
+            p[1] = 0x60000000 | (b * k >> 7) << 16 | (g * k >> 7) << 8 | (r * k >> 7);
+            p[2] = (u16)(x - 6) | (u32)(u16)(y - 4) << 16;
+            p[3] = 2 | 8 << 16;
+        }
+        l->t = l->t > g_FrameStep ? l->t - g_FrameStep : 0;
+    }
+}
+#endif
+
 void Meter_DrawEffects(void)
 {
     Orb *o;
     int s, u = g_HudSprites[0].u + 13, v = (g_HudSprites[0].v - 77) & 0xFF;
     if (!active()) return;
+#ifdef CE_GFX_EXTENSION
+    losses();
+#endif
     for (o = Orbs; o < Orbs + ORBS; o++) {
         int x, y, t = o->phase;
         if (!o->side || t < 0 || t % 3 == 2) continue;   /* the clip's flicker: every third frame skipped */

@@ -203,12 +203,16 @@ static int points(int victim, int pts, int cmd)
     if (cut > D->status_budget)
         cut = D->status_budget;
     D->status_budget -= cut;
-    if (cut)                                      /* the feedback shows exactly this amount (2026-11-23) */
+    if (cut) {                                    /* the feedback shows exactly this amount (2026-11-23) */
 #if FX_EFFECT == FXE_CURSE
         pop(victim, victim, cut);
 #else
         pop(victim, D->status_owner, cut);
 #endif
+#if FX_EFFECT != FXE_COPY
+        g_ScoreShakeRequest[victim] = 2;          /* withheld or stolen: a slight shake; a Copy takes nothing */
+#endif
+    }
 #if FX_EFFECT != FXE_COPY
     pts -= cut;
 #endif
