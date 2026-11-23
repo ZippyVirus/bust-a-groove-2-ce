@@ -1,0 +1,48 @@
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 LampMeter=238 MeterLamp=12 RouteBranch=8 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36
+renamed user function Hud_DrawReady -> CE_C_Hud_DrawReady
+renamed user function Hud_DrawGo -> CE_C_Hud_DrawGo
+renamed user function Hud_DrawStageNumber -> CE_C_Hud_DrawStageNumber
+renamed user function Result_DrawLose1P -> CE_C_Result_DrawLose1P
+label only (inside FUN_80093074): CE_Timing_Hud_sprite
+renamed user function Result_DrawWin1P -> CE_C_Result_DrawWin1P
+label only (inside FUN_80093344): CE_Timing_Gradient
+renamed user function Result_DrawP1Wins -> CE_C_Result_DrawP1Wins
+label only (inside FUN_80093570): CE_Timing_Feedback_enabled
+renamed user function Result_DrawP2Wins -> CE_C_Result_DrawP2Wins
+renamed user function CE_Timing_Attack_stock -> CE_TimingRead
+label only (inside CE_TimingRead): CE_Timing_Prim
+renamed user function Result_DrawDraw -> CE_C_Result_DrawDraw
+renamed user function CE_TimingNext -> CE_Timing_Glyphs
+renamed user function Hud_DrawScorePanelP1 -> CE_C_Hud_DrawScorePanelP1
+renamed user function Hud_DrawScorePanelP2 -> CE_C_Hud_DrawScorePanelP2
+renamed user function CE_Timing_Marker -> CE_C_Hud_DrawCommandRow
+label only (inside CE_Timing_Attack_stock): CE_Timing_Note_quad
+renamed user function CE_C_Hud_DrawCommandRow -> CE_Timing_Action_label
+kept existing alias CE_Timing_Action_label at 800946e0
+renamed user function CE_C_Hud_DrawScore -> CE_C_Hud_UpdateScorePanelColors
+kept existing alias CE_C_Hud_UpdateScorePanelColors at 80094b4c
+renamed user function CE_Timing_Action_label -> CE_Timing_Stage_number
+kept primary CE_TimingScale at 80094ec4; added CE_TimingNext
+label only (inside CE_Timing_Attack_stock): CE_TimingNext
+label only (inside CE_Timing_Attack_stock): CE_C_PolyGT4_DrawGradientRect
+renamed user function Hud_DrawAttackStockP1 -> CE_C_Hud_DrawAttackStockP1
+renamed user function CE_Timing_Rect -> CE_Timing_Song_note
+renamed user function Hud_DrawAttackStockP2 -> CE_C_Hud_DrawAttackStockP2
+renamed user function CE_Timing_Hud_sprite -> CE_C_Hud_DrawJitterWord
+renamed user function CE_TimingRead -> CE_C_Hud_DrawScore
+kept existing alias CE_C_Hud_DrawScore at 8009570c
+renamed user function CE_C_Hud_UpdateScorePanelColors -> CE_IntroHud
+label only (inside CE_IntroHud): CE_Timing_Hint_word
+kept primary CE_TimingNext at 80095d70; added CE_Timing_Banner
+label only (inside CE_Timing_Gradient): CE_Timing_Banner
+renamed user function CE_Timing_Rect -> CE_Timing_Fade_sprite
+label only (inside CE_C_TimingGauge_Draw): CE_Timing_Marker
+renamed user function Hud_DrawCommandFrame -> CE_C_Hud_DrawCommandFrame
+renamed user function CE_TimingScale -> CE_C_PolyGT4_DrawGradientRectMirrored
+kept primary CE_TimingMode at 800951ec; added CE_SongTitle
+kept primary command_icons at 80094228; added flash_colors
+kept primary CE_C_Hud_DrawAttackStockP1 at 80095f74; added hint_words
+kept primary CE_Timing_Hint_save at 80094240; added score_thresholds
+WARNING: had unsaved changes before this script; applied, not yet saved: /CE Workspace/Game Flow
+WARNING: had unsaved changes before this script; applied, not yet saved: /CE Workspace/Main Executable
+done: 95 applied, 0 skipped
