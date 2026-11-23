@@ -118,3 +118,12 @@ hiro_jp), and `patches/ghidra/edits.json` regenerated on candidate's (CRLF) file
   songs to the return to select; no exception; 0 code words changed.
 - Build inputs: the primary's `BAG2_build/generated` lacks `arcade_songs/` (xa_extend fails); missing files were filled
   from a combat worktree's copy (add-only).
+## Studio import (2026-11-23, user go-ahead)
+
+Canonical `BAG2CE_Studio` (CodeBrowser 8080), under the shared `ghidra` lock:
+`tools/studio_import_hamm.py` exported live Studio to a side root (live equalled candidate e4af895 in every component),
+built `studio_delta.json` for Hamm - Stage only (39 ranges, 239 bytes: the clipper's `jal` at 801E1464, the piece at
+801E9560, the old 801EBD58 bytes back to the baseline zero) and imported it with `ghidra/scripts/BAG2CE_ImportEditsDelta.java`.
+The re-export equals candidate 5d3d0cd's edits.json in every component (`export_live.py` diff: 0 components). The
+piece was disassembled in place and given an evidence comment at 801E9560 (the 11-19 floor code has no Ghidra functions;
+none were created); program saved; the CodeBrowser was put back on the program it showed (Shorty).
