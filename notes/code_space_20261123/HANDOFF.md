@@ -1,0 +1,195 @@
+# Game Flow code space: why 58,924 bytes, and where more can come from (2026-11-23)
+
+Branch `claude/code-space-20261123` (worktree `C:/workspace/code-space-20261123`), cut from the combat branch tip
+`3c36fd5` (`experiment/combat-rebalance-phase1-20261118`; the 2026-11-22 reference `0396e9f` is its ancestor).
+Measured on that branch's image `BAG2_build/tests/combat-rebalance-n` (build log `build_pushed_20261122.log`; the
+`-k` image named in the request is older). Nothing merged, pushed or imported into Studio. No gameplay code changed.
+
+## Result in one paragraph
+
+The 58,924 bytes are not a RAM region. They are the sum of the native Game Flow routines that
+`tools/timing_display.py` has rebuilt as C (its `SLOTS` list) and repacks in place inside the Game Flow overlay.
+Every byte of that overlay's own image is spoken for, and it cannot grow in place: its globals sit directly after
+its code (0x8009EE00..0x8009F3BB), and the stage arena starts at 0x8009F3C0, a base that the executable and the pool
+hard-code. The arena has no reliable slack: Tsutomu's stage fills it to the last byte. The loader would accept a
+bigger overlay: Game Flow is 31 sectors, the limit is 50. The real constraint is RAM. During a match the only
+memory measured as never written is 30,144 bytes at **0x801F7A40..0x801FF000**, the unused top of a per-frame draw
+work area on the stack. A proof of concept carries a 24 KB code image inside a grown Game Flow overlay, copies it to
+0x801F8000..0x801FE000 before the first scene load, and runs code there every frame. It passed VS (with Retry and
+re-entry), 1P, Practice and the attract demo, including the largest dancer models. The image stayed byte-identical
+throughout. It is safe only under an invariant that a build gate must enforce (see "Remaining constraints").
+
+## 1. What 58,924 is (Phase 1)
+
+| Item | Value | Source |
+| --- | --- | --- |
+| Capacity | 58,924 = sum of `SLOTS` sizes (native routine ranges reclaimed for compiled C, 79 slots) | `tools/timing_display.py:74-206`, printed at `:468` |
+| Used (image n) | 58,836 (code, data and 8-byte entry veneers) | `logs/build_pushed_20261122.log` |
+| Free | 88, fragmented (largest piece under 32 bytes) | SPACE.md 2026-11-22 |
+| Where enforced | per slot: `ASSERT(SIZEOF(.slotN) <= size, "Timing slot overflow")` in the generated ld script, and the packer `pack()` | `tools/timing_display.py:441-447` |
+| Fixed or derived | derived: each slot is an exact native instruction range, so the total only grows when another native routine is rebuilt (the "space rounds" in SPACE.md) | |
+| RAM range | scattered inside 0x8008F6C0..0x8009EDFB (the Game Flow body) | |
+
+The check exists for a real reason: a slot is the old function's bytes, and anything past it is the next native
+function. Removing the check would overwrite live code. The pool stopped growing because nearly every Game Flow
+routine that could be rebuilt has been (SPACE.md, "Remaining candidates").
+
+## 2. Memory during a match (Phase 2)
+
+Measured with a canary. At the first `Scene_LoadStep` call of a VS load (breakpoint 0x80033324, before anything of
+the scene is loaded), a pattern is written into the stage arena, into the all-zero pages of the character windows,
+and into everything from 0x801CC510 to 2 KB below the live stack. RAM is then sampled during the match. All 24 VS
+stages (Heat vs Kitty-N), plus Hiro vs Hiro (second costume, the largest dancer model), plus a whole match to its
+end pose. Data: `ram_sweep.json`; tools: `tools/ram_probe.py`, `tools/gf_bss_refs.py`.
+
+| Start | End | Size | Contents | Lifetime | Confidence |
+| --- | --- | --- | --- | --- | --- |
+| 80010000 | 80060800 | 329,728 | executable image (relinked; header t_size 0x50800) | always | Confirmed (header) |
+| 80060800 | 8008F6C0 | ~192 KB | executable BSS (relinked globals, libcd cache) | always | Confirmed (notes/native_ids/RELAYOUT.md) |
+| 8008F6C0 | 8009EDFB | 63,291 | Game Flow overlay body; the 58,924-byte pool is inside it | Game Flow | Confirmed |
+| 8009EE00 | 8009F3BC | 1,468 | Game Flow globals: HUD state 8009EE00..8009EE7F, LampMeter 8009EE80..8009EF6D, g_HudPopups 2 x 0x226 from 8009EF70 | Game Flow | Confirmed (static refs + sizes) |
+| 8009F3C0 | g_ArenaEnd | 128-256 KB | stage arena: stage model and camera data, then the stage INIT's work (GPU packet buffers). `g_ArenaEnd` (8008A2CC) per stage: 800BF97C (stage 10) .. 800DDF88 (stage 3) | per scene load | Confirmed (cursor = last written byte on every stage) |
+| 800DDF88 | 800DDF98 | 16 | shared-archive record (HUD pack) | Game Flow | Likely |
+| 800DDF98 | 80155234 | 488,092 | P1 window: the stage's archive entry is staged here first, then the P1 package | per scene load | Confirmed (canary: all written) |
+| 80155234 | 801CC4D0 | 488,092 | P2 window; a block placed at its top ends exactly at 801CC4D0 (P2 base + 0x7729C) | per scene load | Confirmed |
+| 801CC4D0 | 801CC509 | 57 | Game Flow globals (tail) | Game Flow | Confirmed |
+| 801CC510 | 801D3B64 | 30,292 | P1 character overlay window (effect modules in its tail) | per scene load | Confirmed |
+| 801D3B64 | 801DB1B8 | 30,292 | P2 character overlay window | per scene load | Confirmed |
+| 801DB1B8 | up to 801EC09C | up to 69,348 | stage overlay (Hamm's is the largest, and it also uses 801EF1F4) | per scene load | Confirmed (headers) |
+| ~801EA290 | ~801FF2D0 | 0x15068 frame | Stage_DrawNodeList's draw work area on the stack (every frame); TimTable_DecompressUpload's 0x15058 frame at load time. Written up to 801F7A3F at most | every frame | Confirmed (watchpoint) |
+| **801F7A40** | **801FF000** | **30,144** | **never written in any measured match** | | Measured |
+| 801FF000 | 801FFFF0 | 4 KB | live stack (sp at the scene-load break 801FFF88; not canaried) | always | |
+
+Not free, although it looks it:
+- **The arena tail.** Slack below 0x800DDF88 is 0 on stage 3 (Tsutomu), 3,580 on stage 9 (Bi-O), 8,040 on stage 11
+  (Robo-Z), 8,524 on stage 16 and 11,328 on stage 18.
+- **The P1/P2 windows.** The stage's archive entry (up to 517 KB) is staged at 0x800DDF98 on every scene load, so
+  any tail free after loading is rewritten on Retry or the next 1P stage.
+- **Zeroed pages.** Many of them are packet buffers that a busier scene fills.
+
+Mode switches are separate lifetimes. The mode loader's 100 KB frame and the next overlay overwrite all of the
+above. Measured: high RAM is the Title overlay's after QUIT and after the attract demo.
+
+## 3. Decompiled loading and allocation (Phase 3)
+
+New readable C: `decomp/main_executable/readable/overlay_loader.c`. New names, with evidence, in
+`decomp/main_executable/annotations.json`. Every statement was checked against the instructions.
+
+| Address | Name | What it fixes in place |
+| --- | --- | --- |
+| 8002A6C0 | Mode_LoadOverlay | stages the mode's DBI_ entry on its own stack frame (0x19068 in CE, 0x15068 retail), then installs it at *80010E50 = 0x8008F6C0. Whole-sector reads limit a top-level overlay entry to 50 sectors (102,400 bytes). |
+| 8001F7E0 | Overlay_Install | copies `body` bytes and byte-zeroes `bss` bytes after them; no size check. Also used for character and stage overlays. |
+| 8001F884 | IsDbiMagic | 'DBI_' test used by the loader's retry loop. |
+| 800326F8 | Stage_Install | `g_ArenaEnd = g_SceneParam304 + Stage_BuildModel(...)` (800328A4..800328C4). |
+| 800329B4 | Scene_AllocStageWork | `g_ArenaEnd += Stage_RunInit(g_ArenaEnd)`, unbounded. |
+| 80031DE0 | Stage_RunInit | calls the stage overlay's INIT with the cursor; the INIT allocates upward and returns the new end. |
+
+Already known and reused: Archive_StartRead/PollRead/LoadEntry (8001F5E8/69C/6C0), Scene_LoadStep (80033324),
+TimTable_DecompressUpload (800302CC), Stage_DrawNodeList/Mesh_Draw (readable/mesh_draw.c).
+
+Who sets the fixed bases:
+- **g_SceneParam304 = 0x8009F3C0:** the exe at 8001E2C0 (attract-demo setup), and the pool's OnePlayer_Load, VS and
+  Practice loads (`match_load.c:122`).
+- **0x800DDF88 / 0x800DDF98:** the exe at 8001E234/8001E23C, and the pool.
+- **P2 base 0x80155234:** the exe at 8001E2A4, and the pool. The P2 top block is computed as P2 base + 0x7729C - size
+  (8003265C).
+
+A static scan of every lui-based reference from every module (119 code modules) into 0x8009EDFB..0x801CC510 finds
+no other fixed address in the match lifetime. The words that look like pointers in the BAG1 stage overlays
+(0x800A2B38..0x800ACFD8) are leftover BAG1 code-range pairs, not arena pointers.
+
+Game Flow is entered through states 15 (1P), 18/19 (VS) and 22/23 (Practice), plus the exe attract-demo setup. In
+all four paths `CE_SongTitle_Load` (pool, 0x80092C4C) runs before `Scene_LoadStep(0)`. That makes it a single choke
+point that precedes every first use of the arena after an install.
+
+## 4. Root cause
+
+| Layer | Limit | Physical? |
+| --- | --- | --- |
+| Pool | 58,924 = rebuilt native ranges; 88 free | Build artifact of in-place rebuilding |
+| Game Flow image | ends at 0x8009EDFB; its globals follow, then the arena base the exe and pool hard-code | Yes, inherited retail layout |
+| Disc | entry 4 has 185 bytes of sector padding, but entries can move to the archive tail (as Title/Options did) | No |
+| Loader | 50 sectors per top-level entry (stack-staged); Game Flow uses 31 | CE-chosen (frame 0x19068), raisable |
+| RAM | match RAM is fully allocated by retail's layout; the only never-written block is 30,144 bytes of high RAM | Yes |
+
+## 5. Options compared (Phase 4)
+
+| Option | Capacity | Verdict |
+| --- | --- | --- |
+| A. Grow the Game Flow image into the arena (move g_SceneParam304 up) | 0 for all stages (Tsutomu's arena already ends at 0x800DDF88) | Rejected by measurement |
+| A2. Shift the arena and P1/P2 windows up together, taking room from the P2 window's slack | possibly tens of KB; P2 footprint per character not measured; needs the 0x7729C window constant, 4 base constants, and staging to stay below the P2 top block | Promising, unproven |
+| **B. Carry code in the grown Game Flow overlay and copy it to the never-written high-RAM block** | **24 KB in the PoC (0x801F8000..0x801FE000); up to ~28 KB with less margin** | **Proven at runtime; needs a build gate** |
+| C. A separate archive entry loaded at match setup (like Select Extension, entry 40) | same RAM as B | Adds a CD read before every scene load; B needs none |
+| D. More space rounds (rebuild natives, compiler switches) | hundreds of bytes per round; little left (SPACE.md) | Diminishing returns |
+
+## 6. Proof of concept (Phases 5 and 6)
+
+`poc/make_poc.py` works at binary level on image n's files: no Studio, no pipeline change, original image untouched.
+Output: `BAG2_build/tests/code-space-poc` (disc sha256 `ec6ab500…`, `POC.json`).
+
+- **Game Flow entry 4:** grows from 63,303 to 89,484 bytes (44 sectors, under 50), moved to the archive tail. Header
+  body 0x15D80, BSS 0x1270C9, so the zeroed extent still ends at 0x801CC509.
+- **Body layout:** the original body is unchanged; zeros cover the globals (as before); then a 0x6C-byte stub at
+  0x8009F3C0, then the 24 KB image at 0x8009F440.
+- **Two call sites changed in Game Flow:**
+  - 0x80092C7C (CE_SongTitle_Load → Match_LoadSharedArchive) now calls the stub. The stub copies the image to
+    0x801F8000, zeroes the carried copy, rewrites this call to the image's wrapper, flushes the caches and continues.
+    Every install reloads the body, so the call site resets with it.
+  - 0x8009AEC0 (Match_Frame → Exe_FrameUpdateA, every frame) calls a counter hook in high RAM, which then
+    tail-calls the original.
+
+Runtime, private DuckStation (PID 41288, MCP 2460), cold boots, controller input only (`poc/poc_check.py`; results in
+`poc/run_*/check.json` with screenshots):
+
+| Scenario | Stub ran / call site rewritten | Hook ran every frame | 24 KB image intact |
+| --- | --- | --- | --- |
+| VS stage 0, 50 s, pause, RETRY, 35 s | yes | yes (counter 1,978 → 7,565; holds while paused) | yes, all 6 checks |
+| QUIT to title, then a second VS (re-install) | yes, again | yes (restarted at 1,980) | yes |
+| VS stage 23, Hiro vs Hiro second costume (largest model) | yes | yes (4,227 at 50 s) | yes |
+| Attract demo (exe setup path, state 11) | yes | yes (1,491 at 20 s) | yes |
+| 1P game, first match (state 15) | yes | yes (2,069 at 20 s) | yes |
+| Practice (state 23) | yes | yes (4,561 at 50 s) | yes |
+
+The first per-frame hook had a load-delay-slot bug (`addiu` straight after `lw`), found by single-stepping and
+fixed. Before the fix the hook ran but stored a stale value.
+
+| Metric | Original | Experimental |
+| --- | --- | --- |
+| Executable allocation for new Game Flow code | 58,924 (pool) | 58,924 + 24,576 (high RAM) |
+| Used | 58,836 | 58,836 + PoC test code |
+| Remaining | 88 | 88 + about 24,500 |
+| Runtime overlap | n/a | none measured: image byte-identical in every check above |
+| Game Flow entry | 63,303 bytes, 31 sectors | 89,484 bytes, 44 sectors |
+| Build | pipeline | binary-level generator only (not the pipeline) |
+| Emulator stability | n/a | all scenarios above; nothing beyond them tested |
+
+## 7. Remaining constraints and open items
+
+1. **The invariant behind B.** 0x801F7A40..0x801FF000 is free only because:
+   - nothing draws a model whose lit-colour index runs past today's maximum (1,778, Hiro costume 2), and
+   - no BPE texture record decompressed at load time is larger than today's.
+
+   The measured top of the draw work area, 0x801F7A3F, is 1,472 bytes below the PoC's 0x801F8000. A production
+   version should start at 0x801FA000 (16 KB, 0x801FA000..0x801FE000; about 9.7 KB margin below, 4 KB above for the
+   stack). It also needs a build gate: the largest lit index of every match-time model (`tools/lit_max.py`) and the
+   largest flagged TIM record must stay under a declared limit, checked like `check_port_compatibility.py`. A new
+   port with a much bigger model would otherwise overwrite code.
+2. **Not tested:** the 1P campaign beyond the first match (Fever, continue, memory-card saves, the ending hand-off),
+   the CLASSIC rules, every character, and real hardware. The stack measurement covers 0x801FF000 downward only.
+3. **Pipeline integration (Phase 7) is not done.** It needs:
+   - a `tools/game_flow_extension.py` generator (pattern: `tools/build_options_menus.py`) that grows entry 4 and
+     keeps the BSS end,
+   - a `Game Flow Extension` Studio component (`overlay_region` of entry 4, base 0x801FA000) and `mapped_size` on
+     Game Flow, so that relayout relinks extension code like any module,
+   - a second slot class in `timing_display.py` (link address in high RAM, bytes stored in the carry),
+   - the copy as a few lines of pool C (a flag in pool data resets with each install) instead of the
+     self-rewriting stub.
+
+   Creating the Studio component changes the shared Studio project, so it is left for an explicit go-ahead.
+4. **Option A2** (shift the windows into the P2 slack) could give more room without the model-size invariant. It
+   needs P2 package footprints for every character.
+5. **Found in passing, not investigated:**
+   - VS stages 21 and 23 showed a black screen 20-25 s in with Heat vs Kitty-N on unmodified image n (stage 23 drew
+     normally with Hiro vs Hiro).
+   - Hamm's stage overlay (end 0x801EC09C) overlaps the bottom of the draw work area (from about 0x801EA290). If its
+     tail is read after the first frame, seam vertices would overwrite it.

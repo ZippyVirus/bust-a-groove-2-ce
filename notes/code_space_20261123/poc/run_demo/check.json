@@ -1,0 +1,64 @@
+{
+ "scenario": "demo",
+ "args": [],
+ "cue": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\code-space-poc\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "label": "title (before any Game Flow install)",
+   "frame": 1624,
+   "state": 7,
+   "counter": 0,
+   "image_words_differing": 6142,
+   "first_diff": [
+    "0x801f8000",
+    "0x801f8004",
+    "0x801f8008",
+    "0x801f800c",
+    "0x801f8010",
+    "0x801f8014"
+   ],
+   "site": "0x8ca20000",
+   "site_is_wrapper": false,
+   "site_is_stub": false,
+   "frame_site": "0x22c00",
+   "end_2CC": "0x0",
+   "carried_head": "00000000000000000000000000000000"
+  },
+  {
+   "label": "attract demo 20s",
+   "frame": 6324,
+   "state": 11,
+   "counter": 1491,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d80dc",
+   "carried_head": "08000000ffffffffffffffffffffffff"
+  },
+  {
+   "label": "attract demo 40s",
+   "frame": 9930,
+   "state": 5,
+   "counter": 0,
+   "image_words_differing": 6142,
+   "first_diff": [
+    "0x801f8000",
+    "0x801f8004",
+    "0x801f8008",
+    "0x801f800c",
+    "0x801f8010",
+    "0x801f8014"
+   ],
+   "site": "0x8ca20000",
+   "site_is_wrapper": false,
+   "site_is_stub": false,
+   "frame_site": "0x22c00",
+   "end_2CC": "0x800d80dc",
+   "carried_head": "00000000000000000000000000000000"
+  }
+ ],
+ "disc_sha256_head": "c3f3a32ab36c3bbfd2d6212f8f16c095ebcf1f60b1d68fed4816db4e8938e464"
+}

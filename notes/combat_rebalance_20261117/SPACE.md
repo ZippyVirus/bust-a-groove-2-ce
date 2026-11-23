@@ -102,3 +102,10 @@ compact native code.
 
 There is no free RAM outside the overlay during a match (canary fill, notes/native_ids/RELAYOUT.md)
 and no executable cave left (hamm_studio.CAVES all used).
+
+2026-11-23 (`notes/code_space_20261123/HANDOFF.md`): the 58,924 is the sum of `SLOTS`, not a RAM region, and the
+overlay cannot grow in place (its globals and then the stage arena, which Tsutomu's stage fills to 0x800DDF88,
+follow it). Per-stage canaries found one block never written during matches, 0x801F7A40..0x801FF000 (the unused top
+of the per-frame draw work area on the stack). A binary proof of concept carries 24 KB of code in a grown Game Flow
+overlay, copies it there before the first scene load and runs it every frame in VS, 1P, Practice and the demo. It is
+not in the pipeline yet and depends on a model-size invariant (HANDOFF section 7).

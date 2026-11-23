@@ -1366,6 +1366,48 @@
    "name": "Camera_ApplyShake",
    "confidence": "Confirmed",
    "evidence": "Decompiled 2026-11-19 (notes/robo1_stage_fixes_20261119/HANDOFF.md, decomp/robo1/stage/robo1_stage.c Robo1_ReapplyShake): n = g_CameraShake 8005E4C8; dx = sin[(n*481)&0xFFF]*n/3072, dy = sin[(n*333)&0xFFF]*n/1536, dz = sin[(n*249)&0xFFF]*n/3072 (mult-hi 0x2AAAAAAB >>9/>>8, truncating); eye 8005E538 and target 8005E4A8 += (dx,dy,dz); g_CameraShake -= g_FrameStep 8006EE8C. Leaf; only caller Exe_FrameUpdateA 80013DF8 while the count is > 0, just before Camera_BuildView 80017A50 (80013E18, the call a ported stage replaces)."
+  },
+  {
+   "address": "8002A6C0",
+   "component": "Main Executable",
+   "name": "Mode_LoadOverlay",
+   "confidence": "Confirmed",
+   "evidence": "Disassembly 2026-11-23: frame 0x19068 (CE Studio edit; retail 0x15068). mode < 5: Archive_LoadEntry(g_ModeEntry[mode] (80052CBC), sp+0x10) until IsDbiMagic; else loads to sp+0xA830 until IsBpeMagic and Bpe_Decompress into sp+0x10. Then Overlay_Install(sp+0x10, *(80010E50) = 8008F6C0). Whole-sector reads: a top-level overlay entry is limited to 50 sectors. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+  },
+  {
+   "address": "8001F7E0",
+   "component": "Main Executable",
+   "name": "Overlay_Install",
+   "confidence": "Confirmed",
+   "evidence": "Disassembly 2026-11-23: (dbi, dest): Memcpy_Fast(dest, dbi+12, dbi[1]); byte-zero dbi[2] bytes after the body; DrawSync(0); Enter/FlushCache/ExitCriticalSection. No size check. Callers: Mode_LoadOverlay, P1/P2 character overlays (800323B0, 8003255C) and the stage overlay (80032734). notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+  },
+  {
+   "address": "8001F884",
+   "component": "Main Executable",
+   "name": "IsDbiMagic",
+   "confidence": "Confirmed",
+   "evidence": "Returns *a0 == 0x5F494244 ('DBI_'); pair of IsBpeMagic/IsDfsMagic. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+  },
+  {
+   "address": "80031DE0",
+   "component": "Main Executable",
+   "name": "Stage_RunInit",
+   "confidence": "Confirmed",
+   "evidence": "Disassembly 2026-11-23: stores the cursor at 8008A300, calls 80031C1C and 8002F0E8(*8008A2C8), then the stage INIT g_StageInitTable[stage kind] (80055F98) with the cursor; returns new end - cursor (the INIT allocates upward, unbounded). Caller 800329B4 adds it to g_ArenaEnd (8008A2CC). notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+  },
+  {
+   "address": "800326F8",
+   "component": "Main Executable",
+   "name": "Stage_Install",
+   "confidence": "Likely",
+   "evidence": "Scene step 5 (Scene_LoadStep). Installs child 0 (DBI_) at 801DB1B8 (Overlay_Install), sound banks and TIMs, then g_ArenaEnd (8008A2CC) = g_SceneParam304 + 80031740(stage, g_SceneParam304, &g_StageObject 8008A2C8, dfs) at 800328A4..800328C4. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+  },
+  {
+   "address": "800329B4",
+   "component": "Main Executable",
+   "name": "Scene_AllocStageWork",
+   "confidence": "Likely",
+   "evidence": "Scene step after both dancers (Scene_LoadStep case 0xb). Sets dancer flags, then g_ArenaEnd += Stage_RunInit(g_ArenaEnd) (80032A98..80032AB0). The arena end it leaves is the measured high-water mark of the stage arena. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
   }
  ],
  "globals": [
