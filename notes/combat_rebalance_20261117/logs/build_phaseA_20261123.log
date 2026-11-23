@@ -1,0 +1,221 @@
+﻿python : ...
+At line:1 char:410
++ ... tion).Path; python tools/ce_build.py build --experiment community --o ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (...:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 3 tests in 0.326s
+
+OK
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.038s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.318s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.264s
+
+OK
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 5.587s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 6.332s
+
+OK
+Timing code/data plus entry veneers: 58724 bytes, capacity 58924
+...........
+----------------------------------------------------------------------
+Ran 11 tests in 1.940s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 4.913s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 0.485s
+
+OK
+....................
+----------------------------------------------------------------------
+Ran 20 tests in 8.993s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.195s
+
+OK
+C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:45: 
+ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................
+----------------------------------------------------------------------
+Ran 40 tests in 28.300s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.577s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+WARNING: System duration > 71 minutes
+
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\BAG2_build\tests\combat-rebalance-p\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+  fx_modules: hiro (id 8) P1: module 468 bytes at +0x52b4, window 8652 bytes left, rows [95, 167]
+  fx_modules: hiro (id 8) P2: module 472 bytes at +0x52b4, window 8648 bytes left, rows [96, 168]
+  fx_modules: hiro (id 35) P1: module 468 bytes at +0x525c, window 8740 bytes left, rows [600, 603]
+  fx_modules: hiro (id 35) P2: module 472 bytes at +0x525c, window 8736 bytes left, rows [601, 604]
+  fx_modules: pinky (id 21) P1: module 552 bytes at +0x68d0, window 2908 bytes left, rows [124, 140]
+  fx_modules: pinky (id 21) P2: module 548 bytes at +0x68d0, window 2912 bytes left, rows [126, 142]
+  fx_modules: pander (id 6) P1: module 1276 bytes at +0x466c, window 10988 bytes left, rows [101, 173]
+  fx_modules: pander (id 6) P2: module 1276 bytes at +0x466c, window 10988 bytes left, rows [102, 174]
+  fx_modules: gaso (id 22) P1: module 448 bytes at +0x67d4, window 3264 bytes left, rows [196, 202]
+  fx_modules: gaso (id 22) P2: module 448 bytes at +0x3ec4, window 13776 bytes left, rows [198, 204]
+  fx_modules: heat (id 0) P1: module 448 bytes at +0x6460, window 4148 bytes left, rows [93, 165]
+  fx_modules: heat (id 0) P2: module 448 bytes at +0x6460, window 4148 bytes left, rows [94, 166]
+  fx_modules: columbo (id 12) P1: module 436 bytes at +0x2518, window 20360 bytes left, rows [113, 185]
+  fx_modules: columbo (id 12) P2: module 436 bytes at +0x2518, window 20360 bytes left, rows [114, 186]
+  fx_modules: strike (id 1) P1: module 2652 bytes at +0x4a8c, window 8556 bytes left, rows [107, 179]
+  fx_modules: strike (id 1) P2: module 2652 bytes at +0x4a8c, window 8556 bytes left, rows [108, 180]
+  fx_modules: strike (id 24) P1: module 2652 bytes at +0x4a8c, window 8556 bytes left, rows [161, 154]
+  fx_modules: strike (id 24) P2: module 2652 bytes at +0x4a8c, window 8556 bytes left, rows [162, 158]
+  fx_modules: tsutomu (id 3) P1: module 3016 bytes at +0x616c, window 2336 bytes left, rows [109, 181]
+  fx_modules: tsutomu (id 3) P2: module 3016 bytes at +0x4494, window 9720 bytes left, rows [110, 182]
+  fx_modules: shorty (id 5) P1: module 2656 bytes at +0x558c, window 5736 bytes left, rows [105, 177]
+  fx_modules: shorty (id 5) P2: module 2656 bytes at +0x558c, window 5736 bytes left, rows [106, 178]
+  fx_modules: bdog (id 32) P1: module 2696 bytes at +0x6460, window 1900 bytes left, rows [568, 571]
+  fx_modules: bdog (id 32) P2: module 2696 bytes at +0x6460, window 1900 bytes left, rows [569, 572]
+  fx_modules: frida (id 19) P1: module 2104 bytes at +0x6460, window 2492 bytes left, rows [34, 44]
+  fx_modules: frida (id 19) P2: module 2104 bytes at +0x6460, window 2492 bytes left, rows [36, 45]
+  fx_modules: comet (id 2) P1: module 1716 bytes at +0x6a08, window 1432 bytes left, rows [91, 163]
+  fx_modules: comet (id 2) P2: module 1716 bytes at +0x6a08, window 1432 bytes left, rows [92, 164]
+  fx_modules: comet (id 13) P1: module 1716 bytes at +0x5db4, window 4588 bytes left, rows [121, 193]
+  fx_modules: comet (id 13) P2: module 1716 bytes at +0x5db4, window 4588 bytes left, rows [122, 194]
+  fx_modules: capoeira (id 10) P1: module 2104 bytes at +0x3ecc, window 12112 bytes left, rows [89]
+  fx_modules: capoeira (id 10) P1: module 2104 bytes at +0x4a8c, window 9104 bytes left, rows [161]
+  fx_modules: capoeira (id 10) P2: module 2104 bytes at +0x3ecc, window 12112 bytes left, rows [90]
+  fx_modules: capoeira (id 10) P2: module 2104 bytes at +0x4a8c, window 9104 bytes left, rows [162]
+  fx_modules: capoeira (id 14) P1: module 2104 bytes at +0x47c8, window 9812 bytes left, rows [111, 183]
+  fx_modules: capoeira (id 14) P2: module 2104 bytes at +0x47c8, window 9812 bytes left, rows [112, 184]
+  fx_modules: kitty (id 7) P1: module 2184 bytes at +0x67c0, window 1548 bytes left, rows [99, 171]
+  fx_modules: kitty (id 7) P2: module 2184 bytes at +0x43c0, window 10764 bytes left, rows [100, 172]
+  fx_modules: kitty (id 15) P1: module 2184 bytes at +0x32e8, window 15076 bytes left, rows [119, 191]
+  fx_modules: kitty (id 15) P2: module 2184 bytes at +0x32e8, window 15076 bytes left, rows [120, 192]
+  fx_modules: kelly (id 4) P1: module 2196 bytes at +0x68d0, window 1264 bytes left, rows [97, 169]
+  fx_modules: kelly (id 4) P2: module 2196 bytes at +0x68d0, window 1264 bytes left, rows [98, 170]
+  fx_modules: kelly (id 16) P1: module 2196 bytes at +0x40cc, window 11508 bytes left, rows [117, 189]
+  fx_modules: kelly (id 16) P2: module 2196 bytes at +0x40cc, window 11508 bytes left, rows [118, 190]
+  fx_modules: kelly (id 33) P1: module 2196 bytes at +0x68d0, window 1264 bytes left, rows [584, 587]
+  fx_modules: kelly (id 33) P2: module 2196 bytes at +0x68d0, window 1264 bytes left, rows [585, 588]
+  fx_modules: bio (id 9) P1: module 2196 bytes at +0x61e4, window 3036 bytes left, rows [87, 159]
+  fx_modules: bio (id 9) P2: module 2196 bytes at +0x38d8, window 13544 bytes left, rows [88, 160]
+  fx_modules: heat1 (id 23) P1: module 448 bytes at +0x6460, window 4148 bytes left, rows [214, 222]
+  fx_modules: heat1 (id 23) P2: module 448 bytes at +0x6460, window 4148 bytes left, rows [216, 224]
+  fx_modules: shorty1 (id 34) P1: module 2656 bytes at +0x558c, window 5736 bytes left, rows [592, 595]
+  fx_modules: shorty1 (id 34) P2: module 2656 bytes at +0x558c, window 5736 bytes left, rows [593, 596]
+  fx_modules: kitty1 (id 36) P1: module 2184 bytes at +0x67c0, window 1548 bytes left, rows [608, 611]
+  fx_modules: kitty1 (id 36) P2: module 2184 bytes at +0x43c0, window 10764 bytes left, rows [609, 612]
+  fx_modules: capoeira1 (id 37) P1: module 2104 bytes at +0x3ecc, window 12112 bytes left, rows [616, 619]
+  fx_modules: capoeira1 (id 37) P2: module 2104 bytes at +0x3ecc, window 12112 bytes left, rows [617, 620]
+  fx_modules: 106 overlay copies with effect modules, tags checked
+  added the character effect modules (combat rebalance Phase D)
+archive compacted: 20862 unreferenced sectors removed, 44432 left
+relinked: 19902 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\BAG2_build\tests\combat-rebalance-p\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\BAG2_build\tests\combat-rebalance-p\MANIFEST.txt
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+......................s.........................................................................................
+----------------------------------------------------------------------
+Ran 945 tests in 329.663s
+
+OK (skipped=1)
+archive compacted: 20862 unreferenced sectors removed, 44432 left
+relinked: 19902 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+Timing code/data plus entry veneers: 58724 bytes, capacity 58924
+Timing code/data plus entry veneers: 58724 bytes, capacity 58924
+BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1), Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1)
+.C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:45: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\tools\bag2gltf.py:46: ResourceWarning: unclosed file 
+<_io.TextIOWrapper name='C:\\Bust a Groove 2 
+CE\\.claude\\worktrees\\readme-execution-905386\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..
+----------------------------------------------------------------------
+Ran 3 tests in 0.754s
+
+OK
+Test build: OneDrive ROM copy skipped. Output: C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\BAG2_build\tests\combat-rebalance-p

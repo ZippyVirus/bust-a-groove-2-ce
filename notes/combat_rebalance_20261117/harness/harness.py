@@ -25,7 +25,10 @@ EXE=(Path(ENV['disc']).parent/'files/SLUS_011.59').read_bytes()
 DATA=Path(ENV.get('data',str(HERE/'data')))
 # NEW CE 2026-11-19: the groove bar (lamp_meter.c, REBALANCE): owners[9], ages[9], next, newest, pop; its address
 # comes from the compiled pool's receipt, so it follows the build being tested (None before the groove import).
-_SYMS=json.loads((PROJECT/'decomp/timing_display/imported.json').read_text())['symbols']
+# 2026-11-23: the pool's addresses belong to the disc under test: a copy saved next to it (imported_symbols.json) wins
+# over the working tree's receipt, which a rebuild for the next image changes under a running batch
+_SYMFILE=Path(ENV['disc']).parent/'imported_symbols.json'
+_SYMS=json.loads((_SYMFILE if _SYMFILE.exists() else PROJECT/'decomp/timing_display/imported.json').read_text())['symbols']
 GROOVE=_SYMS.get('G')
 COMBAT=_SYMS.get('CE_Combat')   # NEW CE 2026-11-19: both sides' CombatSide (meter Q8 at +0, profile +6, flight +7)
 BUTTONS={0x10:'Triangle',0x20:'Circle',0x40:'Cross',0x80:'Square',0x1000:'Up',0x2000:'Right',0x4000:'Down',0x8000:'Left',8:'R1',4:'L1',2:'R2',1:'L2'}
@@ -33,9 +36,10 @@ BUTTONS={0x10:'Triangle',0x20:'Circle',0x40:'Cross',0x80:'Square',0x1000:'Up',0x
 class PersistentMCP(NativeMCP):
     """Keep one HTTP connection and MCP session for an entire bounded batch."""
     def __init__(self):
-        super().__init__(ENV['endpoint'],timeout=120)
+        # 2026-11-23: 300 s (was 120): after a long session the emulator's shutdown + cold boot can take longer
+        super().__init__(ENV['endpoint'],timeout=300)
         from urllib.parse import urlparse
-        self.conn=http.client.HTTPConnection('127.0.0.1',urlparse(ENV['endpoint']).port,timeout=120)
+        self.conn=http.client.HTTPConnection('127.0.0.1',urlparse(ENV['endpoint']).port,timeout=300)
     def request(self,method,params=None,notification=False):
         self.sequence+=1
         p={'jsonrpc':'2.0','method':method}

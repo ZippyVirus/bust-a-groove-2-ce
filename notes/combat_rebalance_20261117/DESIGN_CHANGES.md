@@ -46,32 +46,48 @@ Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (test dis
 
 ## 3. Defending (against an attack arriving this bar)
 
-| Answer | Against a light | Against a heavy |
+The user's defence table (2026-11-23). "Just attack" = the attack was launched with Just timing; a Just attack that
+gets through is the attacker's ordinary full hit (no extra damage).
+
+| Defence | Normal attack | Just attack |
 |---|---|---|
-| R2 Good: **Block** | No damage; the attacker gets 25 meter back | Same, but 200 points still pass to the attacker |
+| R2 Good: **Guard** | No hit; a small score transfer (light 100, heavy 300 points; a heavy also costs the guard 15 meter); the attacker gets 25 meter back | **Pierced**: a full hit |
 | R2 Just: **Dodge** | Nothing lost; +10 meter (up to 1.5x while leading) | Same |
-| R1 Good: **Counter** | No damage; defender -250 and attacker -150 points; defender +20 meter. The defender plays its blocking animation with the cyan Rebel's Guard swirl round its feet | Fails: a full heavy hit |
-| R1 Just: **Reflect** | Sent back with its strength (+100 points per reflect) | Same |
+| R1 Good: **Counter / Absorb** | No hit; the defender trades score for meter (light: -250 points, +20 meter; heavy: -400, +30); the attacker loses 150 | **Pierced**: a full hit, no absorb cost or meter |
+| R1 Just: **Reflect** | Sent back with its strength and timing (+100 points per reflect) | Same |
 | Anything else | Hit | Hit |
 | Knocked down | The attack whiffs | The attack whiffs |
-| Second bar of a two-bar move | The attack whiffs | Guard break: half the points, no knockdown, no status |
+| During a combo finisher (a two-bar move's second bar) | Counts as a Good Guard: small transfer, the finisher goes on | Pierced: a full hit |
 
+- **Values are unsettled** (guard transfer, absorb costs and rewards, refunds): tuned from measurement.
+- **Score shake:** every score loss shakes the score display: fully for a hit, slightly for a guard transfer, a
+  Counter's cost or a trap penalty.
 - **Looks:**
-  - **Block:** the blocking animation, and the dancer is never lit blue. For a bar after any defence (Block, Dodge,
-    Counter, Reflect), the defender gets no blue meter glow. Until 2026-11-22 a Block tinted the dancer blue, and the
-    meter glow could still light a defender.
+  - **Guard:** the blocking animation, and the dancer is never lit blue. For a bar after any defence (Guard, Dodge,
+    Counter, Reflect), the defender gets no blue meter glow.
   - **Counter:** the blocking animation with Rebel's Guard's swirl on the floor round the dancer's feet: thin cyan
-    arcs spiralling round the feet and turning about once a second, for one bar, fading over the last 8 frames.
+    arcs spiralling round the feet and turning about once a second, for one bar.
   - **Reflect:** the vanilla reflect animation and ring effect.
 - **Vanilla comparison:** a Just Jammer reflected, a Just Dodge dodged, and a Good Dodge still lost 200+ points.
-- **Hints:** PARRY stays shown against a heavy, because a Good R1 loses to it but a Just R1 still reflects it. An
-  orange band behind DODGE warns that the incoming attack is heavy.
+- **Hints:** an incoming heavy makes the DODGE word glow warm (the coloured band behind it is gone). No sound plays
+  when a heavy is launched.
 
 ## 4. Being hit
 
 - **Points:** the attacker's profile sets the points that move (light / heavy) and the knockdown, in turns. In
   vanilla every hit cost 1,000 points (+200 per reflect) and kept the victim busy for 3 bars.
-- **Knockdown:** 0 turns plays a one-foot stagger; 1 or 2 turns play the attacker's reaction clip.
+- **Knockdown (trial values, user 2026-11-23):** counted in command turns actually denied. 0 is a one-foot stagger
+  (no command lost); 1-3 play the attacker's reaction clip at retail pace (at most 3 bars long) while the victim sits
+  out that many commands. Measured on a test image: a 1-turn knockdown denied exactly one offered command.
+
+  | Light / heavy turns | Characters |
+  |---|---|
+  | stagger / 1 | Pinky, Gas-O |
+  | 1 / 2 | Heat, Comet, Tsutomu, Kelly, Shorty, Hiro, Bi-O, Capoeira, Columbo, Sushi Boy, Chichi & Sally, McLoad, Hustle Kong, Frida, Burger Dog, and the 1G Heat, Kelly, Shorty, Hiro, Kitty-N, Capoeira |
+  | 1 / 3 | Strike, Strike (1G), Kitty-N, Michael Doi |
+  | 2 / 3 | Pander, Robo-Z Gold, Robo-Z (1G), Hamm |
+
+  Pander's heavy Gravity lasts one affected command after recovery (was 2), since its knockdown is 3 turns.
 - **Solo steal:** only a heavy hit steals the victim's next solo.
 - **Groove bar:** a heavy that lands also knocks one of the victim's lamps off the groove bar (section 8).
 - **Vanilla quirk removed:** the retail one-bar "autohit" after Pander's, Kitty-N's or Michael Doi's hit is not
