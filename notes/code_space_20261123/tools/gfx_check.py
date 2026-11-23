@@ -26,6 +26,8 @@ ap.add_argument('--full', action='store_true'); ap.add_argument('--cpu', type=in
 ap.add_argument('--minutes', type=float, default=25); ap.add_argument('--speed', type=float, default=3)
 ap.add_argument('--cpu-vs', action='store_true', help='VS: both sides CPU at --cpu (attacks, Jammers, effects)')
 ap.add_argument('--watch', help='campaign: stop at the first write to this address and record pc/ra/sp')
+ap.add_argument('--no-random', action='store_true', help='campaign: TWEAKS RANDOM SELECT off in RAM (retail rival order)')
+ap.add_argument('--skip', action='store_true', help='campaign: L2+Start (completed card) once each match is under way')
 a = ap.parse_args()
 BUILD = Path(a.build).resolve(); OUT = Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True)
 CUE = BUILD / 'BAG2CE_USA.cue'
@@ -201,9 +203,14 @@ try:
             tap('Triangle', wait=1)
         wait_state({7}, 20)
         set_rules()
+        if a.no_random:                                                    # TWEAKS RANDOM SELECT off, RAM only
+            at = R.linked(0x8004F687, EXE); v = val(at, 1, False)
+            call('write_memory', address=hex(at), data=f'{v & ~0x10 & 0xFF:02x}')
+            log['random_select_byte'] = [f'{at:08X}', v, val(at, 1, False)]
         tap('Cross', wait=1.5)                                             # 1P game
         for _ in range(6): tap('Cross', wait=1.2)
-        seen = []; hits = log.setdefault('watch_hits', [])
+        seen = []; hits = log.setdefault('watch_hits', []); matches = log.setdefault('matches', [])
+        last_skip = 0
         if a.watch:
             call('breakpoint', action='add', type='write', address=a.watch)
         while time.monotonic() - T0 < a.minutes * 60:
@@ -217,11 +224,23 @@ try:
                     frames = [f'{val(int(regs["sp"], 16) + k, 4, False):08X}' for k in range(0, 0x40, 4)]
                     hit = dict(t=round(time.monotonic() - T0, 1), state=state(), flow=[val(0x8005E7B8), val(0x8005E7BC)],
                                pc=regs['pc'], ra=regs['ra'], sp=regs['sp'], stack_words=frames)
-                    print('WATCH', json.dumps(hit), flush=True); hits.append(hit)
+                    dump = OUT / f'ram_watch_{len(hits)}.bin'                # whole RAM, for an offline stack walk
+                    call('read_memory', address='0x80000000', size=0x200000, path=str(dump))
+                    hit['ram'] = dump.name; hit['regs'] = regs
+                    print('WATCH', json.dumps(hit)[:600], flush=True); hits.append(hit)
                     call('breakpoint', action='clear'); call('continue')
             s = state(); seen.append(s)
             if s == 27:
                 break
+            if a.skip and s == 15 and val(0x8005E7B8) == 1 and time.monotonic() - last_skip > 25:
+                arena = val(0x8008A2CC)
+                matches.append(dict(t=round(time.monotonic() - T0, 1), stage=val(0x8008A308, 1),
+                                    opponent=val(0x8005FB56, 2), arena_end=f'{arena:08X}'))
+                print('MATCH', json.dumps(matches[-1]), flush=True)
+                call('press_button', button='L2', slot=0, duration_frames=40); time.sleep(.15)
+                call('press_button', button='Start', slot=0, duration_frames=4); time.sleep(.8)
+                call('release_button', button='Start', slot=0); call('release_button', button='L2', slot=0)
+                last_skip = time.monotonic()
             r = sample(f'campaign state {s}')
             if s in (13, 7) and r['t'] > 120:                              # select/title: continue or done
                 tap('Cross', wait=1.2)

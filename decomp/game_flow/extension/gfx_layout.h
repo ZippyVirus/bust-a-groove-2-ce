@@ -11,8 +11,9 @@
  *                           draw areas' high-water mark (gfx_diag.band_high).
  *   GFX_GUARD_LO..GFX_BASE  guard band: any write here is a warning (gfx_diag.guard_hits).
  *   GFX_BASE..GFX_END       the extension: entry table, code, read-only data, data.
- *   GFX_END..GFX_STACK_HI   stack guard: any write here means the stack grew down towards the extension.
- *   above GFX_STACK_HI      live stack (sp near 801FFF20 during a match).
+ *   GFX_END..GFX_STACK_HI   stack guard: any write here means the stack went deeper than any known path.
+ *   above GFX_STACK_HI      live stack: sp near 801FFF20 in a match frame, down to 801FEDE0 in the 1P Robo-Z Gold
+ *                           boss intro (measured 2026-11-23, notes/code_space_20261123/HANDOFF.md section 10).
  */
 #ifndef GFX_LAYOUT_H
 #define GFX_LAYOUT_H
@@ -24,7 +25,8 @@
 #define GFX_GUARD_LO    0x801F9000u
 #define GFX_BASE        0x801FA000u
 #define GFX_END         0x801FE000u
-#define GFX_STACK_HI    0x801FF000u
+#define GFX_STACK_HI    0x801FEC00u   /* below the deepest known stack: the 1P Robo-Z Gold boss intro (retail
+                                         Robo-Z stage overlay 801DE26C, 0xF88 frame) runs with sp 801FEDE0 */
 #define GFX_PATTERN     0x3CC35AA5u
 #define GFX_DIAG_MAGIC  0x47414944u   /* 'DIAG' */
 

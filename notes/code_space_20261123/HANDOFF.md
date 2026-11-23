@@ -321,3 +321,39 @@ Notes:
    reduced once the layout is trusted.
 6. **Studio.** Merging needs a `Game Flow Extension` component (overlay_region of entry 4, base 801FA000) and Game
    Flow's `mapped_size` in the shared Studio project. Not done, as requested.
+## 10. The stack-guard write: found (2026-11-23, third request)
+
+- **Reproduced deterministically.** RANDOM SELECT is turned off in RAM only (save byte `8004F687` bit 0x10), so
+  rivals come in the retail order and never use stage 21. Each 1P match is then skipped with L2 + Start (completed
+  card). A write watch on 801FEDF0, ignoring the extension's own pattern fill, stopped at the same place in two
+  runs: the 8th match (Robo-Z Gold on Robo-Z's stage, stage byte 11), during its intro (flow 1/1).
+- **The whole of RAM was dumped at the stop and walked frame by frame** from the code in RAM
+  (`tools/stack_walk.py`, `runs/c_campaign_skip2/ram_watch_0.bin`):
+
+| Depth | Function | Frame | sp |
+| --- | --- | --- | --- |
+| 7 | 8001E840 main loop | 0x38 | 801FFFC8 |
+| 6 | 800988D4 (pool, 1P match flow) | 0x58 | 801FFF70 |
+| 5 | 8009A060 Match_Frame | 0x48 | 801FFF28 |
+| 4 | 8002F1EC Exe_FrameUpdateB (calls the stage pre-draw table 80052F44) | 0xA0 | 801FFE88 |
+| 3 | 801E6070 Robo-Z stage pre-draw callback | 0x18 | 801FFE70 |
+| 2 | 801DB990 | 0x40 | 801FFE30 |
+| 1 | **801DE26C, Robo-Z stage overlay (BUST2.BIN entry 241)** | **0xF88** | 801FEEA8 |
+| 0 | 801E0C24 (writes `sw v1, 0x10(sp)` -> 801FEDF0) | 0xC8 | 801FEDE0 |
+
+- **The 3,976-byte frame is original game code.** Retail entry 241 has the same `addiu sp, sp, -0xF88` at 801DE26C
+  (CE edits other bytes of that function, not the frame). It runs only in the 1P boss intro: VS on that stage, with
+  Robo-Z Gold or not, never reached it.
+- **So the deepest stack in Game Flow is about 801FEDE0, 3,552 bytes above the extension (801FE000).** Nothing was
+  ever written below 801FEDF0 in any run.
+- **Changes (build gfx-d):**
+  - The stack guard is now 801FE000..801FEC00. A hit there means the stack went deeper than any known path; the
+    retail boss intro no longer counts.
+  - New build gate: an inventory of every stack frame of 2 KB or more (executable and every unique overlay body).
+    Any new or additional one fails the build until its depth and lifetime are measured (`FRAME_BASELINE` in
+    `tools/game_flow_extension.py`). This closes the "new big frame" gap from section 9.
+  - Today's inventory: exe 0x820 x2, 0x828, 0x830, 0x848, 0x1888 (boot TOC), 0x15058 / 0x15060 x2 / 0x15068 (draw
+    and texture frames), 0x19068 (mode loader); overlays 0xF88 (Robo-Z), 0x15058, 0x15068 x10, 0x15070 x2.
+- **Campaigns:** two retail-order campaigns on gfx-c played all nine matches (rivals 7/4/1/10/2/0/8, Robo-Z Gold,
+  Pander) and left Game Flow (state 32). The extension code stayed byte-identical, the guard band was never hit,
+  and the draw high-water was 801F7A70.

@@ -64,6 +64,14 @@ TIM_BASE_MAX, TIM_MARGIN = 0x801EAF20, 0x1000
 STACK_TOP = 0x801FFFF0
 LIT_BASE_ABS = STACK_TOP - 0x15060 + 0x10 + 0xB400        # 801F63A0
 TIM_BASE_ABS = STACK_TOP - 0x15058 + 0x10                 # 801EAFA8
+# Every stack frame of 2 KB or more on the disc (2026-11-23 inventory: size -> count; overlays counted once per unique
+# body). The extension's stack margin rests on the measured deepest stack (sp 801FEDE0, the 1P Robo-Z Gold boss intro:
+# retail Robo-Z stage overlay 0xF88 frame) and on the big draw/load frames analysed in HANDOFF.md. A new or additional
+# big frame fails the build until its depth and lifetime are measured and this list is updated.
+FRAME_MIN = 0x800
+FRAME_BASELINE = {('exe', 0x820): 2, ('exe', 0x828): 1, ('exe', 0x830): 1, ('exe', 0x848): 1, ('exe', 0x1888): 1,
+                  ('exe', 0x15058): 1, ('exe', 0x15060): 2, ('exe', 0x15068): 1, ('exe', 0x19068): 1,
+                  ('overlay', 0xF88): 1, ('overlay', 0x15058): 1, ('overlay', 0x15068): 10, ('overlay', 0x15070): 2}
 STAGE_OVERLAY, DRAW_FRAME_LOW = 0x801DB1B8, 0x801EA290   # lowest draw-frame bottom measured (dancer chain)
 STAGE_LIMIT = DRAW_FRAME_LOW - 0x290                      # 801EA000: room for deeper call chains
 
@@ -351,7 +359,7 @@ def install_extension(copies, prelink, out_dir, log=print):
     exe = Path(copies['SLUS_011.59']).read_bytes()
     check_loader(exe)
     bust2 = Path(copies['BUST2.BIN']).read_bytes()
-    gates = static_gates(bust2)
+    gates = static_gates(bust2, exe)
     grown, info = grow_entry(bust2, image)
     Path(copies['BUST2.BIN']).write_bytes(grown)
     entry = grown[info['offset']:info['offset'] + info['size']]
@@ -399,7 +407,43 @@ def replay(files, receipt_path):
 # ---------------------------------------------------------------------------------------------------------------
 # 3. Static gates on the disc's data
 # ---------------------------------------------------------------------------------------------------------------
-def static_gates(bust2):
+def big_frames(body):
+    W = struct.unpack_from('<%dI' % (len(body) // 4), body)
+    out = []
+    for i, w in enumerate(W):
+        if w >> 16 == 0x27BD and w & 0x8000 and 0x10000 - (w & 0xFFFF) >= FRAME_MIN:
+            out.append((4 * i, 0x10000 - (w & 0xFFFF)))
+        if i >= 2 and w == 0x03ACE823 and W[i - 1] >> 16 == 0x358C and W[i - 2] >> 16 == 0x3C0C:
+            out.append((4 * (i - 2), ((W[i - 2] & 0xFFFF) << 16) | (W[i - 1] & 0xFFFF)))
+    return out
+
+
+def frame_gate(bust2, exe, rows):
+    import collections
+    count, where = collections.Counter(), collections.defaultdict(list)
+    for o, f in big_frames(exe[0x800:]):
+        count[('exe', f)] += 1; where[('exe', f)].append(f'{0x80010000 + o:08X}')
+    seen = set()
+    for p, k, n, b in rows:
+        if k != 'DBI_':
+            continue
+        body = b[12:12 + struct.unpack_from('<I', b, 4)[0]]
+        h = sha(body)
+        if h in seen:
+            continue
+        seen.add(h)
+        for o, f in big_frames(body):
+            count[('overlay', f)] += 1; where[('overlay', f)].append(f'{p}+{o:X}')
+    new = {k: v for k, v in count.items() if v > FRAME_BASELINE.get(k, 0)}
+    if new:
+        raise SystemExit('game_flow_extension: new stack frame(s) of 2 KB or more '
+                         + '; '.join(f'{k[0]} {k[1]:#x} x{v} at {where[k]}' for k, v in new.items())
+                         + ': measure their depth and lifetime (notes/code_space_20261123/tools/stack_walk.py) '
+                           'and update FRAME_BASELINE')
+    return dict(count={f'{k[0]} {k[1]:#x}': v for k, v in sorted(count.items())})
+
+
+def static_gates(bust2, exe=None):
     import bag2gltf as G
     import bag2model as M
     import bust2inv as inv
@@ -447,7 +491,8 @@ def static_gates(bust2):
             stage_rows.append((STAGE_OVERLAY + body + bss, p, body, bss))
     over = [dict(entry=p, body=body, bss=bss, end=f'{end:08X}', overlap=end - STAGE_LIMIT)
             for end, p, body, bss in sorted(stage_rows, reverse=True) if end > STAGE_LIMIT]
-    return dict(lit=dict(models=models, largest_index=worst[0], model=worst[1], limit=limit,
+    frames = frame_gate(bust2, exe, rows) if exe is not None else None
+    return dict(frames=frames, lit=dict(models=models, largest_index=worst[0], model=worst[1], limit=limit,
                          reach=f'{reach:08X}', margin_entries=limit - worst[0], base_bound=f'{LIT_BASE_ABS:08X}',
                          base_measured=f'{LIT_BASE_MAX:08X}'),
                 bpe=dict(records=len(bpe_kids), largest=tim[0], record=tim[1], reach=f'{tim_reach:08X}'),
@@ -457,7 +502,8 @@ def static_gates(bust2):
 
 
 if __name__ == '__main__':
-    if sys.argv[1:2] == ['check']:
-        print(json.dumps(static_gates(Path(sys.argv[2]).read_bytes()), indent=1))
+    if sys.argv[1:2] == ['check']:                    # check BUST2.BIN [SLUS_011.59]
+        exe = Path(sys.argv[3]).read_bytes() if len(sys.argv) > 3 else None
+        print(json.dumps(static_gates(Path(sys.argv[2]).read_bytes(), exe), indent=1))
     else:
         print(__doc__)

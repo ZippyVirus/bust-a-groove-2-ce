@@ -16,8 +16,8 @@ cannot be published (`validate_publication`). Not in the shared Studio project. 
 | 801F5000 .. 801F9000 | 16 KB | measurement band, filled at install; `gfx_diag.band_high` = highest word written since | `gfx_layout.h` |
 | **801F9000 .. 801FA000** | 4 KB | **guard band**: any write is counted (`guard_hits`) | |
 | **801FA000 .. 801FE000** | **16,384** | **the extension**: 5 entry stubs, code, read-only data, data | |
-| 801FE000 .. 801FF000 | 4 KB | stack guard: writes counted (`stack_hits`, `stack_low`) | |
-| 801FF000 .. 801FFFF0 | 4 KB | live stack (sp ~801FFF20 in a match) | |
+| 801FE000 .. 801FEC00 | 3 KB | stack guard: writes counted (`stack_hits`, `stack_low`) | |
+| 801FEC00 .. 801FFFF0 | 5 KB | live stack: sp ~801FFF20 in a match frame, down to 801FEDE0 in the 1P Robo-Z Gold boss intro | `stack_walk.py` |
 
 Margins at today's data:
 - **Draw work area, measured.** Highest written word in any run is 801F7AA8 (Comet vs Tsutomu on Robo-Z's stage,
@@ -31,9 +31,10 @@ Margins at today's data:
   stage arena and the ordering tables. The lit table is indexed by a drawn model's normal numbers; seam vertices sit
   at the frame's bottom.
 - **Load-time TIM buffer.** Absolute bound: base 801EAFA8 + the largest BPE record (37,024 bytes) = 801F4048.
-- **Stack.** VS, Practice and the demo never went below 801FF000. One 1P campaign wrote down to **801FEDF0** while
-  loading its Robo-Z Gold stage (528 bytes into the stack guard, 3,568 above the extension). The writer is not
-  identified yet: see HANDOFF section 9.
+- **Stack.** VS, Practice and the demo never went below 801FF000. The deepest path is the 1P Robo-Z Gold boss
+  intro: the retail Robo-Z stage overlay runs a 0xF88-byte frame under the per-frame pre-draw callback, with sp
+  801FEDE0. That is 3,552 bytes above the extension (HANDOFF section 10). The stack guard therefore ends at 801FEC00,
+  below that path. A build gate inventories every stack frame of 2 KB or more and fails on new ones.
 
 ## Disc and loader
 
