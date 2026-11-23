@@ -1,0 +1,138 @@
+{
+ "scenario": "vs",
+ "args": [
+  "0",
+  "0",
+  "7"
+ ],
+ "cue": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\code-space-poc\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "label": "title (before any Game Flow install)",
+   "frame": 1530,
+   "state": 7,
+   "counter": 0,
+   "image_words_differing": 6142,
+   "first_diff": [
+    "0x801f8000",
+    "0x801f8004",
+    "0x801f8008",
+    "0x801f800c",
+    "0x801f8010",
+    "0x801f8014"
+   ],
+   "site": "0x8ca20000",
+   "site_is_wrapper": false,
+   "site_is_stub": false,
+   "frame_site": "0x22c00",
+   "end_2CC": "0x0",
+   "carried_head": "00000000000000000000000000000000"
+  },
+  {
+   "label": "VS stage 0 25s",
+   "frame": 7728,
+   "state": 19,
+   "counter": 1978,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "ffffffff0000000009000000ffffffff"
+  },
+  {
+   "label": "VS stage 0 50s",
+   "frame": 12231,
+   "state": 19,
+   "counter": 4230,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "ffffffff0000000009000000ffffffff"
+  },
+  {
+   "label": "paused",
+   "frame": 12450,
+   "state": 19,
+   "counter": 4239,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "ffffffff0000000009000000ffffffff"
+  },
+  {
+   "label": "after RETRY 15s",
+   "frame": 15540,
+   "state": 19,
+   "counter": 5762,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "ffffffff0000000009000000ffffffff"
+  },
+  {
+   "label": "after RETRY 35s",
+   "frame": 19146,
+   "state": 19,
+   "counter": 7565,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "ffffffff0000000009000000ffffffff"
+  },
+  {
+   "label": "left the match (Game Flow left)",
+   "frame": 19845,
+   "state": 7,
+   "counter": 0,
+   "image_words_differing": 6142,
+   "first_diff": [
+    "0x801f8000",
+    "0x801f8004",
+    "0x801f8008",
+    "0x801f800c",
+    "0x801f8010",
+    "0x801f8014"
+   ],
+   "site": "0x8ca20000",
+   "site_is_wrapper": false,
+   "site_is_stub": false,
+   "frame_site": "0x22c00",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "00000000000000000000000000000000"
+  },
+  {
+   "label": "second VS after re-install 25s",
+   "frame": 26050,
+   "state": 19,
+   "counter": 1980,
+   "image_words_differing": 0,
+   "first_diff": [],
+   "site": "0xc07e000",
+   "site_is_wrapper": true,
+   "site_is_stub": false,
+   "frame_site": "0xc07e004",
+   "end_2CC": "0x800d4d88",
+   "carried_head": "ffffffff0000000009000000ffffffff"
+  }
+ ],
+ "disc_sha256_head": "c3f3a32ab36c3bbfd2d6212f8f16c095ebcf1f60b1d68fed4816db4e8938e464"
+}

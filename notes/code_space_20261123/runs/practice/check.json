@@ -1,0 +1,134 @@
+{
+ "scenario": "practice",
+ "args": {
+  "build": "BAG2_build/tests/gfx-a",
+  "out": "notes/code_space_20261123/runs/practice",
+  "scenario": "practice",
+  "rest": [],
+  "costume": 0,
+  "rules": null,
+  "retry": false,
+  "requeue": false,
+  "full": false,
+  "cpu": 80,
+  "minutes": 25,
+  "speed": 3,
+  "cpu_vs": false
+ },
+ "build": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\gfx-a",
+ "receipt_image": "ef18a62aea5143a7777d2cdcf53c8cfc581eb9d0af37beebedbb4e14f9f99608",
+ "samples": [
+  {
+   "label": "practice 0",
+   "t": 35.5,
+   "frame": 6291,
+   "state": 23,
+   "flow": [
+    1,
+    3
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 0,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "93AAFD4D",
+    "arena_max": "00000000",
+    "arena_over": 0,
+    "last_buffer": 4294967295,
+    "checks": 0
+   }
+  },
+  {
+   "label": "practice 1",
+   "t": 50.7,
+   "frame": 8998,
+   "state": 23,
+   "flow": [
+    1,
+    3
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 0,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "93AAFD4D",
+    "arena_max": "00000000",
+    "arena_over": 0,
+    "last_buffer": 4294967295,
+    "checks": 0
+   }
+  },
+  {
+   "label": "practice 2",
+   "t": 65.9,
+   "frame": 11705,
+   "state": 23,
+   "flow": [
+    1,
+    3
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 0,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "93AAFD4D",
+    "arena_max": "00000000",
+    "arena_over": 0,
+    "last_buffer": 4294967295,
+    "checks": 0
+   }
+  },
+  {
+   "label": "practice 3",
+   "t": 81.2,
+   "frame": 14412,
+   "state": 23,
+   "flow": [
+    2,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 0,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "93AAFD4D",
+    "arena_max": "00000000",
+    "arena_over": 0,
+    "last_buffer": 4294967295,
+    "checks": 0
+   }
+  }
+ ]
+}
