@@ -27,6 +27,10 @@ def check_relink(candidate):
         if (candidate/'DECOMP_INSTALL.json').exists():
             import bag2_decomp
             bag2_decomp.replay({n:Path(tmp)/n for n in names},candidate/'DECOMP_INSTALL.json')
+        # EXPERIMENTAL Game Flow Extension (ce_build --gf-extension): its recorded entry growth is repeated too.
+        if (candidate/'GFX_INSTALL.json').exists():
+            import game_flow_extension
+            game_flow_extension.replay({n:Path(tmp)/n for n in names},candidate/'GFX_INSTALL.json')
         for n in names:
             if (Path(tmp)/n).read_bytes()!=(candidate/'files'/n).read_bytes():
                 raise ValueError(n+' is not the relink of the checked prelink file')

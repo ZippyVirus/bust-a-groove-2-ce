@@ -225,3 +225,99 @@ several KB.
 
 Side note, not investigated: Heat in P1 comes within 912 bytes of the P2 base. A port or costume whose P1 footprint
 is larger would overwrite the start of the P2 window, and no check exists. Worth a gate like the lit-index one.
+## 9. Experimental integration and stress tests (2026-11-23, second request)
+
+Developer guide: `GFX_EXTENSION.md` (boundaries, margins, process, rules). Code: `tools/game_flow_extension.py`,
+`decomp/game_flow/extension/` (gfx_layout.h, gfx_pool.c, gfx_ext.c; all NEW CE). Pipeline hooks: `tools/build.py`
+(+9 lines), `tools/ce_build.py` (+12: `--gf-extension`, receipt, publication refused),
+`tools/check_port_compatibility.py` (+4: replay). Nothing in Studio, the canonical branch or the combat branch changed.
+
+### Existing path preserved
+`ce_build.py build --experiment community --out BAG2_build/tests/default-check` (no flag) on this branch is
+byte-identical to the combat branch's image n in every file (both executables, both BUST2.BIN, disc sha256
+`1CAF3021...`). Without the flag no extension code runs.
+
+### What the experimental build does and proves (build gfx-c, disc sha256 `2CF6DF8A...`, identical to gfx-b)
+| Check | Result |
+| --- | --- |
+| Default pool compile reproduces the Studio receipt | yes (58,836 / 58,924) |
+| Pool variant: every other symbol at its old address; only allowed words change | 8 words: 2 stock veneers and 2 meter calls to entry stubs, the Hud_ResetMatchState veneer to the loader, 3 Exe_FrameUpdateA calls to the diagnostics wrapper |
+| Pool space freed (meter_hud.c moved out, loader 336 bytes) | 5,880 bytes of holes |
+| Extension | 6,996 of 16,384 bytes at 801FA000 (9,388 free), meter_hud.c + diagnostics |
+| References | built against Studio addresses and relinked by tools/relayout.py = the direct final-address link, byte for byte (18 words translated); no moved character table used |
+| Instruction cache | loader disassembly: copy, clear, EnterCriticalSection / FlushCache / ExitCriticalSection, flag, then the first jump into the extension; runtime runs below also with DuckStation's I-cache emulation on (`RecompilerICache = true`) |
+| Loader / disc | Mode_LoadOverlay frame verified 0x19068; Game Flow entry 31 -> 36 sectors (limit 50); BSS end still 801CC509; the 36-sector entry is appended at the archive tail (its old 31 sectors stay unused until a compaction) |
+| Port gate | 945 tests OK, BAG1 checks passed, disc = relink(prelink) + replayed extension |
+
+### Item 4: can the draw buffer grow into the extension?
+- **Not with complex scenes.** The part of the draw work area that reaches highest is the lit-colour table. It is
+  indexed by a drawn model's normal numbers (fixed per model), not by how much is on screen. Particles, attack
+  effects and Fever write packets into the stage arena and ordering tables.
+- **Call depth.** It moves the table, but a frame cannot start above the initial stack pointer 801FFFF0. With the
+  smallest draw frame (0x15060) the table starts at or below 801F63A0, whatever the depth.
+- **Gate.** The build gate uses that absolute bound: 801F63A0 + 4 × the largest index on the disc (2,087) = 801F843C,
+  below the guard band 801F9000. A model above 2,840 entries fails the build.
+- **What can still break it:** a new routine with a bigger stack frame than 0x15068, or a new draw path that puts the
+  table elsewhere. Both are outside the gate. The run-time guard band catches either.
+
+### Items 5-7: run-time matrix (private DuckStation; `tools/gfx_check.py`; data `runs/*/check.json`)
+| Run (build) | Mode, rules | Frames checked | Draw high-water | Guard | Stack guard | Code image |
+| --- | --- | --- | --- | --- | --- | --- |
+| vs0_revised (a) | VS Heat v Kitty-N, Retry, quit, re-install | 5,312 | 801F7A3C | 0 | 0 | identical |
+| hiro2_pander_revised (a) | VS, both CPU 80, Hiro costume 2 both sides, Pander's stage, full match | 3,990 | 801F7610 | 0 | 0 | identical |
+| comet_tsutomu_robo_classic (a) | VS, both CPU, Comet v Tsutomu (overlay drawers), Robo-Z's stage, CLASSIC, full match | 4,714 | **801F7AA8** | 0 | 0 | identical |
+| chichi_capoeira_bio_revised (a) | VS, both CPU, Chichi & Sally v Capoeira, Bi-O's stage | 5,220 | 801F6D8C | 0 | 0 | identical |
+| heat_kitty_tsutomu_classic (a) | VS, both CPU, Tsutomu's full-arena stage, CLASSIC | 5,227 | 801F7A3C | 0 | 0 | identical |
+| demo (a), ic_demo (b) | attract demo | 1,502 / 1,383 | 801F790C | 0 | 0 | identical |
+| ic_practice (b, I-cache on) | Practice | 5,509 | 801F7A18 | 0 | 0 | identical |
+| ic_vs0_retry (b, I-cache on) | VS, Retry, quit, re-install | 5,414 | 801F79E0 | 0 | 0 | identical |
+| campaign_revised (a) | 1P campaign, P1 CPU 80, several stages to the ending (state 27) | 40,710 | 801F7A84 | 0 | **9,337 frames, lowest 801FEDF0** | identical |
+| b_campaign_watch2/3 (b) | 1P campaign, CLASSIC, watched | 4,614 | 801F7A78 | 0 | 0 | identical until the stage 21 crash |
+
+Notes:
+- **Practice.** Build a (stock-draw hook) never ran the per-frame check in Practice. Build b moved it to an
+  Exe_FrameUpdateA wrapper, which covers every mode.
+- **Draw high-water.** The highest seen is 801F7AA8, 5,464 bytes below the guard band.
+- **Not covered:** a full CLASSIC campaign; the random campaign route twice ran into the stage 21 crash.
+
+### The one guard event (open)
+- **What.** In the first full campaign, while it loaded its Robo-Z Gold stage, something wrote 801FEDF0..801FF000:
+  4.4 KB below the match stack pointer, 528 bytes into the 4 KB stack guard, 3,568 bytes above the extension.
+- **Effect.** The extension stayed byte-identical; the guard did its job.
+- **Not reproduced** in VS (Heat v Robo-Z Gold on stage 11). It looks specific to the 1P path.
+- **Ruled out.** Archive_OpenToc (8001F454, 0x1888 frame) runs only at boot.
+- **Next step.** The watch tool (`gfx_check.py campaign --watch 801FEDF0`, ignoring the extension's own pattern
+  fill) is ready. It needs a campaign that reaches Robo-Z without the stage 21 crash.
+- **Until then.** Either keep the 16 KB layout and rely on the guard plus fail-stop, or lower GFX_END to 801FD000
+  (12 KB) for an 8 KB stack guard.
+
+### Item 8: the stage 21 / 23 black screens (pre-existing, not the extension)
+- **Cause.** Two stage overlays are longer than the stage window allows. Entry 49 (69,348 bytes, ends 801EC09C)
+  and entry 210 (61,764 bytes, ends 801EA2FC) reach into the per-frame draw frame (bottom ~801EA290). The draw
+  overwrites their tails.
+- **Stage 21:** reserved-instruction exception at 801EBD58; the disc's code there was replaced by draw data, and
+  755 words of the overlay body differ.
+- **Stage 23:** instruction bus error at 009D6830 after a corrupted pointer.
+- **Why it depends on the pair.** Heat v Kitty-N draws with a deeper stack than Hiro v Hiro, so stage 23 worked
+  with Hiro.
+- **Also seen** in 1P campaigns (random route) on the extension build: same exception, same overlay.
+- **Reporting.** The extension gates report every stage overlay ending past 801EA000; entry 241 (retail, ends
+  801EA098) is inside the margin only.
+- **Fix needed** (separate task): shorten entries 49 and 210 (move their tails), and make the port gate check this.
+
+### Remaining risks before any shared-Studio merge
+1. The unidentified 1P write into the stack guard (above).
+2. **Rules the gate cannot see.** The draw-area bound assumes no new frame larger than 0x15068 and no new draw path.
+   The guard band reports breaches, and a code checksum every 64 frames fail-stops on corruption; a
+   guard-band hit only warns.
+3. **Pre-existing.**
+   - Entries 49/210 crash.
+   - Heat's P1 window leaves 912 bytes.
+   - The stage arena is full on Tsutomu's stage.
+   - Nothing in the original game checks any of these.
+4. **Coverage gaps.** No real hardware; no full CLASSIC campaign; not every character/costume/stage pair; the
+   ending's return path only once.
+5. **Diagnostics cost.** About 2,100 word loads per frame (guard band and stack guard, every frame). It could be
+   reduced once the layout is trusted.
+6. **Studio.** Merging needs a `Game Flow Extension` component (overlay_region of entry 4, base 801FA000) and Game
+   Flow's `mapped_size` in the shared Studio project. Not done, as requested.

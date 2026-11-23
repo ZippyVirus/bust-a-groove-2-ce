@@ -88,6 +88,8 @@ def validate_publication(receipt, promoted):
     """Experimental publication needs an explicit, exact named promotion."""
     if receipt.get('costumes'):
         raise ValueError('Costume test candidates cannot be published.')
+    if receipt.get('gf_extension'):
+        raise ValueError('Game Flow Extension builds are experimental (--gf-extension) and cannot be published.')
     actual = set(normalize_experiments(receipt.get('experiments', [])))
     promoted = normalize_experiments(promoted)
     if actual != set(promoted):
@@ -116,7 +118,15 @@ def main():
     parser.add_argument('--out', help='build only: write a test build here instead of BAG2_build/candidate '
                              '(same gate, no OneDrive copy, never published)')
     parser.add_argument('--release-id', help='publish only: version label stored in the publication receipt')
+    parser.add_argument('--gf-extension', action='store_true',
+                        help='build only, EXPERIMENTAL: the 16 KB Game Flow Extension in high RAM '
+                             '(tools/game_flow_extension.py); needs --out; the candidate cannot be published')
     args = parser.parse_args()
+    os.environ.pop('BAG2CE_GF_EXTENSION', None)       # only this flag turns it on
+    if args.gf_extension:
+        if args.command != 'build' or not args.out:
+            parser.error('--gf-extension is a build-only option and needs --out')
+        os.environ['BAG2CE_GF_EXTENSION'] = '1'
     args.experiment = normalize_experiments(args.experiment)
     args.promote_experiment = normalize_experiments(args.promote_experiment)
     if args.command != 'publish' and (args.promote_experiment or args.release_id):
@@ -225,6 +235,8 @@ def main():
             receipt['ghidra_edits'] = digest(EDITS)
         if args.experiment:
             receipt['experiments'] = args.experiment
+        if args.gf_extension:
+            receipt['gf_extension'] = digest(out_dir / 'GFX_INSTALL.json')
         if os.environ.get('BAG2CE_PORT_FIXTURE'):
             receipt['test_fixture'] = os.environ['BAG2CE_PORT_FIXTURE']
         if args.costume:
