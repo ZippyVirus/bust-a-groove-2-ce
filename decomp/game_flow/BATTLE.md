@@ -396,11 +396,12 @@ uses (deceptive, still marked), 2 commands; Burger Slam 1 command. Rules, built 
   no command becomes ambiguous or impossible.
 - It is shown with the command, from the first frame the row shows it. Since 2026-11-22 (user: "inside the command
   bar, glowing a bright red, like how the attack balls glow") it is the button's own icon (the row's sprite) inside
-  the bar, left of the command (just left of the bar when a 7-button command fills it), modulated bright red over
-  an additive red halo. Animated (user, the same day): the glow breathes on a 64-tick triangle wave (the icon and
-  the halo brighten, the halo's outer rectangle grows by up to 4 pixels each way) and a white-hot shine, a 4-pixel
-  bright slice of the icon, sweeps across it once every 32 ticks. It turns dark grey without halo or shine once
-  sprung. (Until then: left of the row's frame, on a red frame with a red slash through it.) Its place
+  the bar, left of the command (just left of the bar when a 7-button command fills it), modulated bright red, with
+  a red glow that outlines the icon itself (user, the same day: not a square): the icon's silhouette, measured from
+  VRAM (`runtime/icon_masks.py`), grown by a diamond and drawn as additive 1-pixel rows behind it, an inner rim of 1
+  pixel and an outer rim that breathes from 2 to 5 pixels on a 64-tick triangle wave, both brightening with it. A
+  white-hot shine, a 4-pixel bright slice of the icon, sweeps across it once every 32 ticks. It turns dark grey
+  without glow or shine once sprung. (Until then: left of the row's frame, on a red frame with a red slash through it.) Its place
   outside the command, its glow and halo set it apart from the required inputs.
 - A press of it between the window's opening and the bar's judgement (beat 4 + the Good window) costs 120 points
   (light) or 200 (heavy), not below 0, and Shorty's 10 meter, once per command. The native step counter forgives

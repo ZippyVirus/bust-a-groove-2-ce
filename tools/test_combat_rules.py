@@ -1199,55 +1199,88 @@ class Phase4Traps(Phase2Statuses):
             seq = [b for b in (0x1000, 0x2000, 0x4000, 0x8000, 0x10, 0x20, 0x40, 0x80) if b != 1 << bit]
             m, got = self.row(0, 'tsutomu', key=900, budget=900, purify=2, mode=1, seq=seq, clock=905)
             shine = 5 if 905 & 31 < 18 else 0                   # the shine slice comes first while it sweeps
-            self.assertEqual(got['prim'], PRIM_BUF + 4 * (17 + shine), '(shine,) icon, page, two halo tiles, halo page')
+            self.assertGreater(got['prim'], PRIM_BUF + 4 * (7 + shine), '(shine,) icon, page, the rims, their page')
             self.assertEqual(m.r(PRIM_BUF + 4 * shine + 12, 4), native_word, hex(1 << bit))
+
+    MASKS = json.loads((Path(__file__).resolve().parents[1] /
+                        'notes/combat_rebalance_20261117/runtime/icon_masks.json').read_text())['icons']
+
+    @classmethod
+    def rims(cls, button, w, x, y):
+        """The outline glow's rows as drawn (inner rim first, each layer bottom row first): the icon's silhouette
+        (icon_masks.json spans) grown by a diamond of radius r, one 1-pixel additive red row per line."""
+        sh = cls.MASKS[button]['spans']
+        out = []
+        for b in (1, 0):
+            r = 1 if b else 2 + (w >> 3)
+            for ry in range(12 + r, -r - 1, -1):
+                lo, hi = 99, -99
+                for dy in range(-r, r + 1):
+                    yy, g = ry + dy, r - abs(dy)
+                    if 0 <= yy < 13 and sh[yy][0] != 255:
+                        lo, hi = min(lo, sh[yy][0] - g), max(hi, sh[yy][1] + g)
+                if lo <= hi:
+                    out.append([0x62000000 | (0x30 + 2 * w if b else 0x18 + w), (x + lo) & 0xFFFF | (y + ry) << 16,
+                                (hi - lo + 1) | 1 << 16])
+        return out
 
     def test_marker_glows_inside_the_bar(self):
         """2026-11-22 (user): the marked button sits inside the command bar (left of the command; just left of the bar
-        when the command fills it), bright red over an additive red halo, spliced into the row's list after its first
-        page: halo page (abr 1), the inner and the outer halo tile, the row's page again, the icon, the shine (while
-        it sweeps), then the row's first SPRT. Animated: the glow breathes (a 64-tick triangle wave: icon and halo
-        brightness, the outer tile's size) and the shine (a 4-pixel bright slice of the icon) crosses the icon in the
-        first 18 of every 32 ticks. Sprung: dark grey, no halo, no shine."""
+        when the command fills it), bright red, with a red glow that outlines the icon itself ("not a giant square"):
+        its silhouette grown by a diamond, one additive row per line, an inner rim (r 1) and a breathing outer rim
+        (r 2..5). Spliced into the row's list after its first page: additive page, the rims, the row's page again,
+        the icon, the shine (while it sweeps), then the row's first SPRT. The shine (a 4-pixel bright slice of the
+        icon) crosses the icon in the first 18 of every 32 ticks. Sprung: dark grey, no glow, no shine."""
         for n, sprung, clock in ((2, 0, 0), (6, 0, 24), (7, 0, 8), (2, 1, 0), (3, 0, 15), (3, 0, 40)):
             seq = [0x20] + [0x1000] * (n - 1)
             m, got = self.row(0, 'strike', key=900, budget=900, purify=2 | sprung, seq=seq, clock=clock)
             chain = []
             a = self.ICONS
-            while a & 0xFFFFFF != 0xABCDEF and len(chain) < 12:
+            while a & 0xFFFFFF != 0xABCDEF and len(chain) < 120:
                 a |= 0x80000000
                 tag = m.r(a, 4)
                 chain.append([m.r(a + 4 * (k + 1), 4) for k in range(tag >> 24)])
                 a = tag & 0xFFFFFF
-            case = (n, sprung, clock, [[hex(w) for w in c] for c in chain])
-            lens = [len(c) for c in chain]
+            case = (n, sprung, clock)
             w = (clock * 2) & 63
             w = w if w < 32 else 63 - w
             s, shine = clock & 31, not sprung and (clock & 31) < 18
             if sprung:
-                self.assertEqual(lens[:4], [1, 1, 4, 4], ('page, page again, icon, the row SPRT',) + case)
+                self.assertEqual([len(c) for c in chain[:4]], [1, 1, 4, 4], ('page, page again, icon, row SPRT',) + case)
                 icon = chain[2]
                 self.assertEqual(icon[0], 0x64303030, ('grey',) + case)
             else:
-                self.assertEqual(lens[:7 + shine], [1, 1, 3, 3, 1, 4] + [4] * (1 + shine), case)
-                self.assertEqual(chain[1][0], 0xE100063F & ~0x60 | 0x20, ('additive halo',) + case)
-                self.assertEqual(chain[4][0], 0xE100063F, ("the row's page again",) + case)
-                icon = chain[5]
+                self.assertEqual(chain[1], [0xE100063F & ~0x60 | 0x20], ('additive page',) + case)
+                k = 2
+                while len(chain[k]) == 3:
+                    k += 1
+                icon = chain[k + 1]
+                x, y = icon[1] & 0xFFFF, icon[1] >> 16
+                bit = model_trap(0, 0, seq, 900 >> 2)
+                button = {12: 'Up', 13: 'Right', 14: 'Down', 15: 'Left'}[bit]
+                self.assertEqual(chain[2:k], self.rims(button, w, x, y), ('the outline rims',) + case)
+                self.assertEqual(chain[k], [0xE100063F], ("the row's page again",) + case)
                 self.assertEqual(icon[0], 0x64000000 | (0x30 + w) << 16 | (0x30 + w) << 8 | 0xFF,
                                  ('bright red, breathing',) + case)
-                o, x, y = 6 + (w >> 3), icon[1] & 0xFFFF, icon[1] >> 16
-                xy = lambda dx, dy: (x + dx) & 0xFFFF | (y + dy) << 16
-                self.assertEqual(chain[2], [0x62000000 | 0x20 + 2 * w, xy(-3, -2), 27 | 17 << 16], case)
-                self.assertEqual(chain[3], [0x62000000 | 0x20 + 2 * w, xy(-o, 1 - o), (21 + 2 * o) | (11 + 2 * o) << 16],
-                                 ('the outer tile breathes',) + case)
                 if shine:
-                    self.assertEqual(chain[6], [0x64C0C0FF, xy(s, 0), icon[2] + s, 4 | 13 << 16],
+                    self.assertEqual(chain[k + 2], [0x64C0C0FF, (x + s) & 0xFFFF | y << 16, icon[2] + s, 4 | 13 << 16],
                                      ('the shine slice',) + case)
-                    self.assertEqual(chain[7][1], (0x1E + 0xAD) | 0x73 << 16, case)
+                self.assertEqual(chain[k + 2 + shine][1], (0x1E + 0xAD) | 0x73 << 16, ('the row SPRT',) + case)
             left = 0x1E + 0xAD - 30 - 28 * (n - 2)
             want = 0x1E + 4 if 0x1E + 28 <= left else left - 26
             self.assertEqual(icon[1] & 0xFFFF, want, ('inside the bar unless it is full',) + case)
             self.assertEqual(icon[1] >> 16, 0x73, case)
+
+    def test_outline_shapes_are_the_measured_icons(self):
+        """The module's Shape table is the icon_masks.json spans (read from VRAM through each icon's CLUT)."""
+        import re
+        src = (Path(__file__).resolve().parents[1] / 'decomp/combat_fx/combat_fx_module.c').read_text()
+        body = src[src.index('static const u8 Shape[8][13][2]'):]
+        body = body[:body.index('};')]
+        rows = re.findall(r'\{((?:\{\d+, \d+\}, ){12}\{\d+, \d+\})\}', body)
+        got = [[list(map(int, p)) for p in re.findall(r'\{(\d+), (\d+)\}', r)] for r in rows]
+        names = ['Triangle', 'Circle', 'Cross', 'Square', 'Up', 'Right', 'Down', 'Left']
+        self.assertEqual(got, [self.MASKS[n]['spans'] for n in names])
 
 
 # ---- P4 group B (2026-11-22): command transformations (decomp/combat_fx/combat_fx_module.c) --------------------

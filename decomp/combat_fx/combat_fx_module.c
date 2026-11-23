@@ -329,18 +329,35 @@ static int length(const u16 *a)
     return n;
 }
 
+/* Each button icon's silhouette, the first and last opaque column of its 13 rows (255: none), read from VRAM through
+ * the icon's own CLUT (notes/combat_rebalance_20261117/runtime/icon_masks.py, icon_masks.json): Triangle, Circle,
+ * Cross, Square, Up, Right, Down, Left, the Icon table's order. */
+static const u8 Shape[8][13][2] = {
+    {{8, 12}, {7, 13}, {6, 14}, {5, 15}, {4, 16}, {3, 17}, {2, 18}, {1, 19}, {0, 20}, {0, 20}, {1, 19}, {2, 18}, {255, 255}},  /* Triangle */
+    {{6, 13}, {4, 15}, {2, 17}, {1, 18}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {1, 18}, {2, 17}, {4, 15}, {6, 13}},  /* Circle */
+    {{1, 18}, {1, 18}, {1, 18}, {2, 17}, {3, 16}, {5, 14}, {5, 14}, {3, 16}, {2, 17}, {1, 18}, {1, 18}, {1, 18}, {255, 255}},  /* Cross */
+    {{1, 18}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {0, 19}, {1, 18}},  /* Square */
+    {{8, 12}, {5, 15}, {2, 18}, {0, 20}, {0, 20}, {0, 20}, {0, 20}, {1, 19}, {4, 16}, {4, 16}, {4, 16}, {5, 15}, {6, 14}},  /* Up */
+    {{9, 15}, {8, 16}, {8, 17}, {1, 18}, {0, 19}, {0, 20}, {0, 20}, {0, 20}, {0, 19}, {1, 18}, {8, 17}, {8, 16}, {9, 15}},  /* Right */
+    {{6, 14}, {5, 15}, {4, 16}, {4, 16}, {4, 16}, {1, 19}, {0, 20}, {0, 20}, {0, 20}, {0, 20}, {2, 18}, {5, 15}, {8, 12}},  /* Down */
+    {{5, 11}, {4, 12}, {3, 12}, {2, 19}, {1, 20}, {0, 20}, {0, 20}, {0, 20}, {1, 20}, {2, 19}, {3, 12}, {4, 12}, {5, 11}},  /* Left */
+};
+
 /* The marked button (user, 2026-11-22: "inside the command bar, glowing a bright red, like how the attack balls
  * glow"; until then its icon sat left of the bar on a red frame, crossed by a slash). It is the button's own icon,
- * inside the bar left of the command (just left of the bar when the command fills it), modulated bright red over an
- * additive red halo of two rectangles; dark grey without a halo once sprung. Animated ("make the glow animated",
- * the same day): the glow breathes (a triangle wave of 64 ticks, about a second): the icon brightens, the halo
- * brightens and its outer rectangle grows by up to 4 pixels each way; a white-hot shine, a 4-pixel slice of the
- * icon drawn bright over it, sweeps across it once each 32 ticks then rests. Spliced into the row's own list right
- * after its first icon's page (drawn after the bar's frame, so on top of it): halo page (additive), halo, the row's
- * page again, the icon, the shine, then the row's icons. */
+ * inside the bar left of the command (just left of the bar when the command fills it), modulated bright red, with a
+ * red glow that outlines the icon itself (the same day: "it should be outlining the arrow itself", not a square):
+ * the icon's silhouette (Shape) grown by a diamond of radius r, drawn as one additive 1-pixel row per line behind the
+ * icon, in two layers: a bright inner rim (r 1) and a dimmer outer one. Animated: the glow breathes (a triangle wave
+ * of 64 ticks, about a second): the icon and both rims brighten and the outer rim grows from 2 to 5 pixels; a
+ * white-hot shine, a 4-pixel slice of the icon drawn bright over it, sweeps across it in 18 of every 32 ticks. Dark
+ * grey without glow or shine once sprung. Spliced into the row's own list right after its first icon's page (drawn
+ * after the bar's frame, so on top of it): additive page, the rims, the row's page again, the icon, the shine, then
+ * the row's icons. */
 static void draw(int side, int b, int sprung, u32 *icons, int n)
 {
-    const u8 *e = Icon[b < 8 ? b - 4 : b - 8];
+    int k = b < 8 ? b - 4 : b - 8;
+    const u8 *e = Icon[k], (*sh)[2] = Shape[k];
     int rel = !(e[2] & 0x80), w = (g_XaClock * 2) & 63, bar = side ? 0x11D : 0x1E, s = g_XaClock & 31;
     int left = (s16)icons[7 * (n - 1) + 4], y = (s16)(icons[4] >> 16), x = bar + 28 <= left ? bar + 4 : left - 26;
     u32 uv = (u8)(e[0] + (rel ? g_HudSprites[0].u : 0)) | (u8)(e[1] + (rel ? g_HudSprites[0].v : 0)) << 8 |
@@ -365,16 +382,30 @@ static void draw(int side, int b, int sprung, u32 *icons, int n)
     splice(icons, q, 2);
     if (sprung)
         return;
-    for (b = 0; b < 2; b++) {                     /* the halo: an outer (breathing) and an inner additive rectangle */
-        int o = b ? 3 : 6 + (w >> 3);
-        q = words(4);
-        q[1] = 0x62000000 | (0x20u + w * 2);      /* red only; the inner one doubles the centre */
-        q[2] = XY(x - o, y - o + 1);
-        q[3] = (21 + 2 * o) | (13u + 2 * o - 2) << 16;
-        splice(icons, q, 4);
+    for (b = 0; b < 2; b++) {                     /* the outer (breathing) rim, then the inner one */
+        int r = b ? 1 : 2 + (w >> 3), ry, dy;
+        for (ry = -r; ry < 13 + r; ry++) {
+            int lo = 99, hi = -99;
+            for (dy = -r; dy <= r; dy++) {
+                int yy = ry + dy, g = r - (dy < 0 ? -dy : dy);
+                if ((unsigned)yy < 13 && sh[yy][0] != 255) {
+                    if (sh[yy][0] - g < lo)
+                        lo = sh[yy][0] - g;
+                    if (sh[yy][1] + g > hi)
+                        hi = sh[yy][1] + g;
+                }
+            }
+            if (lo > hi)
+                continue;
+            q = words(4);
+            q[1] = 0x62000000 | (b ? 0x30u + 2 * w : 0x18u + w);    /* red only */
+            q[2] = XY(x + lo, y + ry);
+            q[3] = (hi - lo + 1) | 1 << 16;
+            splice(icons, q, 4);
+        }
     }
     q = words(2);
-    q[1] = (icons[1] & ~0x60u) | 0x20;            /* additive blending (abr 1) for the halo */
+    q[1] = (icons[1] & ~0x60u) | 0x20;            /* additive blending (abr 1) for the rims */
     splice(icons, q, 2);
 }
 

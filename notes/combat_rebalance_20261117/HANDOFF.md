@@ -1131,6 +1131,25 @@ The first glows stepped through the stock circles' 0,1,2,3,2,1 pulse every 8 tic
 - Runtime: frame-stepped GIFs `runtime/glow_jammer.gif` and `runtime/glow_trap.gif` (`runtime/glow_gif.py`,
   test-only meter / stock / status writes).
 
+## Outline glow for the forbidden input (2026-11-22, user: "The red glow shouldn't be a giant square, it should be
+## outlining the arrow itself")
+
+- Shapes: `runtime/icon_masks.py` reads the 8 button icons from VRAM through their own CLUTs. Each row of each icon is
+  one span: the first and last opaque column, stored in `runtime/icon_masks.json` and copied into the module's
+  `Shape` table. `test_outline_shapes_are_the_measured_icons` keeps the two equal.
+- Drawing (trap `draw`):
+  - the silhouette is grown by a diamond of radius r and drawn as one additive red 1-pixel row per line, behind the
+    icon;
+  - an inner rim of 1 pixel and an outer rim that breathes from 2 to 5 pixels;
+  - the shine and the icon's breath are unchanged.
+  - The rectangles are gone.
+- Up to about 40 rows of 4 words each per frame; trap modules 2,452 to 2,808 bytes (smallest window left: Burger Dog
+  2,100 bytes).
+- Look: modulation cannot redden a green or blue fill, so the Up arrow's fill shows olive and the shine on it green.
+  The outline glow is red for every button.
+- Build `BAG2_build/tests/combat-rebalance-j`: CRC32 5FF4D092, port gate 945 OK, BAG1 compatibility checks passed
+  (`logs/build_glow_outline_20261122.log`). Runtime: `runtime/glow_trap.gif` (frame-stepped, Strike's trap).
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
