@@ -1,9 +1,10 @@
 """A labelled GIF of a character's defence animations (NEW CE 2026-11-22). The clips are the ones the battle plays
 (combat.c Combat_Resolve, match_judge.c): Dodge = the R2 move clip 0xAA (a Just R2), Block = clip 0xAB (a Good R2),
-Counter = clip 0xAB inside the Rebel's Guard aura (a Good R1, since 2026-11-22), Reflect = clip 0xAC (a Just R1; in
-play it adds the ring effect 0x15, which a RAM write cannot start). Test-only RAM writes, recorded in the output: right after a bar's judgement P1's
-SideAnim.next_clip = the clip and clip_param = 0xF8000000 (play to the end), CombatSide[0].tint (the guard aura) for the Counter; P2's
-meter is held at 0 so it cannot attack. The emulator is stepped frame by frame and every STEP-th frame kept.
+Counter = clip 0xAB with the Rebel's Guard swirl at the feet (a Good R1, since 2026-11-22), Reflect = clip 0xAC (a Just
+R1; in play it adds the ring effect 0x15, which a RAM write cannot start). Test-only RAM writes, recorded in the output:
+right after a bar's judgement P1's SideAnim.next_clip = the clip and clip_param = 0xF8000000 (play to the end), and
+CombatSide[0].tint as Combat_Resolve sets it (a bar's frames, capped at 127; bit 7 = the swirl, Counter only); P2's
+meter is held at 0 so it cannot attack. For real defences in play, see defence_live.py. The emulator is stepped frame by frame and every STEP-th frame kept.
 
     python notes/combat_rebalance_20261117/runtime/defence_gif.py [P1_OBJ] [--frames 110] [--step 2]
 Writes runtime/defence_<obj>.gif and defence_<obj>.json.
@@ -16,8 +17,8 @@ sys.path.insert(0, str(HERE))
 import trap_probe as T
 drv = T.drv
 SA, BAR_BEAT, BAR_FRAMES = 0x8005E2E8, 0x8005FB74, 0x8005FC04
-# since 2026-11-22: Block plays 0xAB with no colour change; Counter plays the same block clip inside the Rebel's Guard
-# aura (CombatSide.tint = one bar, as Combat_Resolve sets it); Reflect keeps 0xAC (its ring effect needs the real path)
+# since 2026-11-22: Block plays 0xAB with no colour change; Counter plays the same block clip with the Rebel's Guard
+# swirl (CombatSide.tint bit 7); Reflect keeps 0xAC (its ring effect needs the real path)
 CLIPS = [('Dodge (R2 Just)', 0xAA, False), ('Block (R2 Good)', 0xAB, False),
          ("Counter (R1 Good): Rebel's Guard", 0xAB, True), ('Reflect (R1 Just)', 0xAC, False)]
 
@@ -42,9 +43,8 @@ def main(obj, frames, every):
         step()
         drv.write(SA + 0x18, clip.to_bytes(2, 'little'))
         drv.write(SA + 0x1C, (0xF8000000).to_bytes(4, 'little'))
-        if tint:
-            drv.call('write_memory', address=hex(T.COMBAT + 15),
-                     data=bytes([min(255, drv.read(BAR_FRAMES, 2))]).hex())
+        drv.call('write_memory', address=hex(T.COMBAT + 15),
+                 data=bytes([tint << 7 | min(127, drv.read(BAR_FRAMES, 2))]).hex())
         log.append(dict(name=name, clip=hex(clip), bar=drv.read(BAR_BEAT, 2, True)))
         for k in range(frames):
             step()
@@ -60,7 +60,7 @@ def main(obj, frames, every):
     drv.call('continue')
     out[0].save(HERE / f'defence_{obj}.gif', save_all=True, append_images=out[1:], duration=33 * every, loop=0)
     rec = dict(obj=obj, frames=frames, step=every, clips=log,
-               ram_writes='P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for the Counter; '
+               ram_writes='P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint as Combat_Resolve sets it; '
                           'P2 meter 0 every frame')
     (HERE / f'defence_{obj}.json').write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec))

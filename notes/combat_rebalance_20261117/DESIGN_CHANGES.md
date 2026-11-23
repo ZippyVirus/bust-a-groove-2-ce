@@ -1,7 +1,7 @@
 # BAG2CE combat rebalance: game design changes from vanilla Bust a Groove 2
 
-Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (commit `0396e9f`, test disc
-`BAG2_build/tests/combat-rebalance-k`).
+Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (test disc
+`BAG2_build/tests/combat-rebalance-n`).
 - Values come from `tools/combat/combat_tuning.json`; rules and code are in `decomp/game_flow/BATTLE.md` section 11.
 - Everything here is the REVISED rule set, the default on this branch.
 - **DEBUG > COMBAT RULES = CLASSIC** restores the vanilla battle exactly, except for the Mix command lists (section 10).
@@ -29,7 +29,7 @@ Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (commit `
   - Up to 1.40x while trailing: the comeback factor, full at a deficit of 10,000 x N / 256 (N = scoring beats).
   - Halved in solos.
 - **Display:** the stock circles fill with a liquid. Earned meter flies to them as orbs, and the earning dancer
-  glows blue. Two full circles play a soft rising chime.
+  glows blue, except for a bar after it defends (section 3). Two full circles play a soft rising chime.
 - **Practice:** earns and spends nothing.
 
 ## 2. Attacking
@@ -50,15 +50,19 @@ Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (commit `
 |---|---|---|
 | R2 Good: **Block** | No damage; the attacker gets 25 meter back | Same, but 200 points still pass to the attacker |
 | R2 Just: **Dodge** | Nothing lost; +10 meter (up to 1.5x while leading) | Same |
-| R1 Good: **Counter** | No damage; defender -250 and attacker -150 points; defender +20 meter. The defender plays its blocking animation inside a crimson Rebel's Guard aura | Fails: a full heavy hit |
+| R1 Good: **Counter** | No damage; defender -250 and attacker -150 points; defender +20 meter. The defender plays its blocking animation with the cyan Rebel's Guard swirl round its feet | Fails: a full heavy hit |
 | R1 Just: **Reflect** | Sent back with its strength (+100 points per reflect) | Same |
 | Anything else | Hit | Hit |
 | Knocked down | The attack whiffs | The attack whiffs |
 | Second bar of a two-bar move | The attack whiffs | Guard break: half the points, no knockdown, no status |
 
-- **Looks:** a Block plays the blocking animation with no colour change (it turned blue until 2026-11-22). The Rebel's
-  Guard aura is a crimson bubble around the dancer that breathes for one bar. A Reflect keeps the vanilla reflect
-  animation and ring effect.
+- **Looks:**
+  - **Block:** the blocking animation, and the dancer is never lit blue. For a bar after any defence (Block, Dodge,
+    Counter, Reflect), the defender gets no blue meter glow. Until 2026-11-22 a Block tinted the dancer blue, and the
+    meter glow could still light a defender.
+  - **Counter:** the blocking animation with Rebel's Guard's swirl on the floor round the dancer's feet: thin cyan
+    arcs spiralling round the feet and turning about once a second, for one bar, fading over the last 8 frames.
+  - **Reflect:** the vanilla reflect animation and ring effect.
 - **Vanilla comparison:** a Just Jammer reflected, a Just Dodge dodged, and a Good Dodge still lost 200+ points.
 - **Hints:** PARRY stays shown against a heavy, because a Good R1 loses to it but a Just R1 still reflects it. An
   orange band behind DODGE warns that the incoming attack is heavy.

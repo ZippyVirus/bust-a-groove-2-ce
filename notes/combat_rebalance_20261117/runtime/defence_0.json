@@ -1,6 +1,6 @@
 {
  "obj": 0,
- "frames": 110,
+ "frames": 90,
  "step": 2,
  "clips": [
   {
@@ -24,5 +24,5 @@
    "bar": 48
   }
  ],
- "ram_writes": "P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for the Counter; P2 meter 0 every frame"
+ "ram_writes": "P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint as Combat_Resolve sets it; P2 meter 0 every frame"
 }

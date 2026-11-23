@@ -314,8 +314,10 @@ class Phase2Rules(CombatRules):
                             self.assertEqual(m.r(MS + side * 0x32 + 0x2D, 1), e.get('hit_a', 0), ('hit_flag_a',) + case)
                             self.assertEqual(m.r(MS + side * 0x32 + 0x2E, 1), e.get('hit_b', 0), ('hit_flag_b (steal)',) + case)
                             self.assertEqual(m.r(self.combat + 16 * side + 9, 1), e.get('kd', kd), ('kd_bars',) + case)
-                            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), 96 if e['out'] == 'counter' else 0,
-                                             ("the Rebel's Guard aura (a bar) only on a Counter; no blue Block",) + case)
+                            tint = {'counter': 0x80 | 96, 'block': 96, 'dodge': 96}.get(e['out'], 0)
+                            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), tint,
+                                             ("a defence's bar without the blue aura; the Rebel's Guard swirl (bit 7) "
+                                              "only on a Counter",) + case)
                             if 'bars' in e:
                                 self.assertEqual(m.r(ARGS + 8 + 4 * side, 4), e['bars'], ('bars',) + case)
                                 for f in (0x20, 0x22):

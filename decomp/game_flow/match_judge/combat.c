@@ -262,6 +262,11 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     else if (res == 0x6E)         out = S->perfect ? CB_REFLECT : heavy ? CB_HIT : CB_COUNTER;
     else                          out = CB_HIT;
 
+    /* NEW CE (user, 2026-11-22: a defending dancer "should not turn blue"): for a bar after a Block, Dodge, Counter or
+     * Reflect, `tint` keeps the collecting aura (the blue glow while earned meter flies in) off the defender
+     * (meter_hud.c); its top bit draws the Counter's Rebel's Guard swirl at the feet. Frames in the low 7 bits. */
+    if (out >= CB_BLOCK && out <= CB_REFLECT)
+        D->tint = (out == CB_COUNTER) << 7 | (g_BarFrames > 127 ? 127 : g_BarFrames);
     if (out == CB_REFLECT)                    /* Just Jammer: the caller sends it back (vanilla path) */
         return 0;
     x = P->transfer[heavy] + (T->attack_power - 1) * CB_REFLECT_TRANSFER_STEP;
@@ -281,11 +286,10 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         defence_reward(side, CB_COUNTER_REWARD);  /* the leader's edge from the score before the Counter */
         lose(side, CB_COUNTER_DEFENDER_LOSS);
         lose(side ^ 1, CB_COUNTER_ATTACKER_LOSS);
-        /* user, 2026-11-22: a Good Counter plays the blocking animation inside a Rebel's Guard aura (meter_hud.c,
-         * drawn while `tint` counts down, one bar). Until then it played the Reflect's clip 0xAC with the ring
-         * effect 0x15, which stays the Just R1 Reflect's own (the vanilla path). */
+        /* user, 2026-11-22: a Good Counter plays the blocking animation inside the Rebel's Guard swirl (the
+         * `tint` set above). Until then it played the Reflect's clip 0xAC with the ring effect 0x15, which stays
+         * the Just R1 Reflect's own (the vanilla path). */
         J->next_clip = 0xAB;
-        D->tint = g_BarFrames > 255 ? 255 : g_BarFrames;
         result[side] = 0;
         return 1;
     case CB_GUARD_BREAK:                          /* no knockdown, no status, half the transfer */
@@ -328,8 +332,8 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
 }
 
 /* Plan 5.8's Block guard (a blue colour-matrix tint on the blocking dancer, Combat_Tint, 2026-11-18) was removed on
- * 2026-11-22 (user: a Good Block "should not turn blue"); CombatSide.tint now times the Counter's Rebel's Guard aura,
- * drawn and counted down by meter_hud.c. */
+ * 2026-11-22 (user: a Good Block "should not turn blue"); CombatSide.tint now times a defence's bar without the blue
+ * collecting aura and the Counter's Rebel's Guard swirl, drawn and counted down by meter_hud.c. */
 
 /* D6f: a knockdown runs down once per bar (plan 9.1) */
 void Combat_EndBar(void)

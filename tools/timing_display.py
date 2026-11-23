@@ -56,16 +56,19 @@ _A, _B, _C, _D = (['-fno-expensive-optimizations'], ['-fno-thread-jumps'], ['-fn
 # -fno-optimize-sibling-calls: plain calls where tail calls were left a returned register live for the relink's data
 # flow (relayout: Game Flow lui 8009D62C, FeverTime_Update, 'unexplained use').
 _E = ['-fno-caller-saves', '-fno-tree-ter']
-SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C + ['-fno-ivopts', '-fno-tree-tail-merge', '-fno-gcse', '-fno-tree-vrp'],
+# Rebel's Guard round (2026-11-22, same one-switch search): -fno-tree-loop-optimize on match_judge.c (-96 bytes),
+# combat.c and match_flow.c, -fno-thread-jumps on match_load.c.
+SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C + ['-fno-ivopts', '-fno-tree-tail-merge', '-fno-gcse', '-fno-tree-vrp',
+                                             '-fno-tree-loop-optimize'],
            COMMAND_SELECT: REBUILT + _C,
            LAMP_METER: REBUILT + _C + _D + _E + ['-fno-ipa-cp'],
            PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT,
            HUD_POPUPS: REBUILT + _C + _D + ['-fno-tree-ter'],
-           MATCH_FLOW: REBUILT + _B + _C + _E + ['-fno-tree-dominator-opts'],
-           RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once'] + _A + _C,
+           MATCH_FLOW: REBUILT + _B + _C + _E + ['-fno-tree-dominator-opts', '-fno-tree-loop-optimize'],
+           RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once', '-fno-tree-loop-optimize'] + _A + _C,
            METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _A + _C + ['-fno-tree-tail-merge', '-fno-tree-loop-im'],
            MATCH_FRAME: REBUILT + _A + _C + ['-fno-tree-sink', '-fno-caller-saves', '-fno-tree-tail-merge'],
-           MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A}
+           MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A + _B}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [

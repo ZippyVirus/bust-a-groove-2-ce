@@ -69,10 +69,6 @@ typedef struct MeterView {
 #define FLIGHT 32                 /* frames from the dancer to the circles (a power of two: shifts) */
 static Orb Orbs[ORBS] = {{0}};          /* initialised: zero data packs anywhere (no NOBITS) */
 static MeterView View[2] = {{0}};
-/* 12 points on the unit circle (x, y) x 127, for the aura. */
-static const s8 Ring[12][2] = {{0,-127},{64,-110},{110,-64},{127,0},{110,64},{64,110},{0,127},{-64,110},
-                               {-110,64},{-127,0},{-110,-64},{-64,-110}};
-
 static int active(void) { MATCH_BSS; return g_GameType != 3 && !Combat_Classic(); }
 
 /* Screen position of one of the dancer's nodes (chest, head, feet): the dancer's stage matrix composed
@@ -95,6 +91,15 @@ static void project(int side, int which, s16 *sxy)
     v.vx = pos[0]; v.vy = pos[1]; v.vz = pos[2];
     RotTransPers(&v, &xy, &p, &flag);
     sxy[0] = xy; sxy[1] = xy >> 16;
+    /* NEW CE (2026-11-22, user: the orb aura and the guard swirl sat on the dancer's starting pad, not the dancer):
+     * with TWEAKS > WIDESCREEN the 3D is already drawn with the narrower camera, and then every top-table primitive,
+     * these included, is squeezed by 3/4 about x = 256 (tools/widescreen/resident.S CE_WsSqueezeHud). Spread the
+     * projected x by 4/3 first so the squeeze lands it back on the dancer. WIDESCREEN is on when g_ViewAspectX
+     * (exe 800527D4, rewritten every frame) is not the retail 0x199A; addressed from the unmoved 80052840 as
+     * combat_classic, since the relink retargets lui/lo pairs aimed inside 800527D0..8005283F. */
+    __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(pos));
+    if (*(volatile u16 *)((u8 *)pos - 0x6C) != 0x199A)
+        sxy[0] = 256 + (sxy[0] - 256) * 4 / 3;
 }
 
 /* Link a packet of n words (tag included) at the head of top ordering-table slot `slot`. */
@@ -302,34 +307,41 @@ void Meter_DrawEffects(void)
         if (ry < 20) ry = 20;
         rx = (ry * 5 >> 3) + 6;                   /* a wider oval (tuned on screen 2026-11-18) */
         /* The collecting aura (blue, bright at the middle) while this side's orbs fly, and the Counter's Rebel's
-         * Guard (user, 2026-11-22, after Joker's guard): a crimson bubble a little larger than the aura, dim inside
-         * and bright at its rim, breathing (a sine of about 0.7 s), for one bar after a Good Counter; both fade over
-         * their last 8 frames. */
+         * Guard (user, 2026-11-22, after Joker's guard: "the blue spiral on the bottom of Joker", with a still of it):
+         * cyan arcs circling on the floor round the dancer's feet, three strokes of four segments, each a third of a
+         * turn spiralling outward (radius 10/16 to 21/16 of 1.25x the oval's width), half as bright at its trailing end
+         * as at its leading one, turning about once a second, for one bar after a Good Counter (CombatSide.tint
+         * bit 7). Both fade over their last 8 frames. For a bar after any
+         * defence (tint's low 7 bits, combat.c) the defender gets no collecting aura: it is not lit blue. One fan
+         * loop draws both: the aura's wedges start at the middle (r0 0) and end on the rim (r1 = r2 = 16/16). */
+        if (C->tint)
+            V->aura = 0;
         for (b = 0; b < 2; b++) {
-            int k = b ? C->tint : V->aura, sx = rx, sy = ry, rim = 0;
+            int k = b ? (C->tint & 0x80 ? C->tint & 0x7F : 0) : V->aura, sx = rx, sy = ry, rim = 0, rot = 0;
             if (!k)
                 continue;
             if (b) {
-                int w = sn(g_XaClock * 96) >> 9;      /* -8..8 */
-                k = k > 8 ? 0xC0 + w * 4 : k * 24;
-                /* twice the aura's width and 1.125x its height, breathing by a few pixels, centred on the head and
-                 * chest: centred on the chest alone the bubble slid off the crouching block pose and read too narrow
-                 * (runtime, 2026-11-22) */
-                cx = (h[0] + c[0]) >> 1;
-                sx = (sx << 1) + (w >> 1); sy += (sy >> 3) + (w >> 1);
-                glow = (k >> 2) | (k >> 4) << 16;    /* inside: a dim crimson */
-                rim = k | (k >> 4) << 8 | (k >> 2) << 16;    /* rim: crimson, a little blue */
+                k = k > 8 ? 0xF0 : k * 30;
+                cy = f[1];                           /* the floor under the feet, seen at a slant, centred under */
+                sx += sx >> 2;                       /* the body (one foot node pulled it aside, runtime image m) */
+                sy = sx * 5 >> 4;                    /* the still's ring is about 3x as wide as it is tall */
+                rot = g_XaClock * -72;
+                rim = k << 16 | (k * 7 >> 3) << 8 | k >> 2;    /* cyan, as the still */
+                glow = (rim >> 1) & 0x7F7F7F;        /* the trailing edge half as bright (additive) */
             } else {
                 k *= 20;                             /* fades over the last 8 frames */
                 if (k > 0xA0) k = 0xA0;              /* first capture at 0x60 read too faint */
-                glow = k << 16 | (k / 3) << 8 | k >> 3;   /* blue, a little green */
+                glow = k << 16 | (k * 3 >> 3) << 8 | k >> 3;   /* blue, a little green */
             }
             for (i = 0; i < 12; i++) {               /* a soft fan. The flame wisps (spiky triangles) went on */
-                const s8 *p = Ring[i], *q = Ring[(i + 1) % 12];   /* 2026-11-20 (user) */
-                int t[6];
-                t[0] = cx; t[1] = cy;
-                t[2] = cx + (sx * p[0] >> 7); t[3] = cy + (sy * p[1] >> 7);
-                t[4] = cx + (sx * q[0] >> 7); t[5] = cy + (sy * q[1] >> 7);
+                int a = i * 341 + rot, r0 = 0, r1 = 16, r2 = 16, t[6];   /* 2026-11-20 (user) */
+                int px = sx * sn(a + 1024), py = sy * sn(a), qx = sx * sn(a + 1365), qy = sy * sn(a + 341);
+                if (b) {
+                    r0 = (i & 3) * 2 + 10; r1 = r0 + 3; r2 = r0 + 5;    /* a stroke, spiralling out */
+                }
+                t[0] = cx + (px * r0 >> 16); t[1] = cy + (py * r0 >> 16);
+                t[2] = cx + (px * r1 >> 16); t[3] = cy + (py * r1 >> 16);
+                t[4] = cx + (qx * r2 >> 16); t[5] = cy + (qy * r2 >> 16);
                 tri(t, glow, rim);
             }
         }
@@ -338,7 +350,7 @@ void Meter_DrawEffects(void)
         if (V->aura)
             V->aura--;                            /* Meter_Frame sets 8 while this side's orbs fly */
         if (C->tint)
-            C->tint = C->tint > g_FrameStep ? C->tint - g_FrameStep : 0;
+            C->tint = (C->tint & 0x7F) > g_FrameStep ? C->tint - g_FrameStep : 0;
     }
 }
 

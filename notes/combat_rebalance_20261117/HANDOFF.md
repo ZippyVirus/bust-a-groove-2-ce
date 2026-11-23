@@ -1183,6 +1183,57 @@ in the crimson bubble) and Reflect; the GIF stays out of the repository.
 - The Counter is staged by RAM writes (its clip and the guard timer), so its points and meter were not exercised at
   runtime; the unit tests cover them.
 
+## Rebel's Guard as a blue floor swirl; no blue on any defender (2026-11-22, second pass)
+
+User feedback on image l:
+- "The aura is blue, not red, and the character still stays blue."
+- "There's 0 red in rebels guard. It's the blue spiral on the bottom of Joker in the gif."
+- With a still of Joker's guard: "It looks like this, no red capsule" (thin cyan arcs circling his feet).
+
+Where the blue on the defender came from: not a tint (nothing writes the colour matrix since Combat_Tint went), but the
+collecting aura. Meter earned in the defence bar (the command's own meter, a Dodge's or Counter's reward) flies to the
+circles as orbs, and the earning dancer glowed blue meanwhile. A live run (`runtime/defence_live.py`, CPU Heat vs CPU
+Kitty-N, image l, cold boot, no staged writes) showed it: after a real Block the dancer that earned meter glowed blue,
+and a real Counter drew the crimson bubble.
+
+What changed:
+- **`CombatSide.tint`** now times a defence's bar: Combat_Resolve sets it for a Block, Dodge, Counter or Reflect to
+  the bar's frames, capped at 127, with bit 7 set only for a Counter. While it runs, Meter_DrawEffects draws no
+  collecting aura for that side. The orbs still fly and the circles still fill.
+- **Rebel's Guard** (`tint` bit 7): cyan arcs circling on the floor round the dancer's feet (the foot node's height,
+  the chest's x), after the user's still:
+  - three strokes of four gouraud segments, each a third of a turn, spiralling out from 10/16 to 21/16 of 1.25x the
+    aura oval's width, 3/16 wide;
+  - half as bright at the trailing end as at the leading one, cyan, additive;
+  - the ellipse is 5/16 as tall as it is wide, so it reads as lying on the floor;
+  - it turns about once a second and fades over its last 8 frames. The crimson bubble is gone.
+  - A first pass drew wide wedges from the middle out (a pinwheel); the still showed thin arcs round the feet. Image
+    m's hairline arcs (2/16 wide, transparent trailing ends, centred on one foot) read too faint and off to one side.
+- The collecting aura and the swirl share one fan loop; the aura's wedges run from the middle (r0 0) to the rim.
+- **Centring under WIDESCREEN** (user: "The swirl, and the aura when gaining orbs is still not centered on the
+  dancer, just the dancers starting pad"):
+  - `runtime/dancer_pos_probe.py` showed the node translations do follow the dancer (the chest's x within a few units
+    of the actor's +0x810), so the inputs were right.
+  - The test card (and the user's) has TWEAKS > WIDESCREEN on: g_ViewAspectX (exe 800527D4) read 0x1334. The 3D is
+    drawn with the narrower camera, and then the resident CE_WsSqueezeHud squeezes every top-table primitive by 3/4
+    about x = 256. The aura, the swirl and the orbs' starting points are top-table primitives placed from a 3D
+    projection, so they were squeezed a second time, a quarter of the way toward the screen centre.
+  - `project()` now spreads the projected x by 4/3 about 256 when g_ViewAspectX is not 0x199A. The address is built
+    from the unmoved 80052840 like `combat_classic`: the relink retargets lui/lo pairs aimed inside
+    800527D0..8005283F.
+  - Any future top-table effect placed from a 3D position needs the same correction.
+- Space: see SPACE.md (the "Rebel's Guard swirl round" row); pool 58,836 / 58,924.
+
+Tests: `test_defence_matrix` expects `tint` = 96 (the test's bar) after a Block or Dodge and 0x80 | 96 after a Counter.
+`python -m unittest test_combat_rules` (from tools/) 74 OK; `test_match_judge_decomp.py` 25 OK, 4 skipped.
+Run test_combat_rules as a module: as a script, its `unittest.main()` at line 956 runs before the Phase 4 constants
+(PRIM, OT, ...) further down exist, and test_gravity_module errors with a NameError.
+
+Pitfalls:
+- `runtime/defence_gif.py` stages clips by RAM writes; it cannot show what the real path adds (meter, orbs, the
+  aura). Use `runtime/defence_live.py` for real defences: both sides CPU 100, frames captured from each defence
+  clip start, with the side's `tint` and MeterView `aura` per frame. MeterView is 12 bytes per side (aura at +9).
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
