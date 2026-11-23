@@ -423,3 +423,12 @@ the ending viewer, Dance View and the other selects still show the locked tile i
 `runtime/pool_cell_rt.py` (Options > TWEAKS > RIVALS, now the first TWEAKS row, > CHARACTER POOL): icon 6 and 23 at y 400,
 the cell empty (`runtime/shots/pool_after.png`); ONE PLAYER still cycles RANDOM on one panel colour. Build
 `BAG2_build/tests/vsjoin-11`: gate passed, BIN sha256 `6ddd3bf9fb524f32875f8d7664919bed6318b69512e29680ad69e07dca158220`; card unchanged.
+# Round 12, 2026-11-23: no RANDOM tile on any select that does not offer it
+
+User: "Yes, hide it everywhere" (after round 11, asked whether SOUNDTRACK and the other selects should lose the locked
+tile too). The round-11 pool-editor line moved to the top of select_variants.c pool_frame, which CE_Pool_SelectUpdate
+calls on every select: when unlocked_mask lacks object 23 (anything but the ONE PLAYER and VERSUS selects with marker 0),
+icon 23 sits at y 400. Runtime `runtime/random_cell_rt.py` (cold boot per case): SOUNDTRACK (marker 5) y 400, PRACTICE
+(game type 3) y 400, CHARACTER POOL (marker 4) y 400, ONE PLAYER and VERSUS y 140 with the RANDOM tile
+(`runtime/shots/cell_all.png`; the SOUNDTRACK shot shows its stage page). Not visited: Dance View and the ending viewer (same
+rule: their masks lack bit 23). Build `BAG2_build/tests/vsjoin-12`: gate passed, BIN sha256 `0d3cb5bc0b27028cd88b0848d87360b2d135959c3fcc1af5f969039986aa0cd7`; card 7322A7FB.

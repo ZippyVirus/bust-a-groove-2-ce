@@ -671,6 +671,14 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     /* Called before CharacterSelect_Update on every select since 2026-11-19 (CE_Pool_SelectUpdate). The SOUNDTRACK screen
      * (marker 5) owns its pad and lighting, and the VERSUS select (game type 2) hands its stage select's songs to the same
      * package; only the pool editor (marker 4) goes on here; any other select returns at once. */
+    /* NEW CE 2026-11-22/23 (user: "Ensure that random is not a character that appears in the pool select menu, have its
+     * icon gone there", then for the SOUNDTRACK and other selects "Yes, hide it everywhere"): wherever RANDOM is not
+     * offered (CharacterSelect_LoadUnlocks unlocks object 23 only in the ONE PLAYER and VERSUS selects, marker 0), its
+     * cell has no tile at all, as IconGrid_Initialize does for Pander in the pool editor (y 400, below the screen). Locked,
+     * the cursor links already skip it and it cannot be chosen; only the locked tile showed. Every frame here, on every
+     * select, rather than in that in-place Studio function; LoadUnlocks has set the mask before the grid is laid out. */
+    if (!(s->unlocked_mask >> RANDOM_OBJECT & 1))
+        icon[RANDOM_OBJECT].pos.y = 400;
     VERSUS_CPU_UPDATE();
     if (GAME_TYPE == 2)
         versus_ui();                                 /* NEW CE 2026-11-22: P2 waiting and joining, CPU LEVEL, tags */
@@ -715,12 +723,6 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
             }
         icon[n].shade = (n == object ? bit : lit >> n & 1) ? 0x80 : POOL_DIM;
     }
-    /* NEW CE 2026-11-22 (user: "Ensure that random is not a character that appears in the pool select menu, have its icon
-     * gone there"): no tile in the RANDOM cell, as IconGrid_Initialize does for Pander here (HIDDEN_Y, below the screen).
-     * LoadUnlocks leaves RANDOM locked in this editor, so the cursor links already skip it and Cross cannot add it; only
-     * its locked tile showed. Done here every frame, after IconGrid_Initialize's layout, rather than in that in-place
-     * Studio function. */
-    icon[RANDOM_OBJECT].pos.y = 400;
     /* Portrait and name follow the entry under the cursor. */
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
