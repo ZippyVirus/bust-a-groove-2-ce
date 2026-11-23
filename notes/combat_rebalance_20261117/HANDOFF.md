@@ -1150,6 +1150,39 @@ The first glows stepped through the stock circles' 0,1,2,3,2,1 pulse every 8 tic
 - Build `BAG2_build/tests/combat-rebalance-j`: CRC32 5FF4D092, port gate 945 OK, BAG1 compatibility checks passed
   (`logs/build_glow_outline_20261122.log`). Runtime: `runtime/glow_trap.gif` (frame-stepped, Strike's trap).
 
+## Block without blue, Counter with a Rebel's Guard aura (2026-11-22)
+
+User request (with Joker's Rebel's Guard from Smash as the reference):
+- "On a good block, the defending character should not turn blue."
+- "On a good counter ... the character should do a blocking animation with the rebels guard aura surrounding them."
+
+What changed:
+- **Block (R2 Good):** clip 0xAB, no colour change. Combat_Tint, the colour-matrix tint of plan 5.8, is removed;
+  `match_frame.c` no longer calls it.
+- **Counter (R1 Good):** plays the block clip 0xAB, and `CombatSide.tint` now times a one-bar Rebel's Guard aura. The
+  Reflect's clip 0xAC and the ring effect 0x15 are no longer used by it.
+- **Reflect (R1 Just):** unchanged (the vanilla path).
+- **The aura** (`meter_hud.c` Meter_DrawEffects, sharing the collecting aura's fan):
+  - a crimson bubble, dim inside and bright at its rim, additive;
+  - twice the aura oval's width and 1.125x its height, centred between the head and the chest;
+  - it breathes (a sine of about 0.7 s) and fades over its last 8 frames.
+  - At runtime, centring on the chest alone slid the bubble off the crouching block pose, and the aura's own width
+    read too narrow.
+- Pool: 58,776 / 58,924.
+
+Tests:
+- `test_defence_matrix` (Counter: clip 0xAB, no effect, guard timer one bar; Block: no timer).
+- `test_block_tint` was removed with Combat_Tint.
+- `test_combat_rules`: 74 OK.
+
+Build `BAG2_build/tests/combat-rebalance-l`: CRC32 EAFB41DE, port gate 945 OK, BAG1 compatibility checks passed
+(`logs/build_guard_20261122.log`).
+
+Runtime: `runtime/defence_gif.py` on Heat, image l, cold boot. Dodge, Block (no blue), Counter (the block animation
+in the crimson bubble) and Reflect; the GIF stays out of the repository.
+- The Counter is staged by RAM writes (its clip and the guard timer), so its points and meter were not exercised at
+  runtime; the unit tests cover them.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

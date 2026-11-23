@@ -270,8 +270,7 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     A->flight = 0;
     switch (out) {
     case CB_BLOCK:                                /* safe: refund to the sender; a heavy still moves 200 */
-        J->next_clip = 0xAB;
-        D->tint = g_BarFrames > 255 ? 255 : g_BarFrames;   /* the blue guard lasts the block clip (5.8) */
+        J->next_clip = 0xAB;                      /* no colour change (user, 2026-11-22: "should not turn blue") */
         Combat_AddMeter(side ^ 1, CB_BLOCK_REFUND * 256);
         x = heavy ? CB_BLOCK_HEAVY_TRANSFER : 0;
         goto move;
@@ -282,13 +281,12 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         defence_reward(side, CB_COUNTER_REWARD);  /* the leader's edge from the score before the Counter */
         lose(side, CB_COUNTER_DEFENDER_LOSS);
         lose(side ^ 1, CB_COUNTER_ATTACKER_LOSS);
-        J->next_clip = 0xAC;
+        /* user, 2026-11-22: a Good Counter plays the blocking animation inside a Rebel's Guard aura (meter_hud.c,
+         * drawn while `tint` counts down, one bar). Until then it played the Reflect's clip 0xAC with the ring
+         * effect 0x15, which stays the Just R1 Reflect's own (the vanilla path). */
+        J->next_clip = 0xAB;
+        D->tint = g_BarFrames > 255 ? 255 : g_BarFrames;
         result[side] = 0;
-        /* effect 0x15 times itself from char+0x1726 (it divides by half of it, exe 80019064): set one bar
-         * first, as the vanilla Reflect does. Left unset it was 0 on a dancer that never reflected, and the
-         * effect trapped (divide by zero), live run 2026-11-18. */
-        *(s16 *)(victim + 0x1726) = (u16)g_BeatTimes[g_BarBeat + 7] - (u16)g_BeatTimes[g_BarBeat + 3];
-        Actor_StartEffect(victim, 0x15);
         return 1;
     case CB_GUARD_BREAK:                          /* no knockdown, no status, half the transfer */
         x >>= 1;
@@ -329,37 +327,9 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     return 1;
 }
 
-/* NEW CE (plan 5.8): the Block guard, a blue tint on the blocking dancer for its block clip, after
- * Rebel's Guard. The game rebuilds each dancer's colour matrix (char+0x157C, 3x3 s16 in 4.12, rows R, G, B)
- * and back colour (+0x159C, 3 bytes) every frame in its light update (exe 80022D48, inside
- * Exe_FrameUpdateB) and draws the dancers afterwards from the flush loop (Actor_RequestClip 80027B10,
- * SetColorMatrix at 8002C454): runtime order logged 2026-11-18 (runtime/tint_order.py). So the tint is
- * applied in between, every frame, and needs no restore. Red dims to 1/4, green to 1/2 (equal dimming read
- * violet on screen, 2026-11-18), blue gains 1/4 and a shimmering ambient lift. */
-void Combat_Tint(void)
-{
-    MATCH_BSS;
-    int s, k;
-    for (s = 0; s < 2; s++) {
-        CombatSide *C = &CE_Combat[s];
-        s16 *m;
-        u8 *b;
-        int glow;
-        if (!C->tint) continue;
-        C->tint = C->tint > g_FrameStep ? C->tint - g_FrameStep : 0;
-        m = (s16 *)(g_Actors[s].actor + 0x157C);
-        b = g_Actors[s].actor + 0x159C;
-        for (k = 0; k < 3; k++) {
-            m[k] >>= 2;                           /* red row 1/4 */
-            m[k + 3] >>= 1;                       /* green row 1/2: blue, not violet */
-            m[k + 6] += m[k + 6] >> 2;            /* blue row 5/4 */
-        }
-        glow = b[2] + 0x20 + (C->tint & 0x0C) * 4;
-        b[0] >>= 2;
-        b[1] >>= 1;
-        b[2] = glow > 255 ? 255 : glow;
-    }
-}
+/* Plan 5.8's Block guard (a blue colour-matrix tint on the blocking dancer, Combat_Tint, 2026-11-18) was removed on
+ * 2026-11-22 (user: a Good Block "should not turn blue"); CombatSide.tint now times the Counter's Rebel's Guard aura,
+ * drawn and counted down by meter_hud.c. */
 
 /* D6f: a knockdown runs down once per bar (plan 9.1) */
 void Combat_EndBar(void)

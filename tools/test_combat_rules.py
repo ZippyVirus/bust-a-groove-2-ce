@@ -231,7 +231,7 @@ def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, m
         meter[side] = clamp(meter[side] + reward(D['counter_reward']))
         score[side] = max(0, score[side] - D['counter_defender_loss'])
         score[side ^ 1] = max(0, score[side ^ 1] - D['counter_attacker_loss'])
-        e['clip'], e['effect'] = 0xAC, 0x15
+        e['clip'] = 0xAB                            # 2026-11-22: the block animation in a Rebel's Guard aura
     elif out == 'guard':
         x >>= 1
         score[side] -= x; score[side ^ 1] += x
@@ -314,8 +314,8 @@ class Phase2Rules(CombatRules):
                             self.assertEqual(m.r(MS + side * 0x32 + 0x2D, 1), e.get('hit_a', 0), ('hit_flag_a',) + case)
                             self.assertEqual(m.r(MS + side * 0x32 + 0x2E, 1), e.get('hit_b', 0), ('hit_flag_b (steal)',) + case)
                             self.assertEqual(m.r(self.combat + 16 * side + 9, 1), e.get('kd', kd), ('kd_bars',) + case)
-                            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), 96 if e['out'] == 'block' else 0,
-                                             ('blue guard only on a Block',) + case)
+                            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), 96 if e['out'] == 'counter' else 0,
+                                             ("the Rebel's Guard aura (a bar) only on a Counter; no blue Block",) + case)
                             if 'bars' in e:
                                 self.assertEqual(m.r(ARGS + 8 + 4 * side, 4), e['bars'], ('bars',) + case)
                                 for f in (0x20, 0x22):
@@ -372,34 +372,8 @@ class Phase2Rules(CombatRules):
             self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level << behind else 1,
                              (side, p1, p2, level, roll))
 
-    def test_block_tint(self):
-        """Plan 5.8: while the guard lasts, the blocking dancer's colour matrix row R drops to 1/4, G to 1/2, row B
-        gains 1/4, the back colour turns blue with a shimmer; the timer runs down by the frame step."""
-        rng = random.Random(58)
-        for _ in range(60):
-            side, tint, step = rng.randrange(2), rng.choice([0, 1, 2, 30, 96]), rng.choice([1, 2])
-            mat = [rng.randrange(-4096, 8192) for _ in range(9)]
-            back = [rng.randrange(256) for _ in range(3)]
-            mem = [(FRAME_STEP, step, 4), (self.combat + 16 * side + 15, tint, 1), (self.combat + 16 * (side ^ 1) + 15, 0, 1)]
-            for k, a in enumerate(M.ACTOR):
-                mem.append((ACTORS + 8 * k, a, 4))
-                mem += [(a + 0x157C + 2 * i, v & 0xFFFF, 2) for i, v in enumerate(mat)]
-                mem += [(a + 0x159C + i, v, 1) for i, v in enumerate(back)]
-            m = self.call('Combat_Tint', (), mem)
-            a = M.ACTOR[side]
-            got = [m.r(a + 0x157C + 2 * i, 2, True) for i in range(9)]
-            gotb = [m.r(a + 0x159C + i, 1) for i in range(3)]
-            left = max(0, tint - step)
-            self.assertEqual(m.r(self.combat + 16 * side + 15, 1), left)
-            if tint == 0:
-                self.assertEqual((got, gotb), (mat, back))
-                continue
-            s16 = lambda v: (v + 0x8000 & 0xFFFF) - 0x8000
-            want = [s16(v >> 2) for v in mat[:3]] + [s16(v >> 1) for v in mat[3:6]] + [s16(v + (v >> 2)) for v in mat[6:]]
-            self.assertEqual(got, want, (tint, mat))
-            self.assertEqual(gotb, [back[0] >> 2, back[1] >> 1, min(255, back[2] + 0x20 + (left & 0x0C) * 4)])
-            other = M.ACTOR[side ^ 1]
-            self.assertEqual([m.r(other + 0x157C + 2 * i, 2, True) for i in range(9)], mat, 'other dancer untouched')
+    # test_block_tint went with Combat_Tint (2026-11-22: a Good Block no longer turns blue); the Counter's Rebel's
+    # Guard aura is drawn by meter_hud.c Meter_DrawEffects and checked at runtime (runtime/defence_gif.py).
 
     def test_end_bar(self):
         m = self.call('Combat_EndBar', (), [(self.combat + 9, 3, 1), (self.combat + 25, 0, 1)])
@@ -728,7 +702,7 @@ class Phase2Statuses(Phase2Rules):
             want = (st1 and p1 & 1 and f1 == 2) or (not (st1 and p1 & 1) and st0 and not p0 & 1 and f0 == 2)
             self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), int(bool(want)), (st0, p0, st1, p1, f0, f1))
 
-    test_defence_matrix = test_launch_costs = test_intent = test_end_bar = test_block_tint = None
+    test_defence_matrix = test_launch_costs = test_intent = test_end_bar = None
 
 
 

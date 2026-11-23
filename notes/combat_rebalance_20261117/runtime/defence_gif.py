@@ -1,8 +1,8 @@
 """A labelled GIF of a character's defence animations (NEW CE 2026-11-22). The clips are the ones the battle plays
-(combat.c Combat_Resolve, match_judge.c): Dodge = the R2 move clip 0xAA (a Just R2), Block = clip 0xAB with the blue
-guard tint (a Good R2), Counter / Reflect = clip 0xAC (a Good / Just R1; in play they add the clash / ring effect
-0x15, which a RAM write cannot start). Test-only RAM writes, recorded in the output: right after a bar's judgement P1's
-SideAnim.next_clip = the clip and clip_param = 0xF8000000 (play to the end), CombatSide[0].tint for the Block; P2's
+(combat.c Combat_Resolve, match_judge.c): Dodge = the R2 move clip 0xAA (a Just R2), Block = clip 0xAB (a Good R2),
+Counter = clip 0xAB inside the Rebel's Guard aura (a Good R1, since 2026-11-22), Reflect = clip 0xAC (a Just R1; in
+play it adds the ring effect 0x15, which a RAM write cannot start). Test-only RAM writes, recorded in the output: right after a bar's judgement P1's
+SideAnim.next_clip = the clip and clip_param = 0xF8000000 (play to the end), CombatSide[0].tint (the guard aura) for the Counter; P2's
 meter is held at 0 so it cannot attack. The emulator is stepped frame by frame and every STEP-th frame kept.
 
     python notes/combat_rebalance_20261117/runtime/defence_gif.py [P1_OBJ] [--frames 110] [--step 2]
@@ -16,8 +16,10 @@ sys.path.insert(0, str(HERE))
 import trap_probe as T
 drv = T.drv
 SA, BAR_BEAT, BAR_FRAMES = 0x8005E2E8, 0x8005FB74, 0x8005FC04
-CLIPS = [('Dodge (R2 Just)', 0xAA, False), ('Block (R2 Good, blue guard)', 0xAB, True),
-         ('Counter / Reflect (R1 Good / Just)', 0xAC, False)]
+# since 2026-11-22: Block plays 0xAB with no colour change; Counter plays the same block clip inside the Rebel's Guard
+# aura (CombatSide.tint = one bar, as Combat_Resolve sets it); Reflect keeps 0xAC (its ring effect needs the real path)
+CLIPS = [('Dodge (R2 Just)', 0xAA, False), ('Block (R2 Good)', 0xAB, False),
+         ("Counter (R1 Good): Rebel's Guard", 0xAB, True), ('Reflect (R1 Just)', 0xAC, False)]
 
 
 def step():
@@ -58,7 +60,7 @@ def main(obj, frames, every):
     drv.call('continue')
     out[0].save(HERE / f'defence_{obj}.gif', save_all=True, append_images=out[1:], duration=33 * every, loop=0)
     rec = dict(obj=obj, frames=frames, step=every, clips=log,
-               ram_writes='P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for Block; '
+               ram_writes='P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for the Counter; '
                           'P2 meter 0 every frame')
     (HERE / f'defence_{obj}.json').write_text(json.dumps(rec, indent=1))
     print(json.dumps(rec))

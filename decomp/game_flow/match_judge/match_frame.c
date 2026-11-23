@@ -119,7 +119,6 @@ extern void CE_TimingRead(int side, int command, int judge_time);
 extern void CE_TimingCpu(MatchSide *side, SideAnim *anim);
 extern void CE_IntroHud(int t);
 extern void Match_JudgeBar(int human0, int human1);
-extern void Combat_Tint(void);                               /* combat.c, NEW CE */
 extern int  Combat_Gravity(int side);                        /* combat.c, NEW CE */
 extern void Combat_Row(int side, const u16 *seq, u32 *icons); /* combat.c, NEW CE (P4 groups A and B) */
 extern u32 *g_PrimNextPtr;                                    /* @0x80052E10 */
@@ -665,7 +664,6 @@ void Match_Frame(void)
     /* J. flush the animation requests, the queued voice and the HUD */
     Exe_FrameUpdateA();
     Exe_FrameUpdateB();                                /* includes the dancers' light update */
-    Combat_Tint();                                     /* NEW CE (plan 5.8): the blue Block guard */
     for (s = 0; s < 2; s++) {
         u8 *actor = g_Actors[s].actor;
         MatchSide *S = &g_MatchSide[s];

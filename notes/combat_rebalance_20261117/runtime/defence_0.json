@@ -9,15 +9,20 @@
    "bar": 36
   },
   {
-   "name": "Block (R2 Good, blue guard)",
+   "name": "Block (R2 Good)",
    "clip": "0xab",
    "bar": 40
   },
   {
-   "name": "Counter / Reflect (R1 Good / Just)",
-   "clip": "0xac",
+   "name": "Counter (R1 Good): Rebel's Guard",
+   "clip": "0xab",
    "bar": 44
+  },
+  {
+   "name": "Reflect (R1 Just)",
+   "clip": "0xac",
+   "bar": 48
   }
  ],
- "ram_writes": "P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for Block; P2 meter 0 every frame"
+ "ram_writes": "P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for the Counter; P2 meter 0 every frame"
 }

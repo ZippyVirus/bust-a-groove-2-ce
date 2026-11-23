@@ -27,6 +27,7 @@ typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
 extern const HudSprite g_HudSprites[7];      /* @0x80055FCC */
 extern const s16 g_SinTable[];               /* @0x8004F800 */
 extern s32 g_FrameStep;                      /* @0x8006EE8C */
+extern s32 g_XaClock;                        /* @0x8008A354 */
 extern s16 g_SfxSide;                        /* @0x80080676 side Sfx_Play pans to (match_judge.c) */
 extern void *g_OrderingTableTop;             /* @0x8006EE74 */
 extern u32 *g_PrimNextPtr;                   /* @0x80052E10 */
@@ -283,11 +284,12 @@ void Meter_DrawEffects(void)
     }
     for (s = 0; s < 2; s++) {
         MeterView *V = &View[s];
+        CombatSide *C = &CE_Combat[s];
         s16 h[2], f[2], c[2];
         int cx, cy, rx, ry, i, b, glow;
         u32 *mode;
         cues(s, V->wave);
-        if (!V->aura) continue;
+        if (!V->aura && !C->tint) continue;
         mode = packet(2, FX_SLOT);                /* linked first, runs last: the HUD's own mode again */
         mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
         project(s, CHAR_HEAD, h);
@@ -299,20 +301,44 @@ void Meter_DrawEffects(void)
         ry = ((f[1] - h[1]) >> 1) + 14;
         if (ry < 20) ry = 20;
         rx = (ry * 5 >> 3) + 6;                   /* a wider oval (tuned on screen 2026-11-18) */
-        b = V->aura * 20;                         /* fades over the last 8 frames */
-        if (b > 0xA0) b = 0xA0;                   /* first capture at 0x60 read too faint */
-        glow = b << 16 | (b / 3) << 8 | b >> 3;   /* blue, a little green */
-        for (i = 0; i < 12; i++) {                /* a soft glow: a fan, bright at the middle. The flame wisps */
-            const s8 *p = Ring[i], *q = Ring[(i + 1) % 12];   /* (spiky triangles) went on 2026-11-20 (user) */
-            int t[6];
-            t[0] = cx; t[1] = cy;
-            t[2] = cx + (rx * p[0] >> 7); t[3] = cy + (ry * p[1] >> 7);
-            t[4] = cx + (rx * q[0] >> 7); t[5] = cy + (ry * q[1] >> 7);
-            tri(t, glow, 0);
+        /* The collecting aura (blue, bright at the middle) while this side's orbs fly, and the Counter's Rebel's
+         * Guard (user, 2026-11-22, after Joker's guard): a crimson bubble a little larger than the aura, dim inside
+         * and bright at its rim, breathing (a sine of about 0.7 s), for one bar after a Good Counter; both fade over
+         * their last 8 frames. */
+        for (b = 0; b < 2; b++) {
+            int k = b ? C->tint : V->aura, sx = rx, sy = ry, rim = 0;
+            if (!k)
+                continue;
+            if (b) {
+                int w = sn(g_XaClock * 96) >> 9;      /* -8..8 */
+                k = k > 8 ? 0xC0 + w * 4 : k * 24;
+                /* twice the aura's width and 1.125x its height, breathing by a few pixels, centred on the head and
+                 * chest: centred on the chest alone the bubble slid off the crouching block pose and read too narrow
+                 * (runtime, 2026-11-22) */
+                cx = (h[0] + c[0]) >> 1;
+                sx = (sx << 1) + (w >> 1); sy += (sy >> 3) + (w >> 1);
+                glow = (k >> 2) | (k >> 4) << 16;    /* inside: a dim crimson */
+                rim = k | (k >> 4) << 8 | (k >> 2) << 16;    /* rim: crimson, a little blue */
+            } else {
+                k *= 20;                             /* fades over the last 8 frames */
+                if (k > 0xA0) k = 0xA0;              /* first capture at 0x60 read too faint */
+                glow = k << 16 | (k / 3) << 8 | k >> 3;   /* blue, a little green */
+            }
+            for (i = 0; i < 12; i++) {               /* a soft fan. The flame wisps (spiky triangles) went on */
+                const s8 *p = Ring[i], *q = Ring[(i + 1) % 12];   /* 2026-11-20 (user) */
+                int t[6];
+                t[0] = cx; t[1] = cy;
+                t[2] = cx + (sx * p[0] >> 7); t[3] = cy + (sy * p[1] >> 7);
+                t[4] = cx + (sx * q[0] >> 7); t[5] = cy + (sy * q[1] >> 7);
+                tri(t, glow, rim);
+            }
         }
         mode = packet(2, FX_SLOT);                /* linked last, runs first: additive (abr 1), dithered */
         mode[1] = 0xE1000220;
-        V->aura--;                                /* Meter_Frame sets 8 while this side's orbs fly */
+        if (V->aura)
+            V->aura--;                            /* Meter_Frame sets 8 while this side's orbs fly */
+        if (C->tint)
+            C->tint = C->tint > g_FrameStep ? C->tint - g_FrameStep : 0;
     }
 }
 
@@ -334,7 +360,6 @@ void Meter_DrawEffects(void)
  * letters, shine. */
 extern void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
                                            u16 tpage, int scale, int semi, void *ot);   /* exe 8002D68C */
-extern s32 g_XaClock;                        /* @0x8008A354 */
 static const u8 hint_rgb[2][3] = {{128, 128, 128}, {173, 56, 34}};   /* neutral; Dodge's red */
 static const u8 hint_words[9][3] = {{0, 224, 21}, {28, 224, 27}, {60, 224, 24}, {90, 224, 30}, {0, 232, 78},
                                     {84, 232, 71}, {124, 224, 99}, {156, 232, 75}, {0, 240, 76}};

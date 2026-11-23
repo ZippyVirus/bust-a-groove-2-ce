@@ -23,7 +23,7 @@ typedef struct CombatSide {     /* 16 bytes per side, in the compiled unit's dat
     u8  status_bars;
     u8  purify;
     u8  status_owner;
-    u8  tint;                   /* Phase 2 (plan 5.8): frames of blue Block guard left */
+    u8  tint;                   /* frames of the Counter's Rebel's Guard aura left (2026-11-22; was the Block's blue) */
 } CombatSide;
 _Static_assert(sizeof(CombatSide) == 16, "CombatSide is 16 bytes");
 

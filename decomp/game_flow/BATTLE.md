@@ -338,9 +338,9 @@ knocked down (refused like vanilla, the bar is spent); the JAMMER hint hides the
 
 | Defender | Light | Heavy |
 | --- | --- | --- |
-| R2 Good: Block | no damage; clip 0xAB; the defender turns blue (Block guard); sender +25 meter | same, and 200 points pass to the attacker |
+| R2 Good: Block | no damage; clip 0xAB (no colour change since 2026-11-22; it turned blue before); sender +25 meter | same, and 200 points pass to the attacker |
 | R2 Just: Dodge | nothing lost; defender +10 meter (up to 1.5x when leading) | same |
-| R1 Good: Counter | no damage; defender -250, attacker -150 (removed); defender +20 meter; clash effect | fails: a full heavy hit |
+| R1 Good: Counter | no damage; defender -250, attacker -150 (removed); defender +20 meter; the block clip 0xAB inside a crimson Rebel's Guard aura for one bar (2026-11-22; before: clip 0xAC and the clash effect) | fails: a full heavy hit |
 | R1 Just: Reflect | sent back, strength and owner kept, power +1 (vanilla path); cancelled in the last bar before a solo | same |
 | anything else | hit | hit |
 | knocked down | whiff | whiff |

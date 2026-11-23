@@ -50,12 +50,15 @@ Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (commit `
 |---|---|---|
 | R2 Good: **Block** | No damage; the attacker gets 25 meter back | Same, but 200 points still pass to the attacker |
 | R2 Just: **Dodge** | Nothing lost; +10 meter (up to 1.5x while leading) | Same |
-| R1 Good: **Counter** | No damage; defender -250 and attacker -150 points; defender +20 meter | Fails: a full heavy hit |
+| R1 Good: **Counter** | No damage; defender -250 and attacker -150 points; defender +20 meter. The defender plays its blocking animation inside a crimson Rebel's Guard aura | Fails: a full heavy hit |
 | R1 Just: **Reflect** | Sent back with its strength (+100 points per reflect) | Same |
 | Anything else | Hit | Hit |
 | Knocked down | The attack whiffs | The attack whiffs |
 | Second bar of a two-bar move | The attack whiffs | Guard break: half the points, no knockdown, no status |
 
+- **Looks:** a Block plays the blocking animation with no colour change (it turned blue until 2026-11-22). The Rebel's
+  Guard aura is a crimson bubble around the dancer that breathes for one bar. A Reflect keeps the vanilla reflect
+  animation and ring effect.
 - **Vanilla comparison:** a Just Jammer reflected, a Just Dodge dodged, and a Good Dodge still lost 200+ points.
 - **Hints:** PARRY stays shown against a heavy, because a Good R1 loses to it but a Just R1 still reflects it. An
   orange band behind DODGE warns that the incoming attack is heavy.
