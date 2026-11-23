@@ -77,6 +77,11 @@
 #define RANDOM_NAME_H    34
 #define RANDOM_NAME_V    164
 #define RANDOM_PACE      3       /* g_SelectFrameCounter & RANDOM_PACE == RANDOM_PACE: every 4th frame */
+/* RANDOM's panel: one colour, the select's own blue (PanelBackground_Draw's lower band 60 B8 E8, the colour behind the
+ * waiting P2), set as Select_PanelColors[23] whenever the screen changes (upload_assets). Until 2026-11-22 the panel took
+ * each shown dancer's colour, a full-panel colour flash every 4th frame (user: "Pick a single color for the background of
+ * random to avoid potential seizures"). {r, g, b, 0} as one word. */
+#define RANDOM_PANEL     0x00E8B860u
 #define LABEL_GAP        1       /* pixels between the name box and the 1st Groove label */
 #define LABEL_RAISE      7       /* ... minus the name box's empty bottom rows: the label sits right
                                     under the lettering (user requests 2026-11-02: "much higher" from
@@ -311,6 +316,7 @@ static void upload_assets(void)
 {
     LoadImage(label_rect, first_groove_pixels);
     LoadImage(name_image_rect, name_image_pixels);
+    PANEL_COLORS[RANDOM_OBJECT] = RANDOM_PANEL;          /* NEW CE 2026-11-22: RANDOM's one panel colour */
 }
 
 /* NEW CE: stats-font caption with dedicated colon/slash glyphs from
@@ -709,6 +715,12 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
             }
         icon[n].shade = (n == object ? bit : lit >> n & 1) ? 0x80 : POOL_DIM;
     }
+    /* NEW CE 2026-11-22 (user: "Ensure that random is not a character that appears in the pool select menu, have its icon
+     * gone there"): no tile in the RANDOM cell, as IconGrid_Initialize does for Pander here (HIDDEN_Y, below the screen).
+     * LoadUnlocks leaves RANDOM locked in this editor, so the cursor links already skip it and Cross cannot add it; only
+     * its locked tile showed. Done here every frame, after IconGrid_Initialize's layout, rather than in that in-place
+     * Studio function. */
+    icon[RANDOM_OBJECT].pos.y = 400;
     /* Portrait and name follow the entry under the cursor. */
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
@@ -747,7 +759,9 @@ static void frame_body(void)
          * stage was chosen; the native commit stored id 0 for the cell, so the rolled id is stored here, and the identity
          * and mirror rules below follow); ONE PLAYER (and a challenger) rolls once the choice is decided, 8 frames
          * before CharacterSelect_TryCommit stores it, so the native commit, mirror rule and rival routes see the dancer.
-         * Until then the portrait shows a new dancer every 4th frame and the panel takes its colour. */
+         * Until then the portrait shows a new dancer every 4th frame on RANDOM_PANEL (one colour since 2026-11-22). The
+         * dancers are random_pick's: selectable_mask's, so only unlocked cells (on a new card not Pander, Robo-Z or the
+         * six secret dancers, whose cells keep the "?" art once unlocked too). */
         if (object == RANDOM_OBJECT && (s->unlocked_mask >> RANDOM_OBJECT & 1)) {
             int vs = GAME_TYPE == 2 && !CHALLENGER;
             if (!(vs ? s->state == SELECT_STATE_EXIT_FADE : c->state == CURSOR_DECIDED)) {
@@ -755,7 +769,6 @@ static void frame_body(void)
                     v = random_pick(&key, st.random_shown[side], 1);
                     st.random_shown[side] = (u8)key;
                     upload_portrait(side, portrait_key(key, v));
-                    PANEL_COLORS[RANDOM_OBJECT] = PANEL_COLORS[key];
                 }
                 st.family[side] = RANDOM_OBJECT;
                 st.cursor_state[side] = c->state;

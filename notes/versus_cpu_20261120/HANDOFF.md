@@ -382,3 +382,44 @@ margin became gap bridging (black only between new letters, across or down), whi
 C-p joint. test_versus_join: retail streak pixels unchanged outside the lettering, the moved p. Build
 `BAG2_build/tests/vsjoin-8`: gate passed, BAG1 compatibility passed, BIN sha256 `bb7b3a608ff81527a8314ca92298f62689699da971e4cec8134c15676f472254`; runtime `square`: both "Cpu"
 emblems with the streak whole (`runtime/shots/vj_emblems_crop.png`); card restored, [Pad2] None.
+
+# Round 9, 2026-11-22: the outline under the p, P1's stray pixel under the C
+
+User: "And ensure the lettering looks the same on both p1 and p2 / It needs to have a single solid color, and all strokes
+connected"; a one-colour, closed-outline proposal (`art/cpu_emblem_solid_proposal.png`) was rejected: "No, this isn't
+correct. Maintain the top version, but ensure the stroke is connected under the p", then "There's some pixel bothering
+under the left cursor C" (approved preview `art/cpu_emblem_under_p.png`, "Build"). The lettering is round 8's, unchanged
+and the same on both sides. tools/versus_level_art.py emblems(): EMBLEM_UNDER_P (rows 17..22, columns 52..61): the clear
+notch right of the p's stem below its bowl (blank pixels with art within 5 on both sides of the row) is black on both
+sides; a 1-2 pixel hole in a row of the art where the old letters were gets the retail pixel back (P1's lone black pixel
+under the C sat between two such holes: the streak's bottom edge is the retail 1p's again). 9 pixels change on P1, 16 on
+P2. Open: P2 keeps two 1-pixel notches where the streak meets the lettering (row 5 column 22 by the C, row 22 column 47
+left of the p's stem); not changed without approval. test_versus_join: no row holes in P1's emblem or under P2's p, P1's
+edge under the C as retail. Build `BAG2_build/tests/vsjoin-9`: gate passed, BIN sha256 `12581c4130ed5f78e4dbb02b2d8f22a3d7b54ffe710ef88355d95c0241bda4e1`; runtime `square`: both
+"Cpu" emblems (`runtime/shots/vj9_emblems_crop.png`); card restored, [Pad2] None.
+# Round 10, 2026-11-22: RANDOM's panel one colour; its cycle checked against the unlocks
+
+User: "Pick a single color for the background of random to avoid potential seizures. And ensure the portraits correctly
+reflect what characters are actually unlocked" (after `art/random_cycle.gif`, `runtime/random_gif_rt.py`: the panel
+took each shown dancer's colour every 4th frame). select_variants.c: RANDOM_PANEL 0x00E8B860 (r 60 g B8 b E8, the
+select's own blue: PanelBackground_Draw's lower band, the colour behind the waiting P2) written as Select_PanelColors[23]
+by upload_assets whenever the screen changes; the per-pick copy of the dancer's colour is gone. Unlocks: random_pick
+already took selectable_mask (= unlocked_mask outside Dance View); the cells with "?" art in the GIF are the six secret
+dancers (objects 12..17, Columbo .. Hustle Kong), whose icon is "?" even when unlocked, and the test card has them all.
+Runtime `runtime/random_shown_rt.py` (200 stepped frames each): completed card, masks 0xFFFFFF, one panel colour;
+`locked` (save flags 8004F667..6E cleared at the title, as a new card), masks 0xFC07BF, shown 0-5, 7-10, 18, 21, 22, never
+Pander, Robo-Z or 12..17, one panel colour. test_select_random: the panel colour, and 200 cycle frames + 40 rolls on a
+locked mask. Some portraits paint their own background (Shorty's purple), which covers the panel as before. Build
+`BAG2_build/tests/vsjoin-10`: gate passed, BIN sha256 `dd0c5b5064392ac74764d702c49d482d6db02858cfc8bf9cf91da6de49299163`; GIF `art/random_cycle_one_colour.gif`; card unchanged.
+# Round 11, 2026-11-22: no RANDOM tile in the Character Pool editor
+
+User: "Ensure that random is not a character that appears in the pool select menu, have its icon gone there". RANDOM was
+already locked there (CharacterSelect_LoadUnlocks unlocks object 23 only for marker 0 in game types 1 and 2), so the
+cursor skipped it and Cross could not add it, but its retail locked tile showed (`runtime/shots/pool_before.png`).
+select_variants.c pool_frame (marker 4 only) now puts icon 23 at y 400 every frame, as IconGrid_Initialize does for
+Pander there. First tried in IconGrid_Initialize (select_grid.c), but that is an in-place Studio C function and the build
+refuses it until `tools/ce_c.py build` runs with Studio open, so the package does it instead. SOUNDTRACK (marker 5),
+the ending viewer, Dance View and the other selects still show the locked tile in that cell. Runtime
+`runtime/pool_cell_rt.py` (Options > TWEAKS > RIVALS, now the first TWEAKS row, > CHARACTER POOL): icon 6 and 23 at y 400,
+the cell empty (`runtime/shots/pool_after.png`); ONE PLAYER still cycles RANDOM on one panel colour. Build
+`BAG2_build/tests/vsjoin-11`: gate passed, BIN sha256 `6ddd3bf9fb524f32875f8d7664919bed6318b69512e29680ad69e07dca158220`; card unchanged.
