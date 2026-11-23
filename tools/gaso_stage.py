@@ -12,7 +12,11 @@ Layout (Pinky's prefix convention; the package lives in the row the integration 
   BASE+0x100 stub / init wrapper   BASE+0x500 draw wrapper
   BASE+0x700 hype, BASE+0x701 previous hype (BAG1 80068714; his stage never reads 800979D0)
   BASE+0x800 texture records (3 + terminator; BAG1 80058BD4 = per-stage table 80058F94[9])
-  801E17B0   his body + bss, then the private sprite routine, then the camera block + camera.c.
+  CAMERA_C   the shared camera.c (801DBAC0, in the zero gap before the stage bonus bridge 801E1780)
+  801E17B0   his body + bss, then the private sprite routine, then the camera block: the end of the
+             package, 801E94F0. Until 2026-11-23 camera.c followed the camera block; it grew to 3,596
+             bytes and the package to 801EA2FC, past the per-frame draw work area (VS stage 23 bus error;
+             tools/stage_overlay_limit.py).
 
 Differences from Pinky's stage (all handled below):
   - no switch table, but five `jalr` sites on tables his code builds at run time in its bss
@@ -51,6 +55,8 @@ CHART = 0x80051260                      # BAG1 USA chart table 800513DC[9]
 TEX_RECORDS = 0x80058BD4                # BAG1 per-stage records 80058F94[9]: gasst1/2/3 + terminator
 SPRITE1, SPRITE1_SIZE = 0x80035F10, 600  # BAG1 billboard routine, no BAG2 twin: private copy (Pinky's)
 SCALE = 1536                            # BAG1 stage scale (his code also scales node 16 by 3/8 = 1536/4096)
+CAMERA_C = 0x801DBAC0                   # camera.c: after the texture records, before the bonus bridge (NEW 2026-11-23)
+PACKAGE_LIMIT = 0x801E9DA4              # the ported stages' package limit (heat1_stage.PACKAGE_LIMIT)
 
 # The five indirect calls (all `jalr v0` on a table built in bss just before) and every target
 # those tables can hold. Derived from the body in build() (lui/addiu code pointers); a change
@@ -233,12 +239,12 @@ def build():
     for at, old, new in score_limit_patches('Gas-O - Stage', camera_base):
         assert camera[at-camera_base:at-camera_base+4] == old, hex(at)
         camera[at-camera_base:at-camera_base+4] = new
-    c_base = (camera_base+len(camera)+15) & ~15
+    c_base = CAMERA_C
     ccode, csym = camera_c(c_base, camera_base, creport)
     angle = int(creport['angle'], 16)
     struct.pack_into('<II', camera, angle-camera_base, 0x08000000 | (csym['FridaCamera_Angle'] >> 2) & 0x3FFFFFF, 0)
     frame = csym['FridaCamera_Update']
-    camera = bytes(camera)+bytes(c_base-camera_base-len(camera))+ccode
+    camera = bytes(camera)
     report['camera_c'] = {'base': hex(c_base), 'bytes': len(ccode),
                           **{k: hex(v) for k, v in csym.items() if k.startswith(('FridaCamera', 'Bag1Stage'))}}
     prefix = bytearray(OLD-BASE)
@@ -301,8 +307,14 @@ store:
     # Three TIM records (his ST_GAS children 2, 3, 4) and BAG2's terminator.
     record = struct.pack('<I2B4h', 0x80010D54, 0, 0, -1, -1, -1, -1)+bytes(34)
     prefix[0x800:0x800+4*48] = record*3+struct.pack('<I', 0x80010D50)+bytes(44)
+    at = c_base-BASE
+    if not 0x800+4*48 <= at or c_base+len(ccode) > stage_bonus_bridge.ADDRESS or any(prefix[at:at+len(ccode)]):
+        raise ValueError(f'camera.c ({len(ccode)} bytes at {c_base:08X}) does not fit the free prefix gap')
+    prefix[at:at+len(ccode)] = ccode
     full = prefix+body+spr+camera
-    assert BASE+len(full) < 0x801F0000
+    import stage_overlay_limit
+    if BASE+len(full) > min(PACKAGE_LIMIT, stage_overlay_limit.LIMIT):
+        raise ValueError(f'Gas-O stage package ends {BASE+len(full):08X}, past {PACKAGE_LIMIT:08X}')
     slots = {0x80052F10: update, 0x80052F44: d.labels['draw'], 0x80052F78: a.labels['stub'],
              0x80055F98: a.labels['init'], 0x8004F280: BASE+0x40,
              0x80052E50: BASE, 0x80052E80: BASE+4, 0x80052EB0: BASE+0xC, 0x80052EE0: BASE+0x14,

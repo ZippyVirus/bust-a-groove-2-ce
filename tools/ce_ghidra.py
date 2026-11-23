@@ -229,6 +229,12 @@ def overlay_identity(path, exe, profile):
     raise ValueError(f'Unmapped code overlay {path}; add an explicit loader mapping before importing')
 
 
+def disc_trims():
+    """{component: bytes on the disc} for components whose dead tail the build cuts from the disc copy."""
+    import stage_overlay_limit as limit
+    return {limit.HAMM_COMPONENT: limit.HAMM_CUT - limit.STAGE_BASE}
+
+
 def verified_candidate(m):
     """Return the candidate's files after checking that it contains every preserved Studio edit."""
     candidate = ROOT/'BAG2_build/candidate'
@@ -273,6 +279,11 @@ def verified_candidate(m):
                 if name == c['file'] and off < end and start < off+size:
                     lo, hi = max(start, off)-off, min(end, off+size)-off
                     actual[lo:hi] = expected[lo:hi]
+        disc = disc_trims().get(c['name'])
+        if disc is not None and len(actual) == disc < len(expected):
+            # The disc copy is the component's first `disc` bytes (tools/stage_overlay_limit.py); the rest is
+            # dead and stays in Studio only.
+            expected = expected[:disc]
         if len(actual) == len(expected) and actual != expected and c['name'] == 'Select Extension':
             # Expansion uses the same narrowly guarded generated-texture rule
             # as builds. First verify and remove every preserved byte edit;

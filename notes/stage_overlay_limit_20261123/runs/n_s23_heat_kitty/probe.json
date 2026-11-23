@@ -1,0 +1,116 @@
+{
+ "args": {
+  "build": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\default-check",
+  "out": "notes/stage_overlay_limit_20261123/runs/n_s23_heat_kitty",
+  "stage": 23,
+  "p1": 0,
+  "p2": 7,
+  "port": 2587,
+  "costume": 0,
+  "cpu_vs": null,
+  "seconds": 60.0,
+  "every": 10,
+  "speed": 3
+ },
+ "build": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\default-check",
+ "samples": [
+  {
+   "label": "VS",
+   "t": 39.3,
+   "frame": 6925,
+   "state": 19,
+   "exception": "DBE",
+   "epc": "0x801EA2A8",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801EA2FC",
+   "words_differing": 116,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EA2FC"
+  },
+  {
+   "label": "VS",
+   "t": 49.6,
+   "frame": 8767,
+   "state": 19,
+   "exception": "DBE",
+   "epc": "0x801EA2A8",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801EA2FC",
+   "words_differing": 116,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EA2FC"
+  },
+  {
+   "label": "VS",
+   "t": 60.0,
+   "frame": 10614,
+   "state": 19,
+   "exception": "DBE",
+   "epc": "0x801EA2A8",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801EA2FC",
+   "words_differing": 116,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EA2FC"
+  },
+  {
+   "label": "VS",
+   "t": 70.3,
+   "frame": 12464,
+   "state": 19,
+   "exception": "DBE",
+   "epc": "0x801EA2A8",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801EA2FC",
+   "words_differing": 116,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EA2FC"
+  },
+  {
+   "label": "VS",
+   "t": 80.6,
+   "frame": 14311,
+   "state": 19,
+   "exception": "DBE",
+   "epc": "0x801EA2A8",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801EA2FC",
+   "words_differing": 116,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EA2FC"
+  },
+  {
+   "label": "VS",
+   "t": 90.9,
+   "frame": 16158,
+   "state": 19,
+   "exception": "DBE",
+   "epc": "0x801EA2A8",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801EA2FC",
+   "words_differing": 116,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EA2FC"
+  }
+ ],
+ "stage_cursor": 23,
+ "result": {
+  "left_match": false,
+  "max_code_words_differing": 0,
+  "rows": [
+   210
+  ]
+ }
+}

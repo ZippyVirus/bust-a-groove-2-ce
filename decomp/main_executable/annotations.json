@@ -1002,7 +1002,7 @@
    "component": "Main Executable",
    "name": "Model_DrawTreeEntry",
    "confidence": "Confirmed",
-   "evidence": "Wrapper with the work area on the stack; a0 = actor node array at runtime (draw_path.py)."
+   "evidence": "Wrapper with the work area on the stack; a0 = actor node array at runtime (draw_path.py). 2026-11-23: frame 0x15060; during matches its frame bottom (Mesh_Draw sp) was measured down to about 801EA290 (Heat vs Kitty-N; notes/code_space_20261123 section 9), inside the stage window, so stage overlays must end at or below 801EA000 (tools/stage_overlay_limit.py, port gate)."
   },
   {
    "address": "80029DBC",
@@ -1016,7 +1016,7 @@
    "component": "Main Executable",
    "name": "Stage_DrawNodeList",
    "confidence": "Confirmed",
-   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode. 2026-11-15 readable/mesh_draw.c: frame 0x15068 = the per-object work area; the list is the caller argument home area (+4 counts, +8 visible). CE rewrote it compactly (same stores and result, tools/test_mesh_draw_skip.py) and starts home +0 at 15, the seam sides of CE_MeshBoxCull."
+   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode. 2026-11-15 readable/mesh_draw.c: frame 0x15068 = the per-object work area; the list is the caller argument home area (+4 counts, +8 visible). CE rewrote it compactly (same stores and result, tools/test_mesh_draw_skip.py) and starts home +0 at 15, the seam sides of CE_MeshBoxCull. 2026-11-23: with the 0x15068 frame the work area (seam vertices, lit-colour table at work+0xB400) covers the stage window above about 801EA290 every frame; the stage overlay limit 801EA000 follows from it (tools/stage_overlay_limit.py)."
   },
   {
    "address": "8002A00C",
