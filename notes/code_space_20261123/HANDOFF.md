@@ -117,7 +117,7 @@ point that precedes every first use of the arena after an install.
 | Option | Capacity | Verdict |
 | --- | --- | --- |
 | A. Grow the Game Flow image into the arena (move g_SceneParam304 up) | 0 for all stages (Tsutomu's arena already ends at 0x800DDF88) | Rejected by measurement |
-| A2. Shift the arena and P1/P2 windows up together, taking room from the P2 window's slack | possibly tens of KB; P2 footprint per character not measured; needs the 0x7729C window constant, 4 base constants, and staging to stay below the P2 top block | Promising, unproven |
+| A2. Shift the arena and P1/P2 windows up together, taking room from a character window's slack | measured below 1 KB: P1 window slack 912 bytes with Heat, P2 window slack 0 for every pair tested (section 8) | Rejected by measurement |
 | **B. Carry code in the grown Game Flow overlay and copy it to the never-written high-RAM block** | **24 KB in the PoC (0x801F8000..0x801FE000); up to ~28 KB with less margin** | **Proven at runtime; needs a build gate** |
 | C. A separate archive entry loaded at match setup (like Select Extension, entry 40) | same RAM as B | Adds a CD read before every scene load; B needs none |
 | D. More space rounds (rebuild natives, compiler switches) | hundreds of bytes per round; little left (SPACE.md) | Diminishing returns |
@@ -186,10 +186,42 @@ fixed. Before the fix the hook ran but stored a stale value.
      self-rewriting stub.
 
    Creating the Studio component changes the shared Studio project, so it is left for an explicit go-ahead.
-4. **Option A2** (shift the windows into the P2 slack) could give more room without the model-size invariant. It
-   needs P2 package footprints for every character.
+4. **Option A2 was measured and rejected** (section 8).
 5. **Found in passing, not investigated:**
    - VS stages 21 and 23 showed a black screen 20-25 s in with Heat vs Kitty-N on unmodified image n (stage 23 drew
      normally with Hiro vs Hiro).
    - Hamm's stage overlay (end 0x801EC09C) overlaps the bottom of the draw work area (from about 0x801EA290). If its
      tail is read after the first frame, seam vertices would overwrite it.
+
+## 8. Option A2 measured (2026-11-23, follow-up)
+
+Idea: grow the Game Flow image by N, move the stage arena, the shared-archive record and the P1 base up by N, and
+take N from a character window's slack. Moving the P2 base as well would also shrink the window constant 0x7729C at
+exe 8003265C. Data: `a2_windows.json`; tool: `tools/win_probe.py`.
+
+Method: at the P1 package read (exe 800342B0, inside Scene_LoadStep) the stage is installed and its staged copy at
+0x800DDF98 is dead. A canary goes into 0x800DDF98 up to the P2 top block (`*0x8008A2F8`, already placed by then).
+RAM is read 8 and 20 s into the match (stage 0).
+
+| Pair (P1 vs P2) | P1 window end used | P1 slack | P2 end used | P2 top block | P2 slack |
+| --- | --- | --- | --- | --- | --- |
+| Heat vs Kitty-N | 80154EA4 | 912 | 801B6A40 | 801B6A40 (88,720 B) | 0 |
+| Heat vs Heat | 80154EA4 | 912 | 801B5BC0 | 801B5BC0 (92,432 B) | 0 |
+| Hiro vs Hiro | 8014B1DC | 41,048 | 801B5CE0 | 801B5CE0 (92,144 B) | 0 |
+| Sushi-Boy vs Sushi-Boy (largest package, 358,316 B) | 8014CE5C | 33,752 | 801B71F0 | 801B71F8 (86,744 B) | 8 |
+
+- **P1.** Footprint does not follow package size. Heat, whose package is smaller than Sushi-Boy's, fills the P1
+  window to 912 bytes from its end, so moving the P1 base can buy at most 912 bytes.
+- **P2.** Written to the byte before its top block in every pair. A write watchpoint on that word stops in exe
+  0x800202BC (caller 0x80020244), which prebuilds the second dancer's sprite packets (SetPolyFT4/SetSprt-style
+  helpers 0x8004AE0C/0x8004AE2C) right up to the top block. A canary map of Sushi-Boy's P2 window shows no gap in the
+  middle either (largest untouched piece 388 bytes).
+- **Staging is not the limit.** The largest stage entry is 517,844 bytes (Pander's three); staged at 0x800DDF98 it
+  ends at 0x8015C4EC, more than 360 KB below any P2 top block measured.
+
+So A2 frees under 1 KB. The retail windows are sized to their worst occupant (Heat in P1, the packet prebuild in
+P2), just as the arena is (Tsutomu's stage). Option B, the high-RAM region, remains the only measured source of
+several KB.
+
+Side note, not investigated: Heat in P1 comes within 912 bytes of the P2 base. A port or costume whose P1 footprint
+is larger would overwrite the start of the P2 window, and no check exists. Worth a gate like the lit-index one.

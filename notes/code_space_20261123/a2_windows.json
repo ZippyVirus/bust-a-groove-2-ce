@@ -1,0 +1,58 @@
+{
+ "method": "win_probe.py: canary 0x800DDF98..P2 top block at the P1 package read (exe 800342B0), stage 0, samples 8 and 20 s",
+ "runs": [
+  {
+   "pair": "Heat vs Kitty-N",
+   "p1_end": "0x80154ea4",
+   "p1_slack": 912,
+   "p2_end": "0x801b6a40",
+   "p2_top_block": "0x801b6a40",
+   "p2_slack": 0,
+   "top_block_size": 88720
+  },
+  {
+   "pair": "Hiro vs Hiro",
+   "p1_end": "0x8014b1dc",
+   "p1_slack": 41048,
+   "p2_end": "0x801b5ce0",
+   "p2_top_block": "0x801b5ce0",
+   "p2_slack": 0,
+   "top_block_size": 92144
+  },
+  {
+   "pair": "Sushi-Boy vs Sushi-Boy (largest package, 358,316)",
+   "p1_end": "0x8014ce5c",
+   "p1_slack": 33752,
+   "p2_end": "0x801b71f0",
+   "p2_top_block": "0x801b71f8",
+   "p2_slack": 8,
+   "top_block_size": 86744
+  },
+  {
+   "pair": "Heat vs Heat",
+   "p1_end": "0x80154ea4",
+   "p1_slack": 912,
+   "p2_end": "0x801b5bc0",
+   "p2_top_block": "0x801b5bc0",
+   "p2_slack": 0,
+   "top_block_size": 92432
+  }
+ ],
+ "p2_top_writer": [
+  {
+   "pc": "0x800202BC",
+   "ra": "0x80020244",
+   "sp": "0x801FFCE0",
+   "regs": {
+    "a0": "0x80053AEC",
+    "a1": "0x801B5CAC",
+    "a2": "0x80053AEC",
+    "a3": "0x80053AEC",
+    "v0": "0x00000000",
+    "v1": "0x0000001D",
+    "s0": "0x80164668",
+    "s1": "0x801B5CC4"
+   }
+  }
+ ]
+}
