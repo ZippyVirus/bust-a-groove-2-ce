@@ -320,6 +320,34 @@ class Versus(unittest.TestCase):
         self.frame(m)
         self.assertEqual(self.is_open(m), 0)
 
+    def test_soundtrack_takes_the_versus_stage_select(self):
+        # 2026-11-23 (user: "Soundtrack should take the stage select, its layout, and how the track menu pops open and
+        # closes, moving the stage select up"): the stage at the VERSUS rest (76), Select opens its songs (Cross still
+        # does), the box pushing the stage up to STAGE_Y, and it comes back down as the box closes
+        panel_y = 0x80096F5C + 2 * 0xC + 2
+        stage, _ = self.lists[0]
+        for key in (self.SELECT, self.CROSS):
+            m = self.machine(stage)
+            m.put(self.g['LINKED_CE_MARKER'], 5, 1)
+            m.put(self.SCREEN, 1)                           # the select set up: enter() places the stage select
+            self.frame(m)
+            m.put(self.SCREEN, 3)
+            self.frame(m)
+            self.assertEqual(m.get(panel_y, 2), 76)
+            self.frame(m, p1=key)
+            ys = []
+            for _ in range(8):
+                self.frame(m)
+                ys.append(m.get(panel_y, 2))
+            self.assertEqual(ys[-1], self.SS.STAGE_Y, ys)
+            self.assertEqual(ys, sorted(ys, reverse=True), ys)  # it rises with the box
+            self.assertEqual(self.is_open(m), 1)
+            self.frame(m, p1=self.TRIANGLE)                 # the list closes
+            for _ in range(9):
+                self.frame(m)
+            self.assertEqual(m.get(panel_y, 2), 76, key)
+            self.assertEqual(self.is_open(m), 0)
+
     def test_circle_closes_the_list_without_a_choice(self):
         stage, _ = self.lists[0]
         m = self.machine(stage)

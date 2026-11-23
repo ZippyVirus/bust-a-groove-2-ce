@@ -10,9 +10,11 @@
  *     stage preview, its name, the heading and the blue, and no dancers, names or VS emblem (select_flow.c); the
  *     stages offered are those with two or more songs (tools/soundtrack_songs.json groups) that the main select has
  *     unlocked; RANDOM is never offered;
- *   - Cross/Circle on a stage: the preview shakes as a decided stage does and the song box opens where the difficulty
- *     box opens (the left panel), full width and growing from its middle over 8 frames (PlayerPanel_DrawCommandMode,
- *     80095070: height h * frame / 8); the stage's song titles appear as a list: the arcade titles of the match intro
+ *   - Cross (or Select, the VERSUS key, its hint above the preview) on a stage: the preview shakes as a decided stage
+ *     does and the song box opens as on the VERSUS stage select (since 2026-11-23): the stage select at the VERSUS place
+ *     until then, the box growing up from its bottom under it over 8 frames and pushing it up, and back down as it
+ *     closes (until 2026-11-23 the stage stayed raised and the box grew from its middle, as the difficulty box,
+ *     PlayerPanel_DrawCommandMode 80095070: height h * frame / 8); the stage's song titles appear as a list: the arcade titles of the match intro
  *     HUD (VRAM bands of HUD pack children 11/12, uploaded by Soundtrack_SelectPreload before row 212 loads,
  *     tools/select_soundtrack.py), the others darker, Up/Down scroll smoothly; a title wider than the card scrolls
  *     sideways after a rest;
@@ -41,12 +43,17 @@ typedef struct { u8 width, u, tpage, w; } StTitle;
 
 /* ===== Editable controls =============================================== */
 /* Layout (user, 2026-11-19 round 5): the stage select moved up (the preview's top at STAGE_Y; StagePanel_DrawName's
- * name and arrows follow it, tools/select_soundtrack.py layout edits) and the song box opens BELOW it, as wide as the
+ * name and arrows follow it, tools/select_soundtrack.py layout edits) while the song box is open BELOW it (since
+ * 2026-11-23 on SOUNDTRACK too only while it is open, as VERSUS: REST_Y otherwise), as wide as the
  * stage preview (186), four titles tall; it grows downward by the bar's room when the bar opens, so a list of four
  * with its bar still fits (no scroll arrows unless a stage has more than four songs). Until 2026-11-19 the box sat
  * left of the preview, the 128-wide card at y 0x4B. */
 /* STAGE_Y, the preview's top (retail 79; 37 since round 5, just under the heading band, rows 12..34), comes from
  * tools/select_soundtrack.py (soundtrack_data.h), which also moves the native name and arrows with it. */
+#define REST_Y          76       /* the stage preview's top at rest on both screens: the VERSUS stage select's (StageSelect_Open's
+                                    home y 79, its slide stopping 3 rows short; tools/select_soundtrack.py LAYOUT). SOUNDTRACK
+                                    opened at STAGE_Y until 2026-11-23 (user: "Soundtrack should take the stage select, its
+                                    layout, and how the track menu pops open and closes, moving the stage select up") */
 #define BOX_Y           116      /* the box's top: under the stage name and its arrows (rows 102..114 since round 8: the name
                                     sits 5 rows under the preview as in retail VERSUS; 112 under rows 98..110 before) */
 #define BOX_ROWS        4        /* titles the box shows (user) */
@@ -287,7 +294,7 @@ static GAP("b") void enter(void)
     PANELS[0].x = PANELS[0].home_x = -152;
     PANELS[1].x = PANELS[1].home_x = 512;
     PANELS[2].x = PANELS[2].home_x = 256 - 93;            /* as StageSelect_Open: the grid origin - 93 */
-    PANELS[2].y = PANELS[2].home_y = STAGE_Y;
+    PANELS[2].y = PANELS[2].home_y = REST_Y;              /* the VERSUS stage select's place (2026-11-23) */
     for (k = 0; k < 24; k++) {
         ICONS[k].pos.y = 300;
         ICONS[k].pos.vy = 0;
@@ -354,7 +361,7 @@ static GAP("r") void stage(int side, int pressed, int vs)
     }
     SCREEN.stage_mask = offered_stages();                  /* every frame: nothing else may add a stage */
     if (SCREEN.state == SELECT_STAGE && c->state == CURSOR_CHOOSING) {
-        if (pressed & PAD_CROSS) {
+        if (pressed & (PAD_CROSS | PAD_SELECT)) {      /* Select as in VERSUS (its hint), Cross as before */
             open_list(list_of(c->stage_id));
         } else if ((pressed & (PAD_TRIANGLE | PAD_CIRCLE)) && !SCREEN.exiting) {
             Xa_RequestFade(15);
@@ -455,7 +462,7 @@ static void update(void)
             st.t = OPEN_FRAMES;
             st.ui = st.ui == CLOSING ? STAGE : LIST;
             if (st.ui == STAGE)
-                PANELS[2].y = st.rest;          /* VERSUS: the preview back where it was (SOUNDTRACK: unchanged) */
+                PANELS[2].y = st.rest;          /* the preview back where it was (both screens since 2026-11-23) */
         }
         return;
     }
@@ -774,11 +781,11 @@ static NOINLINE void draw(void)
 {
     int x = PANELS[2].x, w = PREVIEW_SPRITE->w, top = BOX_Y, h, bottom, k, lx, rx, gap, focus_y = 0;
     int vt = top + BOX_TOP, vh, target, scroll, grown, lit, a = 0x80;   /* from the top (user) */
-    int vs = CE_MARKER != SOUNDTRACK_MARKER;
     const StList *l = &st_lists[st.list];
 
-    if (st.ui == STAGE) {                                    /* VERSUS: "Select TRACKS" above a stage that has songs */
-        if (vs && SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING && vs_list() >= 0)
+    if (st.ui == STAGE) {                                    /* "Select TRACKS" above a stage that has songs (both screens
+                                                                since 2026-11-23; SOUNDTRACK offers no RANDOM, so vs_list holds) */
+        if (SCREEN.state == SELECT_STAGE && CURSORS[2].state == CURSOR_CHOOSING && vs_list() >= 0)
             Soundtrack_Hint(VS_HINT_END, PANELS[2].y - VS_HINT_ABOVE, 2);
         return;
     }
@@ -789,15 +796,13 @@ static NOINLINE void draw(void)
     bottom = top + h;
     lit = st.ui == OPENING ? st.t : st.ui == CLOSING ? OPEN_FRAMES - st.t : OPEN_FRAMES;
     k = h * lit / OPEN_FRAMES;                               /* the open height */
-    /* VERSUS (round 8, user): the stage select stays at its retail place until the tracks are listed; then the box grows
-     * up from its bottom and pushes the preview (and the name and arrows, which follow it) up to STAGE_Y, and back down
-     * as it closes. SOUNDTRACK: the box grows from its middle (the difficulty box's way) under the raised stage. */
-    if (vs) {
-        PANELS[2].y = st.rest + (STAGE_Y - st.rest) * lit / OPEN_FRAMES;
-        card(x, bottom - k, bottom, w);
-    } else {
-        card(x, top + (h - k) / 2, top + (h + k) / 2, w);
-    }
+    /* VERSUS (round 8, user), and SOUNDTRACK since 2026-11-23 (user: "Soundtrack should take the stage select, its layout,
+     * and how the track menu pops open and closes, moving the stage select up"; until then its stage stayed raised and the
+     * box grew from its middle): the stage select stays at its place until the tracks are listed; then the box grows up
+     * from its bottom and pushes the preview (and the name and arrows, which follow it) up to STAGE_Y, and back down as
+     * it closes. */
+    PANELS[2].y = st.rest + (STAGE_Y - st.rest) * lit / OPEN_FRAMES;
+    card(x, bottom - k, bottom, w);
     if (lit < OPEN_FRAMES)
         return;
     target = st.pos >> 8;                                    /* scroll (pixels): keep the focus and its bar in view */

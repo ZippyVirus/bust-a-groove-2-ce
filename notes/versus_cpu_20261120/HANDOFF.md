@@ -458,3 +458,14 @@ persist like the cpu difficulty does".
   the title and VERSUS again: P1 on 2, its box on 2, the CPU joins on 5, its box on 1; ONE PLAYER Heat R1: ALT above and
   02/04 below the stats card (`runtime/shots/vp_all.png`). Not done: "the soundtrack menu inherents from the versus
   screen stage select" (meaning asked). Build `BAG2_build/tests/vsjoin-13`: gate passed, BIN sha256 `63c1562d7c33b688ea2f423bd7b1f528ac09e82918fdb58c8dcdcc82abefe70b`; card restored.
+# Round 14, 2026-11-23: SOUNDTRACK on the VERSUS stage select layout
+
+User (asked what "the soundtrack menu inherents from the versus screen stage select" meant): "Soundtrack should take the
+stage select, its layout, and how the track menu pops open and closes, moving the stage select up". select_soundtrack.c:
+enter() puts the stage panel at REST_Y 76 (the VERSUS rest; STAGE_Y 37 until now); draw() runs the VERSUS box path on
+both screens (the box grows up from its bottom over OPEN_FRAMES, pushing the preview, name and arrows up to STAGE_Y, and
+back down as it closes; SOUNDTRACK's box grew from its middle under a raised stage before); the "Select TRACKS" hint
+above the stage on both screens, and Select opens the list on SOUNDTRACK too (Cross as before). test_sound_soundtrack:
+SOUNDTRACK at 76, Select / Cross open, the stage rises to 37, back to 76 after closing. Runtime
+`runtime/st_layout_rt.py st` (stepped frames): panel y 76 x8, 72 67 62 57 52 47 42 37, open, 42 .. 72 76 after Triangle
+(`art/soundtrack_track_menu.gif`). Build `BAG2_build/tests/vsjoin-14`: gate passed, BIN sha256 `e94e3f5067e91209723c7761471e3d3bc12c997b7f435823f5a58b735acf294e`; card unchanged.
