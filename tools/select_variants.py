@@ -371,6 +371,8 @@ def compile_package(families, variants, stage_flags=None):
     defines.append(f'-DNAME_IMAGE_PIXELS_ADDR=0x{NAME_IMAGE_PIXELS:08X}u')
     import select_soundtrack                              # NEW CE 2026-11-18: the fixture CLUT buffer moved out
     defines.append(f'-DPORTRAIT_CLUT_ADDR=0x{select_soundtrack.PORTRAIT_CLUT:08X}u')
+    import soundtrack_pick, soundtrack_songs              # NEW CE 2026-11-23: the last VERSUS choices in the save tail
+    defines.append(f'-DVS_LAST_ADDR=0x{soundtrack_pick.song_ram() + 4 + soundtrack_songs.VS_LAST_AT:08X}u')
     objects = []
     for src in (SOURCE_DIR / 'select_variants.c', WORK / 'registry.c'):
         obj = WORK / (src.stem + '.o')

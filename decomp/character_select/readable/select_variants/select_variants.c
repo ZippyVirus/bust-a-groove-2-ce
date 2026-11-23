@@ -60,9 +60,18 @@
 #define MARK_Y           10      /* from the portrait's top: the first lines shown are 8.. */
 #define MARK_EDGE        14      /* ... and at least this far inside the screen's left and right edges: the overscan
                                     crop hides ~8 columns there (runtime 2026-11-21: "02/04" lost its 0 at inset 6) */
-#define MARK_LEFT_EDGE   16      /* ... the left one 2 pixels further in (user 2026-11-22: "The 01/04 on the top left of
-                                    the first character should be a couple of pixels to the left", then "needed to shift to
-                                    the right, not the left": 12 for a build, 16 since) */
+#define MARK_LEFT_EDGE   14      /* ... the left one (user 2026-11-22: "The 01/04 on the top left of the first character
+                                    should be a couple of pixels to the left", then "needed to shift to the right, not the
+                                    left": 12 for a build, then 16; 2026-11-23: "the positioning of 01/04 on the versus screen
+                                    needs to be a couple of pixels to the left": 14) */
+/* The portrait marks are the VERSUS screen's only (user 2026-11-23: "the positioning of this indicator, and the alt
+ * indicator should only be the way it is on the multiplayer screen, not the single player screen"): every other select
+ * (ONE PLAYER, PRACTICE, Dance View, the pool editor, SOUNDTRACK) has them beside its stats card again, as before
+ * 2026-11-21: the number right-aligned STATS_INSET inside the card's right edge, COUNTER_GAP below the card, ALT
+ * ALT_GAP above it, drawn only while Profile_Draw draws the card (the active side, the other cursor inactive). */
+#define STATS_INSET      8       /* from the card's right edge (4 until 2026-11-05: "slightly to the left") */
+#define COUNTER_GAP      4       /* below the stats frame */
+#define ALT_GAP          12      /* above the stats frame */
 /* NEW CE 2026-11-21 (user): the last free cell, object 23, is RANDOM in the ONE PLAYER and VERSUS selects
  * (CharacterSelect_LoadUnlocks unlocks it only there). Its portrait cycles through the dancers at the RANDOM stage's
  * pace (StageCursor_Input: a new stage every 4th frame); its name is RANDOM in the stage select's own lettering (the
@@ -178,6 +187,14 @@ typedef struct VariantState {
     u8  random_shown[2];       /* NEW CE 2026-11-21: the dancer the RANDOM cell's portrait shows */
     u8  rolled;                /* NEW CE 2026-11-21: bit per side rolled at the VERSUS exit (the mirror rule after) */
 } VariantState;
+/* NEW CE 2026-11-23 (user: "the previous selected character in versus mode should persist when going back into the
+ * versus screen"): [0] P1's and [1] P2's last VERSUS cell + 1 (0: none yet), in the save tail (tools/soundtrack_songs.py
+ * VS_LAST_AT; with the tail it is on the card whenever the card is saved). Kept and put back by Versus_Update
+ * (select_soundtrack/versus_players.c); here only P2's join reads it (versus_ui). [2]: each side's last command
+ * difficulty (CommandMode_Input's command_mode 0..2, bits 2 * side; user 2026-11-23: "have the command difficulty persist
+ * like the cpu difficulty does"), every select with a command box (command_keep). */
+#define VS_LAST          ((u8 *)VS_LAST_ADDR)
+
 /* VARIANT_SWAP_RB fixture CLUT and the empty portrait's CLUT: 512 bytes in the select extras row's gap after Heat
  * (BAG1)'s stage preview (tools/select_soundtrack.py PORTRAIT_CLUT), moved out of the package's .bss on 2026-11-18 to
  * give it room for the SOUNDTRACK screen's hooks; since 2026-11-21 in RAM outside the row (800C4400), where its old
@@ -185,7 +202,21 @@ typedef struct VariantState {
 #define EXT1 __attribute__((noinline, section(".text.ext1")))   /* tools/select_variants.py EXT_SECTIONS */
 #define EXT2 __attribute__((noinline, section(".text.ext2")))
 #define EXT3 __attribute__((noinline, section(".text.ext3")))
+/* GCC 12 at -Os threads branchy code into copies of its paths; without that (and its helpers) the frame code is about
+ * 130 bytes smaller, the room the 2026-11-23 additions needed (VS_COMPACT below adds noinline as well). */
+#define SV_COMPACT __attribute__((optimize("Os", "no-thread-jumps", "no-tree-dominator-opts", "no-tree-vrp", "no-shrink-wrap")))
 #define PORTRAIT_CLUT          ((u16 *)PORTRAIT_CLUT_ADDR)
+
+/* The side's command box opens on its last difficulty (open), and the one shown is kept while it is open. The native
+ * code starts a box at the cursor's command_mode, which every Triangle back-step clears to 0. */
+static SV_COMPACT void command_keep(SelectCursor *c, int side, int open)
+{
+    int shift = side * 2;
+    if (open)
+        c->command_mode = (s8)(VS_LAST[2] >> shift & 3);
+    else
+        VS_LAST[2] = (u8)((VS_LAST[2] & ~(3 << shift)) | c->command_mode << shift);
+}
 
 static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
 
@@ -356,23 +387,32 @@ static EXT3 void draw_small_text(const char *caption,int x,int align,int y,int p
         advance+=g->width;
     }
 }
-/* The variant number at the portrait's top left, ALT at its top right for the alt costume (2026-11-21, user; see
- * MARK_INSET). Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). The portrait is the side's
+/* VERSUS: the variant number at the portrait's top left, ALT at its top right for the alt costume (2026-11-21, user; see
+ * MARK_INSET); the other selects: beside the stats card (STATS_INSET, 2026-11-23). Full stats-text size in the CHANGE VARIANT caption's blue (user, 2026-11-05). The portrait is the side's
  * panel slot (PlayerPanel_Draw draws it at panel x, y), so the marks follow its slides. */
 static EXT3 void draw_marks(int side,const SelectVariant *v,int number,int total)
 {
     const SelectMotion *p=CURSORS[side].panel;
-    int left=p->x+MARK_INSET,right=p->x+152-MARK_INSET;
+    int left=p->x+MARK_INSET,right=p->x+152-MARK_INSET,y=p->y+MARK_Y,alt_y=y,align=0;
     char text[6];
     if (v && (v->flags & VARIANT_TEMP_PORTRAIT))
         Font_DrawText(0x80, 0x80, 0x80, side ? 512 - 8 - Font_TextWidth("TEMP ART", FONT) : 8, 150,
                       HINT_PALETTE + 1, 0, FONT, "TEMP ART");
     text[0]='0'+number/10; text[1]='0'+number%10; text[2]='/';
     text[3]='0'+total/10; text[4]='0'+total%10; text[5]=0;
-    if(left<MARK_LEFT_EDGE)left=MARK_LEFT_EDGE;
-    if(right>512-MARK_EDGE)right=512-MARK_EDGE;
-    draw_small_text(text,left,0,p->y+MARK_Y,HINT_PALETTE,16);
-    if(v && (v->costume&1))draw_small_text("ALT",right,2,p->y+MARK_Y,HINT_PALETTE,16);
+    if(GAME_TYPE!=2) {                   /* beside the stats card (see STATS_INSET), while Profile_Draw draws it */
+        const TimSprite *card=(const TimSprite *)0x80096970;   /* SelectUiSprites[7] */
+        if(side!=ACTIVE_SIDE || CURSORS[side^1].state!=CURSOR_INACTIVE)return;
+        left=right=0xA3+card->w+side*(0xBC-card->w)-STATS_INSET;
+        y=0x4B+card->h+COUNTER_GAP;
+        alt_y=0x4B-ALT_GAP;
+        align=2;
+    } else {
+        if(left<MARK_LEFT_EDGE)left=MARK_LEFT_EDGE;
+        if(right>512-MARK_EDGE)right=512-MARK_EDGE;
+    }
+    draw_small_text(text,left,align,y,HINT_PALETTE,16);
+    if(v && (v->costume&1))draw_small_text("ALT",right,2,alt_y,HINT_PALETTE,16);
 }
 
 /* NEW CE 2026-11-21: RANDOM (RANDOM_OBJECT). A dancer among the selectable ones (never RANDOM, nor `avoid`) and one of
@@ -505,7 +545,7 @@ static int pool_entry_of(int identity)
 }
 
 /* The pool bit of the entry the side shows. */
-static EXT3 u32 pool_bit(int side, int object)     /* ext3 since 2026-11-22 (room) */
+static EXT1 u32 pool_bit(int side, int object)     /* ext3 since 2026-11-22 (room) */
 {
     const SelectVariant *v = current(side, object);
     int k = v && v->identity >= 0 ? pool_entry_of(v->identity) : -1;
@@ -628,9 +668,11 @@ static VS_COMPACT void versus_ui(void)
 
     if (!c->stage_id)
         c->stage_id = 30;
-    if (was == 3 && st != 3) {                  /* P2 joins: Comet, growing in */
-        p2->index = p2->prev_index = VS_COMET;
-        p2->costume = 0;
+    if (was == 3 && st != 3) {                  /* P2 joins: its last VERSUS dancer (VS_LAST), else Comet, growing in */
+        if (p2->index != VS_LAST[1] - 1) {     /* none kept, or no longer unlocked (pool_frame left it) */
+            p2->index = p2->prev_index = VS_COMET;
+            p2->costume = 0;
+        }
         Portrait_Upload(p2);
         k = 1;
     }
@@ -727,7 +769,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
 
-static void frame_body(void)
+static SV_COMPACT void frame_body(void)
 {
     SelectScreenState *s = &SCREEN;
     int side, debug, in_pool, screen_changed = st.screen_state != (u8)s->state;
@@ -841,9 +883,13 @@ static void frame_body(void)
             if (v)
                 c->costume = v->costume;              /* replaces Cross/Circle's 0/1 */
             st.confirmed[side] = 1;
+            if (c->state == CURSOR_COMMAND_MODE)
+                command_keep(c, side, 1);             /* NEW CE 2026-11-23: the last difficulty */
         } else if (c->state == CURSOR_CHOOSING) {
             st.confirmed[side] = 0;
         }
+        if (c->state == CURSOR_COMMAND_MODE && st.cursor_state[side] == CURSOR_COMMAND_MODE)
+            command_keep(c, side, 0);
         st.cursor_state[side] = c->state;
         key = portrait_key(object, v);
         if (key != st.shown[side])
@@ -959,7 +1005,7 @@ static void frame(void)
     name_crop(0);                                    /* side 0's name in the next frame (name crops) */
 }
 
-static void label(int side, int object, int x, int y, int scale)
+static SV_COMPACT void label(int side, int object, int x, int y, int scale)
 {
     /* with this side's (possibly cropped) rectangle; the name image keeps clear of the label */
     name_image_draw(side, object, x, y, scale, label_draw(side, object, x, y, scale));

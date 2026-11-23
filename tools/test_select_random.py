@@ -284,6 +284,23 @@ class Package(unittest.TestCase):
             self.frame(m)
             self.assertTrue(mask >> m.get(CURSORS + 0x1A, 1)[0] & 1)
 
+    def test_the_command_box_opens_on_the_last_difficulty(self):
+        # 2026-11-23 (user: "have the command difficulty persist like the cpu difficulty does"): save tail byte VS_LAST + 2,
+        # 2 bits per side; the box opens on it, and the difficulty shown is kept while the box is open
+        import soundtrack_pick
+        import soundtrack_songs
+        kept = soundtrack_pick.song_ram() + 4 + soundtrack_songs.VS_LAST_AT + 2
+        for game_type in (1, 2):
+            m = self.machine(game_type, S_CHOOSING, CHOOSING, CHOOSING if game_type == 2 else 0, 5, 2)
+            m.put(kept, bytes((2 | 1 << 2,)))
+            self.frame(m)
+            m.put(CURSORS + 0x1E, bytes((COMMAND,)))                     # P1 confirmed: its command box opens
+            self.frame(m)
+            self.assertEqual(m.get(CURSORS + 0x1F, 1)[0], 2, game_type)
+            m.put(CURSORS + 0x1F, bytes((0,)))                           # Up / Down in the box (CommandMode_Input)
+            self.frame(m)
+            self.assertEqual(m.get(kept, 1)[0], 0 | 1 << 2, game_type)  # P2's kept difficulty untouched
+
     def test_one_player_rolls_when_decided(self):
         m = self.machine(1, S_CHOOSING, DECIDED, 0, RANDOM)
         self.frame(m)

@@ -37,8 +37,9 @@ class VersusCpu(unittest.TestCase):
         region = plan['functions']['regions']['CE_DebugSelect_Update']
         assert region['address'] == '800A8C00'
         cls.code = bytes.fromhex(region['bytes'])
-        ss.compile_package()
+        parts = ss.compile_package()
         cls.resident = [(ss.GAPS[n][0], ss.RESIDENT[n]) for n in ss.RESIDENT_GAPS]
+        cls.resident += parts                                       # row 212's parts: vs_open / vs_keep (2026-11-23)
         cls.L = staticmethod(relayout.linked)
         import soundtrack_pick
         import soundtrack_songs
@@ -114,6 +115,27 @@ class VersusCpu(unittest.TestCase):
         # a CPU locked at a level keeps it there for the card
         self.machine(p2=C_DECIDED, level=(0, 80), kept=30).go()
         self.assertEqual(self.get(self.saved_level, 1)[0], 80)
+
+    def test_the_last_versus_dancers_are_kept_and_reopened(self):
+        # 2026-11-23 (user: "the previous selected character in versus mode should persist when going back into the
+        # versus screen"): the stage select keeps both cursors' cells (+ 1) in the save tail, RANDOM's (23) too
+        import soundtrack_pick
+        import soundtrack_songs
+        last = soundtrack_pick.song_ram() + 4 + soundtrack_songs.VS_LAST_AT
+        chars = self.L(0x8005FB90)
+        m = self.machine(state=STAGE, p2=C_DECIDED, cpu=2)
+        m.u.mem_write(CURSORS + 0x1A & 0x1FFFFF, bytes((21,)))
+        m.u.mem_write(CURSORS + 0x3A & 0x1FFFFF, bytes((23,)))
+        m.u.mem_write(last & 0x1FFFFF, bytes((0, 0, 0x5A)))
+        m.go()
+        self.assertEqual(self.get(last, 3), bytes((22, 24, 0x5A)))     # the command difficulties (byte 3) untouched
+        # the next select's setup puts them where SelectCursors_Setup opens the cursors; none kept: g_PlayerCharacter as is
+        for kept, want in ((bytes((22, 24)), (21, 23)), (bytes((0, 0)), (5, 7))):
+            m = self.machine(state=SETUP, p1=C_CHOOSING, p2=C_CHOOSING, pad2=NO_PAD, cpu=0)
+            m.u.mem_write(last & 0x1FFFFF, kept)
+            m.u.mem_write(chars & 0x1FFFFF, struct.pack('<2i', 5, 7))
+            m.go()
+            self.assertEqual(struct.unpack('<2i', self.get(chars, 8)), want, kept)
 
     def test_the_cpus_choice_locks_it_at_its_cpu_level(self):
         self.machine(p2=C_DECIDED, level=(0, 70)).go()

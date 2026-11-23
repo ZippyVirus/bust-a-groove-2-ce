@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / 'tools/soundtrack_songs.json'
 TAIL_SIZE = 56                  # save tail bytes: [0] format marker, [1 + slot], [CPU_LEVEL_AT]; record +0x94..+0xCB (< checksum 0xFC)
 CPU_LEVEL_AT = 52               # the VERSUS CPU LEVEL box's last level (select_soundtrack/versus_players.c, 2026-11-22; 0 = never set)
+VS_LAST_AT = 53                 # 3 bytes (2026-11-23): P1's and P2's last VERSUS cell + 1 (versus_players.c Versus_Update), then
+                                # each side's last command difficulty, 2 bits per side (select_variants.c command_keep)
 CAPACITY = 51                   # entries ([1 + slot]; TAIL_SIZE - 1 until 2026-11-22, when the tail grew by a word for the CPU level)
 MAX_TRACK = 224                 # Xa_Play refuses tracks >= 224 (80035774 slti s1, 224)
 TAGS = ('US', 'JP', 'KR')
