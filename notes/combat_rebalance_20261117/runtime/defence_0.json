@@ -1,0 +1,23 @@
+{
+ "obj": 0,
+ "frames": 110,
+ "step": 2,
+ "clips": [
+  {
+   "name": "Dodge (R2 Just)",
+   "clip": "0xaa",
+   "bar": 36
+  },
+  {
+   "name": "Block (R2 Good, blue guard)",
+   "clip": "0xab",
+   "bar": 40
+  },
+  {
+   "name": "Counter / Reflect (R1 Good / Just)",
+   "clip": "0xac",
+   "bar": 44
+  }
+ ],
+ "ram_writes": "P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint for Block; P2 meter 0 every frame"
+}
