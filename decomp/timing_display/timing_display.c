@@ -763,7 +763,9 @@ void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
     ScorePanelFx *fx=&g_ScorePanelFx[side];int s,t,i,a;u8 *out,*current;
     Hud_ScoreColorForScore(g_Score[side],left,right);
     if(g_ScoreFlashRequest[side]) {fx->effect=1;fx->timer=0;g_ScoreFlashRequest[side]=0;}
-    if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=0;g_ScoreShakeRequest[side]=0;}
+    /* NEW CE (2026-11-23): request 2 is a slight shake, the same shake begun 64 of its 96 frames in (about 4 px for
+     * 32 frames instead of 12 px for 96), for a guard chip, a Counter's cost or a trap penalty; retail only asks 1 */
+    if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=(g_ScoreShakeRequest[side]-1)*64;g_ScoreShakeRequest[side]=0;}
     if(fx->effect==1) {
         s=g_SinTable[(fx->timer*165)&4095];t=s+4096;
         left->g=right->g=(t*16)>>13;

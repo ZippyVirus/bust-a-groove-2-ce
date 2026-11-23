@@ -116,7 +116,9 @@ int Combat_Intent(int side, int human)
 }
 
 /* D6d: pay for a launch. Classic: vanilla, the stock is the resource. Rebalance: a light costs one
- * circle, a heavy two (telegraphed by the finisher flash, plan 7.1); a Just launch refunds 15. */
+ * circle, a heavy two; a Just launch refunds 15. The heavy's finisher-flash sound (0x0F, plan 7.1) was removed on
+ * 2026-11-23 (user: "the 'shing' sounding sfx shouldn't play when using a heavy"); the DODGE glow and the attack
+ * itself telegraph it. */
 void Combat_Spend(int side, int intent)
 {
     MATCH_BSS;
@@ -129,12 +131,10 @@ void Combat_Spend(int side, int intent)
         return;
     }
     heavy = intent == 2 && C->meter >= CB_HEAVY_COST_Q8;
-    C->flight = 1 + heavy;
+    /* strength (1 light, 2 heavy) and, NEW CE 2026-11-23, the launch's own timing (bit 2: a Just launch), latched here
+     * for the whole flight and any reflect chain (a later judgement overwrites S->perfect) */
+    C->flight = (1 + heavy) | S->perfect << 2;
     Combat_AddMeter(side, -(heavy ? CB_HEAVY_COST_Q8 : CB_LIGHT_COST_Q8) + (S->perfect ? CB_JUST_LAUNCH_REFUND * 256 : 0));
-    if (heavy) {
-        g_SfxSide = side;
-        Sfx_Play(0x0F, -1, -1, -1);
-    }
 }
 
 /* gain = base * rate * comeback * section (plan 8.1). The deficit that gives the full comeback scales
@@ -201,8 +201,8 @@ int Combat_HeavyIncoming(int side)
     MATCH_BSS;
     MatchSide *o = &g_MatchSide[side ^ 1], *m = &g_MatchSide[side];
     if (o->attack_state && (o->attack_power & 1))
-        return CE_Combat[side ^ 1].flight == 2;
-    return m->attack_state && !(m->attack_power & 1) && CE_Combat[side].flight == 2;
+        return CE_Combat[side ^ 1].flight >> 1 & 1;
+    return m->attack_state && !(m->attack_power & 1) && CE_Combat[side].flight >> 1 & 1;
 }
 
 /* Plan 7.3: a CPU side launches on (1 + full circles) in 32, doubled while it trails by more than half the
@@ -239,6 +239,7 @@ static void lose(int side, int points)
 {
     MATCH_BSS;
     g_Score[side] = g_Score[side] > points ? g_Score[side] - points : 0;
+    g_ScoreShakeRequest[side] = 2;                /* a slight shake (user, 2026-11-23: every score loss shows) */
 }
 
 /* D6c under Rebalance (plan 7.2, 9.1, 9.2, 9.5): resolve the attack owned by `owner` arriving at `side`.
@@ -254,12 +255,18 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     CombatSide *D = &CE_Combat[side], *A = &CE_Combat[owner];
     const CombatProfile *P = profile(owner);
     u8 *victim = g_Actors[side].actor;
-    int heavy = A->flight == 2, res = result[side], out, x;
+    int heavy = A->flight >> 1 & 1, just = A->flight >> 2 & 1, res = result[side], out, x;
 
+    /* User 2026-11-23 (the defence table): a Just launch pierces both Good answers, Guard (R2 Good) and Counter (R1
+     * Good), and lands as the attacker's own full hit (its transfer, reaction, knockdown and status; Just timing adds
+     * no multiplier); Just Dodge and Just Reflect beat every attack. Unpierced, a Guard gives up a small chip of score
+     * and a Counter (now against a heavy too) sacrifices score for meter. A combo finisher (a two-bar move's second
+     * bar) counts as a Good Guard for now: chipped by a normal attack, pierced by a Just one. Superseded the same day:
+     * the guard crack / break formula, Counter losing to every heavy, the finisher's whiff with refunds. */
     if (D->kd_bars)               out = CB_WHIFF;      /* wake-up: a downed side cannot be hit (9.1) */
-    else if (S->big_move)         out = heavy && CB_POSE_GUARD_HEAVY ? CB_GUARD_BREAK : CB_WHIFF;   /* 9.5 */
-    else if (res == 0xAA)         out = S->perfect ? CB_DODGE : CB_BLOCK;
-    else if (res == 0x6E)         out = S->perfect ? CB_REFLECT : heavy ? CB_HIT : CB_COUNTER;
+    else if (S->big_move)         out = just ? CB_HIT : CB_BLOCK;
+    else if (res == 0xAA)         out = S->perfect ? CB_DODGE : just ? CB_HIT : CB_BLOCK;
+    else if (res == 0x6E)         out = S->perfect ? CB_REFLECT : just ? CB_HIT : CB_COUNTER;
     else                          out = CB_HIT;
 
     /* NEW CE (user, 2026-11-22: a defending dancer "should not turn blue"): for a bar after a Block, Dodge, Counter or
@@ -274,17 +281,25 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     T->attack_power = 0;
     A->flight = 0;
     switch (out) {
-    case CB_BLOCK:                                /* safe: refund to the sender; a heavy still moves 200 */
-        J->next_clip = 0xAB;                      /* no colour change (user, 2026-11-22: "should not turn blue") */
+    case CB_BLOCK:                                /* Guard: refund to the sender; a chip of score passes */
+        if (!S->big_move)                         /* a finisher keeps dancing its move */
+            J->next_clip = 0xAB;                  /* no colour change (user, 2026-11-22: "should not turn blue") */
         Combat_AddMeter(side ^ 1, CB_BLOCK_REFUND * 256);
-        x = heavy ? CB_BLOCK_HEAVY_TRANSFER : 0;
+        x = CB_BLOCK_LIGHT_TRANSFER;
+        if (heavy) {                              /* guard pressure: more chip, and some of the blocker's meter */
+            x = CB_BLOCK_HEAVY_TRANSFER;
+            Combat_AddMeter(side, -CB_BLOCK_HEAVY_METER * 256);
+        }
+        g_ScoreShakeRequest[side] = 2;            /* a slight shake: every score loss shows (user, 2026-11-23) */
         goto move;
     case CB_DODGE:
         defence_reward(side, CB_DODGE_REWARD);
         return 1;
-    case CB_COUNTER:                              /* points removed from both, not moved; clash effect */
-        defence_reward(side, CB_COUNTER_REWARD);  /* the leader's edge from the score before the Counter */
-        lose(side, CB_COUNTER_DEFENDER_LOSS);
+    case CB_COUNTER: {                            /* Absorb: the defender sacrifices score for meter (heavier vs a heavy) */
+        static const u16 loss[2] = {CB_COUNTER_DEFENDER_LOSS, CB_COUNTER_HEAVY_DEFENDER_LOSS};
+        static const u8 gain[2] = {CB_COUNTER_REWARD, CB_COUNTER_HEAVY_REWARD};
+        defence_reward(side, gain[heavy]);        /* the leader's edge from the score before the Counter */
+        lose(side, loss[heavy]);
         lose(side ^ 1, CB_COUNTER_ATTACKER_LOSS);
         /* user, 2026-11-22: a Good Counter plays the blocking animation inside the Rebel's Guard swirl (the
          * `tint` set above). Until then it played the Reflect's clip 0xAC with the ring effect 0x15, which stays
@@ -292,9 +307,7 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         J->next_clip = 0xAB;
         result[side] = 0;
         return 1;
-    case CB_GUARD_BREAK:                          /* no knockdown, no status, half the transfer */
-        x >>= 1;
-        goto shake;
+    }
     case CB_HIT: {
         int t = P->kd[heavy];
         u8 ch = g_Actors[owner].actor[4];
@@ -303,7 +316,9 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
             S->hit_flag_b = 1;
         result[side] = 0;
         S->last_attacker = ch;
-        bars[side] = t + 1;
+        /* the reaction clip spans `bars`, at most the retail 3 (a hit in vanilla): a 3-turn knockdown (kd 3, user trial
+         * 2026-11-23) keeps the clip at retail pace instead of slowing it over 4 bars; the dancer still sits out t + 1 */
+        bars[side] = t < 2 ? t + 1 : 3;
         S->recover_bars = S->sitout_bars = D->kd_bars = t + 1;
         if (t == 0) {
             J->next_clip = CB_STAGGER_CLIP;       /* the miss chain does not advance: result stays 0 */
@@ -320,10 +335,9 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
             Groove_Knock(side);
         g_BonusBars[side] = 0;
         g_QueuedBeatSound = (rand() & 1) ? 0x10A : 0x107;
-    }
-    shake:
         g_ScoreFlashRequest[side ^ 1] = 1;
         g_ScoreShakeRequest[side] = 1;
+    }
     move:
         g_Score[side] -= x;                       /* the floor after D6c settles a shortfall (vanilla) */
         g_Score[side ^ 1] += x;

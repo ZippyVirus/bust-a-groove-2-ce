@@ -233,42 +233,29 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
 /* NEW CE (Phase 2) cues, half-blended (the HUD's own mode is restored after them):
  *  - a pulsing status diamond beside the side's circles: gold Siphon, violet Curse, green Gravity (drain ember,
  *    copy cyan, trap red, transform magenta);
- *  - a warm glow behind the DODGE hint while a heavy is on its way (plan 7.1 telegraph);
+ *  - (a red-orange band behind the DODGE hint while a heavy was on its way, plan 7.1, was removed on 2026-11-23,
+ *    user: "remove that colored rectangular background entirely"; the DODGE word itself now glows, Meter_HintLabel);
  *  - a green band over a Gravity victim's command row: pulsing while it waits for the victim to get up,
  *    steady while the transformed commands show (plan 6.4); only on frames that draw that row (match_frame.c
  *    section E's test), so it no longer stays on screen while the rows are hidden (user, 2026-11-20). */
-static void band(int x0, int y0, int x1, int y1, u32 c)
-{
-    int t[6] = {x0, y0, x1, y0, x0, y1};
-    tri(t, c, c);
-    t[0] = x1; t[1] = y1;
-    tri(t, c, c);
-}
-
 static __attribute__((noinline)) void cues(int s, int wave)
 {
     /* + drain ember, copy cyan (Phase D); trap red, transform magenta (P4, 2026-11-22: a trap read past hue[4]);
      * interference gold (P4 group C) */
     static const u32 hue[8] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020, 0x2020E0, 0xE040C0, 0x30D0F0};
     CombatSide *C = &CE_Combat[s];
-    int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
+    int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5;
     u32 *mode;
-    hv = Combat_HeavyIncoming(s);
-    if (!C->status && !hv)
+    if (!C->status)
         return;
     mode = packet(2, FX_SLOT);
     mode[1] = 0xE1000200 | (g_HudSprites[0].tpage & 0x1FF);
-    if (C->status) {
+    {
         int t[6] = {x, y - d - 2, x - 5, y, x + 5, y};
         tri(t, hue[C->status - 1], hue[C->status - 1]);
         t[1] = y + d + 2;
         tri(t, hue[C->status - 1], hue[C->status - 1]);
         /* Gravity's green band over the victim's row moved to Pander's effect module (its row hook), 2026-11-22 */
-    }
-    if (hv) {                                    /* DODGE hint row: y 104, binding centre x 214 / 469 */
-        int cx = 214 + s * 255;
-        int r = 0x98 + pulse;                    /* strong red-orange, half-blended (additive vanished on bright stages) */
-        band(cx - 70, 97, cx + 14, 111, (r >> 2) << 8 | r);
     }
     mode = packet(2, FX_SLOT);
     mode[1] = 0xE1000200;                        /* 50/50 blend (abr 0): added light saturated on bright stages */
@@ -383,7 +370,10 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
     /* the breath (user, 2026-11-22: "make the glow animated"): a smooth sine of about 1.6 s, 0..64 */
     int w = (sn(g_XaClock * 40) + 4096) >> 7, i, l, dodge = word == 7, x = 214 + side * 255, sc = scale,
         t = ((g_XaClock * 2) & 127) - 22 - hint_words[word][2], half = hint_words[button][2] * 3u / 4 / 2;
-    int ready = word == 6 && g_MatchSide[side].attack_stock >= 2;
+    /* JAMMER while a heavy is ready; DODGE while a heavy is on its way (NEW CE 2026-11-23, in place of the band:
+     * the same breathing glow in warm colours, the channels reversed below) */
+    int ready = word == 6 ? g_MatchSide[side].attack_stock >= 2 : dodge && Combat_HeavyIncoming(side),
+        k = (dodge & ready) << 1;
     u8 lit[3] = {0x50 + w, 0x98 + w, 0xFF}, halo[3] = {0x10, 0x28 + (w >> 1), 0x50 + w};
     const u8 *d, *c;
     for (i = 0; i < 2; i++) {                     /* the binding, then the word */
@@ -403,7 +393,7 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
                 u += t;
                 n = 7;
             }
-            PolyFT4_DrawScaledCentered_Exe(c[0] * alpha >> 7, c[1] * alpha >> 7, c[2] * alpha >> 7, xx,
+            PolyFT4_DrawScaledCentered_Exe(c[k] * alpha >> 7, c[1] * alpha >> 7, c[2 - k] * alpha >> 7, xx,
                                            141 - dodge * 37, g_HudSprites[0].u + u, g_HudSprites[0].v + d[1],
                                            g_HudSprites[1].clut + (12 - dodge * 8) * 0x40, n, 7,
                                            g_HudSprites[0].tpage, l == 2 ? sc + (sc * w >> 8) : sc, l != 1 ? 2 : 0,

@@ -56,6 +56,10 @@ def build(t):
         'CB_JUST_LAUNCH_REFUND': rng(t['launch']['just_refund'], 0, cap, 'launch.just_refund'),
         'CB_BLOCK_REFUND': rng(d['block_refund'], 0, cap, 'defence.block_refund'),
         'CB_BLOCK_HEAVY_TRANSFER': rng(d['block_heavy_transfer'], 0, 5000, 'defence.block_heavy_transfer'),
+        'CB_BLOCK_LIGHT_TRANSFER': rng(d['block_light_transfer'], 0, 5000, 'defence.block_light_transfer'),
+        'CB_BLOCK_HEAVY_METER': rng(d['block_heavy_meter_loss'], 0, cap, 'defence.block_heavy_meter_loss'),
+        'CB_COUNTER_HEAVY_DEFENDER_LOSS': rng(d['counter_heavy_defender_loss'], 0, 5000, 'defence.counter_heavy_defender_loss'),
+        'CB_COUNTER_HEAVY_REWARD': rng(d['counter_heavy_reward'], 0, cap, 'defence.counter_heavy_reward'),
         'CB_DODGE_REWARD': rng(d['dodge_reward'], 0, cap, 'defence.dodge_reward'),
         'CB_COUNTER_DEFENDER_LOSS': rng(d['counter_defender_loss'], 0, 5000, 'defence.counter_defender_loss'),
         'CB_COUNTER_ATTACKER_LOSS': rng(d['counter_attacker_loss'], 0, 5000, 'defence.counter_attacker_loss'),
@@ -74,7 +78,8 @@ def build(t):
     out.update(CB_CPU_LAUNCH_BASE=rng(cpu['launch_base_in_32'], 0, 32, 'cpu.launch_base_in_32'),
                CB_CPU_LAUNCH_DOUBLE=rng(cpu['launch_double_when_trailing'], 0, 1, 'cpu.launch_double_when_trailing'),
                CB_CPU_HEAVY_DIV=rng(cpu['heavy_level_div'], 1, 1024, 'cpu.heavy_level_div'),
-               CB_CPU_SWITCH_DIV=rng(cpu['defence_switch_level_div'], 1, 1024, 'cpu.defence_switch_level_div'))
+               CB_CPU_SWITCH_DIV=rng(cpu['defence_switch_level_div'], 1, 1024, 'cpu.defence_switch_level_div'),
+               CB_CPU_ANSWER_ADD=rng(cpu['answer_add'], 0, 140, 'cpu.answer_add'))
     for i, v in enumerate(cpu['gravity_slip_pct']):
         out[f'CB_CPU_GRAVITY_SLIP_{i}'] = rng(v, 0, 100, 'cpu.gravity_slip_pct')
     pr = t['progress']
@@ -133,7 +138,7 @@ def build(t):
     for p in t['profiles']:
         rate = p['rate']
         need(isinstance(rate, (int, float)) and 0.5 <= rate <= 1.99, f'{p["name"]}: rate {rate} outside 0.5..1.99')
-        kd = [rng(v, 0, 2, f'{p["name"]}.kd') for v in p['kd']]
+        kd = [rng(v, 0, 3, f'{p["name"]}.kd') for v in p['kd']]     # 3 since 2026-11-23 (trial knockdowns)
         tr = [rng(v, 0, 5000, f'{p["name"]}.transfer') for v in p['transfer']]
         need(p['effect'] in EFFECTS, f'{p["name"]}: unknown effect {p["effect"]}')
         steal = [rng(v, 0, 1, f'{p["name"]}.steal') for v in p['steal']]

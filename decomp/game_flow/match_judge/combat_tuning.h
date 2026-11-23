@@ -18,7 +18,11 @@
 #define CB_COMEBACK_SLOPE_Q8         102
 #define CB_JUST_LAUNCH_REFUND        15
 #define CB_BLOCK_REFUND              25
-#define CB_BLOCK_HEAVY_TRANSFER      200
+#define CB_BLOCK_HEAVY_TRANSFER      300
+#define CB_BLOCK_LIGHT_TRANSFER      100
+#define CB_BLOCK_HEAVY_METER         15
+#define CB_COUNTER_HEAVY_DEFENDER_LOSS 400
+#define CB_COUNTER_HEAVY_REWARD      30
 #define CB_DODGE_REWARD              10
 #define CB_COUNTER_DEFENDER_LOSS     250
 #define CB_COUNTER_ATTACKER_LOSS     150
@@ -33,6 +37,7 @@
 #define CB_CPU_LAUNCH_DOUBLE         1
 #define CB_CPU_HEAVY_DIV             128
 #define CB_CPU_SWITCH_DIV            128
+#define CB_CPU_ANSWER_ADD            20
 #define CB_CPU_GRAVITY_SLIP_0        35
 #define CB_CPU_GRAVITY_SLIP_1        60
 #define CB_PROGRESS_GOOD             2
@@ -80,7 +85,7 @@
 #define CB_CURSE_PURIFY_1            4
 #define CB_CURSE_CAP_1               1500
 #define CB_CURSE_BARS_1              16
-#define CB_GRAVITY_COMMANDS_1        2
+#define CB_GRAVITY_COMMANDS_1        1
 #define CB_DRAIN_BARS_1              8
 #define CB_COPY_AWARDS_1             6
 #define CB_COPY_CAP_1                1200
@@ -100,54 +105,54 @@
 #define CB_PROFILE_ROBO 2
 #define CB_PROFILE_ROBO1 3
 #define CB_PROFILE_ROWS \
-    {128, 0x66, {0, 1}, {250, 700}, 0, {0, 0}, 2}, /* generic */ \
-    {122, 0x61, {1, 2}, {300, 850}, 0, {0, 0}, 2}, /* hamm */ \
-    {122, 0x41, {1, 2}, {300, 950}, 0, {0, 0}, 2}, /* robo */ \
-    {122, 0x61, {1, 2}, {400, 850}, 0, {0, 0}, 2}, /* robo1 */ \
+    {128, 0x66, {1, 2}, {250, 700}, 0, {0, 0}, 2}, /* generic */ \
+    {122, 0x61, {2, 3}, {300, 850}, 0, {0, 0}, 2}, /* hamm */ \
+    {122, 0x41, {2, 3}, {300, 950}, 0, {0, 0}, 2}, /* robo */ \
+    {122, 0x61, {2, 3}, {400, 850}, 0, {0, 0}, 2}, /* robo1 */ \
 
 /* character id -> pool row; a character with an effect module gets its row from the module */
 #define CB_POOL_PROFILE(ch) ((ch) == 20 ? CB_PROFILE_HAMM : (ch) == 11 ? CB_PROFILE_ROBO : (ch) == 38 ? CB_PROFILE_ROBO1 : CB_PROFILE_GENERIC)
 
 /* Effect-module rows (decomp/combat_fx/combat_fx_module.c, compiled per character with -DFX=NAME) */
-#define CB_FX_HIRO_ROW {141, 0x52, {0, 1}, {250, 500}, 1, {0, 0}, 2}
+#define CB_FX_HIRO_ROW {141, 0x52, {1, 2}, {250, 500}, 1, {0, 0}, 2}
 #define CB_FX_HIRO_IDS 8, 35
 #define CB_FX_PINKY_ROW {122, 0x23, {0, 1}, {150, 400}, 2, {0, 0}, 2}
 #define CB_FX_PINKY_IDS 21
-#define CB_FX_PANDER_ROW {115, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}
+#define CB_FX_PANDER_ROW {115, 0x14, {2, 3}, {350, 850}, 3, {0, 0}, 2}
 #define CB_FX_PANDER_IDS 6
 #define CB_FX_GASO_ROW {122, 0x64, {0, 1}, {200, 600}, 4, {102, 154}, 6}
 #define CB_FX_GASO_IDS 22
-#define CB_FX_HEAT_ROW {122, 0x41, {0, 1}, {250, 650}, 4, {64, 90}, 210}
+#define CB_FX_HEAT_ROW {122, 0x41, {1, 2}, {250, 650}, 4, {64, 90}, 210}
 #define CB_FX_HEAT_IDS 0
-#define CB_FX_COLUMBO_ROW {154, 0x52, {0, 1}, {150, 500}, 5, {51, 77}, 2}
+#define CB_FX_COLUMBO_ROW {154, 0x52, {1, 2}, {150, 500}, 5, {51, 77}, 2}
 #define CB_FX_COLUMBO_IDS 12
-#define CB_FX_STRIKE_ROW {115, 0x71, {0, 2}, {250, 750}, 6, {2, 0}, 2}
+#define CB_FX_STRIKE_ROW {115, 0x71, {1, 3}, {250, 750}, 6, {2, 0}, 2}
 #define CB_FX_STRIKE_IDS 1, 24
-#define CB_FX_TSUTOMU_ROW {154, 0x75, {0, 1}, {200, 600}, 6, {2, 2}, 78}
+#define CB_FX_TSUTOMU_ROW {154, 0x75, {1, 2}, {200, 600}, 6, {2, 2}, 78}
 #define CB_FX_TSUTOMU_IDS 3
-#define CB_FX_SHORTY_ROW {154, 0x25, {0, 1}, {200, 600}, 6, {2, 1}, 22}
+#define CB_FX_SHORTY_ROW {154, 0x25, {1, 2}, {200, 600}, 6, {2, 1}, 22}
 #define CB_FX_SHORTY_IDS 5
-#define CB_FX_BDOG_ROW {160, 0x25, {0, 1}, {200, 550}, 6, {2, 1}, 10}
+#define CB_FX_BDOG_ROW {160, 0x25, {1, 2}, {200, 550}, 6, {2, 1}, 10}
 #define CB_FX_BDOG_IDS 32
-#define CB_FX_FRIDA_ROW {128, 0x82, {0, 1}, {250, 650}, 7, {1, 2}, 22}
+#define CB_FX_FRIDA_ROW {128, 0x82, {1, 2}, {250, 650}, 7, {1, 2}, 22}
 #define CB_FX_FRIDA_IDS 19
-#define CB_FX_COMET_ROW {128, 0x92, {0, 1}, {250, 650}, 7, {1, 2}, 2}
+#define CB_FX_COMET_ROW {128, 0x92, {1, 2}, {250, 650}, 7, {1, 2}, 2}
 #define CB_FX_COMET_IDS 2, 13
-#define CB_FX_CAPOEIRA_ROW {134, 0x83, {0, 1}, {250, 650}, 7, {2, 2}, 58}
+#define CB_FX_CAPOEIRA_ROW {134, 0x83, {1, 2}, {250, 650}, 7, {2, 2}, 58}
 #define CB_FX_CAPOEIRA_IDS 10, 14
-#define CB_FX_KITTY_ROW {141, 0x13, {0, 2}, {250, 700}, 8, {3, 0}, 2}
+#define CB_FX_KITTY_ROW {141, 0x13, {1, 3}, {250, 700}, 8, {3, 0}, 2}
 #define CB_FX_KITTY_IDS 7, 15
-#define CB_FX_KELLY_ROW {147, 0x23, {0, 1}, {200, 600}, 8, {2, 2}, 22}
+#define CB_FX_KELLY_ROW {147, 0x23, {1, 2}, {200, 600}, 8, {2, 2}, 22}
 #define CB_FX_KELLY_IDS 4, 16, 33
-#define CB_FX_BIO_ROW {128, 0x43, {0, 1}, {250, 650}, 8, {3, 4}, 42}
+#define CB_FX_BIO_ROW {128, 0x43, {1, 2}, {250, 650}, 8, {3, 4}, 42}
 #define CB_FX_BIO_IDS 9
-#define CB_FX_HEAT1_ROW {122, 0x41, {0, 1}, {250, 650}, 4, {38, 64}, 226}
+#define CB_FX_HEAT1_ROW {122, 0x41, {1, 2}, {250, 650}, 4, {38, 64}, 226}
 #define CB_FX_HEAT1_IDS 23
-#define CB_FX_SHORTY1_ROW {154, 0x25, {0, 1}, {200, 600}, 6, {2, 2}, 22}
+#define CB_FX_SHORTY1_ROW {154, 0x25, {1, 2}, {200, 600}, 6, {2, 2}, 22}
 #define CB_FX_SHORTY1_IDS 34
-#define CB_FX_KITTY1_ROW {141, 0x23, {0, 1}, {250, 650}, 8, {3, 4}, 2}
+#define CB_FX_KITTY1_ROW {141, 0x23, {1, 2}, {250, 650}, 8, {3, 4}, 2}
 #define CB_FX_KITTY1_IDS 36
-#define CB_FX_CAPOEIRA1_ROW {134, 0x83, {0, 1}, {250, 650}, 7, {2, 3}, 42}
+#define CB_FX_CAPOEIRA1_ROW {134, 0x83, {1, 2}, {250, 650}, 7, {2, 3}, 42}
 #define CB_FX_CAPOEIRA1_IDS 37
 
 #endif

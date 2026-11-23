@@ -43,13 +43,19 @@
   },
   "defence": {
     "block_refund": 25,
-    "block_heavy_transfer": 200,
+    "block_heavy_transfer": 300,
     "dodge_reward": 10,
     "counter_defender_loss": 250,
     "counter_attacker_loss": 150,
     "counter_reward": 20,
     "reflect_transfer_step": 100,
-    "leader_bonus_q8": 128
+    "leader_bonus_q8": 128,
+    "block_light_transfer": 100,
+    "block_heavy_meter_loss": 15,
+    "_doc_block_20261123": "User amendment 2026-11-23 (CPUs defend too well; R2 Good was nearly free): a Good Block of a light still passes block_light_transfer points to the attacker (was 0), and of a heavy block_heavy_transfer (was 200) and costs the defender block_heavy_meter_loss meter. No knockdown, no solo theft. Provisional values, retuned from measurement.",
+    "counter_heavy_defender_loss": 400,
+    "counter_heavy_reward": 30,
+    "_doc_defence_table_20261123": "User defence table 2026-11-23 (supersedes the same day's guard crack/break and finisher refunds): a Just launch pierces a Good Guard (R2 Good) or a Good Counter (R1 Good) as the attacker's own full light / heavy hit, no multiplier; Just Dodge and Just Reflect beat everything. Unpierced, Guard passes block_light_transfer / block_heavy_transfer (refund to the sender, heavy Guard meter cost as before); Counter absorbs a light (counter_defender_loss, counter_reward meter) and now a heavy (counter_heavy_defender_loss, counter_heavy_reward); counter_attacker_loss as before. A combo finisher counts as a Good Guard. Every score loss shakes the score slightly. Values unsettled, to tune."
   },
   "pose_guard_heavy": 1,
   "cpu": {
@@ -72,7 +78,9 @@
       10,
       20
     ],
-    "_doc_interfere_slip": "P4 group C (2026-11-22): a CPU victim is not misled by a picture; like Gravity it slips with about this chance per bar on a command shown with interference, per strength"
+    "_doc_interfere_slip": "P4 group C (2026-11-22): a CPU victim is not misled by a picture; like Gravity it slips with about this chance per bar on a command shown with interference, per strength",
+    "answer_add": 20,
+    "_doc_answer_add": "User amendment 2026-11-23: a CPU answers an incoming attack with chance (level + answer_add) / 200 under REVISED rules (retail and CLASSIC: + 60, i.e. 80% at level 100). The retail rate was set when a Good answer still lost 200+ points; with a free Block and Counter it made level-100 CPUs avoid about 80% of attacks. Its Just rate and dancing are unchanged."
   },
   "progress": {
     "good": 2,
@@ -162,9 +170,10 @@
     "gravity": {
       "commands": [
         2,
-        2
+        1
       ],
-      "_doc_2026_11_20": "user spec s36: the strongest Gravity (rotated, timing feedback hidden) is shorter (3 -> 2 commands); the light (mirrored) keeps 2"
+      "_doc_2026_11_20": "user spec s36: the strongest Gravity (rotated, timing feedback hidden) is shorter (3 -> 2 commands); the light (mirrored) keeps 2",
+      "_doc_2026_11_23": "user 2026-11-23: Pander's heavy now knocks down 3 turns, so its Gravity (rotated, timing feedback hidden) starts with one eligible affected command after recovery (was 2)"
     },
     "drain": {
       "bars": [
@@ -204,8 +213,8 @@
       "ids": [],
       "rate": 1.0,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -229,8 +238,8 @@
       ],
       "rate": 1.1,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -253,8 +262,8 @@
       ],
       "rate": 0.95,
       "kd": [
-        1,
-        2
+        2,
+        3
       ],
       "transfer": [
         300,
@@ -301,8 +310,8 @@
       ],
       "rate": 0.9,
       "kd": [
-        1,
-        2
+        2,
+        3
       ],
       "transfer": [
         350,
@@ -325,8 +334,8 @@
       ],
       "rate": 0.95,
       "kd": [
-        1,
-        2
+        2,
+        3
       ],
       "transfer": [
         300,
@@ -349,8 +358,8 @@
       ],
       "rate": 0.95,
       "kd": [
-        1,
-        2
+        2,
+        3
       ],
       "transfer": [
         400,
@@ -410,8 +419,8 @@
       ],
       "rate": 0.95,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -447,8 +456,8 @@
       ],
       "rate": 1.2,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         150,
@@ -485,8 +494,8 @@
       ],
       "rate": 0.9,
       "kd": [
-        0,
-        2
+        1,
+        3
       ],
       "transfer": [
         250,
@@ -516,8 +525,8 @@
       ],
       "rate": 1.2,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         200,
@@ -548,8 +557,8 @@
       ],
       "rate": 1.2,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         200,
@@ -579,8 +588,8 @@
       ],
       "rate": 1.25,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         200,
@@ -610,8 +619,8 @@
       ],
       "rate": 1.0,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -644,8 +653,8 @@
       ],
       "rate": 1.0,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -678,8 +687,8 @@
       ],
       "rate": 1.05,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -712,8 +721,8 @@
       ],
       "rate": 1.1,
       "kd": [
-        0,
-        2
+        1,
+        3
       ],
       "transfer": [
         250,
@@ -747,8 +756,8 @@
       ],
       "rate": 1.15,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         200,
@@ -780,8 +789,8 @@
       ],
       "rate": 1.0,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -813,8 +822,8 @@
       ],
       "rate": 0.95,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -850,8 +859,8 @@
       ],
       "rate": 1.2,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         200,
@@ -881,8 +890,8 @@
       ],
       "rate": 1.1,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -914,8 +923,8 @@
       ],
       "rate": 1.05,
       "kd": [
-        0,
-        1
+        1,
+        2
       ],
       "transfer": [
         250,
@@ -946,5 +955,7 @@
   "_doc_profiles_p4a": "2026-11-22 (P4 group A): Strike, Tsutomu, Shorty and Burger Dog get the forbidden-input trap (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses. Their 1st Groove versions (Strike 24, Shorty 34) keep the generic row until their own designs (amendment s9).",
   "_doc_profiles_p4b": "2026-11-22 (P4 group B): Frida, Comet / Sushi Boy and Capoeira / Chichi & Sally get the command transformations (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses.",
   "_doc_profiles_p4c": "2026-11-22 (P4 group C): Kitty-N / Michael Doi, Kelly / McLoad and Bi-O get the visual and timing interference (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses; Tsutomu's Pop Quiz adds the false 4th-beat pulse.",
-  "_doc_profiles_1g": "2026-11-22 (amendment s9): 1st Groove versions. Strike (1G) 24, Kelly (1G) 33 and Hiro (1G) 35 have their BAG2 counterpart's attack concept and share its profile; Heat (1G), Shorty (1G), Kitty-N (1G) and Capoeira (1G) get their own rows where the 1G Jammer differs; Robo-Z (1G) keeps its Power row; Hustle Kong stays standard."
+  "_doc_profiles_1g": "2026-11-22 (amendment s9): 1st Groove versions. Strike (1G) 24, Kelly (1G) 33 and Hiro (1G) 35 have their BAG2 counterpart's attack concept and share its profile; Heat (1G), Shorty (1G), Kitty-N (1G) and Capoeira (1G) get their own rows where the 1G Jammer differs; Robo-Z (1G) keeps its Power row; Hustle Kong stays standard.",
+  "_doc_profiles_20261123": "User trial knockdowns 2026-11-23 (supersede the same day's blanket one-turn light knockdown): kd = full command opportunities denied (0 = a stagger, no command lost). Measured on image p (runtime/denied_report.py): engine kd 1 denied exactly 1 offered command in 23 of 24 hits, so kd is the opportunity count itself (3 = three commands, not four). Trial values, to measure. Before (2026-11-22): generic 0/1, hiro 0/1, hamm 1/2, pinky 0/1, pander 1/2, robo 1/2, robo1 1/2, gaso 0/1, heat 0/1, columbo 0/1, strike 0/2, tsutomu 0/1, shorty 0/1, bdog 0/1, frida 0/1, comet 0/1, capoeira 0/1, kitty 0/2, kelly 0/1, bio 0/1, heat1 0/1, shorty1 0/1, kitty1 0/1, capoeira1 0/1",
+  "_doc_pose_guard_heavy": "Not read since 2026-11-23: a combo finisher counts as a Good Guard (see defence._doc_defence_table_20261123)."
 }

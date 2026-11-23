@@ -200,19 +200,21 @@ def lead_q8(side, score, n):
     return min(256, lead * 256 // full)
 
 
-def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction):
+def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction, just=0):
     """Expected outcome of Combat_Resolve (plan 7.2 / 9.1 / 9.2 / 9.5) as a dict of changes."""
     P = next(p for p in PROFILES if p['name'] == prof)
     score, meter = list(score), list(meter)
     clamp = lambda m: max(0, min(CAP, m))
     if kd:
         out = 'whiff'
+    # the user's defence table (2026-11-23): a Just launch pierces a Good Guard or Counter as a full hit; a finisher
+    # counts as a Good Guard
     elif big_move:
-        out = 'guard' if heavy and TUNING['pose_guard_heavy'] else 'whiff'
+        out = 'hit' if just else 'block'
     elif res == 0xAA:
-        out = 'dodge' if perfect else 'block'
+        out = 'dodge' if perfect else 'hit' if just else 'block'
     elif res == 0x6E:
-        out = 'reflect' if perfect else ('hit' if heavy else 'counter')
+        out = 'reflect' if perfect else 'hit' if just else 'counter'
     else:
         out = 'hit'
     e = dict(out=out, ret=0 if out == 'reflect' else 1)
@@ -221,24 +223,23 @@ def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, m
     x = P['transfer'][heavy] + (power - 1) * D['reflect_transfer_step']
     reward = lambda pts: pts * (256 + (D['leader_bonus_q8'] * lead_q8(side, score, n) >> 8))
     if out == 'block':
-        e['clip'] = 0xAB
+        if not big_move:                            # a finisher keeps dancing its move
+            e['clip'] = 0xAB
         meter[side ^ 1] = clamp(meter[side ^ 1] + D['block_refund'] * 256)
-        x = D['block_heavy_transfer'] if heavy else 0
+        x = D['block_heavy_transfer'] if heavy else D['block_light_transfer']     # chip points (2026-11-23)
+        if heavy:
+            meter[side] = clamp(meter[side] - D['block_heavy_meter_loss'] * 256)
         score[side] -= x; score[side ^ 1] += x
     elif out == 'dodge':
         meter[side] = clamp(meter[side] + reward(D['dodge_reward']))
-    elif out == 'counter':
-        meter[side] = clamp(meter[side] + reward(D['counter_reward']))
-        score[side] = max(0, score[side] - D['counter_defender_loss'])
+    elif out == 'counter':                          # absorbs a heavy too since 2026-11-23, at a higher cost
+        meter[side] = clamp(meter[side] + reward(D['counter_heavy_reward' if heavy else 'counter_reward']))
+        score[side] = max(0, score[side] - D['counter_heavy_defender_loss' if heavy else 'counter_defender_loss'])
         score[side ^ 1] = max(0, score[side ^ 1] - D['counter_attacker_loss'])
         e['clip'] = 0xAB                            # 2026-11-22: the block animation in a Rebel's Guard aura
-    elif out == 'guard':
-        x >>= 1
-        score[side] -= x; score[side ^ 1] += x
-        e['flash'] = True
     elif out == 'hit':
         t = P['kd'][heavy]
-        e.update(flash=True, hit_a=1, hit_b=P['steal'][heavy], bars=t + 1, kd=t + 1)
+        e.update(flash=True, hit_a=1, hit_b=P['steal'][heavy], bars=min(t + 1, 3), kd=t + 1)   # clip at most 3 bars
         burn = P.get('burn', [0, 0])[heavy]     # Phase D: Heat's hit burns the victim's meter (its effect module)
         meter[side] = clamp(meter[side] - burn * TUNING['meter']['burn_step'] * 256)
         if t == 0:
@@ -254,7 +255,7 @@ class Phase2Rules(CombatRules):
     """Combat_Resolve, Combat_Spend (light/heavy), Combat_Intent and Combat_EndBar against the model.
     Test cases T03, T07, T08, T16 (unit parts) and the knockdown rules of 9.1."""
 
-    def resolve(self, side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, owner_char):
+    def resolve(self, side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, owner_char, just=0):
         owner = side ^ 1
         mem = [(M.RULES, 0, 1), (GAME_TYPE, 1, 2), (BEATS_N, n, 2), (BEATS_LEFT, 8, 2), (BAR_FRAMES, 96, 2),
                (0x8005FB74, 0, 2)] + [(M.BEATS + 2 * i, 100 + 24 * i, 2) for i in range(12)] + [
@@ -266,7 +267,7 @@ class Phase2Rules(CombatRules):
                (MS + side * 0x32 + 0x2D, 0, 1), (MS + side * 0x32 + 0x2E, 0, 1),
                (self.combat + 16 * side, meter[side], 2), (self.combat + 16 * owner, meter[owner], 2),
                (self.combat + 16 * side + 9, kd, 1), *self.profile_mem(owner, prof), (self.fxmod + 4 * side, 0, 4),
-               (self.combat + 16 * owner + 7, 2 if heavy else 1, 1),
+               (self.combat + 16 * owner + 7, (2 if heavy else 1) | just << 2, 1),
                (SA + 0x24 * side + 0x18, 0xFFFF, 2), (FLASH + owner, 0, 1), (SHAKE + side, 0, 1)]
         for k, a in enumerate(M.ACTOR):
             mem += [(ACTORS + 8 * k, a, 4), (a + 4, owner_char if k == owner else 3, 1), (a + 7, 0, 1)]
@@ -290,16 +291,17 @@ class Phase2Rules(CombatRules):
         for res in (0, 5, 0xAA, 0x6E):
             for perfect in (0, 1):
                 for big_move, kd in ((0, 0), (0, 2), (1, 0)):
-                    for heavy in (0, 1):
+                    for heavy, just in ((0, 0), (0, 1), (1, 0), (1, 1)):     # launch strength and timing
                         for prof in [p['name'] for p in PROFILES]:
                             side, power, ch = rng.randrange(2), rng.choice([1, 1, 2, 3]), rng.choice([0, 6, 8, 2, 12])
                             n = rng.choice([200, 256, 300])
                             score = [rng.choice([0, 100, 5000, 20000]) for _ in range(2)]
                             meter = [rng.choice([0, 25600, 40000, 51200]) for _ in range(2)]
-                            e = model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction(ch))
+                            e = model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, reaction(ch),
+                                              just)
                             seen.add(e['out'])
-                            m = self.resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, ch)
-                            case = (e['out'], res, perfect, big_move, kd, heavy, prof, side)
+                            m = self.resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, ch, just)
+                            case = (e['out'], res, perfect, big_move, kd, heavy, just, prof, side)
                             self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), e['ret'], case)
                             if e['ret'] == 0:
                                 continue
@@ -321,15 +323,19 @@ class Phase2Rules(CombatRules):
                             if 'bars' in e:
                                 self.assertEqual(m.r(ARGS + 8 + 4 * side, 4), e['bars'], ('bars',) + case)
                                 for f in (0x20, 0x22):
-                                    self.assertEqual(m.r(MS + side * 0x32 + f, 2), e['bars'], ('sitout/recover',) + case)
+                                    self.assertEqual(m.r(MS + side * 0x32 + f, 2), e['kd'], ('sitout/recover',) + case)
                             self.assertEqual(bool(m.r(FLASH + owner, 1)), e.get('flash', False), ('flash',) + case)
+                            # 2026-11-23: every score loss shakes the score; a hit fully (1), a Guard chip or a Counter's
+                            # sacrifice slightly (2)
+                            self.assertEqual(m.r(SHAKE + side, 1), {'hit': 1, 'block': 2, 'counter': 2}.get(e['out'], 0),
+                                             ('shake',) + case)
                             if e.get('effect') == 0x15:      # the clash spark divides by this duration
                                 self.assertGreater(m.r(M.ACTOR[side] + 0x1726, 2), 0, ('effect 0x15 duration',) + case)
                             effects = [c[2] for c in m.calls if c[0] == 'Actor_StartEffect']
                             self.assertEqual(effects, [e['effect']] if e.get('effect') else [], ('effect',) + case)
                             vib = [c for c in m.calls if c[0] == 'Dancer_StartVibration']
                             self.assertEqual(bool(vib), e['out'] == 'hit' and e.get('clip') == 0x7C, ('vibration',) + case)
-        self.assertEqual(seen, {'hit', 'block', 'dodge', 'counter', 'reflect', 'whiff', 'guard'})
+        self.assertEqual(seen, {'hit', 'block', 'dodge', 'counter', 'reflect', 'whiff'})
 
     def test_launch_costs(self):
         """T03: light pays one circle, heavy two; a heavy with one circle is a light; Just refunds 15;
@@ -344,8 +350,9 @@ class Phase2Rules(CombatRules):
                     case = (meter, intent, perfect)
                     self.assertEqual(self.meter(m, 0), want, case)
                     self.assertEqual(self.stock(m, 0), want // CIRCLE, case)
-                    self.assertEqual(m.r(self.combat + 7, 1), 2 if heavy else 1, ('flight',) + case)
-                    self.assertEqual(any(c[0] == 'Sfx_Play' and c[1] == 0x0F for c in m.calls), heavy, ('flash',) + case)
+                    self.assertEqual(m.r(self.combat + 7, 1), (2 if heavy else 1) | perfect << 2, ('flight, launch timing',) + case)
+                    # 2026-11-23 (user): no finisher-flash sound (0x0F) on a heavy launch any more
+                    self.assertFalse(any(c[0] == 'Sfx_Play' for c in m.calls), ('no launch sound',) + case)
 
     def test_intent(self):
         """Plan 7.1 B: heavy needs two circles and every preliminary step (commands of 3+ buttons);
@@ -559,7 +566,25 @@ class Phase2Statuses(Phase2Rules):
                     left = 0
             ends = left == 0 or budget - cut == 0
             self.assertEqual(self.status(m, side)[0], 0 if ends else st, case)
-            self.assertEqual(m.r(self.combat + 16 * side + 8, 1), 0 if ends else (side ^ 1) + 1, ('owner',) + case)
+            # 2026-11-23: an ended score status keeps its module (fx) for its end cue; the module's row hook lets go once
+            # the cue is drawn, and every hook checks `status` first (points() below returns the award unchanged)
+            self.assertEqual(m.r(self.combat + 16 * side + 8, 1), (side ^ 1) + 1, ('owner kept for the end cue',) + case)
+
+    def test_ended_score_status_only_draws_its_cue(self):
+        """2026-11-23: an ended Siphon, Curse or Copy (status 0) whose module still holds the victim (fx) for its end
+        cue takes, moves and copies nothing; its row hook lets go of the victim once no cue is left to draw."""
+        for st in (1, 2, 5):
+            for side in (0, 1):
+                mem = self.status_mem(side, st, 1, 3, 400, 51) + [(self.combat + 16 * side + 10, 0, 1),
+                                                                 (SCORE, 5000, 4), (SCORE + 4, 5000, 4)]
+                m = self.call('Combat_Points', (side, 920, 5), mem)
+                self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), 920, ('award unchanged', st, side))
+                self.assertEqual([m.r(SCORE, 4), m.r(SCORE + 4, 4)], [5000, 5000], ('nothing moved', st, side))
+                m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Row'], stop=M.RET, extra=self.extra)
+                m.run(dict(mem=[(m_, v, n) for m_, v, n in mem] + [(PRIM, PRIM_BUF, 4), (OT, OT_BUF, 4)] +
+                           [(OT_BUF + 4 * i, 0x00FFFFFF, 4) for i in range(4)],
+                           regs={M.R.UC_MIPS_REG_A0: side, M.R.UC_MIPS_REG_A1: SEQ_AT, M.R.UC_MIPS_REG_A2: 0}), [])
+                self.assertEqual(m.r(self.combat + 16 * side + 8, 1), 0, ('let go: no cue left', st, side))
 
     def test_drain_cuts_meter_gain(self):
         """Phase D (Heat, Gas-O): a completed command's meter gain loses the drain's cut (1/256), except a Just
@@ -1108,7 +1133,7 @@ class Phase4Traps(Phase2Statuses):
             pen = ST['trap']['penalty'][lvl - 1]
             self.assertEqual(got['score'], 3000 - pen if sprung else 3000, case)
             self.assertEqual(got['purify'], 3 if sprung else 2, case)
-            self.assertEqual(got['shake'], int(sprung), case)
+            self.assertEqual(got['shake'], 2 if sprung else 0, ('a slight shake for a penalty',) + case)
             mp = p.get('meter_penalty', 0) * TUNING['meter']['burn_step'] * 256
             self.assertEqual(got['meter'], 15000 - mp if sprung else 15000, ('meter penalty',) + case)
 
@@ -1138,6 +1163,26 @@ class Phase4Traps(Phase2Statuses):
         self.assertEqual((got['st'], got['bars']), (6, 1), 'the same command: no count')
         _, got = self.row(1, 'strike', key=900, budget=400, purify=2, bars=1, seq=seq, kd=1)
         self.assertEqual((got['st'], got['bars'], got['prim']), (6, 1, PRIM_BUF), 'a downed victim: no hook')
+
+    def test_spring_breaks_the_combo(self):
+        """2026-11-23 (user brief s4): a sprung trap resets the victim's streak (COOL / CHILLIN' / FREEZE must be
+        rebuilt); a press of any other button leaves it. The sprung command's own award (the module's points hook,
+        called after the judge counted the command) puts it back to 0; an unsprung one keeps it."""
+        seq = [0x20, 0x1000]
+        mark = 1 << model_trap(0, 0, seq, 400 >> 2)
+        streak = MS + 0x16
+        for press, want in ((mark, 0), (0x20, 5)):
+            m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Row'], stop=M.RET, extra=self.extra)
+            m.run(dict(mem=self.row_mem(0, 'strike', key=400, budget=400, purify=2, seq=seq, presses=[(0, press)]) +
+                       self.bar_icons(0, len(seq)) + [(streak, 5, 2)],
+                       regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: SEQ_AT, M.R.UC_MIPS_REG_A2: self.ICONS}), [])
+            self.assertEqual(m.r(streak, 2), want, ('a press', hex(press)))
+        for purify, want in ((3, 0), (2, 4)):
+            m = M.Machine(self.gf, self.main, entry=self.sym['Combat_Points'], stop=M.RET, extra=self.extra)
+            m.run(dict(mem=self.row_mem(0, 'strike', key=400, budget=400, purify=purify, seq=seq) + [(streak, 4, 2)],
+                       regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: 300, M.R.UC_MIPS_REG_A2: 5}), [])
+            self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), 300, 'the award itself is unchanged')
+            self.assertEqual(m.r(streak, 2), want, ('the award of a command', purify))
 
     def test_cpu_slip(self):
         seq = [0x20, 0x1000]
@@ -1174,8 +1219,10 @@ class Phase4Traps(Phase2Statuses):
             # a command whose only free face/arrow is this button, for the 'any' kind (Tsutomu), Mix mode
             seq = [b for b in (0x1000, 0x2000, 0x4000, 0x8000, 0x10, 0x20, 0x40, 0x80) if b != 1 << bit]
             m, got = self.row(0, 'tsutomu', key=900, budget=900, purify=2, mode=1, seq=seq, clock=905)
-            shine = 5 if 905 & 31 < 18 else 0                   # the shine slice comes first while it sweeps
-            self.assertGreater(got['prim'], PRIM_BUF + 4 * (7 + shine), '(shine,) icon, page, the rims, their page')
+            # allocated first (2026-11-23): the slash's 4 lines (4 words each) and the scope line (4), then the shine
+            # slice while it sweeps (5), then the icon
+            shine = 20 + (5 if 905 & 31 < 18 else 0)
+            self.assertGreater(got['prim'], PRIM_BUF + 4 * (7 + shine), 'slash, line, (shine,) icon, page, the rims')
             self.assertEqual(m.r(PRIM_BUF + 4 * shine + 12, 4), native_word, hex(1 << bit))
 
     MASKS = json.loads((Path(__file__).resolve().parents[1] /
@@ -1201,7 +1248,8 @@ class Phase4Traps(Phase2Statuses):
         return out
 
     def test_marker_glows_inside_the_bar(self):
-        """2026-11-22 (user): the marked button sits inside the command bar (left of the command; just left of the bar
+        """2026-11-23 (user): an inline anti-note just before the command, slashed, over a scope line (asserted at the
+        end). 2026-11-22 (user): the marked button sits inside the command bar (left of the command; just left of the bar
         when the command fills it), bright red, with a red glow that outlines the icon itself ("not a giant square"):
         its silhouette grown by a diamond, one additive row per line, an inner rim (r 1) and a breathing outer rim
         (r 2..5). Spliced into the row's list after its first page: additive page, the rims, the row's page again,
@@ -1222,9 +1270,11 @@ class Phase4Traps(Phase2Statuses):
             w = w if w < 32 else 63 - w
             s, shine = clock & 31, not sprung and (clock & 31) < 18
             if sprung:
-                self.assertEqual([len(c) for c in chain[:4]], [1, 1, 4, 4], ('page, page again, icon, row SPRT',) + case)
+                self.assertEqual([len(c) for c in chain[:9]], [1, 1, 4, 3, 3, 3, 3, 3, 4],
+                                 ('page, page again, icon, scope line, slash, row SPRT',) + case)
                 icon = chain[2]
                 self.assertEqual(icon[0], 0x64303030, ('grey',) + case)
+                k, shine = 1, False
             else:
                 self.assertEqual(chain[1], [0xE100063F & ~0x60 | 0x20], ('additive page',) + case)
                 k = 2
@@ -1241,11 +1291,21 @@ class Phase4Traps(Phase2Statuses):
                 if shine:
                     self.assertEqual(chain[k + 2], [0x64C0C0FF, (x + s) & 0xFFFF | y << 16, icon[2] + s, 4 | 13 << 16],
                                      ('the shine slice',) + case)
-                self.assertEqual(chain[k + 2 + shine][1], (0x1E + 0xAD) | 0x73 << 16, ('the row SPRT',) + case)
+            # 2026-11-23: an inline anti-note, a small gap before the command's first button (at the bar's left edge
+            # when the command fills it), crossed by a slash (dark, red, red, dark lines) over a scope line under
+            # the whole command
             left = 0x1E + 0xAD - 30 - 28 * (n - 2)
-            want = 0x1E + 4 if 0x1E + 28 <= left else left - 26
-            self.assertEqual(icon[1] & 0xFFFF, want, ('inside the bar unless it is full',) + case)
+            want = max(left - 29, 0x1E + 2)
+            self.assertEqual(icon[1] & 0xFFFF, want, ('just before the command',) + case)
             self.assertEqual(icon[1] >> 16, 0x73, case)
+            red = 0x404040 if sprung else 0x1818FF
+            j = k + 2 + shine
+            self.assertEqual(chain[j], [0x60000000 | red, want | (0x73 + 15) << 16, (0x1E + 0xAD + 20 - want) | 1 << 16],
+                             ('the scope line under the command',) + case)
+            for i, l in zip((2, 1, 0, -1), chain[j + 1:j + 5]):
+                self.assertEqual(l, [0x40000000 | (red if 0 <= i < 2 else 0), (want + 1 + i) | 0x73 << 16,
+                                     (want + 18 + i) | (0x73 + 12) << 16], ('the slash', i) + case)
+            self.assertEqual(chain[j + 5][1], (0x1E + 0xAD) | 0x73 << 16, ('the row SPRT',) + case)
 
     def test_outline_shapes_are_the_measured_icons(self):
         """The module's Shape table is the icon_masks.json spans (read from VRAM through each icon's CLUT)."""
@@ -1411,18 +1471,32 @@ class Phase4Transforms(Phase2Statuses):
                 self.assertEqual(len(sprites), 4, case)
                 self.assertTrue(all(abs(y - 115) <= 3 for y in ys) and len(set(ys)) > 1, (ys,) + case)
                 self.assertEqual([w[1] & 0xFFFF for _, w in sprites], [200 - 28 * i for i in range(4)], case)
-            elif kind == 3:                                        # shrink: empty SPRTs, a 16 x 10 FT4 each
+            elif kind == 3:                                        # shrink: empty SPRTs, a 10 x 6 FT4 each (2026-11-23)
                 quads = [w for a, n, w in chain if n == 9 and w[0] >> 24 == 0x2C]
                 self.assertEqual(len(sprites), 0, ('the SPRTs are empty packets',) + case)
                 self.assertEqual(len(quads), 4, case)
                 for i, q in enumerate(quads):
                     x, y = 200 - 28 * i, 115
-                    self.assertEqual([q[1] & 0xFFFF, q[1] >> 16, q[7] & 0xFFFF, q[7] >> 16], [x + 3, y + 2, x + 19, y + 12])
+                    self.assertEqual([q[1] & 0xFFFF, q[1] >> 16, q[7] & 0xFFFF, q[7] >> 16], [x + 5, y + 4, x + 15, y + 10])
                     self.assertEqual(q[2], 0x0E4DB6, 'same u/v and CLUT')
                     self.assertEqual(q[4] >> 16, 0x1F, 'the icon texture page')
-            else:                                                  # frames behind the changed icons
+            elif kind == 0:   # 2026-11-23: no frame; the command circles 3 px, each icon over a counter-circling haze
+                base, main = self.main
+                sin = lambda a: int.from_bytes(main[0x8004F800 - base + 2 * (a & 0xFFF):][:2], 'little', signed=True)
+                c, s = sin(8 * 64 + 1024), sin(8 * 64)                # XA clock 8
+                self.assertEqual(len(sprites), 4, case)
+                for i, (_, w) in enumerate(sprites):              # moved, never rotated: the same SPRT, new x / y
+                    self.assertEqual([w[1] & 0xFFFF, w[1] >> 16], [200 - 28 * i + (c * 3 >> 12), 115 + (s * 3 >> 12)], case)
+                tris = [w for a, n, w in chain if n == 6 and w[0] >> 24 == 0x32]
+                self.assertEqual(len(tris), 24, ('six haze wedges per icon',) + case)
+                for i in range(4):
+                    cx, cy = 200 - 28 * i + 10 + (c * 4 >> 12), 115 + 6 - (s * 4 >> 12)
+                    self.assertIn([0x32583848, cx | cy << 16, 0, (cx + 14) | cy << 16, 0, (cx + 7) | (cy + 7) << 16],
+                                  tris, ('the haze circles the other way', i) + case)
+                self.assertFalse([w for a, n, w in chain if n == 3 and w[0] >> 24 == 0x60], 'no frame behind the icons')
+            else:                                                  # Frida: frames behind the changed icons
                 tiles = [(a, w) for a, n, w in chain if n == 3 and w[0] >> 24 == 0x60]
-                want = 4 if kind == 0 else sum(a != b for a, b in zip(seq, was))
+                want = sum(a != b for a, b in zip(seq, was))
                 self.assertEqual(len(tiles), want, case)
                 self.assertEqual(len(sprites), 4, 'the icons are still drawn')
                 for (a, w) in tiles:

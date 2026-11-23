@@ -104,7 +104,9 @@ static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming,
         J->timing_offset = g_JudgeWindowPerfect;
         S->perfect = 1;
     }
-    if (incoming && rand() % 200 < S->cpu_level + 0x3C) {
+    /* NEW CE (user amendment 2026-11-23): under REVISED rules a CPU answers with chance (level + CB_CPU_ANSWER_ADD)
+     * / 200; retail (and CLASSIC) + 0x3C, 80% at level 100, set when a Good answer still lost points. */
+    if (incoming && rand() % 200 < S->cpu_level + (classic ? 0x3C : CB_CPU_ANSWER_ADD)) {
         /* answer the incoming attack: Dodge or Jammer */
         v = (S->cpu_level + 0x32 < rand() % 0x118) ? CMD_DODGE : CMD_JAMMER;
         /* NEW CE (plan 7.3, Rebalance): against a heavy, a CPU that read it answers with R2 (Block or Dodge)

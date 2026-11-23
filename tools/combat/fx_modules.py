@@ -45,7 +45,9 @@ STUB_WORDS = 8
 POOL_SYMBOLS = ('CE_Combat', 'CE_FxMod', 'Combat_AddMeter', 'Combat_Gravity')
 EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7, 'interfere': 8}
 # exe routines a module calls (P4 group A, 2026-11-22); globals come from the source's `/* @0x... */` externs
-FUNCTIONS = {'rand': 0x8004B5DC}
+FUNCTIONS = {'rand': 0x8004B5DC,
+             'PolyFT4_DrawScaledCentered_Exe': 0x8002D68C,   # 2026-11-23: the score feedback's digits
+             'g_SinTable': 0x8004F800}                       # 2026-11-23: Transmutation's circling (exe data)
 CALLBACKS = 6                           # CombatFx: hit, points, gain, bar, row, pick (combat_fx.h)
 FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0', '-Oz',
          '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector', '-fno-unwind-tables',

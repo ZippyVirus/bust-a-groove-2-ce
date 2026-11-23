@@ -48,7 +48,113 @@ const CombatFx FxHeader = { CB_FX_TAG | FX_ID, ROW(FX_NAME), hit, points, gain, 
 
 static __attribute__((unused)) int completed(int cmd) { return (u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31; }
 
+#if FX_EFFECT == FXE_SIPHON || FX_EFFECT == FXE_CURSE || FX_EFFECT == FXE_COPY
+/* ---- NEW CE (2026-11-23, user: "Character-Specific Attack Effect Feedback", ATTACK_FEEDBACK.md): score feedback ----
+ * Curse (Pinky): a violet "-N" rises from the victim's score for each award it withholds (the score already shows the
+ * reduced total; nothing more is taken). Siphon (Hiro): a gold "-N" leaves the victim's score, flies to the thief's
+ * and lands there as "+N". Copy (Columbo): a cyan "+N" (no minus: the victim keeps its award) appears over the victim's
+ * score and flies to Columbo's. A wash of the colour over the victim's score panel marks the status starting (bright)
+ * and ending (dim; a Curse cleansed by Justs ends bright again). Drawn from the row hook, which runs every frame the
+ * victim's row is drawn while this module owns the status; to draw the end cue the module keeps CombatSide.fx until
+ * the cue is over (end() below), and every hook checks `status` first, so an ended status applies nothing. The digits
+ * are the score panel's own (HUD sheet 0, v - 0x70, 16 x 5, CLUT g_HudSprites[4]; sheet order 1..9, 0), drawn 1.5x
+ * through the exe's scaled-quad routine; the sign is a 2-pixel bar. */
+extern const HudSprite g_HudSprites[10];  /* @0x80055FCC */
+extern u32 *g_PrimNextPtr;                /* @0x80052E10 */
+extern u32 *g_OrderingTableTop;           /* @0x8006EE74 */
+extern s32 g_FrameStep;                   /* @0x8006EE8C */
+extern void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+                                           u16 tpage, int scale, int semi, void *ot);   /* exe 8002D68C */
+#if FX_EFFECT == FXE_CURSE
+static const u8 Hue[3] = {0xB8, 0x48, 0xE8};        /* violet */
+#elif FX_EFFECT == FXE_SIPHON
+static const u8 Hue[3] = {0xF0, 0xC0, 0x28};        /* gold */
+#else
+static const u8 Hue[3] = {0x38, 0xE0, 0xF0};        /* cyan */
+#endif
+#define POP_FRAMES 54
+static struct { s16 value; u8 t, from, to, wash, dim, cleansed; } Pop = {0, 0, 0, 0, 0, 0, 0};
+
+static void pop(int from, int to, int value)
+{
+    Pop.value = value; Pop.t = POP_FRAMES; Pop.from = from; Pop.to = to;
+}
+
+/* a top-slot TILE, 50/50 blended with what is under it (the HUD's own blend mode) */
+static void tile0(int x, int y, int w, int h, u32 rgb, int semi)
+{
+    u32 *p = g_PrimNextPtr, *ot = g_OrderingTableTop;
+    g_PrimNextPtr = p + 4;
+    p[0] = 3u << 24 | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    p[1] = (semi ? 0x62000000u : 0x60000000u) | rgb;
+    p[2] = (u16)x | (u32)(u16)y << 16;
+    p[3] = w | h << 16;
+}
+
+static u32 bgr(int k)        /* the hue at brightness k / 128 as a packet colour */
+{
+    return (u32)(Hue[2] * k >> 7) << 16 | (Hue[1] * k >> 7) << 8 | (Hue[0] * k >> 7);
+}
+
+static void feedback(void)
+{
+    int e = POP_FRAMES - Pop.t, x, y, v = Pop.value, a, k;
+    if (Pop.wash) {                               /* the panel wash: P1 x 18..218, P2 294..494, y 202..222 */
+        k = Pop.wash * (Pop.dim ? 3 : 8);
+        tile0(Pop.from ? 294 : 18, 202, 200, 20, bgr(k), 1);
+        Pop.wash = Pop.wash > g_FrameStep ? Pop.wash - g_FrameStep : 0;
+    }
+    if (!Pop.t)
+        return;
+    /* where: the score's right edge (P1 0xA2 + 16, P2 0x1A7 + 16), rising; Siphon and Copy fly to the owner's score
+     * in the middle third */
+    a = Pop.from ? 0x1A7 + 16 : 0xA2 + 16;
+    x = Pop.to ? 0x1A7 + 16 : 0xA2 + 16;
+    if (Pop.from == Pop.to || e < 18)
+        x = a;
+    else if (e < 36)
+        x = a + (x - a) * (e - 18) / 18;
+    y = 0xD5 - 8 - e / 4;
+    k = Pop.t < 12 ? Pop.t * 10 : 120;             /* fades over its last 12 frames */
+    do {                                          /* digits right to left, 22 px apart at 1.5x */
+        int d = v % 10;
+        x -= 22;
+        PolyFT4_DrawScaledCentered_Exe(Hue[0] * k >> 7, Hue[1] * k >> 7, Hue[2] * k >> 7, x + 12, y,
+                                       g_HudSprites[0].u + ((d + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
+                                       g_HudSprites[4].clut, 16, 5, g_HudSprites[0].tpage, 6144, 0,
+                                       g_OrderingTableTop);
+        v /= 10;
+    } while (v);
+    /* the sign: "-" for points taken from the victim (Curse; Siphon until it lands), "+" for points arriving (Copy;
+     * Siphon once it reaches the thief's score) */
+    tile0(x - 9, y - 1, 8, 2, bgr(k), 0);
+#if FX_EFFECT != FXE_CURSE
+#if FX_EFFECT == FXE_SIPHON
+    if (e >= 36)
+#endif
+        tile0(x - 6, y - 4, 2, 8, bgr(k), 0);
+#endif
+    Pop.t = Pop.t > g_FrameStep ? Pop.t - g_FrameStep : 0;
+}
+#endif
+
+#if FX_EFFECT == FXE_SIPHON || FX_EFFECT == FXE_CURSE || FX_EFFECT == FXE_COPY
+/* after apply(): when this module's status took hold, the bright activation wash on the victim's score panel; a
+ * stale number from an earlier match or status is dropped */
+static void lit(int victim)
+{
+    CombatSide *D = &CE_Combat[victim];
+    if (D->status != FX_EFFECT || D->fx != FX_SIDE + 1)
+        return;
+    Pop.t = 0; Pop.wash = 24; Pop.dim = 0; Pop.cleansed = 0; Pop.from = victim;
+}
+
+/* the status ends; the module keeps `fx` until its end cue is drawn (feedback(), row()) */
+static void end(CombatSide *D) { D->status = 0; Pop.wash = 24; Pop.dim = !Pop.cleansed; }
+#else
 static void end(CombatSide *D) { D->status = 0; D->fx = 0; }
+#endif
 
 static void apply(int victim, int heavy, int sender, int count, int budget, int purify)
 {
@@ -77,6 +183,8 @@ static int points(int victim, int pts, int cmd)
     MATCH_BSS;
     CombatSide *D = &CE_Combat[victim];
     int done = completed(cmd), cut;
+    if (!D->status)                               /* ended: only its end cue is left (2026-11-23) */
+        return pts;
 #if FX_EFFECT == FXE_CURSE
     static const u8 pct[2] = {CB_CURSE_PCT_0, CB_CURSE_PCT_1};
     if (!done && (u32)(cmd - 0x7C) >= 6)
@@ -95,12 +203,20 @@ static int points(int victim, int pts, int cmd)
     if (cut > D->status_budget)
         cut = D->status_budget;
     D->status_budget -= cut;
+    if (cut)                                      /* the feedback shows exactly this amount (2026-11-23) */
+#if FX_EFFECT == FXE_CURSE
+        pop(victim, victim, cut);
+#else
+        pop(victim, D->status_owner, cut);
+#endif
 #if FX_EFFECT != FXE_COPY
     pts -= cut;
 #endif
 #if FX_EFFECT == FXE_CURSE
-    if (done && g_MatchSide[victim].perfect && !--D->purify)
+    if (done && g_MatchSide[victim].perfect && !--D->purify) {
         D->status_bars = 1;                       /* cleansed: ends below */
+        Pop.cleansed = 1;
+    }
 #else
     g_Score[D->status_owner] += cut;
 #endif
@@ -117,6 +233,18 @@ static int points(int victim, int pts, int cmd)
     CombatSide *D = &CE_Combat[victim];
     if (KIND(D) == 2 && completed(cmd) && g_MatchSide[victim].perfect && D->status_bars > 1)
         D->status_bars--;
+    return pts;
+}
+#elif FX_EFFECT == FXE_TRAP
+/* NEW CE (user brief 2026-11-23): a command whose trap was sprung may still complete (the parser forgives a stray
+ * button), but it does not restore the combo the press broke: the judge has just counted it (match_judge.c D6e,
+ * before the score), so the streak goes back to 0 and the next command starts the chain again */
+static int points(int victim, int pts, int cmd)
+{
+    MATCH_BSS;
+    (void)cmd;
+    if ((CE_Combat[victim].purify & 3) == 3)
+        g_MatchSide[victim].streak = 0;
     return pts;
 }
 #else
@@ -270,9 +398,13 @@ static int false_cues(int side, int two)
  *     (PadJudge_CountCommandSteps), so one trap press does not by itself break the command. The trap adds its own
  *     small penalty: points (status.trap.penalty per strength, not below 0) and, for a profile with meter_penalty,
  *     meter. At most once per command, so a trap's whole cost is bounded by its command count.
- *   - It is shown with the command, from the moment the row shows it: since 2026-11-22 the button's own icon inside
- *     the bar, left of the command, glowing bright red over a red halo (draw() below); dark grey once sprung. Until
- *     then it sat left of the row's frame on a red frame crossed by a red slash.
+ *   - It is shown with the command, from the moment the row shows it (draw() below). Since 2026-11-23 (user: "integrate
+ *     forbidden inputs directly into the command sequences") as an inline anti-note: the button's own icon just
+ *     before the command's first button, a small gap apart, glowing red, crossed by a red slash with dark edges, and a
+ *     thin red line under the whole command, which shows that the ban covers the whole command (the parser checks
+ *     the command's whole input window, so a timed anti-note on one beat would mislead; the user's Option B). Dark
+ *     grey once sprung. 2026-11-22: the icon at the bar's far left, glowing; before that, left of the row's frame on a
+ *     red frame crossed by a red slash.
  *   - Kinds (profile flags bits 2-3):
  *       0 an arrow the command does not use (Strike, Foot Trap);
  *       1 a face button (Shorty, Candy Trap);
@@ -354,15 +486,36 @@ static const u8 Shape[8][13][2] = {
  * grey without glow or shine once sprung. Spliced into the row's own list right after its first icon's page (drawn
  * after the bar's frame, so on top of it): additive page, the rims, the row's page again, the icon, the shine, then
  * the row's icons. */
+/* A 1-pixel line (LINE_F2) spliced like the icon's other layers (drawn over the icon) */
+static void line(u32 *icons, int x0, int y0, int x1, int y1, u32 rgb)
+{
+    u32 *q = words(4);
+    q[1] = 0x40000000 | rgb;
+    q[2] = XY(x0, y0);
+    q[3] = XY(x1, y1);
+    splice(icons, q, 4);
+}
+
 static void draw(int side, int b, int sprung, u32 *icons, int n)
 {
     int k = b < 8 ? b - 4 : b - 8;
     const u8 *e = Icon[k], (*sh)[2] = Shape[k];
     int rel = !(e[2] & 0x80), w = (g_XaClock * 2) & 63, bar = side ? 0x11D : 0x1E, s = g_XaClock & 31;
-    int left = (s16)icons[7 * (n - 1) + 4], y = (s16)(icons[4] >> 16), x = bar + 28 <= left ? bar + 4 : left - 26;
+    int left = (s16)icons[7 * (n - 1) + 4], y = (s16)(icons[4] >> 16), x = left - 29, i;
     u32 uv = (u8)(e[0] + (rel ? g_HudSprites[0].u : 0)) | (u8)(e[1] + (rel ? g_HudSprites[0].v : 0)) << 8 |
-             (u32)(u16)(g_HudSprites[e[2] & 15].clut + e[3] * 0x40) << 16, *q;
+             (u32)(u16)(g_HudSprites[e[2] & 15].clut + e[3] * 0x40) << 16, *q, red = sprung ? 0x404040 : 0x1818FF;
     w = w < 32 ? w : 63 - w;                      /* 0..31..0 */
+    if (x < bar + 2)                              /* a command that fills the bar: the anti-note at its left edge */
+        x = bar + 2;
+    /* NEW CE 2026-11-23: the slash (dark, red, red, dark: drawn over the icon and its shine) and the scope line
+     * under the command, from the anti-note to the end of the last button */
+    for (i = -1; i < 3; i++)
+        line(icons, x + 1 + i, y, x + 18 + i, y + 12, (unsigned)i < 2 ? red : 0);
+    q = words(4);
+    q[1] = 0x60000000 | red;
+    q[2] = XY(x, y + 15);
+    q[3] = ((s16)icons[4] + 20 - x) | 1 << 16;
+    splice(icons, q, 4);
     if (!sprung && s < 18) {                      /* the shine: drawn after the icon */
         q = words(5);
         q[1] = 0x64C0C0FF;
@@ -415,8 +568,11 @@ static void spring(int victim, CombatSide *D)
     static const u16 pen[2] = {CB_TRAP_PENALTY_0, CB_TRAP_PENALTY_1};
     int p = pen[D->status_level - 1], m = P->flags >> 4 & 3;
     D->purify |= 1;
+    /* NEW CE (user brief 2026-11-23): a forbidden press breaks the combo: the streak starts again, so COOL,
+     * CHILLIN' and FREEZE must be rebuilt (lamps already lit stay); points() keeps this command from restoring it */
+    g_MatchSide[victim].streak = 0;
     g_Score[victim] = g_Score[victim] > p ? g_Score[victim] - p : 0;
-    g_ScoreShakeRequest[victim] = 1;
+    g_ScoreShakeRequest[victim] = 2;              /* slight (2026-11-23): a penalty, not a hit */
     if (m)
         Combat_AddMeter(victim, -m * CB_BURN_STEP * 256);
 }
@@ -491,18 +647,23 @@ static void row(int victim, const u16 *seq, u32 *icons)
  *     same final; that left 0 to 30% of the Mix moves and 29 to 71% of the Normal ones with no change possible,
  *     runtime/xform_coverage.py, so the status could wait for most of a match.)
  *   2 Alien Transmission (Capoeira, light): the row's icons wobble up and down (at most 3 pixels);
- *   3 Shrink Ray (Capoeira, heavy): the row's icons drawn at 3/4 size.
+ *   3 Shrink Ray (Capoeira, heavy): the row's icons drawn at about half size (3/4 until 2026-11-23; user: "make the
+ *     command bar shrinking effect way smaller").
  * Kinds 0 and 1 change what is accepted, so they act where the game chooses the command (Command_SelectNext,
  * Combat_Pick -> pick): the row, the pad judge (its forward step count against command_len) and the CPU all read the
  * new command from its first frame, before its input window opens. Only normal one-bar moves (1..42 but the
  * two-bar 4, 10, 16, 22, 30, 36, 40, 42) are changed, into normal one-bar moves of the same length; specials and
- * two-bar moves are offered unchanged and not counted. The changed icons get a coloured frame (violet: Comet, every
- * icon; paint orange: Frida, the changed steps). Kinds 2 and 3 change only the drawing; the input is the offered
- * command's.
+ * two-bar moves are offered unchanged and not counted. Frida's changed steps get a paint-orange frame. Comet's
+ * transmuted command (2026-11-23, user: no "purple box behind their command inputs"; "the commands move in a circle
+ * with a hazy effect behind the commands also moving in a circle the opposite way. the direction of the inputs should
+ * maintain the same direction"): the whole command circles together (3 px, about one turn a second; the icons are
+ * moved, never rotated), each over a soft additive haze circling the other way. Until then every icon had a violet
+ * frame. Kinds 2 and 3 change only the drawing; the input is the offered command's.
  * Count: commands offered while the victim is up (effect_arg per strength); purify bit 0 = this command is
  * transformed, status_budget = the command it replaced. A CPU victim gets a slip chance on a transformed command,
  * as under Gravity (cpu.transform_slip_pct per strength, per bar). */
 extern const u16 **const g_CommandTableShort[];    /* @0x8004EDCC */
+extern const s16 g_SinTable[];                      /* @0x8004F800, 4096 a turn, 4.12 (Transmutation's circling) */
 
 #define TWO_BAR(c) (!((c) & 1) && ((1u << 2 | 1u << 5 | 1u << 8 | 1u << 11 | 1u << 15 | 1u << 18 | 1u << 20 | \
                                     1u << 21) >> ((c) >> 1) & 1))
@@ -595,20 +756,38 @@ static void row(int victim, const u16 *seq, u32 *icons)
         if (kind == 2) {                          /* Alien Transmission */
             y += wob[((g_XaClock >> 2) + 3 * i) & 7];
             p[4] = (u16)x | (u32)(u16)y << 16;
-        } else if (kind == 3) {                   /* Shrink Ray: a 16 x 10 quad of the 21 x 13 icon, centred */
+        } else if (kind == 3) {                   /* Shrink Ray: a 10 x 6 quad of the 21 x 13 icon, centred */
             u32 uv = p[5];
             int u = uv & 0xFF, v = uv >> 8 & 0xFF;
             q = words(10);
             q[1] = 0x2C000000 | (p[3] & 0xFFFFFF);
-            q[2] = (u16)(x + 3) | (u32)(u16)(y + 2) << 16;   q[3] = uv;
-            q[4] = (u16)(x + 19) | (u32)(u16)(y + 2) << 16;  q[5] = (u8)(u + 21) | v << 8 | (p[1] & 0x9FF) << 16;
-            q[6] = (u16)(x + 3) | (u32)(u16)(y + 12) << 16;  q[7] = u | (u8)(v + 13) << 8;
-            q[8] = (u16)(x + 19) | (u32)(u16)(y + 12) << 16; q[9] = (u8)(u + 21) | (u8)(v + 13) << 8;
+            q[2] = (u16)(x + 5) | (u32)(u16)(y + 4) << 16;   q[3] = uv;
+            q[4] = (u16)(x + 15) | (u32)(u16)(y + 4) << 16;  q[5] = (u8)(u + 21) | v << 8 | (p[1] & 0x9FF) << 16;
+            q[6] = (u16)(x + 5) | (u32)(u16)(y + 10) << 16;  q[7] = u | (u8)(v + 13) << 8;
+            q[8] = (u16)(x + 15) | (u32)(u16)(y + 10) << 16; q[9] = (u8)(u + 21) | (u8)(v + 13) << 8;
             splice(p, q, 10);
             p[2] &= 0x00FFFFFF;                   /* the SPRT becomes an empty packet */
-        } else if (kind == 0 || seq[i] != was[i]) {   /* the changed icons: a frame drawn just behind each */
+        } else if (kind == 0) {                   /* Transmutation: the command circles over a counter-circling haze */
+            static const s8 hx[7] = {14, 7, -7, -14, -7, 7, 14}, hy[7] = {0, 7, 7, 0, -7, -7, 0};
+            int a = g_XaClock * 64, c = g_SinTable[(a + 1024) & 0xFFF], s = g_SinTable[a & 0xFFF], j;
+            int cx = x + 10 + (c * 4 >> 12), cy = y + 6 - (s * 4 >> 12);    /* the haze: the other way round */
+            p[4] = (u16)(x + (c * 3 >> 12)) | (u32)(u16)(y + (s * 3 >> 12)) << 16;
+            for (j = 0; j < 6; j++) {             /* a soft fan, lilac at the middle, nothing at the rim */
+                q = words(7);
+                q[1] = 0x32000000 | 0x583848;
+                q[2] = (u16)cx | (u32)(u16)cy << 16;
+                q[3] = 0;
+                q[4] = (u16)(cx + hx[j]) | (u32)(u16)(cy + hy[j]) << 16;
+                q[5] = 0;
+                q[6] = (u16)(cx + hx[j + 1]) | (u32)(u16)(cy + hy[j + 1]) << 16;
+                splice(p, q, 7);
+            }
+            q = words(2);
+            q[1] = (p[1] & ~0x60u) | 0x20;        /* additive for the haze (drawn first); the icon SPRT is opaque */
+            splice(p, q, 2);
+        } else if (seq[i] != was[i]) {            /* Frida's changed steps: a paint-orange frame just behind each */
             q = words(4);
-            q[1] = 0x60000000 | (kind ? 0x1878E8 : 0xD040A0);
+            q[1] = 0x60000000 | 0x1878E8;
             q[2] = (u16)(x - 1) | (u32)(u16)(y - 1) << 16;
             q[3] = 23 | 15 << 16;
             splice(p, q, 4);
@@ -770,7 +949,17 @@ static void row(int victim, const u16 *seq, u32 *icons)
 }
 #endif
 
-#if FX_EFFECT != FXE_TRAP && FX_EFFECT != FXE_TRANSFORM && FX_EFFECT != FXE_INTERFERE && FX_EFFECT != FXE_GRAVITY
+#if FX_EFFECT == FXE_SIPHON || FX_EFFECT == FXE_CURSE || FX_EFFECT == FXE_COPY
+/* the score feedback (2026-11-23); the module lets go of the victim once the status has ended and its cue is over */
+static void row(int victim, const u16 *seq, u32 *icons)
+{
+    CombatSide *D = &CE_Combat[victim];
+    (void)seq; (void)icons;
+    feedback();
+    if (!D->status && !Pop.t && !Pop.wash)
+        D->fx = 0;
+}
+#elif FX_EFFECT != FXE_TRAP && FX_EFFECT != FXE_TRANSFORM && FX_EFFECT != FXE_INTERFERE && FX_EFFECT != FXE_GRAVITY
 static void row(int victim, const u16 *seq, u32 *icons) { (void)victim; (void)seq; (void)icons; }
 #endif
 #if FX_EFFECT != FXE_TRANSFORM
@@ -783,10 +972,12 @@ static void hit(int victim, int heavy, int sender)
     static const u8 count[2] = {CB_SIPHON_AWARDS_0, CB_SIPHON_AWARDS_1};
     static const u16 cap[2] = {CB_SIPHON_CAP_0, CB_SIPHON_CAP_1};
     apply(victim, heavy, sender, count[heavy], cap[heavy], 0);
+    lit(victim);
 #elif FX_EFFECT == FXE_CURSE
     static const u8 count[2] = {CB_CURSE_BARS_0, CB_CURSE_BARS_1};
     static const u16 cap[2] = {CB_CURSE_CAP_0, CB_CURSE_CAP_1};
     apply(victim, heavy, sender, count[heavy], cap[heavy], heavy ? CB_CURSE_PURIFY_1 : CB_CURSE_PURIFY_0);
+    lit(victim);
 #elif FX_EFFECT == FXE_GRAVITY
     static const u8 count[2] = {CB_GRAVITY_COMMANDS_0, CB_GRAVITY_COMMANDS_1};
     apply(victim, heavy, sender, count[heavy], 0, 0);
@@ -800,6 +991,7 @@ static void hit(int victim, int heavy, int sender)
     static const u8 count[2] = {CB_COPY_AWARDS_0, CB_COPY_AWARDS_1};
     static const u16 cap[2] = {CB_COPY_CAP_0, CB_COPY_CAP_1};
     apply(victim, heavy, sender, count[heavy], cap[heavy], P->effect_arg[heavy]);
+    lit(victim);
 #elif FX_EFFECT == FXE_TRAP
     /* the count of commands per strength; the command on the row now has been judged and is skipped */
     MATCH_BSS;
