@@ -102,3 +102,19 @@ including the moved `.far`, his camera C and event handlers, Gas-O's camera C at
 - Another session's DuckStation took port 2471 between my settings edit and launch; check the owning process path
   before using a port.
 - `ce_ghidra.code_paths` raises "Invalid nested archive bounds" on image n's prelink too (pre-existing; not this change).
+
+## Candidate (cherry-pick onto candidate-20261110 e4af895, 2026-11-23)
+
+Same bug on candidate: the shared candidate build's prelink had rows 49 (801EC09C) and 210 (801EA2FC) past the limit.
+Cherry-picked as one commit; `tools/build.py` resolved without the combat-only fx_modules step (the limit step follows
+hiro_jp), and `patches/ghidra/edits.json` regenerated on candidate's (CRLF) file with `python tools/hamm_floor.py
+--offline` (Hamm - Stage only; the same 34/104 lines as on combat).
+
+- Test build `C:/workspace/overlay-limit-candidate-20261123` -> `BAG2_build/tests/overlay-limit-candidate`, disc CRC32
+  `B4AA5B6F`; port gate 953 tests OK, all twelve ports; "27 stage overlays end at or below 801EA000".
+- Against the shared candidate build (e4af895): prelink differs only in rows 49 and 210, executable identical; disc
+  differs in the same places as on combat (rows 49, 210, roster records 501..507, Gas-O's call words, archive size).
+- Runtime (cold boots, both CPU 80, Heat v Kitty-N): `cand_s21_cpu80` row 49 and `cand_s23_cpu80` row 210 played full
+  songs to the return to select; no exception; 0 code words changed.
+- Build inputs: the primary's `BAG2_build/generated` lacks `arcade_songs/` (xa_extend fails); missing files were filled
+  from a combat worktree's copy (add-only).
