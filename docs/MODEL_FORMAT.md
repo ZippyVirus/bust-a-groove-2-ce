@@ -32,7 +32,7 @@ roots chained through next_root (a character has 2-3 roots: body, props, type-4 
 Node record = `u32 type`, type-specific data, then **40-byte transform** (copied to node +0x00):
 ```
 s16 rot[3], pad      4096 = 360 degrees; R = Rz*Ry*Rx (X first)   Confirmed (0x8001EEF8)
-s32 scale[3], pad    4096 = 1.0; scales the CHILDREN's offsets only, never the node's own mesh  Confirmed (0x80012D34)
+s32 scale[3], pad    4096 = 1.0; pose scales child offsets; render also scales mesh columns by accumulated own scale
 s32 trans[3], pad    game units; Y up (root ~26401 = hip height, feet ~0); multiplied by the accumulated parent scale
 ```
 Node types (jump table `0x80010380`): 0 = no mesh (4 bytes), 1 = full mesh, 2 = reuse the mesh of the node
@@ -193,3 +193,34 @@ streams: root x/y/z, then x/y/z per listed track; each { u16 size incl. header, 
 - Node types 3/4: confirm they are the shadow (list at char+0x7EA).
 - Texture sources for ending models 321/0 (slot 3) and 275/2.
 - Interview sources for the motion-capture statement (add links).
+
+## Corrected extraction pipeline, 2026-11-15
+
+Use `tools/model_resource_export.py` and the ordered reproduction instructions
+in `notes/model_resource_20261115/CORRECTED_HANDOFF.md` for the corrected retail
+assets. Several older statements above describe the legacy exporter.
+
+- Setup copies the 40-byte transform **and the local-matrix pointer at +0x28**.
+  Alternate hands share their source hand's animated rotation. Original RAM
+  captures confirm the existing copy map for both costumes of all 12 main
+  characters. The corrected exporter shares these rotation channels.
+- Runtime reparenting requires recomputing descendants, including their setup
+  transform copies. `model_resource_pose.py` does that. Strike's multiparent
+  microphone nodes stay under a common forearm in glTF, with active-hand
+  transforms baked by `model_resource_attachments.py`.
+- The old "never its mesh" scale claim was incorrect. `80012E7C` accumulates
+  node scale and calls `8001337C`, which multiplies the mesh matrix columns.
+  Stage `80013430` does the same. The corrected pipeline uses
+  `build(mesh_scale=True)` to bake this scale into vertices while keeping
+  visibility scales independent. Normals follow the game's unscaled lighting
+  basis. Fixed-point rounding remains a renderer precision limit.
+- Ending host setup and all 258 host clips are now included. Runtime source
+  captures and native event checks underpin `tools/bag2_host_handtable.json`.
+- Comet stage `/233/10` and Strike stage `/243/13` contain skeletal clip lists.
+  Their constant-store map routines map tracks to the first 30 stage matrix
+  slots. Stage root offsets use decoded translation divided by two, added to
+  object placement, rather than the actor root's factor of 32. Native stage
+  applier tests are recorded separately from natural stage triggering.
+
+These repairs do not establish complete procedural stage/ending rendering,
+tempo scheduling, actor anchors, or scene-dependent blending equivalence.
