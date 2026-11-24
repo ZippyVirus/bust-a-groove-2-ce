@@ -1248,6 +1248,12 @@ Pitfalls:
   D6d refuses a launch. New test `test_jammer_hint_hides_while_the_opponent_is_knocked_down`.
 - Seen on image x (Siphon, forced status, award from the game): red "-75" at Heat's score, arcs to Hiro's, lands as
   "+75" in the counter's green; the score totals moved by exactly 75 each way.
+- JAMMER hint seen in DuckStation on image x (`runtime/jammer_kd_ram.py`, RAM read of CE_ActionHints[0]; P1 stock and
+  P2 kd_bars FORCED): lit at 128; with P2's kd_bars held at 3 it fades (64 at frame 5, 0 by frame 10); released, it is
+  back at 128 within 5 frames. Two earlier attempts were inconclusive and are not evidence: the song had ended (mode
+  7), and with P1 as a CPU the forced stock made it launch, switching the hint to the response word.
+- DuckStation screenshots on this run were unreliable (whole-black frames and the picture shifted inside the
+  1278x1314 capture while the match ran normally); the RAM read replaced them. Check captures by eye before trusting them.
 - After image x (unbuilt): popups reach full brightness 128 (were 120, about 6 % dimmer than the counter).
 - test_timing_display: 9 action-hint tests had failed since Meter_HintLabel (2026-11-22 glow) began drawing the
   binding before the word and adding translucent glow layers; the test's `hints()` helper now keeps only the opaque
