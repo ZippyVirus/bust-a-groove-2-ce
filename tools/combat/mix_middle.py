@@ -52,6 +52,12 @@ GROUPS = {'L0': range(1, 5), 'L1': range(5, 11), 'L2': range(11, 17), 'L3': rang
 W = {'L0': 0.15, 'L1': 0.3, 'L2': 0.45, 'L3': 0.6, 'L4': 0.65, 'J': 0.75, 'single': 0.35, 'pair': 0.45, 'chain': 0.5}
 MAX_SWITCH = 0.75
 CEIL_SHARE = 0.95            # 2026-11-21: of the higher of Pander's and Robo-Z Gold's effort, per level
+# 2026-11-24 (user: "the amount of 6 button commands (not counting the 4th beat input) is too many", "can be reduced
+# slightly (besides Pander and Robo-Z)"): the longest commands, 6 preliminary inputs + the final 4th-beat button
+# (LONGEST = 7 list entries), are cut by LONG_CUT per character, never below the character's own retail count; see
+# long_cut().
+LONGEST = 7
+LONG_CUT = 0.3
 
 
 def effort(cmd):
@@ -132,6 +138,30 @@ def choose(name, lists19, lists20, retail, taken, cap):
     return out, report
 
 
+def long_cut(picks, lists20, retail, taken):
+    """2026-11-24: fewer of the longest commands (LONGEST list entries: 6 inputs + the final button). Of the character's
+    LONGEST-entry picks, round(LONG_CUT * n) switch to a shorter vetted version of the same command (2026-11-20, else
+    retail), never below the character's own retail count of them. The switches with the smallest effort drop go
+    first, so each level's difficulty barely moves; a version another character already took for that id is not
+    used (as in choose()). Changes `picks`; returns (before, after)."""
+    longest = [i for i, (_, s) in picks.items() if len(s.split()) == LONGEST]
+    floor = sum(len(s.split()) == LONGEST for s in retail.values()) if retail else 0
+    goal = max(floor, len(longest) - round(LONG_CUT * len(longest)))
+    options = []
+    for i in longest:
+        for version, s in (('2026-11-20', lists20.get(i)), ('retail', (retail or {}).get(i))):
+            if s and len(s.split()) < LONGEST and (s not in taken[i] or (retail and s == retail[i])):
+                options.append((effort(picks[i][1]) - effort(s), int(i), i, version, s))
+                break
+    n = len(longest)
+    for _, _, i, version, s in sorted(options):
+        if n <= goal:
+            break
+        picks[i] = (version, s)
+        n -= 1
+    return len(longest), n
+
+
 def build():
     n19 = json.loads(NOV19.read_text(encoding='utf-8'))
     n20 = json.loads(NOV20.read_text(encoding='utf-8'))
@@ -154,6 +184,11 @@ def build():
         c19 = n19['characters'][name]
         retail = c20.get('old') if src == 'rebalanced' else None
         picks, report = choose(name, c19['lists'], c20['lists'], retail, taken, caps)
+        longest = dict(zip(('before', 'after'), long_cut(picks, c20['lists'], retail, taken)))
+        for g, r in report.items():               # the levels' final effort after the cut
+            ids = [str(i) for i in GROUPS[g] if str(i) in picks]
+            r['effort_final'] = round(sum(effort(picks[i][1]) for i in ids) / len(ids), 2)
+            r['retail'] = sum(picks[i][0] == 'retail' for i in ids)
         lists = {m: picks[m][1] for m in sorted(picks, key=int)}
         for m, s in lists.items():
             taken[m].add(s)
@@ -162,7 +197,7 @@ def build():
         if size > M.REGION[name]:
             raise SystemExit(f'mix_middle: {name} needs {size} bytes, its list region holds {M.REGION[name]}')
         entry = dict(c20)
-        entry.update(source=src, lists=lists, packed_bytes=size, middle=report,
+        entry.update(source=src, lists=lists, packed_bytes=size, middle=report, longest=longest,
                      version={m: v for m, (v, _) in sorted(picks.items(), key=lambda kv: int(kv[0]))})
         retail = c20.get('old') or lists
         strip = {'L0': GROUPS['L0'], 'L1': GROUPS['L1'], 'L2': GROUPS['L2'], 'L3': GROUPS['L3'], 'L4': GROUPS['L4'],
@@ -191,6 +226,7 @@ def build():
     doc = dict(n20)
     doc.update(generator='tools/combat/mix_middle.py (2026-11-21 middle ground; the 2026-11-20 generator was '
                          'tools/combat/mix_rebalance.py)', middle_weights=W, max_switch=MAX_SWITCH,
+               long_cut=dict(longest_entries=LONGEST, share=LONG_CUT, note='2026-11-24: fewer 6-input + final commands'),
                previous=str(NOV19.relative_to(ROOT)).replace('\\', '/'),
                recalibrated=str(NOV20.relative_to(ROOT)).replace('\\', '/'), characters=out)
     OUT.write_text(json.dumps(doc, indent=1) + '\n', encoding='utf-8')

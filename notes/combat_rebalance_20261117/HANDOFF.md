@@ -1263,6 +1263,44 @@ Pitfalls:
 - Mistake: build w failed ("fx_modules: the pool receipt is stale") because `timing_display.c` was edited while the
   build ran. Do not edit sources during a build.
 
+## Candidate merge, Hamm stage, fewer long Mix commands (2026-11-24, afternoon)
+
+- Merged `candidate-20261110` 2b33eb3 (17 commits: stage-overlay limit, VERSUS SOUNDTRACK layout, model-resource
+  tools, Studio sync record). User: "merge candidate to this build. this build still contains hamm stage crashes".
+  Disc x's build had warned Hamm's stage overlay /49/0 ends 801EC09C (8348 bytes past the 801EA000 draw work area).
+  - Conflicts: `tools/build.py` (both added a step before the relink: kept both, the stage-overlay cut first, then the
+    effect modules); `patches/ghidra/edits.json` (whole-file conflict from formatting: this branch writes indent 2 /
+    LF, candidate indent 1 / CRLF; structurally only "Hamm - Stage" changed on candidate and never here, so the merge
+    is this branch's file with candidate's Hamm - Stage component).
+  - The 45 EOL-only files left by an earlier CRLF mirror were checked out before the merge (`git diff
+    --ignore-cr-at-eol` empty).
+  - Disc y (`BAG2_build/tests/combat-rebalance-y`, `--gf-extension`): gate 954, crc 85923E30; Hamm row 49 cut at
+    801E95F0; 27 stage overlays at or below the limit. Tests: combat 79, timing 55, stage limit 8 OK.
+  - `stage_probe.py` on disc y, VS Heat v Kitty-N, both CPU 80: stage 21 (Hamm) played to the end and left the match,
+    0 code words changed, interrupts only.
+    Stage 23 (Gas-O, row 210) the same: full song, left the match, 0 code words changed.
+- Mix: user "the amount of 6 button commands (not counting the 4th beat input) is too many ... reduced slightly
+  (besides Pander and Robo-Z)". `tools/combat/mix_middle.py` long_cut(): 30% of each character's 6-input + final
+  commands switch to their 2026-11-20 or retail version (smallest effort drop first, never below retail's count,
+  list-uniqueness kept). With the cut at 0 the generator reproduces the previous mix_lists.json exactly. Counts per
+  character in DESIGN_CHANGES.md section 10; MIX_* docs and mix_chart.html regenerated; test_mix_lists and
+  test_port_identity OK. Disc z builds it.
+  - Mistake: the first disc-z build failed the port gate (6 "BAG2 X is untouched" guards: Heat, Strike, Kelly, Shorty,
+    Hiro, Burger Dog's Heat) because only mix_lists.json had been rewritten. `python tools/combat/mix_lists.py
+    --offline` must follow mix_middle.py: it writes the lists into edits.json (Studio characters) and the port C
+    tables, then `timing_display.py --offline` refreshes the receipt. The gate was not touched.
+- Disc z (`combat-rebalance-z`, --gf-extension): gate 954, crc E8A1E920; built-list test (BAG2_MIX_BUILD) OK. Harness
+  Mix match (run 20261124T200945Z_76e913b0: `--mode 1` = MIX, the game's mode order is NORMAL 0 / MIX 1 / EASY 2;
+  P1 Kelly perfect, P2 Heat CPU 80): `runtime/mix_run_check.py` found all 44 offered commands equal to mix_lists.json,
+  three of them ids the cut shortened (32, 37, 38), eight 6-input + final commands still offered.
+  - Mistake: an earlier run used `--mode 2` (EASY) and broke after 20 s because a second MCP connection (a RAM read
+    from this session) invalidated the harness's session. Never connect to the emulator while a harness run uses it.
+- Past builds: combat-rebalance and -b … -x deleted at the user's request (23 GB -> 1.9 GB); record files zipped in
+  `BAG2_build/tests/archive/combat_rebalance_builds_20261124.zip`, index in BUILDS.md. Tool defaults that named
+  `combat-rebalance` (fx_modules.py dry run, emu_shutdown.py) now name -y.
+- BAG1 ports' P2 announcer lines and Hamm's repeating Fever SFX (user, same afternoon) were split into their own session
+  on a branch from candidate; its branch is to be merged here for testing.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

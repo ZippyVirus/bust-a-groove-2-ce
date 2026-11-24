@@ -230,6 +230,11 @@ Meter rate, knockdown turns (light / heavy), points moved (light / heavy) and ef
   - level 4: 5.6;
   - solos: 3.8 to 4.5.
 - **Retail moves kept:** every retail command is still inside its new version.
+- **Fewer of the longest commands (2026-11-24):** about 30% fewer commands with 6 inputs before the final
+  4th-beat button, per character (never fewer than that character had in retail). Each switches to a shorter vetted
+  version of the same command, the ones that change difficulty least first. Examples (now → before): Hamm and Burger
+  Dog 9 (13), Kelly 9 (13), McLoad 13 (19), Sushi Boy 10 (14). Pander and Robo-Z are unchanged; the 1G versions follow
+  their counterparts.
 - **Tempo:** lists are fixed per character and balanced at equal tempo, capped at 95% of Pander's and Robo-Z Gold's
   difficulty, level by level. Fast stages stay harder for everyone, as in retail.
 - **Exceptions:**

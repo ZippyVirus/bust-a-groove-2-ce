@@ -226,7 +226,7 @@ Source: reference, unchanged. Home Stage BPM (reference only): 140. Commands dif
 
 ## Heat
 
-Source: rebalanced. Home Stage BPM (reference only): 114. Commands different from the original: 15 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 114. Commands different from the original: 12 of 73.
 
 ### Shared commands
 
@@ -263,11 +263,11 @@ Source: rebalanced. Home Stage BPM (reference only): 114. Commands different fro
 | 29 | Level 4 (chain start) | Up Down Left Right Left Circle | 30 |  |  |  | Up Down Left Right Triangle Triangle Circle |  |
 | 30 | Level 4 (chain start) | Left Right Left Right Left Square |  |  | yes |  | Left Right Left Right Left Triangle Square |  |
 | 31 | Just route 1 | Right Up Left Right Triangle Circle Square | 32 |  |  | Right Up Left Right Square |  | Right Up Left Right Square |
-| 32 | Just route 1 | Up Up Down Down Up Circle Triangle | 33 | 37 |  | Up Up Down Down Up Triangle |  | Up Up Down Down Up Triangle |
+| 32 | Just route 1 | Up Up Down Down Up Triangle | 33 | 37 |  |  | Up Up Down Down Up Circle Triangle |  |
 | 33 | Just route 1 | Left Down Right Up Down Square | 34 |  |  |  | Left Down Right Up Circle Triangle Square |  |
-| 34 | Just route 1 | Up Left Down Left Down Triangle Cross | 35 | 39 |  | Up Left Down Left Down Cross |  | Up Left Down Left Down Cross |
+| 34 | Just route 1 | Up Left Down Left Down Cross | 35 | 39 |  |  | Up Left Down Left Down Triangle Cross |  |
 | 35 | Just route 1 | Left Right Down Up Down Triangle | 36 |  |  |  | Left Right Down Up Circle Circle Triangle |  |
-| 36 | Just route 1 | Down Left Right Up Down Triangle Circle |  |  | yes | Down Left Right Up Down Circle |  | Down Left Right Up Down Circle |
+| 36 | Just route 1 | Down Left Right Up Down Circle |  |  | yes |  | Down Left Right Up Down Triangle Circle |  |
 | 37 | Just route 2 | Down Left Up Left Down Square | 38 |  |  |  | Down Left Up Left Circle Triangle Square |  |
 | 38 | Just route 2 | Right Left Left Right Up Circle Triangle | 39 | 41 |  | Right Left Left Right Up Triangle |  | Right Left Left Right Up Triangle |
 | 39 | Just route 2 | Left Right Up Triangle Up Circle Triangle | 40 |  |  | Left Right Up Triangle Up Triangle |  | Left Right Up Triangle Up Triangle |
@@ -313,7 +313,7 @@ Source: rebalanced. Home Stage BPM (reference only): 114. Commands different fro
 
 ## Strike
 
-Source: rebalanced. Home Stage BPM (reference only): 114. Commands different from the original: 35 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 114. Commands different from the original: 33 of 73.
 
 ### Shared commands
 
@@ -343,14 +343,14 @@ Source: rebalanced. Home Stage BPM (reference only): 114. Commands different fro
 | 22 | Level 3 (chain start) | Right Circle Up Left Circle |  |  | yes | Right Circle Left Circle | Right Square Circle Down Left Circle |  |
 | 23 | Level 4 (chain start) | Down Cross Left Square | 24 |  |  |  | Down Circle Cross Left Up Square | Down Circle Cross Left Up Square |
 | 24 | Level 4 (chain start) | Left Left Triangle Right Cross | 25 | 31 |  | Left Triangle Right Cross | Left Circle Triangle Right Up Cross |  |
-| 25 | Level 4 (chain start) | Down Left Cross Down Cross Down Cross | 26 |  |  | Down Cross Down Cross Down Cross |  | Down Cross Down Cross Down Cross |
+| 25 | Level 4 (chain start) | Down Cross Down Cross Down Cross | 26 |  |  |  | Down Left Cross Down Cross Down Cross |  |
 | 26 | Level 4 (chain start) | Down Circle Down Circle Down Cross | 27 | 33 |  |  | Down Circle Triangle Down Circle Down Cross |  |
 | 27 | Level 4 (chain start) | Up Triangle Cross Right Right Circle | 28 |  |  | Up Cross Right Circle |  |  |
 | 28 | Level 4 (chain start) | Left Square Right Circle | 29 | 35 |  |  | Left Triangle Square Up Right Circle | Left Triangle Square Up Right Circle |
 | 29 | Level 4 (chain start) | Down Square Left Circle | 30 |  |  |  | Down Triangle Square Left Down Circle | Down Triangle Square Left Down Circle |
 | 30 | Level 4 (chain start) | Down Down Right Triangle Right Square |  |  | yes | Down Triangle Right Square |  |  |
 | 31 | Just route 1 | Left Cross Right Cross Left Cross | 32 |  |  |  | Left Cross Right Down Cross Left Cross |  |
-| 32 | Just route 1 | Up Circle Right Right Circle Down Circle | 33 | 37 |  | Up Circle Right Circle Down Circle |  | Up Circle Right Circle Down Circle |
+| 32 | Just route 1 | Up Circle Right Circle Down Circle | 33 | 37 |  |  | Up Circle Right Right Circle Down Circle |  |
 | 33 | Just route 1 | Up Circle Down Circle Up Circle | 34 |  |  |  | Up Circle Cross Down Circle Up Circle |  |
 | 34 | Just route 1 | Down Cross Down Cross Up Cross | 35 | 39 |  |  | Down Down Cross Down Cross Up Cross |  |
 | 35 | Just route 1 | Left Up Circle Triangle Down Cross | 36 |  |  | Left Triangle Down Cross |  | Left Circle Triangle Down Cross |
@@ -400,7 +400,7 @@ Source: rebalanced. Home Stage BPM (reference only): 114. Commands different fro
 
 ## Comet
 
-Source: rebalanced. Home Stage BPM (reference only): 125. Commands different from the original: 29 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 125. Commands different from the original: 26 of 73.
 
 ### Shared commands
 
@@ -439,11 +439,11 @@ Source: rebalanced. Home Stage BPM (reference only): 125. Commands different fro
 | 31 | Just route 1 | Up Left Square Cross Circle Up Cross | 32 |  |  | Up Left Square Cross Cross |  | Up Left Square Cross Cross |
 | 32 | Just route 1 | Down Up Right Circle Triangle Triangle | 33 | 37 |  | Down Up Circle Triangle Triangle | Down Up Right Circle Left Triangle |  |
 | 33 | Just route 1 | Down Down Circle Up Circle Circle | 34 |  |  | Down Down Circle Up Circle |  |  |
-| 34 | Just route 1 | Right Up Triangle Up Circle Up Triangle | 35 | 39 |  | Right Up Triangle Up Triangle |  | Right Up Triangle Up Triangle |
+| 34 | Just route 1 | Right Up Triangle Up Triangle | 35 | 39 |  |  | Right Up Triangle Up Circle Up Triangle |  |
 | 35 | Just route 1 | Up Up Triangle Up Cross | 36 |  |  |  | Up Up Square Triangle Up Cross |  |
 | 36 | Just route 1 | Down Down Up Down Circle Cross Triangle |  |  | yes | Down Down Circle Cross Triangle |  | Down Down Circle Cross Triangle |
-| 37 | Just route 2 | Left Left Circle Left Cross Cross Cross | 38 |  |  | Left Left Left Cross Cross Cross |  | Left Left Left Cross Cross Cross |
-| 38 | Just route 2 | Down Up Left Left Square Square Circle | 39 | 41 |  | Down Left Left Square Square Circle |  | Down Left Left Square Square Circle |
+| 37 | Just route 2 | Left Left Left Cross Cross Cross | 38 |  |  |  | Left Left Circle Left Cross Cross Cross |  |
+| 38 | Just route 2 | Down Left Left Square Square Circle | 39 | 41 |  |  | Down Up Left Left Square Square Circle |  |
 | 39 | Just route 2 | Up Up Circle Down Circle Cross | 40 |  |  |  |  |  |
 | 40 | Just route 2 | Up Right Down Circle Cross Triangle |  |  | yes |  | Up Right Down Right Circle Cross Triangle |  |
 | 41 | Just route 3 | Left Left Circle Circle Up Down Triangle | 42 |  |  |  | Left Circle Circle Circle Up Down Triangle |  |
@@ -487,7 +487,7 @@ Source: rebalanced. Home Stage BPM (reference only): 125. Commands different fro
 
 ## Tsutomu
 
-Source: rebalanced. Home Stage BPM (reference only): 130. Commands different from the original: 14 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 130. Commands different from the original: 12 of 73.
 
 ### Shared commands
 
@@ -525,10 +525,10 @@ Source: rebalanced. Home Stage BPM (reference only): 130. Commands different fro
 | 30 | Level 4 (chain start) | Left Down Right Cross Cross |  |  | yes |  | Left Down Right Up Cross Cross |  |
 | 31 | Just route 1 | Right Up Up Up Cross | 32 |  |  |  | Right Up Triangle Up Circle Cross |  |
 | 32 | Just route 1 | Right Left Right Up Left Circle | 33 | 37 |  |  | Right Left Right Up Circle Circle |  |
-| 33 | Just route 1 | Down Up Circle Left Left Up Cross | 34 |  |  | Down Up Left Left Up Cross |  | Down Up Left Left Up Cross |
+| 33 | Just route 1 | Down Up Left Left Up Cross | 34 |  |  |  | Down Up Circle Left Left Up Cross |  |
 | 34 | Just route 1 | Left Down Up Right Down Square | 35 | 39 |  |  | Left Down Square Right Down Square |  |
 | 35 | Just route 1 | Left Up Left Down Down Cross | 36 |  |  |  | Left Up Left Down Cross Circle Cross |  |
-| 36 | Just route 1 | Right Right Right Down Down Triangle Cross |  |  | yes | Right Right Right Down Triangle Cross |  | Right Right Right Down Triangle Cross |
+| 36 | Just route 1 | Right Right Right Down Triangle Cross |  |  | yes |  | Right Right Right Down Down Triangle Cross |  |
 | 37 | Just route 2 | Right Down Left Down Down Triangle | 38 |  |  |  | Right Down Left Down Circle Triangle |  |
 | 38 | Just route 2 | Down Down Up Right Down Left Cross | 39 | 41 |  |  | Circle Down Up Right Down Triangle Cross |  |
 | 39 | Just route 2 | Down Right Right Up Left Down Circle | 40 |  |  |  | Triangle Right Right Up Left Down Circle |  |
@@ -574,7 +574,7 @@ Source: rebalanced. Home Stage BPM (reference only): 130. Commands different fro
 
 ## Kelly
 
-Source: rebalanced. Home Stage BPM (reference only): 100. Commands different from the original: 41 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 100. Commands different from the original: 39 of 73.
 
 ### Shared commands
 
@@ -611,13 +611,13 @@ Source: rebalanced. Home Stage BPM (reference only): 100. Commands different fro
 | 29 | Level 4 (chain start) | Up Right Up Triangle Left Triangle | 30 |  |  | Up Up Triangle Left Triangle | Up Up Right Up Triangle Left Triangle |  |
 | 30 | Level 4 (chain start) | Left Up Square Down Down Triangle |  |  | yes | Left Up Down Down Triangle | Left Up Triangle Square Down Down Triangle |  |
 | 31 | Just route 1 | Cross Right Left Down Circle Triangle | 32 |  |  | Right Left Down Triangle |  | Right Right Left Down Circle Triangle |
-| 32 | Just route 1 | Up Down Down Up Up Circle Triangle | 33 | 37 |  | Up Down Up Up Triangle |  |  |
+| 32 | Just route 1 | Up Down Up Up Triangle | 33 | 37 |  |  | Up Down Down Up Up Circle Triangle | Up Down Down Up Up Circle Triangle |
 | 33 | Just route 1 | Square Circle Left Right Down Down Square | 34 |  |  | Left Right Down Down Square |  | Left Right Right Down Down Square |
-| 34 | Just route 1 | Up Up Down Up Square Down Square | 35 | 39 |  | Up Down Square Down Square |  | Up Up Down Square Down Square |
+| 34 | Just route 1 | Up Up Down Square Down Square | 35 | 39 |  | Up Down Square Down Square | Up Up Down Up Square Down Square |  |
 | 35 | Just route 1 | Down Circle Cross Down Up Up Circle | 36 |  |  | Down Circle Up Up Circle |  | Down Circle Up Up Circle |
 | 36 | Just route 1 | Up Circle Right Right Down Up Circle |  |  | yes | Up Circle Right Up Circle |  |  |
-| 37 | Just route 2 | Down Down Down Left Circle Circle Circle | 38 |  |  | Down Left Circle Circle Circle |  | Down Down Left Circle Circle Circle |
-| 38 | Just route 2 | Square Right Left Right Down Down Circle | 39 | 41 |  | Right Left Right Down Down Circle |  | Right Left Right Down Down Circle |
+| 37 | Just route 2 | Down Down Left Circle Circle Circle | 38 |  |  | Down Left Circle Circle Circle | Down Down Down Left Circle Circle Circle |  |
+| 38 | Just route 2 | Right Left Right Down Down Circle | 39 | 41 |  |  | Square Right Left Right Down Down Circle |  |
 | 39 | Just route 2 | Right Left Left Right Right Cross | 40 |  |  |  | Circle Left Left Right Right Circle Cross |  |
 | 40 | Just route 2 | Right Right Left Left Up Up Cross |  |  | yes |  | Right Right Cross Left Up Up Cross |  |
 | 41 | Just route 3 | Left Down Right Down Down Square | 42 |  |  |  | Left Triangle Circle Right Down Down Square |  |
@@ -661,7 +661,7 @@ Source: rebalanced. Home Stage BPM (reference only): 100. Commands different fro
 
 ## Shorty
 
-Source: rebalanced. Home Stage BPM (reference only): 120. Commands different from the original: 35 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 120. Commands different from the original: 32 of 73.
 
 ### Shared commands
 
@@ -691,7 +691,7 @@ Source: rebalanced. Home Stage BPM (reference only): 120. Commands different fro
 | 22 | Level 3 (chain start) | Circle Circle Left Left Square |  |  | yes |  | Square Circle Circle Square Left Square |  |
 | 23 | Level 4 (chain start) | Triangle Up Triangle Up Triangle | 24 |  |  | Triangle Triangle Up Triangle | Up Triangle Up Triangle Up Triangle |  |
 | 24 | Level 4 (chain start) | Up Cross Cross Up Triangle | 25 | 31 |  | Cross Cross Up Triangle | Up Cross Cross Up Right Triangle |  |
-| 25 | Level 4 (chain start) | Circle Circle Circle Up Right Right Circle | 26 |  |  | Circle Circle Right Right Circle |  | Right Circle Circle Right Right Circle |
+| 25 | Level 4 (chain start) | Right Circle Circle Right Right Circle | 26 |  |  | Circle Circle Right Right Circle | Circle Circle Circle Up Right Right Circle |  |
 | 26 | Level 4 (chain start) | Square Square Cross Left Left Square | 27 | 33 |  | Square Square Left Left Square | Square Square Left Cross Left Left Square |  |
 | 27 | Level 4 (chain start) | Triangle Square Left Left Triangle | 28 |  |  | Triangle Square Left Triangle | Left Circle Triangle Square Left Triangle |  |
 | 28 | Level 4 (chain start) | Right Triangle Down Circle Right Triangle | 29 | 35 |  | Triangle Circle Right Triangle |  |  |
@@ -704,10 +704,10 @@ Source: rebalanced. Home Stage BPM (reference only): 120. Commands different fro
 | 35 | Just route 1 | Up Circle Cross Square Up Up Square | 36 |  |  | Circle Cross Up Up Square |  | Circle Cross Up Up Square |
 | 36 | Just route 1 | Cross Left Triangle Square Right Right Circle |  |  | yes | Triangle Square Right Right Circle |  | Triangle Square Right Right Circle |
 | 37 | Just route 2 | Square Cross Down Down Right Circle | 38 |  |  |  | Square Cross Down Down Down Right Circle |  |
-| 38 | Just route 2 | Triangle Circle Square Right Down Left Square | 39 | 41 |  | Triangle Circle Right Down Left Square |  | Triangle Circle Right Down Left Square |
+| 38 | Just route 2 | Triangle Circle Right Down Left Square | 39 | 41 |  |  | Triangle Circle Square Right Down Left Square |  |
 | 39 | Just route 2 | Left Square Square Triangle Right Up Cross | 40 |  |  | Square Triangle Right Up Cross |  | Square Triangle Right Up Cross |
-| 40 | Just route 2 | Square Triangle Cross Down Up Down Cross |  |  | yes | Triangle Cross Down Up Down Cross |  | Triangle Cross Down Up Down Cross |
-| 41 | Just route 3 | Cross Square Circle Up Right Down Cross | 42 |  |  | Cross Square Up Right Down Cross |  | Cross Square Up Right Down Cross |
+| 40 | Just route 2 | Triangle Cross Down Up Down Cross |  |  | yes |  | Square Triangle Cross Down Up Down Cross |  |
+| 41 | Just route 3 | Cross Square Up Right Down Cross | 42 |  |  |  | Cross Square Circle Up Right Down Cross |  |
 | 42 | Just route 3 | Square Triangle Right Down Left Up Circle |  |  | yes |  | Square Triangle Circle Down Left Up Circle |  |
 
 ### Solo commands
@@ -835,7 +835,7 @@ Source: rebalanced. Home Stage BPM (reference only): 132. Commands different fro
 
 ## Hiro
 
-Source: rebalanced. Home Stage BPM (reference only): 123. Commands different from the original: 26 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 123. Commands different from the original: 23 of 73.
 
 ### Shared commands
 
@@ -873,11 +873,11 @@ Source: rebalanced. Home Stage BPM (reference only): 123. Commands different fro
 | 30 | Level 4 (chain start) | Left Left Left Left Up Square |  |  | yes |  | Circle Circle Left Left Up Square |  |
 | 31 | Just route 1 | Circle Circle Down Left Right Right Square | 32 |  |  | Down Left Right Right Square |  | Down Left Right Right Square |
 | 32 | Just route 1 | Left Down Left Up Left Square | 33 | 37 |  |  | Circle Down Left Up Left Square |  |
-| 33 | Just route 1 | Square Down Down Up Up Left Circle | 34 |  |  | Down Down Up Up Left Circle |  | Down Down Up Up Left Circle |
+| 33 | Just route 1 | Down Down Up Up Left Circle | 34 |  |  |  | Square Down Down Up Up Left Circle |  |
 | 34 | Just route 1 | Down Right Left Right Up Triangle | 35 | 39 |  |  | Circle Square Right Left Right Up Triangle |  |
-| 35 | Just route 1 | Circle Down Left Down Left Up Triangle | 36 |  |  | Down Left Down Left Up Triangle |  | Down Left Down Left Up Triangle |
+| 35 | Just route 1 | Down Left Down Left Up Triangle | 36 |  |  |  | Circle Down Left Down Left Up Triangle |  |
 | 36 | Just route 1 | Right Right Left Right Right Circle |  |  | yes |  | Square Square Right Left Right Right Circle |  |
-| 37 | Just route 2 | Circle Up Up Right Up Down Triangle | 38 |  |  | Up Up Right Up Down Triangle |  | Up Up Right Up Down Triangle |
+| 37 | Just route 2 | Up Up Right Up Down Triangle | 38 |  |  |  | Circle Up Up Right Up Down Triangle |  |
 | 38 | Just route 2 | Left Down Left Down Right Circle | 39 | 41 |  |  | Square Square Down Left Down Right Circle |  |
 | 39 | Just route 2 | Up Right Up Right Square Up Square | 40 |  |  | Up Up Right Square Up Square |  | Up Up Right Square Up Square |
 | 40 | Just route 2 | Down Circle Up Down Circle Down Circle |  |  | yes | Down Circle Up Circle Down Circle |  | Down Circle Up Circle Down Circle |
@@ -922,7 +922,7 @@ Source: rebalanced. Home Stage BPM (reference only): 123. Commands different fro
 
 ## Bi-O
 
-Source: rebalanced. Home Stage BPM (reference only): 130. Commands different from the original: 11 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 130. Commands different from the original: 10 of 73.
 
 ### Shared commands
 
@@ -962,7 +962,7 @@ Source: rebalanced. Home Stage BPM (reference only): 130. Commands different fro
 | 32 | Just route 1 | Down Down Cross Right Left Triangle | 33 | 37 |  | Down Down Right Left Triangle |  | Down Down Right Left Triangle |
 | 33 | Just route 1 | Up Up Down Down Triangle | 34 |  |  |  | Up Cross Cross Down Down Triangle |  |
 | 34 | Just route 1 | Up Down Left Right Left Cross | 35 | 39 |  |  | Up Down Triangle Right Left Cross |  |
-| 35 | Just route 1 | Left Right Cross Left Up Down Triangle | 36 |  |  | Left Right Left Up Down Triangle |  | Left Right Left Up Down Triangle |
+| 35 | Just route 1 | Left Right Left Up Down Triangle | 36 |  |  |  | Left Right Cross Left Up Down Triangle |  |
 | 36 | Just route 1 | Left Right Up Down Up Circle |  |  | yes |  | Left Cross Triangle Up Down Up Circle |  |
 | 37 | Just route 2 | Up Right Left Down Down Circle | 38 |  |  |  | Up Right Triangle Down Down Circle |  |
 | 38 | Just route 2 | Down Down Right Up Left Triangle | 39 | 41 |  |  | Down Down Cross Up Left Triangle |  |
@@ -1055,7 +1055,7 @@ Source: rebalanced. Home Stage BPM (reference only): 123. Commands different fro
 | 38 | Just route 2 | Square Down Triangle Circle Cross Square Triangle | 39 | 41 |  | Triangle Circle Cross Square Triangle |  | Triangle Circle Cross Square Triangle |
 | 39 | Just route 2 | Triangle Square Right Square Square Triangle | 40 |  |  | Triangle Square Square Square Triangle |  | Triangle Triangle Square Square Square Triangle |
 | 40 | Just route 2 | Cross Circle Cross Up Triangle Square |  |  | yes | Cross Circle Cross Triangle Square |  | Cross Circle Cross Triangle Square |
-| 41 | Just route 3 | Cross Down Triangle Triangle Left Square Cross | 42 |  |  | Cross Triangle Triangle Square Cross |  | Cross Triangle Triangle Square Circle Cross |
+| 41 | Just route 3 | Cross Triangle Triangle Square Circle Cross | 42 |  |  | Cross Triangle Triangle Square Cross | Cross Down Triangle Triangle Left Square Cross |  |
 | 42 | Just route 3 | Circle Cross Triangle Square Circle Triangle |  |  | yes | Circle Cross Triangle Square Triangle | Up Circle Cross Triangle Square Triangle |  |
 
 ### Solo commands
@@ -1096,7 +1096,7 @@ Source: rebalanced. Home Stage BPM (reference only): 123. Commands different fro
 
 ## Columbo
 
-Source: rebalanced. Home Stage BPM (reference only): 120. Commands different from the original: 27 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 120. Commands different from the original: 25 of 73.
 
 ### Shared commands
 
@@ -1135,9 +1135,9 @@ Source: rebalanced. Home Stage BPM (reference only): 120. Commands different fro
 | 31 | Just route 1 | Triangle Left Cross Down Circle Square | 32 |  |  | Left Down Circle Square |  | Triangle Left Down Circle Square |
 | 32 | Just route 1 | Right Left Square Left Triangle Cross | 33 | 37 |  | Right Left Triangle Cross |  | Right Square Left Triangle Cross |
 | 33 | Just route 1 | Right Left Square Cross Down Triangle Triangle | 34 |  |  | Right Left Cross Triangle Triangle |  | Right Left Cross Triangle Triangle |
-| 34 | Just route 1 | Up Down Right Circle Cross Cross Triangle | 35 | 39 |  | Up Right Circle Cross Cross Triangle |  | Up Right Circle Cross Cross Triangle |
+| 34 | Just route 1 | Up Right Circle Cross Cross Triangle | 35 | 39 |  |  | Up Down Right Circle Cross Cross Triangle |  |
 | 35 | Just route 1 | Right Right Square Triangle Circle Down Circle | 36 |  |  | Right Right Square Triangle Circle Circle |  | Right Right Square Triangle Circle Circle |
-| 36 | Just route 1 | Up Left Triangle Circle Triangle Left Circle |  |  | yes | Up Left Triangle Circle Triangle Circle |  | Up Left Triangle Circle Triangle Circle |
+| 36 | Just route 1 | Up Left Triangle Circle Triangle Circle |  |  | yes |  | Up Left Triangle Circle Triangle Left Circle |  |
 | 37 | Just route 2 | Up Down Square Cross Square | 38 |  |  |  | Triangle Square Up Down Square Cross Square |  |
 | 38 | Just route 2 | Left Right Circle Square Square Cross | 39 | 41 |  |  | Left Left Right Circle Square Square Cross |  |
 | 39 | Just route 2 | Up Left Triangle Left Square Triangle Square | 40 |  |  | Up Left Triangle Square Triangle Square |  | Up Left Triangle Square Triangle Square |
@@ -1183,7 +1183,7 @@ Source: rebalanced. Home Stage BPM (reference only): 120. Commands different fro
 
 ## Sushi Boy
 
-Source: rebalanced. Home Stage BPM (reference only): 125. Commands different from the original: 19 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 125. Commands different from the original: 15 of 73.
 
 ### Shared commands
 
@@ -1212,8 +1212,8 @@ Source: rebalanced. Home Stage BPM (reference only): 125. Commands different fro
 | 21 | Level 3 (chain start) | Square Square Square Square Square Square | 22 |  |  |  | Left Square Square Square Square Square |  |
 | 22 | Level 3 (chain start) | Circle Circle Circle Circle Circle Circle Circle |  |  | yes |  | Circle Circle Circle Circle Up Circle Circle |  |
 | 23 | Level 4 (chain start) | Triangle Triangle Triangle Triangle Left Triangle | 24 |  |  | Triangle Triangle Triangle Triangle |  | Triangle Triangle Triangle Triangle |
-| 24 | Level 4 (chain start) | Cross Cross Triangle Left Cross Cross Cross | 25 | 31 |  | Cross Cross Cross Cross Cross |  | Cross Cross Cross Cross Cross |
-| 25 | Level 4 (chain start) | Left Cross Circle Circle Circle Circle Circle | 26 |  |  | Cross Circle Circle Circle Circle Circle |  | Cross Circle Circle Circle Circle Circle |
+| 24 | Level 4 (chain start) | Cross Cross Cross Cross Cross | 25 | 31 |  |  | Cross Cross Triangle Left Cross Cross Cross |  |
+| 25 | Level 4 (chain start) | Cross Circle Circle Circle Circle Circle | 26 |  |  |  | Left Cross Circle Circle Circle Circle Circle |  |
 | 26 | Level 4 (chain start) | Square Cross Cross Cross Cross Cross | 27 | 33 |  |  | Square Cross Cross Up Cross Cross |  |
 | 27 | Level 4 (chain start) | Circle Circle Circle Circle Circle Square | 28 |  |  |  | Circle Right Circle Circle Circle Square |  |
 | 28 | Level 4 (chain start) | Cross Triangle Triangle Triangle Triangle Cross | 29 | 35 |  |  | Cross Up Triangle Triangle Triangle Cross |  |
@@ -1225,7 +1225,7 @@ Source: rebalanced. Home Stage BPM (reference only): 125. Commands different fro
 | 34 | Just route 1 | Circle Cross Cross Cross Cross Square | 35 | 39 |  |  | Circle Cross Cross Left Cross Square |  |
 | 35 | Just route 1 | Square Cross Cross Cross Cross Cross Cross | 36 |  |  |  | Square Down Cross Cross Cross Cross Cross |  |
 | 36 | Just route 1 | Triangle Triangle Triangle Triangle Triangle Triangle Circle |  |  | yes |  | Triangle Triangle Triangle Triangle Triangle Up Circle |  |
-| 37 | Just route 2 | Circle Cross Circle Right Circle Circle Circle | 38 |  |  | Circle Cross Circle Circle Circle Circle |  | Circle Cross Circle Circle Circle Circle |
+| 37 | Just route 2 | Circle Cross Circle Circle Circle Circle | 38 |  |  |  | Circle Cross Circle Right Circle Circle Circle |  |
 | 38 | Just route 2 | Triangle Square Triangle Triangle Triangle Triangle | 39 | 41 |  |  | Down Down Square Triangle Triangle Triangle Triangle |  |
 | 39 | Just route 2 | Cross Cross Cross Cross Cross Cross Circle | 40 |  |  |  | Cross Cross Up Cross Cross Cross Circle |  |
 | 40 | Just route 2 | Square Triangle Triangle Triangle Triangle Triangle Square |  |  | yes |  | Square Triangle Triangle Triangle Left Triangle Square |  |
@@ -1239,7 +1239,7 @@ Source: rebalanced. Home Stage BPM (reference only): 125. Commands different fro
 | 50 | Single | Right Right Right Right Triangle Triangle |  |  |  |
 | 51 | Single | Right Right Right Cross Cross |  |  |  |
 | 52 | Single | Down Down Circle Circle |  |  |  |
-| 53 | Pair | Circle Left Left Left Left Square Square | Left Left Left Left Square Square |  | Left Left Left Left Square Square |
+| 53 | Pair | Left Left Left Left Square Square |  | Circle Left Left Left Left Square Square |  |
 | 54 | Pair | Up Up Up Up Triangle Triangle |  |  |  |
 | 55 | Pair | Right Right Right Right Circle |  | Right Right Square Right Square Circle |  |
 | 56 | Pair | Up Up Up Up Triangle |  | Up Up Up Up Circle Triangle |  |
@@ -1270,7 +1270,7 @@ Source: rebalanced. Home Stage BPM (reference only): 125. Commands different fro
 
 ## Chichi & Sally
 
-Source: rebalanced. Home Stage BPM (reference only): 123. Commands different from the original: 30 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 123. Commands different from the original: 26 of 73.
 
 ### Shared commands
 
@@ -1303,17 +1303,17 @@ Source: rebalanced. Home Stage BPM (reference only): 123. Commands different fro
 | 25 | Level 4 (chain start) | Circle Down Cross Circle Triangle Triangle | 26 |  |  | Circle Circle Triangle Triangle |  | Circle Circle Triangle Triangle |
 | 26 | Level 4 (chain start) | Square Right Triangle Square Triangle Triangle | 27 | 33 |  | Square Square Triangle Triangle |  | Square Square Triangle Triangle |
 | 27 | Level 4 (chain start) | Triangle Triangle Square Up Square Circle Circle | 28 |  |  | Triangle Triangle Square Square Circle Circle |  | Triangle Triangle Square Square Circle Circle |
-| 28 | Level 4 (chain start) | Square Square Square Down Cross Cross Cross | 29 | 35 |  | Square Square Square Cross Cross Cross |  | Square Square Square Cross Cross Cross |
+| 28 | Level 4 (chain start) | Square Square Square Cross Cross Cross | 29 | 35 |  |  | Square Square Square Down Cross Cross Cross |  |
 | 29 | Level 4 (chain start) | Triangle Triangle Triangle Square Square Square | 30 |  |  |  | Right Triangle Triangle Square Square Right Square |  |
 | 30 | Level 4 (chain start) | Circle Circle Triangle Triangle Circle Circle Circle |  |  | yes |  | Circle Circle Triangle Triangle Circle Down Circle |  |
 | 31 | Just route 1 | Left Square Square Square Cross Cross | 32 |  |  | Square Square Cross Cross |  | Square Square Cross Cross |
 | 32 | Just route 1 | Right Cross Triangle Triangle Circle Circle | 33 | 37 |  | Triangle Triangle Circle Circle |  | Triangle Triangle Circle Circle |
-| 33 | Just route 1 | Circle Circle Up Circle Circle Circle Circle | 34 |  |  | Circle Circle Circle Circle Circle Circle |  | Circle Circle Circle Circle Circle Circle |
+| 33 | Just route 1 | Circle Circle Circle Circle Circle Circle | 34 |  |  |  | Circle Circle Up Circle Circle Circle Circle |  |
 | 34 | Just route 1 | Triangle Right Triangle Square Square Cross Cross | 35 | 39 |  | Triangle Triangle Square Square Cross Cross |  | Triangle Triangle Square Square Cross Cross |
-| 35 | Just route 1 | Circle Circle Square Square Left Square Square | 36 |  |  | Circle Circle Square Square Square Square |  | Circle Circle Square Square Square Square |
+| 35 | Just route 1 | Circle Circle Square Square Square Square | 36 |  |  |  | Circle Circle Square Square Left Square Square |  |
 | 36 | Just route 1 | Triangle Triangle Cross Cross Triangle Triangle Triangle |  |  | yes |  | Up Triangle Up Cross Triangle Triangle Triangle |  |
 | 37 | Just route 2 | Circle Circle Square Square Triangle Right Triangle | 38 |  |  | Circle Circle Square Square Triangle Triangle |  | Circle Circle Square Square Triangle Triangle |
-| 38 | Just route 2 | Down Circle Circle Cross Cross Triangle Triangle | 39 | 41 |  | Circle Circle Cross Cross Triangle Triangle |  | Circle Circle Cross Cross Triangle Triangle |
+| 38 | Just route 2 | Circle Circle Cross Cross Triangle Triangle | 39 | 41 |  |  | Down Circle Circle Cross Cross Triangle Triangle |  |
 | 39 | Just route 2 | Cross Cross Cross Cross Cross Triangle Triangle | 40 |  |  |  | Cross Cross Cross Up Cross Triangle Triangle |  |
 | 40 | Just route 2 | Square Square Cross Cross Circle Circle Circle |  |  | yes |  | Square Square Cross Cross Circle Up Circle |  |
 | 41 | Just route 3 | Triangle Triangle Triangle Triangle Triangle Circle Circle | 42 |  |  |  | Triangle Up Triangle Triangle Down Circle Circle |  |
@@ -1387,7 +1387,7 @@ Source: rebalanced. Home Stage BPM (reference only): 132. Commands different fro
 | 22 | Level 3 (chain start) | Left Square Left Right Circle |  |  | yes | Left Square Right Circle |  |  |
 | 23 | Level 4 (chain start) | Circle Right Triangle Right Right Circle | 24 |  |  | Right Right Right Circle |  | Right Right Right Circle |
 | 24 | Level 4 (chain start) | Up Circle Up Up Circle Triangle | 25 | 31 |  | Up Up Up Triangle | Up Circle Cross Up Circle Triangle |  |
-| 25 | Level 4 (chain start) | Right Circle Right Circle Circle Right Circle | 26 |  |  | Circle Right Circle Right Circle |  | Circle Right Circle Circle Right Circle |
+| 25 | Level 4 (chain start) | Circle Right Circle Circle Right Circle | 26 |  |  | Circle Right Circle Right Circle | Right Circle Right Circle Circle Right Circle |  |
 | 26 | Level 4 (chain start) | Triangle Up Triangle Up Triangle | 27 | 33 |  |  | Left Circle Triangle Up Triangle Up Triangle |  |
 | 27 | Level 4 (chain start) | Cross Down Down Cross Down Cross | 28 |  |  | Cross Cross Down Cross |  | Cross Down Cross Down Cross |
 | 28 | Level 4 (chain start) | Circle Circle Circle Right Right Circle | 29 | 35 |  | Circle Circle Circle Right Circle |  | Circle Circle Circle Right Circle |
@@ -1401,7 +1401,7 @@ Source: rebalanced. Home Stage BPM (reference only): 132. Commands different fro
 | 36 | Just route 1 | Square Right Triangle Right Square Right Square |  |  | yes | Square Right Right Square Square |  | Square Right Right Square Square |
 | 37 | Just route 2 | Triangle Up Cross Down Down Cross | 38 |  |  | Triangle Up Cross Down Cross | Triangle Up Cross Cross Down Cross |  |
 | 38 | Just route 2 | Down Cross Up Triangle Up Triangle | 39 | 41 |  |  |  |  |
-| 39 | Just route 2 | Up Square Up Square Left Square Square | 40 |  |  | Up Square Left Square Square |  | Up Up Square Left Square Square |
+| 39 | Just route 2 | Up Up Square Left Square Square | 40 |  |  | Up Square Left Square Square | Up Square Up Square Left Square Square |  |
 | 40 | Just route 2 | Left Square Right Right Right Circle |  |  | yes |  | Left Square Right Triangle Cross Circle |  |
 | 41 | Just route 3 | Circle Circle Right Square Up Circle | 42 |  |  |  | Right Circle Right Square Up Circle |  |
 | 42 | Just route 3 | Up Triangle Triangle Right Circle Circle Circle |  |  | yes |  | Up Left Triangle Right Circle Circle Circle |  |
@@ -1444,7 +1444,7 @@ Source: rebalanced. Home Stage BPM (reference only): 132. Commands different fro
 
 ## McLoad
 
-Source: rebalanced. Home Stage BPM (reference only): 100. Commands different from the original: 32 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 100. Commands different from the original: 26 of 73.
 
 ### Shared commands
 
@@ -1471,19 +1471,19 @@ Source: rebalanced. Home Stage BPM (reference only): 100. Commands different fro
 | 19 | Level 3 (chain start) | Up Up Up Up Triangle | 20 |  |  |  | Triangle Triangle Up Up Up Up Triangle |  |
 | 20 | Level 3 (chain start) | Down Down Circle Right Down Down Square | 21 | 27 |  | Down Down Down Down Square |  | Down Down Down Down Square |
 | 21 | Level 3 (chain start) | Right Right Right Right Right Triangle | 22 |  |  |  | Right Right Right Right Cross Circle Triangle |  |
-| 22 | Level 3 (chain start) | Left Left Triangle Left Left Left Square |  |  | yes | Left Left Left Left Left Square |  | Left Left Left Left Left Square |
+| 22 | Level 3 (chain start) | Left Left Left Left Left Square |  |  | yes |  | Left Left Triangle Left Left Left Square |  |
 | 23 | Level 4 (chain start) | Left Right Circle Down Square | 24 |  |  | Left Right Square |  | Left Right Square |
 | 24 | Level 4 (chain start) | Down Left Circle Up Up Square | 25 | 31 |  | Down Up Up Square |  | Down Up Up Square |
 | 25 | Level 4 (chain start) | Up Right Right Right Cross | 26 |  |  |  | Up Right Right Right Circle Circle Cross |  |
-| 26 | Level 4 (chain start) | Left Up Square Up Up Up Triangle | 27 | 33 |  | Left Up Up Up Up Triangle |  | Left Up Up Up Up Triangle |
+| 26 | Level 4 (chain start) | Left Up Up Up Up Triangle | 27 | 33 |  |  | Left Up Square Up Up Up Triangle |  |
 | 27 | Level 4 (chain start) | Up Up Up Up Up Cross | 28 |  |  |  | Up Up Circle Up Up Circle Cross |  |
-| 28 | Level 4 (chain start) | Down Down Down Down Down Triangle Circle | 29 | 35 |  | Down Down Down Down Down Circle |  | Down Down Down Down Down Circle |
+| 28 | Level 4 (chain start) | Down Down Down Down Down Circle | 29 | 35 |  |  | Down Down Down Down Down Triangle Circle |  |
 | 29 | Level 4 (chain start) | Up Down Down Down Down Triangle | 30 |  |  |  | Up Down Down Down Circle Circle Triangle |  |
-| 30 | Level 4 (chain start) | Circle Down Up Up Up Up Circle |  |  | yes | Down Up Up Up Up Circle |  | Down Up Up Up Up Circle |
+| 30 | Level 4 (chain start) | Down Up Up Up Up Circle |  |  | yes |  | Circle Down Up Up Up Up Circle |  |
 | 31 | Just route 1 | Left Down Down Down Down Circle | 32 |  |  |  | Left Down Cross Down Down Circle Circle |  |
-| 32 | Just route 1 | Up Right Right Right Right Circle Triangle | 33 | 37 |  | Up Right Right Right Right Triangle |  | Up Right Right Right Right Triangle |
+| 32 | Just route 1 | Up Right Right Right Right Triangle | 33 | 37 |  |  | Up Right Right Right Right Circle Triangle |  |
 | 33 | Just route 1 | Down Left Left Left Left Circle | 34 |  |  |  | Circle Down Circle Left Left Left Circle |  |
-| 34 | Just route 1 | Up Left Left Left Left Circle Square | 35 | 39 |  | Up Left Left Left Left Square |  | Up Left Left Left Left Square |
+| 34 | Just route 1 | Up Left Left Left Left Square | 35 | 39 |  |  | Up Left Left Left Left Circle Square |  |
 | 35 | Just route 1 | Left Left Left Left Left Left Cross | 36 |  |  |  | Left Left Cross Left Left Triangle Cross |  |
 | 36 | Just route 1 | Up Right Right Right Right Right Square |  |  | yes |  | Square Right Right Right Right Right Square |  |
 | 37 | Just route 2 | Right Up Up Up Up Square | 38 |  |  |  | Right Up Cross Up Up Circle Square |  |
@@ -1531,7 +1531,7 @@ Source: rebalanced. Home Stage BPM (reference only): 100. Commands different fro
 
 ## Hustle Kong
 
-Source: rebalanced. Home Stage BPM (reference only): 123. Commands different from the original: 39 of 73.
+Source: rebalanced. Home Stage BPM (reference only): 123. Commands different from the original: 36 of 73.
 
 ### Shared commands
 
@@ -1564,13 +1564,13 @@ Source: rebalanced. Home Stage BPM (reference only): 123. Commands different fro
 | 25 | Level 4 (chain start) | Circle Square Square Right Triangle Circle | 26 |  |  | Circle Square Square Circle |  | Circle Square Square Triangle Circle |
 | 26 | Level 4 (chain start) | Circle Right Circle Triangle Triangle Circle | 27 | 33 |  | Circle Triangle Triangle Circle |  | Circle Circle Triangle Triangle Circle |
 | 27 | Level 4 (chain start) | Square Circle Circle Circle Square | 28 |  |  |  | Square Up Square Circle Circle Circle Square |  |
-| 28 | Level 4 (chain start) | Triangle Up Cross Triangle Triangle Cross Triangle | 29 | 35 |  | Triangle Cross Triangle Triangle Cross Triangle |  | Triangle Cross Triangle Triangle Cross Triangle |
+| 28 | Level 4 (chain start) | Triangle Cross Triangle Triangle Cross Triangle | 29 | 35 |  |  | Triangle Up Cross Triangle Triangle Cross Triangle |  |
 | 29 | Level 4 (chain start) | Triangle Triangle Cross Cross Triangle Triangle | 30 |  |  |  | Left Triangle Triangle Right Cross Triangle Triangle |  |
-| 30 | Level 4 (chain start) | Cross Down Cross Triangle Triangle Cross Cross |  |  | yes | Cross Cross Triangle Triangle Cross Cross |  | Cross Cross Triangle Triangle Cross Cross |
+| 30 | Level 4 (chain start) | Cross Cross Triangle Triangle Cross Cross |  |  | yes |  | Cross Down Cross Triangle Triangle Cross Cross |  |
 | 31 | Just route 1 | Square Circle Left Triangle Triangle Square | 32 |  |  | Square Triangle Triangle Square |  | Square Circle Triangle Triangle Square |
 | 32 | Just route 1 | Triangle Cross Cross Square Square Triangle | 33 | 37 |  | Triangle Square Square Triangle | Triangle Down Cross Square Square Triangle |  |
 | 33 | Just route 1 | Cross Square Cross Right Cross Square Cross | 34 |  |  | Cross Square Cross Square Cross |  | Cross Square Cross Square Cross |
-| 34 | Just route 1 | Circle Circle Square Up Square Circle Circle | 35 | 39 |  | Circle Circle Square Square Circle Circle |  | Circle Circle Square Square Circle Circle |
+| 34 | Just route 1 | Circle Circle Square Square Circle Circle | 35 | 39 |  |  | Circle Circle Square Up Square Circle Circle |  |
 | 35 | Just route 1 | Circle Up Circle Triangle Triangle Circle Circle | 36 |  |  | Circle Circle Triangle Triangle Circle Circle |  | Circle Circle Triangle Triangle Circle Circle |
 | 36 | Just route 1 | Cross Cross Circle Circle Cross Cross |  |  | yes |  | Right Up Cross Circle Circle Cross Cross |  |
 | 37 | Just route 2 | Cross Square Square Square Left Square Cross | 38 |  |  | Cross Square Square Square Cross |  | Cross Square Square Square Cross |
@@ -1657,12 +1657,12 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 120. Com
 | 31 | Just route 1 | Up Triangle Up Up Right Square | 32 |  |  | Down Down Down Square |  | Triangle Up Up Right Square |
 | 32 | Just route 1 | Square Up Right Left Triangle | 33 | 37 |  | Up Right Down Triangle | Square Up Right Down Left Triangle |  |
 | 33 | Just route 1 | Up Down Up Up Square | 34 |  |  | Down Down Down Square | Triangle Triangle Up Down Up Up Square |  |
-| 34 | Just route 1 | Up Square Up Down Left Right Cross | 35 | 39 |  | Up Up Down Cross |  | Square Up Down Left Right Cross |
+| 34 | Just route 1 | Square Up Down Left Right Cross | 35 | 39 |  | Up Up Down Cross | Up Square Up Down Left Right Cross |  |
 | 35 | Just route 1 | Square Square Down Up Down Up Triangle | 36 |  |  | Right Right Right Triangle |  | Down Down Up Down Up Triangle |
-| 36 | Just route 1 | Square Left Left Up Right Right Circle |  |  | yes | Up Down Left Right Circle |  | Left Left Up Right Right Circle |
+| 36 | Just route 1 | Left Left Up Right Right Circle |  |  | yes | Up Down Left Right Circle | Square Left Left Up Right Right Circle |  |
 | 37 | Just route 2 | Triangle Triangle Up Up Left Up Square | 38 |  |  | Left Right Left Square |  | Up Up Up Square |
 | 38 | Just route 2 | Up Down Left Right Triangle | 39 | 41 |  | Down Up Down Up Triangle | Square Up Left Down Left Right Triangle |  |
-| 39 | Just route 2 | Square Square Down Right Left Left Triangle | 40 |  |  | Up Down Up Down Triangle |  | Down Down Right Left Left Triangle |
+| 39 | Just route 2 | Down Down Right Left Left Triangle | 40 |  |  | Up Down Up Down Triangle | Square Square Down Right Left Left Triangle |  |
 | 40 | Just route 2 | Square Down Left Right Up Left Circle |  |  | yes | Down Down Right Left Left Circle |  | Down Left Right Up Left Circle |
 | 41 | Just route 3 | Square Triangle Down Right Left Left Circle | 42 |  |  | Down Left Right Up Left Circle |  | Down Down Right Left Left Circle |
 | 42 | Just route 3 | Square Down Left Right Up Left Circle |  |  | yes | Left Left Up Right Right Circle |  |  |
@@ -1705,7 +1705,7 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 120. Com
 
 ## Hamm
 
-Source: new (no Mix lists of its own). Home Stage BPM (reference only): 110. Commands different from the original: 61 of 73.
+Source: new (no Mix lists of its own). Home Stage BPM (reference only): 110. Commands different from the original: 59 of 73.
 
 ### Shared commands
 
@@ -1740,7 +1740,7 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 110. Com
 | 27 | Level 4 (chain start) | Up Circle Down Circle Up Up Cross | 28 |  |  | Up Up Up Cross |  | Up Circle Up Up Up Cross |
 | 28 | Level 4 (chain start) | Left Circle Left Left Triangle | 29 | 35 |  | Left Left Left Triangle | Left Left Left Circle Left Left Triangle |  |
 | 29 | Level 4 (chain start) | Right Left Up Right Circle | 30 |  |  | Right Up Right Circle | Right Right Cross Cross Up Right Circle |  |
-| 30 | Level 4 (chain start) | Up Down Circle Up Up Down Square |  |  | yes | Up Down Up Down Square |  | Up Down Up Down Square |
+| 30 | Level 4 (chain start) | Up Down Up Down Square |  |  | yes |  | Up Down Circle Up Up Down Square |  |
 | 31 | Just route 1 | Up Up Circle Down Up Square | 32 |  |  | Up Up Square |  | Up Down Down Down Up Square |
 | 32 | Just route 1 | Up Up Circle Up Right Triangle | 33 | 37 |  | Up Right Triangle |  |  |
 | 33 | Just route 1 | Up Circle Circle Up Up Square | 34 |  |  | Up Up Up Square | Up Up Circle Circle Up Up Square |  |
@@ -1748,11 +1748,11 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 110. Com
 | 35 | Just route 1 | Down Up Circle Down Up Triangle | 36 |  |  | Down Up Down Up Triangle | Down Up Circle Circle Down Up Triangle |  |
 | 36 | Just route 1 | Left Left Cross Up Right Right Circle |  |  | yes | Left Left Up Right Right Circle |  |  |
 | 37 | Just route 2 | Up Up Down Up Up Square | 38 |  |  | Up Up Up Square | Up Circle Circle Up Up Up Square |  |
-| 38 | Just route 2 | Up Down Up Circle Left Right Triangle | 39 | 41 |  | Up Down Left Right Triangle |  | Up Down Circle Left Right Triangle |
+| 38 | Just route 2 | Up Down Circle Left Right Triangle | 39 | 41 |  | Up Down Left Right Triangle | Up Down Up Circle Left Right Triangle |  |
 | 39 | Just route 2 | Down Down Circle Right Left Left Triangle | 40 |  |  | Down Down Right Left Left Triangle | Down Cross Circle Right Left Left Triangle |  |
 | 40 | Just route 2 | Down Left Cross Right Up Left Circle |  |  | yes | Down Left Right Up Left Circle |  |  |
 | 41 | Just route 3 | Down Down Cross Right Left Left Circle | 42 |  |  | Down Down Right Left Left Circle | Down Cross Cross Right Left Left Circle |  |
-| 42 | Just route 3 | Down Left Cross Right Up Left Circle |  |  | yes | Down Left Right Up Left Circle |  | Down Left Right Up Left Circle |
+| 42 | Just route 3 | Down Left Right Up Left Circle |  |  | yes |  | Down Left Cross Right Up Left Circle |  |
 
 ### Solo commands
 
@@ -1762,7 +1762,7 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 110. Com
 | 51 | Single | Down Down Down Triangle |  | Down Circle Down Down Triangle |  |
 | 52 | Single | Down Cross Down Circle | Down Down Circle |  | Down Down Circle |
 | 53 | Pair | Up Right Up Square |  | Up Up Circle Right Up Square |  |
-| 54 | Pair | Down Down Cross Cross Left Down Circle | Down Left Down Circle |  | Down Cross Left Down Circle |
+| 54 | Pair | Down Cross Left Down Circle | Down Left Down Circle | Down Down Cross Cross Left Down Circle |  |
 | 55 | Pair | Down Right Up Square |  | Down Circle Circle Right Up Square |  |
 | 56 | Pair | Up Cross Up Left Down Up Circle | Up Left Down Circle |  | Up Left Down Circle |
 | 57 | Pair | Up Down Down Circle |  | Up Cross Up Down Down Circle |  |
@@ -1792,7 +1792,7 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 110. Com
 
 ## Pinky
 
-Source: new (no Mix lists of its own). Home Stage BPM (reference only): 120. Commands different from the original: 60 of 73.
+Source: new (no Mix lists of its own). Home Stage BPM (reference only): 120. Commands different from the original: 58 of 73.
 
 ### Shared commands
 
@@ -1830,16 +1830,16 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 120. Com
 | 30 | Level 4 (chain start) | Up Down Up Circle Down Triangle |  |  | yes | Up Down Up Down Triangle | Up Down Up Circle Down Up Triangle |  |
 | 31 | Just route 1 | Up Up Circle Right Up Triangle | 32 |  |  | Up Up Triangle |  |  |
 | 32 | Just route 1 | Up Right Left Circle Right Triangle | 33 | 37 |  | Up Right Triangle |  | Up Right Circle Right Triangle |
-| 33 | Just route 1 | Up Up Triangle Up Up Triangle Square | 34 |  |  | Up Up Up Square |  | Up Up Right Up Down Square |
+| 33 | Just route 1 | Up Up Right Up Down Square | 34 |  |  | Up Up Up Square | Up Up Triangle Up Up Triangle Square |  |
 | 34 | Just route 1 | Up Down Left Right Square | 35 | 39 |  |  | Up Up Triangle Down Left Right Square |  |
 | 35 | Just route 1 | Down Up Down Up Circle | 36 |  |  |  | Down Triangle Up Down Up Triangle Circle |  |
 | 36 | Just route 1 | Left Left Up Right Right Triangle Circle |  |  | yes | Left Left Up Right Right Circle |  |  |
 | 37 | Just route 2 | Up Triangle Up Up Triangle Left Circle | 38 |  |  | Up Up Up Circle |  | Up Up Down Up Circle |
 | 38 | Just route 2 | Up Down Left Triangle Right Up Circle | 39 | 41 |  | Up Down Left Right Circle |  | Up Down Left Right Circle |
 | 39 | Just route 2 | Down Down Right Triangle Left Triangle Cross | 40 |  |  | Down Down Right Left Left Cross |  | Down Down Right Left Left Cross |
-| 40 | Just route 2 | Down Triangle Left Right Up Left Cross |  |  | yes | Down Left Right Up Left Cross |  | Down Left Right Up Left Cross |
+| 40 | Just route 2 | Down Left Right Up Left Cross |  |  | yes |  | Down Triangle Left Right Up Left Cross |  |
 | 41 | Just route 3 | Down Down Right Triangle Left Triangle Square | 42 |  |  | Down Down Right Left Left Square |  | Down Down Right Left Left Square |
-| 42 | Just route 3 | Down Triangle Left Right Up Left Square |  |  | yes | Down Left Right Up Left Square |  | Down Left Right Up Left Square |
+| 42 | Just route 3 | Down Left Right Up Left Square |  |  | yes |  | Down Triangle Left Right Up Left Square |  |
 
 ### Solo commands
 
@@ -1966,7 +1966,7 @@ Source: new (no Mix lists of its own). Home Stage BPM (reference only): 140. Com
 
 ## Burger Dog
 
-Source: inherits Hamm. Home Stage BPM (reference only): 110. Commands different from the original: 61 of 73.
+Source: inherits Hamm. Home Stage BPM (reference only): 110. Commands different from the original: 59 of 73.
 
 ### Shared commands
 
@@ -2001,7 +2001,7 @@ Source: inherits Hamm. Home Stage BPM (reference only): 110. Commands different 
 | 27 | Level 4 (chain start) | Up Circle Down Circle Up Up Cross | 28 |  |  | Up Up Up Cross |  | Up Circle Up Up Up Cross |
 | 28 | Level 4 (chain start) | Left Circle Left Left Triangle | 29 | 35 |  | Left Left Left Triangle | Left Left Left Circle Left Left Triangle |  |
 | 29 | Level 4 (chain start) | Right Left Up Right Circle | 30 |  |  | Right Up Right Circle | Right Right Cross Cross Up Right Circle |  |
-| 30 | Level 4 (chain start) | Up Down Circle Up Up Down Square |  |  | yes | Up Down Up Down Square |  | Up Down Up Down Square |
+| 30 | Level 4 (chain start) | Up Down Up Down Square |  |  | yes |  | Up Down Circle Up Up Down Square |  |
 | 31 | Just route 1 | Up Up Circle Down Up Square | 32 |  |  | Up Up Square |  | Up Down Down Down Up Square |
 | 32 | Just route 1 | Up Up Circle Up Right Triangle | 33 | 37 |  | Up Right Triangle |  |  |
 | 33 | Just route 1 | Up Circle Circle Up Up Square | 34 |  |  | Up Up Up Square | Up Up Circle Circle Up Up Square |  |
@@ -2009,11 +2009,11 @@ Source: inherits Hamm. Home Stage BPM (reference only): 110. Commands different 
 | 35 | Just route 1 | Down Up Circle Down Up Triangle | 36 |  |  | Down Up Down Up Triangle | Down Up Circle Circle Down Up Triangle |  |
 | 36 | Just route 1 | Left Left Cross Up Right Right Circle |  |  | yes | Left Left Up Right Right Circle |  |  |
 | 37 | Just route 2 | Up Up Down Up Up Square | 38 |  |  | Up Up Up Square | Up Circle Circle Up Up Up Square |  |
-| 38 | Just route 2 | Up Down Up Circle Left Right Triangle | 39 | 41 |  | Up Down Left Right Triangle |  | Up Down Circle Left Right Triangle |
+| 38 | Just route 2 | Up Down Circle Left Right Triangle | 39 | 41 |  | Up Down Left Right Triangle | Up Down Up Circle Left Right Triangle |  |
 | 39 | Just route 2 | Down Down Circle Right Left Left Triangle | 40 |  |  | Down Down Right Left Left Triangle | Down Cross Circle Right Left Left Triangle |  |
 | 40 | Just route 2 | Down Left Cross Right Up Left Circle |  |  | yes | Down Left Right Up Left Circle |  |  |
 | 41 | Just route 3 | Down Down Cross Right Left Left Circle | 42 |  |  | Down Down Right Left Left Circle | Down Cross Cross Right Left Left Circle |  |
-| 42 | Just route 3 | Down Left Cross Right Up Left Circle |  |  | yes | Down Left Right Up Left Circle |  | Down Left Right Up Left Circle |
+| 42 | Just route 3 | Down Left Right Up Left Circle |  |  | yes |  | Down Left Cross Right Up Left Circle |  |
 
 ### Solo commands
 
@@ -2023,7 +2023,7 @@ Source: inherits Hamm. Home Stage BPM (reference only): 110. Commands different 
 | 51 | Single | Down Down Down Triangle |  | Down Circle Down Down Triangle |  |
 | 52 | Single | Down Cross Down Circle | Down Down Circle |  | Down Down Circle |
 | 53 | Pair | Up Right Up Square |  | Up Up Circle Right Up Square |  |
-| 54 | Pair | Down Down Cross Cross Left Down Circle | Down Left Down Circle |  | Down Cross Left Down Circle |
+| 54 | Pair | Down Cross Left Down Circle | Down Left Down Circle | Down Down Cross Cross Left Down Circle |  |
 | 55 | Pair | Down Right Up Square |  | Down Circle Circle Right Up Square |  |
 | 56 | Pair | Up Cross Up Left Down Up Circle | Up Left Down Circle |  | Up Left Down Circle |
 | 57 | Pair | Up Down Down Circle |  | Up Cross Up Down Down Circle |  |
@@ -2090,11 +2090,11 @@ Source: varies Heat. Home Stage BPM (reference only): 140. Commands different fr
 | 29 | Level 4 (chain start) | Up Right Left Right Left Circle | 30 |  |  | Up Down Left Right Left Circle | Up Down Up Right Triangle Triangle Circle |  |
 | 30 | Level 4 (chain start) | Left Right Left Right Left Square |  |  | yes |  | Left Right Left Right Left Triangle Square |  |
 | 31 | Just route 1 | Right Up Up Right Triangle Circle Square | 32 |  |  | Right Up Left Right Triangle Circle Square |  | Right Up Up Right Square |
-| 32 | Just route 1 | Up Up Down Down Up Circle Triangle | 33 | 37 |  |  |  | Up Up Down Down Up Triangle |
+| 32 | Just route 1 | Up Up Down Down Up Triangle | 33 | 37 |  |  | Up Up Down Down Up Circle Triangle |  |
 | 33 | Just route 1 | Left Down Right Up Down Square | 34 |  |  |  | Left Down Right Up Circle Triangle Square |  |
-| 34 | Just route 1 | Up Left Down Left Down Triangle Cross | 35 | 39 |  |  |  | Up Left Down Left Down Cross |
+| 34 | Just route 1 | Up Left Down Left Down Cross | 35 | 39 |  |  | Up Left Down Left Down Triangle Cross |  |
 | 35 | Just route 1 | Left Up Down Up Down Triangle | 36 |  |  | Left Right Down Up Down Triangle | Up Right Down Up Circle Circle Triangle |  |
-| 36 | Just route 1 | Down Left Right Up Down Triangle Circle |  |  | yes |  |  | Down Left Right Up Down Circle |
+| 36 | Just route 1 | Down Left Right Up Down Circle |  |  | yes |  | Down Left Right Up Down Triangle Circle |  |
 | 37 | Just route 2 | Down Left Up Left Down Square | 38 |  |  |  | Down Left Up Left Circle Triangle Square |  |
 | 38 | Just route 2 | Right Left Left Right Up Circle Triangle | 39 | 41 |  |  |  | Right Left Left Right Up Triangle |
 | 39 | Just route 2 | Left Right Up Triangle Up Circle Triangle | 40 |  |  |  |  | Left Right Up Triangle Up Triangle |
@@ -2170,14 +2170,14 @@ Source: varies Strike. Home Stage BPM (reference only): 110. Commands different 
 | 22 | Level 3 (chain start) | Right Circle Up Left Circle |  |  | yes |  | Right Square Circle Down Left Circle |  |
 | 23 | Level 4 (chain start) | Down Cross Left Square | 24 |  |  |  | Down Circle Cross Left Up Square | Down Circle Cross Left Up Square |
 | 24 | Level 4 (chain start) | Left Right Triangle Right Cross | 25 | 31 |  | Left Left Triangle Right Cross | Left Circle Triangle Right Right Cross |  |
-| 25 | Level 4 (chain start) | Down Left Cross Down Cross Down Cross | 26 |  |  |  |  | Down Cross Down Cross Down Cross |
+| 25 | Level 4 (chain start) | Down Cross Down Cross Down Cross | 26 |  |  |  | Down Left Cross Down Cross Down Cross |  |
 | 26 | Level 4 (chain start) | Down Circle Down Circle Down Cross | 27 | 33 |  |  | Down Circle Triangle Down Circle Down Cross |  |
 | 27 | Level 4 (chain start) | Up Triangle Cross Right Right Circle | 28 |  |  |  |  |  |
 | 28 | Level 4 (chain start) | Left Square Left Circle | 29 | 35 |  | Left Square Right Circle | Left Triangle Square Up Left Circle | Left Triangle Square Up Left Circle |
 | 29 | Level 4 (chain start) | Down Square Left Circle | 30 |  |  |  | Down Triangle Square Left Down Circle | Down Triangle Square Left Down Circle |
 | 30 | Level 4 (chain start) | Down Down Up Triangle Right Square |  |  | yes | Down Down Right Triangle Right Square |  |  |
 | 31 | Just route 1 | Left Cross Right Cross Left Cross | 32 |  |  |  | Left Cross Right Down Cross Left Cross |  |
-| 32 | Just route 1 | Up Circle Right Right Circle Down Circle | 33 | 37 |  |  |  | Up Circle Right Circle Down Circle |
+| 32 | Just route 1 | Up Circle Right Circle Down Circle | 33 | 37 |  |  | Up Circle Right Right Circle Down Circle |  |
 | 33 | Just route 1 | Up Circle Down Circle Up Circle | 34 |  |  |  | Up Circle Cross Down Circle Up Circle |  |
 | 34 | Just route 1 | Right Cross Down Cross Up Cross | 35 | 39 |  | Down Cross Down Cross Up Cross | Down Down Cross Down Cross Down Cross |  |
 | 35 | Just route 1 | Left Up Circle Triangle Down Cross | 36 |  |  |  |  | Left Circle Triangle Down Cross |
@@ -2264,13 +2264,13 @@ Source: varies Kelly. Home Stage BPM (reference only): 104. Commands different f
 | 29 | Level 4 (chain start) | Up Right Up Triangle Left Triangle | 30 |  |  |  | Up Up Right Up Triangle Left Triangle |  |
 | 30 | Level 4 (chain start) | Left Up Square Down Down Triangle |  |  | yes |  | Left Up Triangle Square Down Down Triangle |  |
 | 31 | Just route 1 | Cross Right Left Down Circle Triangle | 32 |  |  |  |  | Right Right Left Down Circle Triangle |
-| 32 | Just route 1 | Up Down Down Up Up Circle Triangle | 33 | 37 |  |  |  |  |
+| 32 | Just route 1 | Up Down Up Up Triangle | 33 | 37 |  |  | Up Down Down Up Up Circle Triangle | Up Down Down Up Up Circle Triangle |
 | 33 | Just route 1 | Square Circle Left Right Down Down Square | 34 |  |  |  |  | Left Right Right Down Down Square |
-| 34 | Just route 1 | Up Left Down Up Square Down Square | 35 | 39 |  | Up Up Down Up Square Down Square |  | Up Left Down Square Down Square |
+| 34 | Just route 1 | Up Left Down Square Down Square | 35 | 39 |  | Up Up Down Square Down Square | Up Left Down Up Square Down Square |  |
 | 35 | Just route 1 | Down Circle Cross Down Up Up Circle | 36 |  |  |  |  | Down Circle Up Up Circle |
 | 36 | Just route 1 | Up Circle Right Right Down Up Circle |  |  | yes |  |  |  |
-| 37 | Just route 2 | Down Down Down Left Circle Circle Circle | 38 |  |  |  |  | Down Down Left Circle Circle Circle |
-| 38 | Just route 2 | Square Right Left Right Down Down Circle | 39 | 41 |  |  |  | Right Left Right Down Down Circle |
+| 37 | Just route 2 | Down Down Left Circle Circle Circle | 38 |  |  |  | Down Down Down Left Circle Circle Circle |  |
+| 38 | Just route 2 | Right Left Right Down Down Circle | 39 | 41 |  |  | Square Right Left Right Down Down Circle |  |
 | 39 | Just route 2 | Right Left Left Right Right Cross | 40 |  |  |  | Circle Left Left Right Right Circle Cross |  |
 | 40 | Just route 2 | Right Right Left Left Up Up Cross |  |  | yes |  | Right Right Cross Left Up Up Cross |  |
 | 41 | Just route 3 | Left Down Right Down Down Square | 42 |  |  |  | Left Triangle Circle Right Down Down Square |  |
@@ -2344,7 +2344,7 @@ Source: varies Shorty. Home Stage BPM (reference only): 132. Commands different 
 | 22 | Level 3 (chain start) | Circle Circle Left Left Square |  |  | yes |  | Square Circle Circle Square Left Square |  |
 | 23 | Level 4 (chain start) | Triangle Up Triangle Up Triangle | 24 |  |  |  | Up Triangle Up Triangle Up Triangle |  |
 | 24 | Level 4 (chain start) | Right Cross Cross Up Triangle | 25 | 31 |  | Up Cross Cross Up Triangle | Right Cross Cross Up Right Triangle |  |
-| 25 | Level 4 (chain start) | Circle Circle Circle Up Right Right Circle | 26 |  |  |  |  | Right Circle Circle Right Right Circle |
+| 25 | Level 4 (chain start) | Right Circle Circle Right Right Circle | 26 |  |  |  | Circle Circle Circle Up Right Right Circle |  |
 | 26 | Level 4 (chain start) | Square Square Cross Left Left Square | 27 | 33 |  |  | Square Square Left Cross Left Left Square |  |
 | 27 | Level 4 (chain start) | Triangle Square Up Left Triangle | 28 |  |  | Triangle Square Left Left Triangle | Up Circle Triangle Square Left Triangle |  |
 | 28 | Level 4 (chain start) | Right Triangle Down Circle Right Triangle | 29 | 35 |  |  |  |  |
@@ -2357,10 +2357,10 @@ Source: varies Shorty. Home Stage BPM (reference only): 132. Commands different 
 | 35 | Just route 1 | Up Circle Cross Square Up Up Square | 36 |  |  |  |  | Circle Cross Up Up Square |
 | 36 | Just route 1 | Cross Left Triangle Square Right Right Circle |  |  | yes |  |  | Triangle Square Right Right Circle |
 | 37 | Just route 2 | Square Cross Down Down Up Circle | 38 |  |  | Square Cross Down Down Right Circle | Square Cross Down Down Up Right Circle |  |
-| 38 | Just route 2 | Triangle Circle Square Right Down Left Square | 39 | 41 |  |  |  | Triangle Circle Right Down Left Square |
+| 38 | Just route 2 | Triangle Circle Right Down Left Square | 39 | 41 |  |  | Triangle Circle Square Right Down Left Square |  |
 | 39 | Just route 2 | Left Square Square Triangle Right Up Cross | 40 |  |  |  |  | Square Triangle Right Up Cross |
-| 40 | Just route 2 | Square Triangle Cross Down Up Down Cross |  |  | yes |  |  | Triangle Cross Down Up Down Cross |
-| 41 | Just route 3 | Cross Square Circle Up Right Down Cross | 42 |  |  |  |  | Cross Square Up Right Down Cross |
+| 40 | Just route 2 | Triangle Cross Down Up Down Cross |  |  | yes |  | Square Triangle Cross Down Up Down Cross |  |
+| 41 | Just route 3 | Cross Square Up Right Down Cross | 42 |  |  |  | Cross Square Circle Up Right Down Cross |  |
 | 42 | Just route 3 | Square Triangle Right Down Left Up Circle |  |  | yes |  | Square Triangle Circle Down Left Up Circle |  |
 
 ### Solo commands
@@ -2439,11 +2439,11 @@ Source: varies Hiro. Home Stage BPM (reference only): 115. Commands different fr
 | 30 | Level 4 (chain start) | Left Left Left Left Up Square |  |  | yes |  | Circle Circle Left Left Up Square |  |
 | 31 | Just route 1 | Circle Circle Down Left Right Up Square | 32 |  |  | Circle Circle Down Left Right Right Square |  | Down Left Right Up Square |
 | 32 | Just route 1 | Left Down Left Up Left Square | 33 | 37 |  |  | Circle Down Left Up Left Square |  |
-| 33 | Just route 1 | Square Down Down Up Up Left Circle | 34 |  |  |  |  | Down Down Up Up Left Circle |
+| 33 | Just route 1 | Down Down Up Up Left Circle | 34 |  |  |  | Square Down Down Up Up Left Circle |  |
 | 34 | Just route 1 | Down Right Left Right Up Triangle | 35 | 39 |  |  | Circle Square Right Left Right Up Triangle |  |
-| 35 | Just route 1 | Circle Down Left Down Left Up Triangle | 36 |  |  |  |  | Down Left Down Left Up Triangle |
+| 35 | Just route 1 | Down Left Down Left Up Triangle | 36 |  |  |  | Circle Down Left Down Left Up Triangle |  |
 | 36 | Just route 1 | Right Right Left Right Right Circle |  |  | yes |  | Square Square Right Left Right Right Circle |  |
-| 37 | Just route 2 | Circle Up Up Right Up Down Triangle | 38 |  |  |  |  | Up Up Right Up Down Triangle |
+| 37 | Just route 2 | Up Up Right Up Down Triangle | 38 |  |  |  | Circle Up Up Right Up Down Triangle |  |
 | 38 | Just route 2 | Left Down Left Down Right Circle | 39 | 41 |  |  | Square Square Down Left Down Right Circle |  |
 | 39 | Just route 2 | Up Right Up Down Square Up Square | 40 |  |  | Up Right Up Right Square Up Square |  | Down Up Right Square Up Square |
 | 40 | Just route 2 | Down Circle Up Down Circle Down Circle |  |  | yes |  |  | Down Circle Up Circle Down Circle |
@@ -2621,7 +2621,7 @@ Source: varies Capoeira. Home Stage BPM (reference only): 110. Commands differen
 | 38 | Just route 2 | Square Down Triangle Circle Cross Square Triangle | 39 | 41 |  |  |  | Triangle Circle Cross Square Triangle |
 | 39 | Just route 2 | Triangle Square Right Square Square Triangle | 40 |  |  |  |  | Triangle Triangle Square Square Square Triangle |
 | 40 | Just route 2 | Cross Circle Cross Up Triangle Square |  |  | yes |  |  | Cross Circle Cross Triangle Square |
-| 41 | Just route 3 | Cross Down Triangle Triangle Left Square Cross | 42 |  |  |  |  | Cross Triangle Triangle Square Circle Cross |
+| 41 | Just route 3 | Cross Triangle Triangle Square Circle Cross | 42 |  |  |  | Cross Down Triangle Triangle Left Square Cross |  |
 | 42 | Just route 3 | Circle Cross Triangle Square Circle Triangle |  |  | yes |  | Up Circle Cross Triangle Square Triangle |  |
 
 ### Solo commands

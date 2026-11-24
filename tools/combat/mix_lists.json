@@ -202,7 +202,7 @@
    "source": "rebalanced",
    "bpm": 114.34,
    "curve_scale": 1.0,
-   "packed_bytes": 2136,
+   "packed_bytes": 2130,
    "region_bytes": 2508,
    "style": {
     "pair": "TO",
@@ -291,11 +291,11 @@
     "29": "U D L R L O",
     "30": "L R L R L S",
     "31": "R U L R T O S",
-    "32": "U U D D U O T",
+    "32": "U U D D U T",
     "33": "L D R U D S",
-    "34": "U L D L D T X",
+    "34": "U L D L D X",
     "35": "L R D U D T",
-    "36": "D L R U D T O",
+    "36": "D L R U D O",
     "37": "D L U L D S",
     "38": "R L L R U O T",
     "39": "L R U T U O T",
@@ -426,7 +426,7 @@
      "target": 5.06,
      "ceiling": 6.03,
      "retail": 0,
-     "effort_final": 5.07,
+     "effort_final": 5.08,
      "switched": 1,
      "commands": 6
     },
@@ -466,7 +466,7 @@
      "target": 9.75,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.67,
+     "effort_final": 9.32,
      "switched": 6,
      "commands": 12
     },
@@ -501,6 +501,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 9,
+    "after": 6
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -533,11 +537,11 @@
     "29": "2026-11-20",
     "30": "2026-11-20",
     "31": "2026-11-19",
-    "32": "2026-11-19",
+    "32": "2026-11-20",
     "33": "2026-11-20",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-20",
-    "36": "2026-11-19",
+    "36": "2026-11-20",
     "37": "2026-11-20",
     "38": "2026-11-19",
     "39": "2026-11-19",
@@ -581,7 +585,7 @@
    "source": "rebalanced",
    "bpm": 114.13,
    "curve_scale": 1.0,
-   "packed_bytes": 2094,
+   "packed_bytes": 2090,
    "region_bytes": 2462,
    "style": {
     "learned": true,
@@ -625,9 +629,9 @@
     },
     "L4": {
      "steps_before": 4.5,
-     "steps_after": 5.25,
+     "steps_after": 5.12,
      "face_before": 0.36,
-     "face_after": 0.32
+     "face_after": 0.33
     },
     "single": {
      "steps_before": 3.33,
@@ -673,14 +677,14 @@
     "22": "R O U L O",
     "23": "D X L S",
     "24": "L L T R X",
-    "25": "D L X D X D X",
+    "25": "D X D X D X",
     "26": "D O D O D X",
     "27": "U T X R R O",
     "28": "L S R O",
     "29": "D S L O",
     "30": "D D R T R S",
     "31": "L X R X L X",
-    "32": "U O R R O D O",
+    "32": "U O R O D O",
     "33": "U O D O U O",
     "34": "D X D X U X",
     "35": "L U O T D X",
@@ -845,7 +849,7 @@
      "target": 7.79,
      "ceiling": 7.79,
      "retail": 3,
-     "effort_final": 7.76,
+     "effort_final": 7.57,
      "switched": 1,
      "commands": 8
     },
@@ -855,7 +859,7 @@
      "target": 10.03,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 10.02,
+     "effort_final": 9.96,
      "switched": 6,
      "commands": 12
     },
@@ -865,7 +869,7 @@
      "target": 5.73,
      "ceiling": 5.73,
      "retail": 0,
-     "effort_final": 5.7,
+     "effort_final": 6.27,
      "switched": 1,
      "commands": 3
     },
@@ -875,7 +879,7 @@
      "target": 6.77,
      "ceiling": 6.77,
      "retail": 0,
-     "effort_final": 6.75,
+     "effort_final": 7.02,
      "switched": 2,
      "commands": 12
     },
@@ -889,6 +893,10 @@
      "switched": 2,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 6,
+    "after": 4
    },
    "version": {
     "1": "2026-11-20",
@@ -915,14 +923,14 @@
     "22": "2026-11-20",
     "23": "retail",
     "24": "2026-11-20",
-    "25": "2026-11-19",
+    "25": "2026-11-20",
     "26": "2026-11-20",
     "27": "2026-11-20",
     "28": "retail",
     "29": "retail",
     "30": "2026-11-20",
     "31": "2026-11-20",
-    "32": "2026-11-19",
+    "32": "2026-11-20",
     "33": "2026-11-20",
     "34": "2026-11-20",
     "35": "2026-11-19",
@@ -970,7 +978,7 @@
    "source": "rebalanced",
    "bpm": 125.41,
    "curve_scale": 1.0,
-   "packed_bytes": 2124,
+   "packed_bytes": 2116,
    "region_bytes": 2404,
    "style": {
     "learned": true,
@@ -1074,11 +1082,11 @@
     "31": "U L S X O U X",
     "32": "D U R O T T",
     "33": "D D O U O O",
-    "34": "R U T U O U T",
+    "34": "R U T U T",
     "35": "U U T U X",
     "36": "D D U D O X T",
-    "37": "L L O L X X X",
-    "38": "D U L L S S O",
+    "37": "L L L X X X",
+    "38": "D L L S S O",
     "39": "U U O D O X",
     "40": "U R D O X T",
     "41": "L L O O U D T",
@@ -1247,7 +1255,7 @@
      "target": 8.89,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 8.95,
+     "effort_final": 8.29,
      "switched": 5,
      "commands": 12
     },
@@ -1281,6 +1289,10 @@
      "switched": 5,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 11,
+    "after": 8
    },
    "version": {
     "1": "2026-11-20",
@@ -1316,11 +1328,11 @@
     "31": "2026-11-19",
     "32": "2026-11-20",
     "33": "2026-11-20",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-20",
     "36": "2026-11-19",
-    "37": "2026-11-19",
-    "38": "2026-11-19",
+    "37": "2026-11-20",
+    "38": "2026-11-20",
     "39": "2026-11-20",
     "40": "2026-11-20",
     "41": "2026-11-20",
@@ -1362,7 +1374,7 @@
    "source": "rebalanced",
    "bpm": 130.36,
    "curve_scale": 1.0,
-   "packed_bytes": 2112,
+   "packed_bytes": 2108,
    "region_bytes": 2370,
    "style": {
     "learned": true,
@@ -1466,10 +1478,10 @@
     "30": "L D R X X",
     "31": "R U U U X",
     "32": "R L R U L O",
-    "33": "D U O L L U X",
+    "33": "D U L L U X",
     "34": "L D U R D S",
     "35": "L U L D D X",
-    "36": "R R R D D T X",
+    "36": "R R R D T X",
     "37": "R D L D D T",
     "38": "D D U R D L X",
     "39": "D R R U L D O",
@@ -1640,7 +1652,7 @@
      "target": 8.83,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 8.38,
+     "effort_final": 8.17,
      "switched": 3,
      "commands": 12
     },
@@ -1675,6 +1687,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 5,
+    "after": 3
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -1708,10 +1724,10 @@
     "30": "2026-11-20",
     "31": "2026-11-20",
     "32": "2026-11-20",
-    "33": "2026-11-19",
+    "33": "2026-11-20",
     "34": "2026-11-20",
     "35": "2026-11-20",
-    "36": "2026-11-19",
+    "36": "2026-11-20",
     "37": "2026-11-20",
     "38": "2026-11-20",
     "39": "2026-11-20",
@@ -1755,7 +1771,7 @@
    "source": "rebalanced",
    "bpm": 100.3,
    "curve_scale": 1.0,
-   "packed_bytes": 2076,
+   "packed_bytes": 2066,
    "region_bytes": 2324,
    "style": {
     "learned": true,
@@ -1858,13 +1874,13 @@
     "29": "U R U T L T",
     "30": "L U S D D T",
     "31": "X R L D O T",
-    "32": "U D D U U O T",
+    "32": "U D U U T",
     "33": "S O L R D D S",
-    "34": "U U D U S D S",
+    "34": "U U D S D S",
     "35": "D O X D U U O",
     "36": "U O R R D U O",
-    "37": "D D D L O O O",
-    "38": "S R L R D D O",
+    "37": "D D L O O O",
+    "38": "R L R D D O",
     "39": "R L L R R X",
     "40": "R R L L U U X",
     "41": "L D R D D S",
@@ -2032,8 +2048,8 @@
      "effort_nov19": 9.43,
      "target": 9.1,
      "ceiling": 10.03,
-     "retail": 0,
-     "effort_final": 8.99,
+     "retail": 1,
+     "effort_final": 8.47,
      "switched": 6,
      "commands": 12
     },
@@ -2068,6 +2084,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 13,
+    "after": 9
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -2100,13 +2120,13 @@
     "29": "2026-11-20",
     "30": "2026-11-20",
     "31": "2026-11-19",
-    "32": "2026-11-20",
+    "32": "retail",
     "33": "2026-11-19",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-19",
     "36": "2026-11-20",
-    "37": "2026-11-19",
-    "38": "2026-11-19",
+    "37": "2026-11-20",
+    "38": "2026-11-20",
     "39": "2026-11-20",
     "40": "2026-11-20",
     "41": "2026-11-20",
@@ -2148,7 +2168,7 @@
    "source": "rebalanced",
    "bpm": 120.36,
    "curve_scale": 1.0,
-   "packed_bytes": 2020,
+   "packed_bytes": 1998,
    "region_bytes": 2288,
    "style": {
     "learned": true,
@@ -2196,9 +2216,9 @@
     },
     "L4": {
      "steps_before": 4.5,
-     "steps_after": 5.62,
+     "steps_after": 5.5,
      "face_before": 0.57,
-     "face_after": 0.49
+     "face_after": 0.47
     },
     "single": {
      "steps_before": 3.33,
@@ -2244,7 +2264,7 @@
     "22": "O O L L S",
     "23": "T U T U T",
     "24": "U X X U T",
-    "25": "O O O U R R O",
+    "25": "R O O R R O",
     "26": "S S X L L S",
     "27": "T S L L T",
     "28": "R T D O R T",
@@ -2257,10 +2277,10 @@
     "35": "U O X S U U S",
     "36": "X L T S R R O",
     "37": "S X D D R O",
-    "38": "T O S R D L S",
+    "38": "T O R D L S",
     "39": "L S S T R U X",
-    "40": "S T X D U D X",
-    "41": "X S O U R D X",
+    "40": "T X D U D X",
+    "41": "X S U R D X",
     "42": "S T R D L U O",
     "50": "O O D X",
     "51": "T T U T",
@@ -2416,7 +2436,7 @@
      "target": 7.79,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 7.7,
+     "effort_final": 7.64,
      "switched": 1,
      "commands": 8
     },
@@ -2426,7 +2446,7 @@
      "target": 8.96,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.03,
+     "effort_final": 8.68,
      "switched": 7,
      "commands": 12
     },
@@ -2461,6 +2481,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 12,
+    "after": 8
+   },
    "version": {
     "1": "2026-11-19",
     "2": "2026-11-20",
@@ -2486,7 +2510,7 @@
     "22": "2026-11-20",
     "23": "2026-11-20",
     "24": "2026-11-20",
-    "25": "2026-11-19",
+    "25": "2026-11-20",
     "26": "2026-11-20",
     "27": "2026-11-20",
     "28": "2026-11-20",
@@ -2499,10 +2523,10 @@
     "35": "2026-11-19",
     "36": "2026-11-19",
     "37": "2026-11-20",
-    "38": "2026-11-19",
+    "38": "2026-11-20",
     "39": "2026-11-19",
-    "40": "2026-11-19",
-    "41": "2026-11-19",
+    "40": "2026-11-20",
+    "41": "2026-11-20",
     "42": "2026-11-20",
     "50": "2026-11-20",
     "51": "2026-11-20",
@@ -2852,6 +2876,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 1,
+    "after": 1
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -2932,7 +2960,7 @@
    "source": "rebalanced",
    "bpm": 123.38,
    "curve_scale": 1.0,
-   "packed_bytes": 2188,
+   "packed_bytes": 2182,
    "region_bytes": 2430,
    "style": {
     "pair": "OS",
@@ -3022,11 +3050,11 @@
     "30": "L L L L U S",
     "31": "O O D L R R S",
     "32": "L D L U L S",
-    "33": "S D D U U L O",
+    "33": "D D U U L O",
     "34": "D R L R U T",
-    "35": "O D L D L U T",
+    "35": "D L D L U T",
     "36": "R R L R R O",
-    "37": "O U U R U D T",
+    "37": "U U R U D T",
     "38": "L D L D R O",
     "39": "U R U R S U S",
     "40": "D O U D O D O",
@@ -3196,7 +3224,7 @@
      "target": 9.64,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.53,
+     "effort_final": 9.11,
      "switched": 7,
      "commands": 12
     },
@@ -3231,6 +3259,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 9,
+    "after": 6
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -3264,11 +3296,11 @@
     "30": "2026-11-20",
     "31": "2026-11-19",
     "32": "2026-11-20",
-    "33": "2026-11-19",
+    "33": "2026-11-20",
     "34": "2026-11-20",
-    "35": "2026-11-19",
+    "35": "2026-11-20",
     "36": "2026-11-20",
-    "37": "2026-11-19",
+    "37": "2026-11-20",
     "38": "2026-11-20",
     "39": "2026-11-19",
     "40": "2026-11-19",
@@ -3311,7 +3343,7 @@
    "source": "rebalanced",
    "bpm": 130.4,
    "curve_scale": 1.0,
-   "packed_bytes": 2062,
+   "packed_bytes": 2060,
    "region_bytes": 2442,
    "style": {
     "pair": "TX",
@@ -3403,7 +3435,7 @@
     "32": "D D X R L T",
     "33": "U U D D T",
     "34": "U D L R L X",
-    "35": "L R X L U D T",
+    "35": "L R L U D T",
     "36": "L R U D U O",
     "37": "U R L D D O",
     "38": "D D R U L T",
@@ -3575,7 +3607,7 @@
      "target": 8.99,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 8.75,
+     "effort_final": 8.62,
      "switched": 4,
      "commands": 12
     },
@@ -3609,6 +3641,10 @@
      "switched": 4,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 3,
+    "after": 2
    },
    "version": {
     "1": "2026-11-20",
@@ -3645,7 +3681,7 @@
     "32": "2026-11-19",
     "33": "2026-11-20",
     "34": "2026-11-20",
-    "35": "2026-11-19",
+    "35": "2026-11-20",
     "36": "2026-11-20",
     "37": "2026-11-20",
     "38": "2026-11-20",
@@ -3690,7 +3726,7 @@
    "source": "rebalanced",
    "bpm": 123.36,
    "curve_scale": 1.0,
-   "packed_bytes": 2162,
+   "packed_bytes": 2160,
    "region_bytes": 2200,
    "style": {
     "learned": true,
@@ -3800,7 +3836,7 @@
     "38": "S D T O X S T",
     "39": "T S R S S T",
     "40": "X O X U T S",
-    "41": "X D T T L S X",
+    "41": "X T T S O X",
     "42": "O X T S O T",
     "50": "X X T O",
     "51": "O O O S",
@@ -3966,7 +4002,7 @@
      "target": 7.87,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 7.91,
+     "effort_final": 7.69,
      "switched": 8,
      "commands": 12
     },
@@ -4000,6 +4036,10 @@
      "switched": 7,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 2,
+    "after": 1
    },
    "version": {
     "1": "2026-11-20",
@@ -4042,7 +4082,7 @@
     "38": "2026-11-19",
     "39": "2026-11-19",
     "40": "2026-11-19",
-    "41": "2026-11-19",
+    "41": "2026-11-20",
     "42": "2026-11-20",
     "50": "2026-11-20",
     "51": "2026-11-20",
@@ -4081,7 +4121,7 @@
    "source": "rebalanced",
    "bpm": 120.36,
    "curve_scale": 1.0,
-   "packed_bytes": 2184,
+   "packed_bytes": 2180,
    "region_bytes": 2380,
    "style": {
     "learned": true,
@@ -4186,9 +4226,9 @@
     "31": "T L X D O S",
     "32": "R L S L T X",
     "33": "R L S X D T T",
-    "34": "U D R O X X T",
+    "34": "U R O X X T",
     "35": "R R S T O D O",
-    "36": "U L T O T L O",
+    "36": "U L T O T O",
     "37": "U D S X S",
     "38": "L R O S S X",
     "39": "U L T L S T S",
@@ -4309,7 +4349,7 @@
      "target": 3.4,
      "ceiling": 3.94,
      "retail": 0,
-     "effort_final": 3.42,
+     "effort_final": 3.43,
      "switched": 1,
      "commands": 4
     },
@@ -4359,7 +4399,7 @@
      "target": 9.11,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.16,
+     "effort_final": 8.85,
      "switched": 8,
      "commands": 12
     },
@@ -4393,6 +4433,10 @@
      "switched": 1,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 8,
+    "after": 6
    },
    "version": {
     "1": "2026-11-19",
@@ -4428,9 +4472,9 @@
     "31": "2026-11-19",
     "32": "2026-11-19",
     "33": "2026-11-19",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-19",
-    "36": "2026-11-19",
+    "36": "2026-11-20",
     "37": "2026-11-20",
     "38": "2026-11-20",
     "39": "2026-11-19",
@@ -4474,7 +4518,7 @@
    "source": "rebalanced",
    "bpm": 125.41,
    "curve_scale": 1.0,
-   "packed_bytes": 2036,
+   "packed_bytes": 2026,
    "region_bytes": 2332,
    "style": {
     "learned": true,
@@ -4520,9 +4564,9 @@
     },
     "L4": {
      "steps_before": 5.88,
-     "steps_after": 6.5,
+     "steps_after": 6.12,
      "face_before": 1.0,
-     "face_after": 0.93
+     "face_after": 0.98
     },
     "single": {
      "steps_before": 5.0,
@@ -4532,9 +4576,9 @@
     },
     "pair": {
      "steps_before": 3.83,
-     "steps_after": 4.67,
+     "steps_after": 4.58,
      "face_before": 0.09,
-     "face_after": 0.2
+     "face_after": 0.19
     },
     "chain": {
      "steps_before": 4.44,
@@ -4567,8 +4611,8 @@
     "21": "S S S S S S",
     "22": "O O O O O O O",
     "23": "T T T T L T",
-    "24": "X X T L X X X",
-    "25": "L X O O O O O",
+    "24": "X X X X X",
+    "25": "X O O O O O",
     "26": "S X X X X X",
     "27": "O O O O O S",
     "28": "X T T T T X",
@@ -4580,7 +4624,7 @@
     "34": "O X X X X S",
     "35": "S X X X X X X",
     "36": "T T T T T T O",
-    "37": "O X O R O O O",
+    "37": "O X O O O O",
     "38": "T S T T T T",
     "39": "X X X X X X O",
     "40": "S T T T T T S",
@@ -4589,7 +4633,7 @@
     "50": "R R R R T T",
     "51": "R R R X X",
     "52": "D D O O",
-    "53": "O L L L L S S",
+    "53": "L L L L S S",
     "54": "U U U U T T",
     "55": "R R R R O",
     "56": "U U U U T",
@@ -4740,7 +4784,7 @@
      "target": 6.54,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 6.18,
+     "effort_final": 5.45,
      "switched": 3,
      "commands": 8
     },
@@ -4750,7 +4794,7 @@
      "target": 7.29,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 6.18,
+     "effort_final": 5.96,
      "switched": 1,
      "commands": 12
     },
@@ -4770,7 +4814,7 @@
      "target": 5.35,
      "ceiling": 6.77,
      "retail": 0,
-     "effort_final": 5.4,
+     "effort_final": 5.26,
      "switched": 5,
      "commands": 12
     },
@@ -4784,6 +4828,10 @@
      "switched": 6,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 14,
+    "after": 10
    },
    "version": {
     "1": "2026-11-20",
@@ -4809,8 +4857,8 @@
     "21": "2026-11-20",
     "22": "2026-11-20",
     "23": "2026-11-19",
-    "24": "2026-11-19",
-    "25": "2026-11-19",
+    "24": "2026-11-20",
+    "25": "2026-11-20",
     "26": "2026-11-20",
     "27": "2026-11-20",
     "28": "2026-11-20",
@@ -4822,7 +4870,7 @@
     "34": "2026-11-20",
     "35": "2026-11-20",
     "36": "2026-11-20",
-    "37": "2026-11-19",
+    "37": "2026-11-20",
     "38": "2026-11-20",
     "39": "2026-11-20",
     "40": "2026-11-20",
@@ -4831,7 +4879,7 @@
     "50": "2026-11-20",
     "51": "2026-11-20",
     "52": "2026-11-20",
-    "53": "2026-11-19",
+    "53": "2026-11-20",
     "54": "2026-11-20",
     "55": "2026-11-20",
     "56": "2026-11-20",
@@ -4865,7 +4913,7 @@
    "source": "rebalanced",
    "bpm": 123.36,
    "curve_scale": 1.0,
-   "packed_bytes": 2256,
+   "packed_bytes": 2248,
    "region_bytes": 2460,
    "style": {
     "learned": true,
@@ -4913,9 +4961,9 @@
     },
     "L4": {
      "steps_before": 4.88,
-     "steps_after": 5.88,
+     "steps_after": 5.75,
      "face_before": 1.0,
-     "face_after": 0.87
+     "face_after": 0.89
     },
     "single": {
      "steps_before": 4.33,
@@ -4964,17 +5012,17 @@
     "25": "O D X O T T",
     "26": "S R T S T T",
     "27": "T T S U S O O",
-    "28": "S S S D X X X",
+    "28": "S S S X X X",
     "29": "T T T S S S",
     "30": "O O T T O O O",
     "31": "L S S S X X",
     "32": "R X T T O O",
-    "33": "O O U O O O O",
+    "33": "O O O O O O",
     "34": "T R T S S X X",
-    "35": "O O S S L S S",
+    "35": "O O S S S S",
     "36": "T T X X T T T",
     "37": "O O S S T R T",
-    "38": "D O O X X T T",
+    "38": "O O X X T T",
     "39": "X X X X X T T",
     "40": "S S X X O O O",
     "41": "T T T T T O O",
@@ -5133,7 +5181,7 @@
      "target": 6.52,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 6.54,
+     "effort_final": 6.29,
      "switched": 5,
      "commands": 8
     },
@@ -5143,7 +5191,7 @@
      "target": 7.36,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 7.05,
+     "effort_final": 6.46,
      "switched": 7,
      "commands": 12
     },
@@ -5178,6 +5226,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 15,
+    "after": 11
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -5206,17 +5258,17 @@
     "25": "2026-11-19",
     "26": "2026-11-19",
     "27": "2026-11-19",
-    "28": "2026-11-19",
+    "28": "2026-11-20",
     "29": "2026-11-20",
     "30": "2026-11-20",
     "31": "2026-11-19",
     "32": "2026-11-19",
-    "33": "2026-11-19",
+    "33": "2026-11-20",
     "34": "2026-11-19",
-    "35": "2026-11-19",
+    "35": "2026-11-20",
     "36": "2026-11-20",
     "37": "2026-11-19",
-    "38": "2026-11-19",
+    "38": "2026-11-20",
     "39": "2026-11-20",
     "40": "2026-11-20",
     "41": "2026-11-20",
@@ -5258,7 +5310,7 @@
    "source": "rebalanced",
    "bpm": 132.36,
    "curve_scale": 1.0,
-   "packed_bytes": 2134,
+   "packed_bytes": 2130,
    "region_bytes": 2308,
    "style": {
     "learned": true,
@@ -5304,9 +5356,9 @@
     },
     "L4": {
      "steps_before": 4.62,
-     "steps_after": 5.75,
+     "steps_after": 5.62,
      "face_before": 0.45,
-     "face_after": 0.47
+     "face_after": 0.49
     },
     "single": {
      "steps_before": 2.33,
@@ -5352,7 +5404,7 @@
     "22": "L S L R O",
     "23": "O R T R R O",
     "24": "U O U U O T",
-    "25": "R O R O O R O",
+    "25": "O R O O R O",
     "26": "T U T U T",
     "27": "X D D X D X",
     "28": "O O O R R O",
@@ -5366,7 +5418,7 @@
     "36": "S R T R S R S",
     "37": "T U X D D X",
     "38": "D X U T U T",
-    "39": "U S U S L S S",
+    "39": "U U S L S S",
     "40": "L S R R R O",
     "41": "O O R S U O",
     "42": "U T T R O O O",
@@ -5524,7 +5576,7 @@
      "target": 7.79,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 7.66,
+     "effort_final": 7.45,
      "switched": 4,
      "commands": 8
     },
@@ -5534,7 +5586,7 @@
      "target": 8.69,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 8.58,
+     "effort_final": 8.35,
      "switched": 5,
      "commands": 12
     },
@@ -5554,7 +5606,7 @@
      "target": 6.18,
      "ceiling": 6.77,
      "retail": 0,
-     "effort_final": 6.18,
+     "effort_final": 6.17,
      "switched": 3,
      "commands": 12
     },
@@ -5568,6 +5620,10 @@
      "switched": 4,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 5,
+    "after": 3
    },
    "version": {
     "1": "2026-11-20",
@@ -5594,7 +5650,7 @@
     "22": "2026-11-20",
     "23": "2026-11-19",
     "24": "2026-11-20",
-    "25": "2026-11-19",
+    "25": "2026-11-20",
     "26": "2026-11-20",
     "27": "2026-11-19",
     "28": "2026-11-19",
@@ -5608,7 +5664,7 @@
     "36": "2026-11-19",
     "37": "2026-11-20",
     "38": "2026-11-20",
-    "39": "2026-11-19",
+    "39": "2026-11-20",
     "40": "2026-11-20",
     "41": "2026-11-20",
     "42": "2026-11-20",
@@ -5649,7 +5705,7 @@
    "source": "rebalanced",
    "bpm": 100.3,
    "curve_scale": 1.0,
-   "packed_bytes": 2298,
+   "packed_bytes": 2286,
    "region_bytes": 2472,
    "style": {
     "learned": true,
@@ -5691,15 +5747,15 @@
     },
     "L3": {
      "steps_before": 4.83,
-     "steps_after": 5.67,
+     "steps_after": 5.5,
      "face_before": 0.0,
-     "face_after": 0.11
+     "face_after": 0.07
     },
     "L4": {
      "steps_before": 5.25,
-     "steps_after": 6.12,
+     "steps_after": 5.75,
      "face_before": 0.0,
-     "face_after": 0.12
+     "face_after": 0.05
     },
     "single": {
      "steps_before": 4.0,
@@ -5742,19 +5798,19 @@
     "19": "U U U U T",
     "20": "D D O R D D S",
     "21": "R R R R R T",
-    "22": "L L T L L L S",
+    "22": "L L L L L S",
     "23": "L R O D S",
     "24": "D L O U U S",
     "25": "U R R R X",
-    "26": "L U S U U U T",
+    "26": "L U U U U T",
     "27": "U U U U U X",
-    "28": "D D D D D T O",
+    "28": "D D D D D O",
     "29": "U D D D D T",
-    "30": "O D U U U U O",
+    "30": "D U U U U O",
     "31": "L D D D D O",
-    "32": "U R R R R O T",
+    "32": "U R R R R T",
     "33": "D L L L L O",
-    "34": "U L L L L O S",
+    "34": "U L L L L S",
     "35": "L L L L L L X",
     "36": "U R R R R R S",
     "37": "R U U U U S",
@@ -5907,7 +5963,7 @@
      "target": 6.77,
      "ceiling": 7.12,
      "retail": 0,
-     "effort_final": 6.71,
+     "effort_final": 6.26,
      "switched": 3,
      "commands": 6
     },
@@ -5917,7 +5973,7 @@
      "target": 7.26,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 7.24,
+     "effort_final": 6.52,
      "switched": 5,
      "commands": 8
     },
@@ -5927,7 +5983,7 @@
      "target": 7.96,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 7.01,
+     "effort_final": 6.78,
      "switched": 2,
      "commands": 12
     },
@@ -5962,6 +6018,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 19,
+    "after": 13
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -5984,19 +6044,19 @@
     "19": "2026-11-20",
     "20": "2026-11-19",
     "21": "2026-11-20",
-    "22": "2026-11-19",
+    "22": "2026-11-20",
     "23": "2026-11-19",
     "24": "2026-11-19",
     "25": "2026-11-20",
-    "26": "2026-11-19",
+    "26": "2026-11-20",
     "27": "2026-11-20",
-    "28": "2026-11-19",
+    "28": "2026-11-20",
     "29": "2026-11-20",
-    "30": "2026-11-19",
+    "30": "2026-11-20",
     "31": "2026-11-20",
-    "32": "2026-11-19",
+    "32": "2026-11-20",
     "33": "2026-11-20",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-20",
     "36": "2026-11-20",
     "37": "2026-11-20",
@@ -6042,7 +6102,7 @@
    "source": "rebalanced",
    "bpm": 123.38,
    "curve_scale": 1.0,
-   "packed_bytes": 2200,
+   "packed_bytes": 2194,
    "region_bytes": 2346,
    "style": {
     "learned": true,
@@ -6090,9 +6150,9 @@
     },
     "L4": {
      "steps_before": 4.5,
-     "steps_after": 5.75,
+     "steps_after": 5.5,
      "face_before": 1.0,
-     "face_after": 0.87
+     "face_after": 0.92
     },
     "single": {
      "steps_before": 3.33,
@@ -6141,13 +6201,13 @@
     "25": "O S S R T O",
     "26": "O R O T T O",
     "27": "S O O O S",
-    "28": "T U X T T X T",
+    "28": "T X T T X T",
     "29": "T T X X T T",
-    "30": "X D X T T X X",
+    "30": "X X T T X X",
     "31": "S O L T T S",
     "32": "T X X S S T",
     "33": "X S X R X S X",
-    "34": "O O S U S O O",
+    "34": "O O S S O O",
     "35": "O U O T T O O",
     "36": "X X O O X X",
     "37": "X S S S L S X",
@@ -6310,7 +6370,7 @@
      "target": 7.06,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 6.98,
+     "effort_final": 6.39,
      "switched": 5,
      "commands": 8
     },
@@ -6320,7 +6380,7 @@
      "target": 7.99,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 8.04,
+     "effort_final": 7.82,
      "switched": 9,
      "commands": 12
     },
@@ -6355,6 +6415,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 11,
+    "after": 8
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -6383,13 +6447,13 @@
     "25": "2026-11-19",
     "26": "2026-11-19",
     "27": "2026-11-20",
-    "28": "2026-11-19",
+    "28": "2026-11-20",
     "29": "2026-11-20",
-    "30": "2026-11-19",
+    "30": "2026-11-20",
     "31": "2026-11-19",
     "32": "2026-11-20",
     "33": "2026-11-19",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-19",
     "36": "2026-11-20",
     "37": "2026-11-19",
@@ -6435,7 +6499,7 @@
    "source": "new (no Mix lists of its own)",
    "bpm": 120.36,
    "curve_scale": 1.0,
-   "packed_bytes": 1328,
+   "packed_bytes": 1308,
    "region_bytes": 2508,
    "style": {
     "pair": "ST",
@@ -6527,12 +6591,12 @@
     "31": "U T U U R S",
     "32": "S U R L T",
     "33": "U D U U S",
-    "34": "U S U D L R X",
+    "34": "S U D L R X",
     "35": "S S D U D U T",
-    "36": "S L L U R R O",
+    "36": "L L U R R O",
     "37": "T T U U L U S",
     "38": "U D L R T",
-    "39": "S S D R L L T",
+    "39": "D D R L L T",
     "40": "S D L R U L O",
     "41": "S T D R L L O",
     "42": "S D L R U L O",
@@ -6660,7 +6724,7 @@
      "target": 4.82,
      "ceiling": 6.03,
      "retail": 0,
-     "effort_final": 4.77,
+     "effort_final": 4.78,
      "switched": 2,
      "commands": 6
     },
@@ -6700,7 +6764,7 @@
      "target": 9.19,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.14,
+     "effort_final": 8.72,
      "switched": 8,
      "commands": 12
     },
@@ -6734,6 +6798,10 @@
      "switched": 5,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 9,
+    "after": 6
    },
    "version": {
     "1": "2026-11-20",
@@ -6769,12 +6837,12 @@
     "31": "2026-11-19",
     "32": "2026-11-20",
     "33": "2026-11-20",
-    "34": "2026-11-19",
+    "34": "2026-11-20",
     "35": "2026-11-19",
-    "36": "2026-11-19",
+    "36": "2026-11-20",
     "37": "2026-11-19",
     "38": "2026-11-20",
-    "39": "2026-11-19",
+    "39": "2026-11-20",
     "40": "2026-11-19",
     "41": "2026-11-19",
     "42": "2026-11-20",
@@ -6815,7 +6883,7 @@
    "source": "new (no Mix lists of its own)",
    "bpm": 110.31,
    "curve_scale": 1.0,
-   "packed_bytes": 1438,
+   "packed_bytes": 1442,
    "region_bytes": 2508,
    "style": {
     "pair": "OX",
@@ -6850,9 +6918,9 @@
     },
     "L4": {
      "steps_before": 3.25,
-     "steps_after": 5.5,
+     "steps_after": 5.25,
      "face_before": 0.0,
-     "face_after": 0.22
+     "face_after": 0.21
     },
     "single": {
      "steps_before": 3.67,
@@ -6862,9 +6930,9 @@
     },
     "pair": {
      "steps_before": 3.67,
-     "steps_after": 5.0,
+     "steps_after": 4.83,
      "face_before": 0.0,
-     "face_after": 0.17
+     "face_after": 0.15
     },
     "chain": {
      "steps_before": 3.69,
@@ -6903,7 +6971,7 @@
     "27": "U O D O U U X",
     "28": "L O L L T",
     "29": "R L U R O",
-    "30": "U D O U U D S",
+    "30": "U D U D S",
     "31": "U U O D U S",
     "32": "U U O U R T",
     "33": "U O O U U S",
@@ -6911,16 +6979,16 @@
     "35": "D U O D U T",
     "36": "L L X U R R O",
     "37": "U U D U U S",
-    "38": "U D U O L R T",
+    "38": "U D O L R T",
     "39": "D D O R L L T",
     "40": "D L X R U L O",
     "41": "D D X R L L O",
-    "42": "D L X R U L O",
+    "42": "D L R U L O",
     "50": "D R U X",
     "51": "D D D T",
     "52": "D X D O",
     "53": "U R U S",
-    "54": "D D X X L D O",
+    "54": "D X L D O",
     "55": "D R U S",
     "56": "U X U L D U O",
     "57": "U D D O",
@@ -7070,7 +7138,7 @@
      "target": 7.74,
      "ceiling": 7.79,
      "retail": 0,
-     "effort_final": 7.76,
+     "effort_final": 7.46,
      "switched": 4,
      "commands": 8
     },
@@ -7080,7 +7148,7 @@
      "target": 9.4,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.39,
+     "effort_final": 9.11,
      "switched": 4,
      "commands": 12
     },
@@ -7100,7 +7168,7 @@
      "target": 6.77,
      "ceiling": 6.77,
      "retail": 0,
-     "effort_final": 6.77,
+     "effort_final": 6.65,
      "switched": 4,
      "commands": 12
     },
@@ -7114,6 +7182,10 @@
      "switched": 7,
      "commands": 16
     }
+   },
+   "longest": {
+    "before": 13,
+    "after": 9
    },
    "version": {
     "1": "2026-11-20",
@@ -7145,7 +7217,7 @@
     "27": "2026-11-19",
     "28": "2026-11-20",
     "29": "2026-11-20",
-    "30": "2026-11-19",
+    "30": "2026-11-20",
     "31": "2026-11-19",
     "32": "2026-11-20",
     "33": "2026-11-20",
@@ -7153,16 +7225,16 @@
     "35": "2026-11-20",
     "36": "2026-11-20",
     "37": "2026-11-20",
-    "38": "2026-11-19",
+    "38": "2026-11-20",
     "39": "2026-11-20",
     "40": "2026-11-20",
     "41": "2026-11-20",
-    "42": "2026-11-19",
+    "42": "2026-11-20",
     "50": "2026-11-20",
     "51": "2026-11-20",
     "52": "2026-11-19",
     "53": "2026-11-20",
-    "54": "2026-11-19",
+    "54": "2026-11-20",
     "55": "2026-11-20",
     "56": "2026-11-19",
     "57": "2026-11-20",
@@ -7195,7 +7267,7 @@
    "source": "new (no Mix lists of its own)",
    "bpm": 120.16,
    "curve_scale": 1.0,
-   "packed_bytes": 1404,
+   "packed_bytes": 1384,
    "region_bytes": 2324,
    "style": {
     "pair": "TO",
@@ -7286,16 +7358,16 @@
     "30": "U D U O D T",
     "31": "U U O R U T",
     "32": "U R L O R T",
-    "33": "U U T U U T S",
+    "33": "U U R U D S",
     "34": "U D L R S",
     "35": "D U D U O",
     "36": "L L U R R T O",
     "37": "U T U U T L O",
     "38": "U D L T R U O",
     "39": "D D R T L T X",
-    "40": "D T L R U L X",
+    "40": "D L R U L X",
     "41": "D D R T L T S",
-    "42": "D T L R U L S",
+    "42": "D L R U L S",
     "50": "U T L U O",
     "51": "R D S",
     "52": "L U O T",
@@ -7430,7 +7502,7 @@
      "target": 6.09,
      "ceiling": 6.46,
      "retail": 0,
-     "effort_final": 6.13,
+     "effort_final": 6.12,
      "switched": 2,
      "commands": 6
     },
@@ -7460,7 +7532,7 @@
      "target": 9.38,
      "ceiling": 10.03,
      "retail": 0,
-     "effort_final": 9.4,
+     "effort_final": 9.03,
      "switched": 8,
      "commands": 12
     },
@@ -7495,6 +7567,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 9,
+    "after": 6
+   },
    "version": {
     "1": "2026-11-20",
     "2": "2026-11-20",
@@ -7528,16 +7604,16 @@
     "30": "2026-11-20",
     "31": "2026-11-20",
     "32": "2026-11-19",
-    "33": "2026-11-19",
+    "33": "2026-11-20",
     "34": "2026-11-20",
     "35": "2026-11-20",
     "36": "2026-11-20",
     "37": "2026-11-19",
     "38": "2026-11-19",
     "39": "2026-11-19",
-    "40": "2026-11-19",
+    "40": "2026-11-20",
     "41": "2026-11-19",
-    "42": "2026-11-19",
+    "42": "2026-11-20",
     "50": "2026-11-20",
     "51": "2026-11-20",
     "52": "2026-11-20",
@@ -7875,6 +7951,10 @@
      "commands": 16
     }
    },
+   "longest": {
+    "before": 4,
+    "after": 4
+   },
    "version": {
     "1": "2026-11-19",
     "2": "2026-11-20",
@@ -7984,7 +8064,7 @@
     "27": "U O D O U U X",
     "28": "L O L L T",
     "29": "R L U R O",
-    "30": "U D O U U D S",
+    "30": "U D U D S",
     "31": "U U O D U S",
     "32": "U U O U R T",
     "33": "U O O U U S",
@@ -7992,16 +8072,16 @@
     "35": "D U O D U T",
     "36": "L L X U R R O",
     "37": "U U D U U S",
-    "38": "U D U O L R T",
+    "38": "U D O L R T",
     "39": "D D O R L L T",
     "40": "D L X R U L O",
     "41": "D D X R L L O",
-    "42": "D L X R U L O",
+    "42": "D L R U L O",
     "50": "D R U X",
     "51": "D D D T",
     "52": "D X D O",
     "53": "U R U S",
-    "54": "D D X X L D O",
+    "54": "D X L D O",
     "55": "D R U S",
     "56": "U X U L D U O",
     "57": "U D D O",
@@ -8083,11 +8163,11 @@
     "29": "U R L R L O",
     "30": "L R L R L S",
     "31": "R U U R T O S",
-    "32": "U U D D U O T",
+    "32": "U U D D U T",
     "33": "L D R U D S",
-    "34": "U L D L D T X",
+    "34": "U L D L D X",
     "35": "L U D U D T",
-    "36": "D L R U D T O",
+    "36": "D L R U D O",
     "37": "D L U L D S",
     "38": "R L L R U O T",
     "39": "L R U T U O T",
@@ -8173,14 +8253,14 @@
     "22": "R O U L O",
     "23": "D X L S",
     "24": "L R T R X",
-    "25": "D L X D X D X",
+    "25": "D X D X D X",
     "26": "D O D O D X",
     "27": "U T X R R O",
     "28": "L S L O",
     "29": "D S L O",
     "30": "D D U T R S",
     "31": "L X R X L X",
-    "32": "U O R R O D O",
+    "32": "U O R O D O",
     "33": "U O D O U O",
     "34": "R X D X U X",
     "35": "L U O T D X",
@@ -8277,13 +8357,13 @@
     "29": "U R U T L T",
     "30": "L U S D D T",
     "31": "X R L D O T",
-    "32": "U D D U U O T",
+    "32": "U D U U T",
     "33": "S O L R D D S",
-    "34": "U L D U S D S",
+    "34": "U L D S D S",
     "35": "D O X D U U O",
     "36": "U O R R D U O",
-    "37": "D D D L O O O",
-    "38": "S R L R D D O",
+    "37": "D D L O O O",
+    "38": "R L R D D O",
     "39": "R L L R R X",
     "40": "R R L L U U X",
     "41": "L D R D D S",
@@ -8367,7 +8447,7 @@
     "22": "O O L L S",
     "23": "T U T U T",
     "24": "R X X U T",
-    "25": "O O O U R R O",
+    "25": "R O O R R O",
     "26": "S S X L L S",
     "27": "T S U L T",
     "28": "R T D O R T",
@@ -8380,10 +8460,10 @@
     "35": "U O X S U U S",
     "36": "X L T S R R O",
     "37": "S X D D U O",
-    "38": "T O S R D L S",
+    "38": "T O R D L S",
     "39": "L S S T R U X",
-    "40": "S T X D U D X",
-    "41": "X S O U R D X",
+    "40": "T X D U D X",
+    "41": "X S U R D X",
     "42": "S T R D L U O",
     "50": "O O D X",
     "51": "T T U T",
@@ -8472,11 +8552,11 @@
     "30": "L L L L U S",
     "31": "O O D L R U S",
     "32": "L D L U L S",
-    "33": "S D D U U L O",
+    "33": "D D U U L O",
     "34": "D R L R U T",
-    "35": "O D L D L U T",
+    "35": "D L D L U T",
     "36": "R R L R R O",
-    "37": "O U U R U D T",
+    "37": "U U R U D T",
     "38": "L D L D R O",
     "39": "U R U D S U S",
     "40": "D O U D O D O",
@@ -8674,7 +8754,7 @@
     "38": "S D T O X S T",
     "39": "T S R S S T",
     "40": "X O X U T S",
-    "41": "X D T T L S X",
+    "41": "X T T S O X",
     "42": "O X T S O T",
     "50": "X X T O",
     "51": "O O O S",
@@ -8819,5 +8899,10 @@
   "chain": 0.5
  },
  "max_switch": 0.75,
+ "long_cut": {
+  "longest_entries": 7,
+  "share": 0.3,
+  "note": "2026-11-24: fewer 6-input + final commands"
+ },
  "recalibrated": "notes/combat_rebalance_20261117/mix_lists_20261120_recalibrated.json"
 }

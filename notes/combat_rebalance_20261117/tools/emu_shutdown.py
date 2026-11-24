@@ -3,7 +3,7 @@ import os, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[3]
 os.environ['DUCKSTATION_MCP_URL'] = os.environ.get('COMBAT_MCP_URL', 'http://127.0.0.1:2433/mcp')
-os.environ.setdefault('BAG2CE_CANDIDATE', str(ROOT / 'BAG2_build/tests/combat-rebalance'))
+os.environ.setdefault('BAG2CE_CANDIDATE', str(ROOT / 'BAG2_build/tests/combat-rebalance-y'))
 sys.path.insert(0, str(ROOT / 'notes/gaso_port/runtime'))
 import drv
 if drv.call('get_status').get('state') != 'shutdown':

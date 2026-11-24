@@ -1,0 +1,133 @@
+{
+ "args": {
+  "build": "BAG2_build/tests/combat-rebalance-y",
+  "out": "notes/combat_rebalance_20261117/runtime/stage_y/s23_cpu80",
+  "stage": 23,
+  "p1": 0,
+  "p2": 7,
+  "port": 2433,
+  "costume": 0,
+  "cpu_vs": 80,
+  "seconds": 240.0,
+  "every": 10,
+  "speed": 3,
+  "campaign": null
+ },
+ "build": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-y",
+ "samples": [
+  {
+   "label": "VS",
+   "t": 57.9,
+   "frame": 10279,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402AC",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 407,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 68.4,
+   "frame": 12126,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402F4",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 411,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 78.8,
+   "frame": 13973,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402AC",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 438,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 89.3,
+   "frame": 15821,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402AC",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 436,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 99.8,
+   "frame": 17670,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402F4",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 438,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 110.2,
+   "frame": 19517,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402AC",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 468,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 120.7,
+   "frame": 21363,
+   "state": 13,
+   "exception": "INT",
+   "epc": "0x8001EBC8",
+   "badvaddr": "0x00000000",
+   "row": 150,
+   "package_end": "801E833C",
+   "words_differing": 8731,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E833C"
+  }
+ ],
+ "stage_cursor": 23,
+ "result": {
+  "left_match": true,
+  "max_code_words_differing": 0,
+  "rows": [
+   150,
+   210
+  ]
+ }
+}

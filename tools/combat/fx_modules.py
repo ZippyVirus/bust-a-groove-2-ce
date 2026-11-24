@@ -318,7 +318,7 @@ def install(data, exe_bytes, log=print):
 
 def main():
     """Dry run on a build's prelink files with the symbols of the pool's last compile (not its receipt)."""
-    build = Path(os.environ.get('BAG2CE_CANDIDATE', ROOT / 'BAG2_build/tests/combat-rebalance')) / 'prelink'
+    build = Path(os.environ.get('BAG2CE_CANDIDATE', ROOT / 'BAG2_build/tests/combat-rebalance-y')) / 'prelink'
     compiled = json.loads((ROOT / 'BAG2_build/generated/timing_display/symbols.json').read_text())
     plan((build / 'BUST2.BIN').read_bytes(), (build / 'SLUS_011.59').read_bytes(),
          {n: compiled[n] for n in POOL_SYMBOLS})
