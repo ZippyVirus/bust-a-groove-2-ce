@@ -1266,3 +1266,19 @@ Match_UpdateFrame, Match_ResetState, Chart_Load and Cpu_AdvanceCommandInput (dec
   the readable headers, or `ce_c.require_synced` refuses the build.
 - Next verifiable step: Phase 2 step 18 (strengths and costs, then the defence matrix with the blue Block of 5.8),
   after the user picks the stagger clip (step 17 above).
+
+## Workflow failure and correction (2026-11-23)
+
+- A selection probe was started as `cat > /tmp/sel_probe.py 2>/dev/null; timeout 400 python - <<EOF ...`. The bare
+  `cat` waited for stdin forever, so Python never ran, and `timeout` covered only the Python part. The user (via
+  Codex) found `cat.exe` alive and a zero-byte `sel_probe.py`. The invocation was stopped, the stray file removed, and
+  the probe written to a file and run with one hard timeout around the whole command (exit 0 in about 25 s).
+- Rules for the rest of the task (user): cancel a blocked invocation before starting another; one hard timeout around
+  the entire shell operation, setup included; progress messages before every potentially blocking step; if progress
+  stops for 60 s, inspect the process and its last output instead of waiting longer; never rerun an unchanged failed
+  or hung command without a reason it will behave differently.
+- What the probe found: in the VERSUS select (candidate af52dfd's rework) P2's first press joins it. When P2's cursor
+  already rests on the wanted character (Comet, select object 2), harness.choose() pressed nothing, so the join used
+  up the select press and the command-mode menu was never confirmed (the match never started). Fix: harness.prepare
+  presses Right on pad 2 before choose(p2, 1). Verified: P2 joins, its menu opens and closes, Stage Select follows.
+- Also found while capturing: select object 21 is Gas-O, not Pinky (20); feedback_shots.py used 21 for the Curse.

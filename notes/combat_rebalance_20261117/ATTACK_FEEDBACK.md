@@ -4,8 +4,25 @@ User request (2026-11-23, "Character-Specific Attack Effect Feedback"): every at
 (2) that its effect started, and (3) which later score, meter or command changes it causes, tied to the real combat
 outcome, near the HUD element it affects, in Bust a Groove 2's own visual language.
 
-Status of this file: **inventory and design**. "Tested" means seen in DuckStation on a named image. Nothing in the
-"Planned" columns is built yet unless the row says so.
+Status of this file: inventory, design, and (since 2026-11-23 evening) the first built families. "Tested" means seen
+in DuckStation on a named image; "forced" means the status was put on the victim by a test RAM write (its amounts
+still come from the game's own award hook).
+
+## Built and seen so far (2026-11-23)
+
+| Feedback | Where it lives | Seen in DuckStation |
+|---|---|---|
+| Pinky's Curse: violet "-N" at the victim's score for each withheld amount | Curse module (points hook), white digit row g_HudSprites[4].clut + 0x40 tinted | image u, forced status: Heat's award 360 paid 270, "-90" shown; total not reduced twice |
+| Hiro's Siphon: gold "-N" leaves the victim's score, lands at Hiro's as "+N" | Siphon module | image u, forced status: "-75" from Heat to Hiro "+75", award 300 |
+| Columbo's Copy: cyan "+N" over the victim's score (no minus) flies to Columbo's | Copy module | image u, forced status: "+90" for Heat's 300; Heat's score untouched |
+| Activation and end washes over the victim's score panel | the same modules | not yet (they play from a real hit / a real end) |
+| Every score loss: exact red "-N" at the losing score (hits, guard chip, Counter cost, trap penalty) | Game Flow Extension (meter_hud.c, CE_GFX_EXTENSION) | image u showed it; image v removes a guessed "+N" for the other side, which on u showed a net change as a transfer |
+| Slight shake on every score loss (and withheld / stolen amounts) | combat.c, modules, timing_display.c | not yet checked by eye |
+| Transmutation (Comet / Sushi Boy): no purple frame; the command circles over a counter-circling haze | Transform module | image t, forced status: circling, arrows keep direction; haze too faint, brightened on u (not re-captured) |
+| Shrink Ray at half size | Transform module | image t, forced status |
+
+Digits: the score panel's own glyphs through their block's white palette row (runtime/digit_palettes.png); the
+panel's own row is green, which a tint cannot turn gold or violet (seen on image t).
 
 ## What exists today (image combat-rebalance-p)
 

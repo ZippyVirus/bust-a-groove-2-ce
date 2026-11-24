@@ -57,8 +57,10 @@ static __attribute__((unused)) int completed(int cmd) { return (u32)(cmd - 1) < 
  * and ending (dim; a Curse cleansed by Justs ends bright again). Drawn from the row hook, which runs every frame the
  * victim's row is drawn while this module owns the status; to draw the end cue the module keeps CombatSide.fx until
  * the cue is over (end() below), and every hook checks `status` first, so an ended status applies nothing. The digits
- * are the score panel's own (HUD sheet 0, v - 0x70, 16 x 5, CLUT g_HudSprites[4]; sheet order 1..9, 0), drawn 1.5x
- * through the exe's scaled-quad routine; the sign is a 2-pixel bar. */
+ * are the score panel's own (HUD sheet 0, v - 0x70, 16 x 5; sheet order 1..9, 0) through the next CLUT row of their
+ * block (g_HudSprites[4].clut + 0x40: white digits, black outline; the panel's own row is green, which no tint turns
+ * gold or violet: runtime/digit_palettes.png), drawn 1.5x through the exe's scaled-quad routine; the sign is a 2-pixel
+ * bar. */
 extern const HudSprite g_HudSprites[10];  /* @0x80055FCC */
 extern u32 *g_PrimNextPtr;                /* @0x80052E10 */
 extern u32 *g_OrderingTableTop;           /* @0x8006EE74 */
@@ -115,14 +117,14 @@ static void feedback(void)
         x = a;
     else if (e < 36)
         x = a + (x - a) * (e - 18) / 18;
-    y = 0xD5 - 8 - e / 4;
+    y = 0xD5 - 20 - e / 4;                        /* above the name label (runtime image t, 2026-11-23) */
     k = Pop.t < 12 ? Pop.t * 10 : 120;             /* fades over its last 12 frames */
     do {                                          /* digits right to left, 22 px apart at 1.5x */
         int d = v % 10;
         x -= 22;
         PolyFT4_DrawScaledCentered_Exe(Hue[0] * k >> 7, Hue[1] * k >> 7, Hue[2] * k >> 7, x + 12, y,
                                        g_HudSprites[0].u + ((d + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
-                                       g_HudSprites[4].clut, 16, 5, g_HudSprites[0].tpage, 6144, 0,
+                                       g_HudSprites[4].clut + 0x40, 16, 5, g_HudSprites[0].tpage, 6144, 0,
                                        g_OrderingTableTop);
         v /= 10;
     } while (v);
@@ -660,7 +662,7 @@ static void row(int victim, const u16 *seq, u32 *icons)
  * two-bar moves are offered unchanged and not counted. Frida's changed steps get a paint-orange frame. Comet's
  * transmuted command (2026-11-23, user: no "purple box behind their command inputs"; "the commands move in a circle
  * with a hazy effect behind the commands also moving in a circle the opposite way. the direction of the inputs should
- * maintain the same direction"): the whole command circles together (3 px, about one turn a second; the icons are
+ * maintain the same direction"): the whole command circles together (4 px, about one turn a second; the icons are
  * moved, never rotated), each over a soft additive haze circling the other way. Until then every icon had a violet
  * frame. Kinds 2 and 3 change only the drawing; the input is the offered command's.
  * Count: commands offered while the victim is up (effect_arg per strength); purify bit 0 = this command is
@@ -774,11 +776,11 @@ static void row(int victim, const u16 *seq, u32 *icons)
         } else if (kind == 0) {                   /* Transmutation: the command circles over a counter-circling haze */
             static const s8 hx[7] = {14, 7, -7, -14, -7, 7, 14}, hy[7] = {0, 7, 7, 0, -7, -7, 0};
             int a = g_XaClock * 64, c = g_SinTable[(a + 1024) & 0xFFF], s = g_SinTable[a & 0xFFF], j;
-            int cx = x + 10 + (c * 4 >> 12), cy = y + 6 - (s * 4 >> 12);    /* the haze: the other way round */
-            p[4] = (u16)(x + (c * 3 >> 12)) | (u32)(u16)(y + (s * 3 >> 12)) << 16;
+            int cx = x + 10 + (c * 6 >> 12), cy = y + 6 - (s * 6 >> 12);    /* the haze: the other way round */
+            p[4] = (u16)(x + (c * 4 >> 12)) | (u32)(u16)(y + (s * 4 >> 12)) << 16;
             for (j = 0; j < 6; j++) {             /* a soft fan, lilac at the middle, nothing at the rim */
                 q = words(7);
-                q[1] = 0x32000000 | 0x583848;
+                q[1] = 0x32000000 | 0xA070B0;     /* lilac; 0x583848 read too faint on the bar (image t) */
                 q[2] = (u16)cx | (u32)(u16)cy << 16;
                 q[3] = 0;
                 q[4] = (u16)(cx + hx[j]) | (u32)(u16)(cy + hy[j]) << 16;

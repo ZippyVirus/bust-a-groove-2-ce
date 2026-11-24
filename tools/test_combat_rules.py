@@ -1480,18 +1480,18 @@ class Phase4Transforms(Phase2Statuses):
                     self.assertEqual([q[1] & 0xFFFF, q[1] >> 16, q[7] & 0xFFFF, q[7] >> 16], [x + 5, y + 4, x + 15, y + 10])
                     self.assertEqual(q[2], 0x0E4DB6, 'same u/v and CLUT')
                     self.assertEqual(q[4] >> 16, 0x1F, 'the icon texture page')
-            elif kind == 0:   # 2026-11-23: no frame; the command circles 3 px, each icon over a counter-circling haze
+            elif kind == 0:   # 2026-11-23: no frame; the command circles 4 px, each icon over a counter-circling haze
                 base, main = self.main
                 sin = lambda a: int.from_bytes(main[0x8004F800 - base + 2 * (a & 0xFFF):][:2], 'little', signed=True)
                 c, s = sin(8 * 64 + 1024), sin(8 * 64)                # XA clock 8
                 self.assertEqual(len(sprites), 4, case)
                 for i, (_, w) in enumerate(sprites):              # moved, never rotated: the same SPRT, new x / y
-                    self.assertEqual([w[1] & 0xFFFF, w[1] >> 16], [200 - 28 * i + (c * 3 >> 12), 115 + (s * 3 >> 12)], case)
+                    self.assertEqual([w[1] & 0xFFFF, w[1] >> 16], [200 - 28 * i + (c * 4 >> 12), 115 + (s * 4 >> 12)], case)
                 tris = [w for a, n, w in chain if n == 6 and w[0] >> 24 == 0x32]
                 self.assertEqual(len(tris), 24, ('six haze wedges per icon',) + case)
                 for i in range(4):
-                    cx, cy = 200 - 28 * i + 10 + (c * 4 >> 12), 115 + 6 - (s * 4 >> 12)
-                    self.assertIn([0x32583848, cx | cy << 16, 0, (cx + 14) | cy << 16, 0, (cx + 7) | (cy + 7) << 16],
+                    cx, cy = 200 - 28 * i + 10 + (c * 6 >> 12), 115 + 6 - (s * 6 >> 12)
+                    self.assertIn([0x32A070B0, cx | cy << 16, 0, (cx + 14) | cy << 16, 0, (cx + 7) | (cy + 7) << 16],
                                   tris, ('the haze circles the other way', i) + case)
                 self.assertFalse([w for a, n, w in chain if n == 3 and w[0] >> 24 == 0x60], 'no frame behind the icons')
             else:                                                  # Frida: frames behind the changed icons

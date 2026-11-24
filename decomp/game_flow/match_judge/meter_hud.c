@@ -281,11 +281,13 @@ static __attribute__((noinline)) void cues(int s, int wave)
 /* ---- NEW CE (2026-11-23), Game Flow Extension builds only (tools/game_flow_extension.py compiles this file with
  * -DCE_GFX_EXTENSION; the default pool build leaves it out): score-loss feedback, ATTACK_FEEDBACK.md ----
  * Every score loss (a hit's transfer, a guard's chip, a Counter's cost, a trap penalty, a score floor) shows its exact
- * amount as a red "-N" rising from the loser's score, read as the drop between two frames of g_Score; when the other
- * side gains on that frame (a transfer), "+N" (the smaller of the two) rises from its score in warm white. Dance
- * awards never lower a score and a Copy never touches the victim's, so neither shows here (Curse, Siphon and Copy
+ * amount as a red "-N" rising from the loser's score, read as the drop between two frames of g_Score. (A "+N" for the
+ * other side's gain on that frame was dropped the same day: on image u a Siphon theft and a hit fell on one frame and
+ * the guessed "+75" was a net change, not a transfer.) Dance awards never lower a score and a Copy never touches the
+ * victim's, so neither shows here (Curse, Siphon and Copy
  * show their own amounts from their effect modules). Bigger losses (500+) are drawn larger. The digits are the score
- * panel's own (HUD sheet 0, v - 0x70, 16 x 5, CLUT g_HudSprites[4]; order 1..9, 0), scaled by the exe's routine. */
+ * panel's own (HUD sheet 0, v - 0x70, 16 x 5; order 1..9, 0) through the block's white row (g_HudSprites[4].clut +
+ * 0x40; runtime/digit_palettes.png), scaled by the exe's routine. */
 extern void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
                                            u16 tpage, int scale, int semi, void *ot);   /* exe 8002D68C */
 
@@ -307,14 +309,11 @@ static void losses(void)
         d[s] = g_Score[s] - Seen[s];
         Seen[s] = g_Score[s];
     }
-    for (s = 0; s < 2; s++)
-        if (d[s] < 0) {
+    for (s = 0; s < 2; s++)                       /* losses only: they are exact (see above) */
+        if (d[s] < 0)
             loss_new(s, -d[s], 0);
-            if (d[s ^ 1] > 0)
-                loss_new(s ^ 1, -d[s] < d[s ^ 1] ? -d[s] : d[s ^ 1], 1);
-        }
     for (l = Losses; l < Losses + 4; l++) {
-        int e = LOSS_FRAMES - l->t, x = l->side ? 0x1A7 + 16 : 0xA2 + 16, y = 0xD5 - 8 - e / 4, v = l->v;
+        int e = LOSS_FRAMES - l->t, x = l->side ? 0x1A7 + 16 : 0xA2 + 16, y = 0xD5 - 20 - e / 4, v = l->v;
         int k = l->t < 12 ? l->t * 10 : 120, sc = l->v >= 500 ? 7168 : 6144, w = sc * 22 >> 12;
         u8 r = l->plus ? 0xF0 : 0xFF, g = l->plus ? 0xE0 : 0x58, b = l->plus ? 0x90 : 0x48;
         u32 *p;
@@ -326,7 +325,7 @@ static void losses(void)
             x -= w;
             PolyFT4_DrawScaledCentered_Exe(r * k >> 7, g * k >> 7, b * k >> 7, x + w / 2, y,
                                            g_HudSprites[0].u + ((dg + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
-                                           g_HudSprites[4].clut, 16, 5, g_HudSprites[0].tpage, sc, 0,
+                                           g_HudSprites[4].clut + 0x40, 16, 5, g_HudSprites[0].tpage, sc, 0,
                                            g_OrderingTableTop);
             v /= 10;
         } while (v);

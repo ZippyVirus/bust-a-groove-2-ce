@@ -128,7 +128,11 @@ class Game:
             if time.monotonic()>deadline:raise RuntimeError('VS select timeout')
             time.sleep(.1)
         time.sleep(.5)
-        self.choose(p1,0);self.choose(p2,1)
+        # 2026-11-23: in the VERSUS select (candidate af52dfd) P2's first press joins it; when P2's cursor already rests on
+        # the wanted character (Comet, object 2), choose() pressed nothing, the join used up the select press and the
+        # mode menu was never confirmed (runtime: sel_steps.png). One direction press on pad 2 joins first; choose()
+        # then puts the cursor where it belongs.
+        self.choose(p1,0);self.tap('Right',slot=1);self.choose(p2,1)
         for side in (0,1):
             self.tap('Cross',slot=side,wait=.5)
             for _ in range(mode):self.tap('Down',slot=side)
