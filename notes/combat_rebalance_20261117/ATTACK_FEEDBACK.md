@@ -33,8 +33,8 @@ counter"):
 - a travelling popup (Siphon, Copy) rises in an arc of 28 px over its travel instead of a straight line;
 - a loss is the Circle icon's red, measured from VRAM by runtime/icon_colours.py: fill (255, 82, 49), so the white row
   is tinted (0x80, 0x29, 0x19) and the minus bar is (255, 82, 49);
-- a gain is drawn exactly like the counter: its own green row, untinted, with a green plus. Read as "the same
-  colouring as the score counter"; if "blue" means the Cross icon's blue (98, 148, 255), that is one tint change;
+- a gain is drawn exactly like the counter: its own green row, untinted, with a green plus. The user confirmed this
+  on 2026-11-24 ("Keep counter green"), rather than the Cross icon's blue (98, 148, 255);
 - the Curse / Siphon / Copy colours (violet, gold, cyan) are gone: the amount's sign says what happened, the
   activation wash says who did it.
 

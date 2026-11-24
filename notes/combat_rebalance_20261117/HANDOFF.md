@@ -1243,7 +1243,7 @@ Pitfalls:
 - Built (image `BAG2_build/tests/combat-rebalance-x`, gate 945, `--gf-extension`, crc F97C6F40, BAG1 checks passed):
   every popup at the panel's own size (scale 4096, 15 px digits); Siphon / Copy travel along a 28 px arc; losses in
   the Circle icon's red (VRAM fill 255 82 49, `runtime/icon_colours.py`); gains through the counter's own green row,
-  untinted (ATTACK_FEEDBACK.md: "blue" may instead mean the Cross icon's 98 148 255, a one-line tint change).
+  untinted (user, 2026-11-24: "Keep counter green", not the Cross icon's blue).
 - JAMMER hint: `hint_word` (timing_display.c) also returns 0 while the opponent's `CombatSide.kd_bars` is set, where
   D6d refuses a launch. New test `test_jammer_hint_hides_while_the_opponent_is_knocked_down`.
 - Seen on image x (Siphon, forced status, award from the game): red "-75" at Heat's score, arcs to Hiro's, lands as
