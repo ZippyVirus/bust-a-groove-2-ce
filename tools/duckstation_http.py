@@ -17,12 +17,16 @@ import urllib.request
 
 
 class NativeMCP:
-    def __init__(self, url='http://127.0.0.1:2346/mcp', timeout=15):
+    def __init__(self, url='http://127.0.0.1:2346/mcp', timeout=15, *,
+                 client_name='bag2ce-duckstation-http', owner=None, task=''):
         self.url = url
         self.timeout = timeout
         self.session = None
         self.sequence = 0
         self.version = '2025-11-25'
+        self.client_name = client_name
+        self.owner = owner
+        self.task = task
         # Local emulator traffic must not go through a configured HTTP proxy.
         self.http = urllib.request.build_opener(urllib.request.ProxyHandler({}))
 
@@ -75,10 +79,15 @@ class NativeMCP:
         try:
             result = self.request('initialize', {
                 'protocolVersion': self.version, 'capabilities': {},
-                'clientInfo': {'name': 'codex-duckstation-http', 'version': '1.0'}})
+                'clientInfo': {'name': self.client_name, 'version': '1.0'}})
             self.version = result['protocolVersion']
             self.server_info = result['serverInfo']
             self.request('notifications/initialized', notification=True)
+            if self.owner is not None:
+                identity = self.call('mcp_identity', {
+                    'action': 'set', 'owner': self.owner, 'task': self.task})
+                if identity.get('isError'):
+                    raise RuntimeError(f'MCP identity assignment failed: {identity}')
             return self
         except Exception:
             self.close()
@@ -117,13 +126,16 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--url', default='http://127.0.0.1:2346/mcp')
     parser.add_argument('--out', type=Path)
+    parser.add_argument('--client-name', default='bag2ce-duckstation-http')
+    parser.add_argument('--owner', help='Explicit LLM assignment on your owned endpoint; requires the identity fork build')
+    parser.add_argument('--task', default='')
     sub = parser.add_subparsers(dest='action', required=True)
     sub.add_parser('list')
     call = sub.add_parser('call')
     call.add_argument('tool')
     call.add_argument('--args-file', type=Path)
     args = parser.parse_args()
-    with NativeMCP(args.url) as client:
+    with NativeMCP(args.url, client_name=args.client_name, owner=args.owner, task=args.task) as client:
         if args.action == 'list':
             result = {'server': client.server_info, 'tools': client.list_tools()}
         else:

@@ -1,0 +1,31 @@
+{
+  "date": "2026-11-17",
+  "closedPids": [
+    6440,
+    11116,
+    29812,
+    31000,
+    36240,
+    41692,
+    44432,
+    51008
+  ],
+  "retainedShared": {
+    "port": 2346,
+    "reason": "Preserved shared candidate instance",
+    "pid": 47248
+  },
+  "blocked": [
+    {
+      "port": 2386,
+      "reason": "Windows access denied closing process",
+      "pid": 45412
+    },
+    {
+      "port": 2394,
+      "reason": "Windows access denied closing process",
+      "pid": 53116
+    }
+  ],
+  "verification": "Re-enumerated DuckStation processes and listeners after cleanup; private MCP servers reported System not running before closure."
+}

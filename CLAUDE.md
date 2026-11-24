@@ -76,6 +76,16 @@ patch bytes, save, build, and inspect/respond to visible Ghidra dialogs.
 
 # Generic GhidraMCP continuation
 
+Ghidra concurrency (all LLMs, 2026-11-15): follow the concurrency rule in
+`AGENTS.md` and `docs/MULTI_LLM_WORKFLOW.md`. When another LLM owns the existing
+window, open your own CodeBrowser with GhidraMCP enabled. The current plugin
+automatically allocates a free loopback port when the configured port is busy.
+Discover it with `list_ghidra_instances`, verify `get_program_info` with your
+port, and pass `instance="<your-port>"` on every call. Do not switch a shared
+default or take over/close another client's window. A separate window/port
+isolates routing; use a consistent project copy for independent edits and
+reconcile its deltas into canonical Studio under the existing locking rules.
+
 Connector source is now `https://github.com/ZippyVirus/GhidraMCP/tree/codex/project-control`
 (local checkout `C:/Users/NinSe/Documents/GitHub/GhidraMCP`). Use that fork for
 connector maintenance; the CE-specific MCP extension sources are prototype history.

@@ -58,6 +58,21 @@ default endpoint. For independent Ghidra editing use a separate project copy;
 another window on the canonical project still shares its edits and requires
 serialized access. Follow the copy/reconciliation rules in the multi-client guide.
 
+Ghidra concurrency rule (all LLMs, 2026-11-15): another LLM using Ghidra is
+not by itself a blocker. Open a task-owned CodeBrowser window with GhidraMCP
+enabled, or a separate Ghidra process when project isolation requires it.
+The current connector automatically takes a free loopback port if its configured
+port is occupied. Call `list_ghidra_instances`, record your window/port/PID and
+project/program, then call `get_program_info(instance="<your-port>")` to verify
+the target. Pass that explicit `instance` on every subsequent Ghidra MCP call.
+Never switch the shared default with `select_ghidra_instance` during concurrent
+work, take over another client's window, or close/restart its server. If the
+new window is absent, check plugin enablement and the instance registry before
+using a dedicated bridge pointed at its verified server URL. Windows sharing
+a project still share data; independent edits require a consistent task-owned
+project copy and guarded reconciliation under `docs/MULTI_LLM_WORKFLOW.md`.
+An unavailable consistent copy can block independent edits, not unrelated work.
+
 The user authorizes end-to-end local integration after participating clients
 finish. The integration owner must merge completed work, resolve technical
 conflicts, reconcile Studio deltas, commit scoped results, rebuild candidate
@@ -93,6 +108,16 @@ disc; publishing moves the previous one into `BAG2_build/archive/`.
 Per the user's 2026-10-24 preference, candidate is always the latest playable
 build. Leave DuckStation on candidate after testing; publishing is optional
 and must not change which path the user opens for the latest version.
+
+When a session finishes testing, close its unused task-owned DuckStation
+instances before the final handoff. Keep the shared candidate instance for the
+user, and keep an instance only when another client explicitly accepts its
+handoff or the user requests it. Verify ownership, PID, executable and MCP port
+before closing; never infer abandonment from an idle window or silent client.
+Exit gracefully so memory-card writes finish, then verify the process exited
+and its listener closed. Never kill all DuckStation processes by name. Record
+closed instances and any retained instance's owner/reason in the handoff. See
+`docs/MULTI_LLM_WORKFLOW.md` for the cleanup procedure.
 
 Generate and build with `python tools/ce_build.py build`. Cold-boot and test
 the candidate through native DuckStation MCP at `http://127.0.0.1:2346/mcp`.

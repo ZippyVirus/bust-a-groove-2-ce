@@ -97,6 +97,22 @@ Primitive record (`bag2_primtable.json` has every type):
 | 9,29 | G4+GT4 | 12 / 13 | G3+FT3 / G4+FT4 | 14 / 15 | F3+FT3 / F4+FT4 |
 18-23, 30, 31 add a draw-mode packet (semi-transparent). 10/11/16/17/22-31 carry baked RGB (unlit).
 
+## Lighting and culling (USA, read 2026-11-15)
+- **Back faces are culled.** Renderer type 0 (`0x80036230`): `0x80036298` `NCLIP`, `0x800362A0` `mfc2 v1,MAC0`,
+  `0x800362A8` `blez v1` skips the primitive. A model must be closed or carry both sides. **Confirmed** for type 0
+  (Ghidra, Main Executable); `LEARNING.md` records one `NCLIP` in each of the 32 renderers.
+- **Lit colours per normal** are computed before the renderers by `0x8003602C(groups, out, nA, nB)`, called from the
+  draw dispatcher `0x80029588` with `out = table + normal base * 4`. Group kind A: `RGBC` = the group's colour, normals
+  three at a time through `NCDT` (`cop2 0xF80416`), remainder through `NCDS` (`0xE80413`): colour = material x (back
+  colour + light colours x max(0, L.n)), depth cue with IR0. Group kind B: `MVMVA`, then `SQR` repeated (count = the
+  top byte of the group's first word), then `CDP`: the light term raised to a power (highlights). **Confirmed** (ops);
+  what the modellers used kind B for: **Likely**.
+- Values in the retail demo match (Shorty vs Kitty-N, DuckStation, breakpoint `0x8003604C`, a P1 mesh, one frame):
+  back colour 0xAF0/0x970/0xC50 (0.68, 0.59, 0.77); light matrix rows 1 and 2 are opposite unit vectors, row 3 a
+  third direction; light colour matrix: light 1 (0.70, 1.00, 1.88), light 2 **negative** (-0.50, -0.63, -0.31), light 3
+  zero. Group colours seen: (128,128,128) on a textured group, (168,134,99) skin. Per stage and probably animated:
+  not a constant. **Confirmed** for that frame.
+
 ## Textures
 - Slot table: static per character at `0x800548CC` (2 players x 19 characters, entries of 0x30 bytes, filled at
   run time when TIMs are uploaded: `+0x0E/+0x0F` UV offset, `+0x14` CLUT, `+0x16` tpage). **Confirmed** (code)

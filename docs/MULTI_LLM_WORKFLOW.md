@@ -46,6 +46,14 @@ endpoint to confirm the mounted image. If the port is taken, choose another,
 never stop its current owner. A private executable directory alone does not
 establish which server an API call will reach.
 
+Native window identity source patch and installation status are documented in
+`tools/duckstation_window_identity/README.md`. Once that native build is installed,
+assign each owned instance an explicit LLM/task using `mcp_identity` or launch
+environment labels. Verify its displayed port against the listener/PID. Titles
+are advisory; they do not replace endpoint verification or ownership handoff.
+Every copied runtime must use the rebuilt executable for titles to appear.
+Never relabel another client's instance or assume an old binary has this feature.
+
 Each test image has one owner and lives under BAG2_build/tests/<task>. Use the
 required wrapper with --out; this does not isolate generated assets, so builds
 remain serialized. Existing authorized timing_fade_test is a legacy isolated
@@ -62,13 +70,72 @@ Reuse HTTP connections for high-frequency capture. Frame-step responses can
 precede the paused state: wait for native wait_for_pause before the next step.
 Do not poll at unlimited speed or reuse another client's MCP session.
 
+### Session cleanup
+
+Before the final handoff, close every task-owned DuckStation instance that is
+no longer needed for this session's tests. This applies after successful tests,
+failed tests and abandoned experiments. A pending test or an explicit handoff
+to another client may justify retaining an instance; merely being paused or
+idle does not establish that another client's instance is unused.
+
+1. Save test evidence first. Match each owned instance against the recorded
+   task, PID, executable path, process start time and MCP port/listener. Query
+   its explicit endpoint when available to confirm the mounted image. Recheck
+   identity immediately before closing to avoid acting on a reused PID/port.
+2. Preserve the shared candidate instance for the user under BUILD_WORKFLOW.md.
+   Do not leave extra private test windows running solely to show completion.
+   Retain other instances only for a documented pending test, an explicit user
+   request or a handoff explicitly accepted by the receiving client. Record
+   the receiving owner and endpoint; silence is not acceptance. Never close
+   another client's instance or the user's window without explicit ownership
+   transfer or instruction.
+3. Stop task-owned capture/input helpers that could keep driving the instance.
+   Allow in-progress memory-card saves to finish, then request a normal app
+   exit through the verified instance's supported controls or window. Stopping
+   emulation alone is not cleanup: the unused application must exit. Do not
+   delete, reset or replace the persistent memory card.
+4. Verify that the recorded process exited and its MCP listener closed. If a
+   normal exit fails, recheck ownership and identity before terminating only
+   that exact task-owned PID, after protecting pending saves. Never use a
+   process-name-wide kill, wildcard termination or another client's default
+   endpoint. If ownership or save safety cannot be established, leave it alone
+   and report the unresolved cleanup in the handoff.
+5. Record closed PIDs/ports and verification results in the handoff. List any
+   retained instance with its owner, endpoint, mounted image and reason. Mark
+   released ownership in the coordination registry where it was registered.
+
 ## Ghidra and builds
+
+Mandatory concurrent-access procedure for every LLM (2026-11-15): do not stop
+Ghidra work solely because another client owns the existing window. Open your
+own CodeBrowser with GhidraMCP enabled, or a separate process for a task-owned
+project. The current plugin tries its configured port, then automatically binds
+a free loopback port if it is occupied. Manual configuration is a fallback.
+
+1. Call `list_ghidra_instances` before and after opening the window. Match the
+   new window/project/program and verify its listener/PID. Record its actual
+   port, URL, PID, project path, program and owning task in the handoff.
+2. Call `get_program_info(instance="<actual-port>")`. Confirm the expected
+   binary before analysis or edits; verify again after changing programs.
+3. Pass `instance="<actual-port>"` on every subsequent tool that accepts it,
+   including scripts, job polling, saves and dialogs. Never switch a shared
+   bridge's default using `select_ghidra_instance` during concurrent work.
+4. If discovery misses the window, confirm GhidraMCP is enabled in that tool.
+   Plugin and bridge must use the same `GHIDRA_MCP_INSTANCE_DIR`, defaulting
+   to `~/.ghidra_mcp/instances`. Discovery caches results for two seconds.
+   A dedicated bridge can use `--ghidra-server <verified-window-URL>`.
+   Never fall back to another client's endpoint or restart its server.
+
+Windows in one process share dialogs, and windows on one project share program
+data. A window/port grants no independent write ownership. Follow the copy
+procedure below for independent edits and serialize canonical transactions.
 
 When Ghidra is in use, each client is likewise authorized to launch its own
 Ghidra instance without another permission question. Discover existing instances
 and listeners first, allocate a free Ghidra HTTP server port, and record the
 instance PID, server URL, project path and program. Configure the GhidraMCP HTTP
-Server port in that instance's Tool Options. If a separate MCP bridge process is
+Server port in that instance's Tool Options only if automatic allocation is
+unavailable or a fixed port is needed. If a separate MCP bridge process is
 needed, point its --ghidra-server at that exact URL; its own MCP transport port
 is a separate listener and must also be free. Do not assume 8080 or 8081 is free.
 Verify the listener/PID and get_program_info before any analysis or edit. Pass

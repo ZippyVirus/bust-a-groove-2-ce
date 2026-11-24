@@ -77,7 +77,10 @@ use the normal wrapper without a C import.
    `http://127.0.0.1:2346/mcp`. Test affected features and record results. Never
    load an older emulator save state as evidence for new disc code.
 3. Leave the tested candidate running. The user always opens candidate for the
-   latest build. Publishing is optional; when publishing, shut down emulation,
+   latest build. Close unused task-owned test instances before handoff using
+   the session cleanup procedure in `MULTI_LLM_WORKFLOW.md`; preserve other
+   clients' instances and the shared candidate window. Publishing is optional;
+   when publishing, shut down emulation,
    then run `python tools/ce_build.py publish`.
    Publication copies the candidate bytes, checks their build receipt, and
    verifies that the published disc matches. It does not decide whether runtime

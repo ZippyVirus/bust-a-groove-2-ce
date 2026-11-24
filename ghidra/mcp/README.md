@@ -1,5 +1,24 @@
 # Project-wide GhidraMCP access
 
+## Current connector and concurrent LLM access
+
+The active Codex connector uses the generic GhidraMCP fork at
+`C:/Users/NinSe/Documents/GitHub/GhidraMCP` via `python -m ghidra_mcp`.
+See that checkout's `docs/multi-window.md` for connector details. The
+CE-specific extension and fixed-8080 wrapper below are historical prototypes.
+Do not reinstall them over the current connector for concurrent access.
+
+Every LLM must follow `AGENTS.md` and `docs/MULTI_LLM_WORKFLOW.md`: open a
+task-owned CodeBrowser with GhidraMCP enabled when another window is occupied.
+The plugin automatically chooses a free loopback port on contention and
+registers it in `~/.ghidra_mcp/instances` (or `GHIDRA_MCP_INSTANCE_DIR`).
+Use `list_ghidra_instances`, verify `get_program_info(instance="<actual-port>")`,
+then pass that explicit `instance` on every call. Do not change a shared default.
+Independent edits still require a consistent project copy and guarded
+canonical reconciliation; separate windows/ports only isolate requests.
+
+## Historical CE-specific extension
+
 This extends the installed LaurieWired GhidraMCP 2.0 backend, preserving its
 existing inspection and annotation tools. It adds eight MCP tools for listing
 Studio programs, selecting a program, guarded byte edits, saving, starting an
@@ -23,7 +42,7 @@ original plugin jar under `BAG2_build/generated/ghidra_mcp/original/`.
 The installer never closes Ghidra or changes project databases.
 
 `tools/ghidra_mcp_project.py` extends the original Python MCP server and uses
-the same local backend on port 8080. The local Codex Ghidra server launch
+the same local backend on port 8080. The historical Codex Ghidra server launch
 configuration points to this entry point, with the existing pinned dependency.
 The original server configuration section is backed up alongside the jar.
 Configuration format: [official MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli).
