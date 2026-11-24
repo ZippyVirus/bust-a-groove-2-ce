@@ -46,7 +46,8 @@
  * the native stage select returns the CPU's cursor; otherwise the CPU side's pad words are cleared.
  * Screen (versus_ui): P2 waiting is an inactive cursor (SelectState_Choosing neither draws its panel nor marks its icon;
  * anim_timer 0 keeps CharacterSelect_TryCommit from committing P1 alone) whose panel slot sits at the screen's right
- * edge, so PanelBackground_Draw's blue bands reach it; joining, P2 starts on Comet, its portrait and Comet's panel colour
+ * edge, so PanelBackground_Draw's blue bands reach it; joining, P2 starts on Comet (since 2026-11-23 on its last VERSUS
+ * dancer when it has one: select_variants.c VS_LAST), its portrait and panel colour
  * growing from the panel's centre over GROW_FRAMES, then the native wipe-in; a side taken by a player or handed to the
  * CPU plays the confirm sound (0x201, CharacterCursor_Input's); the CPU LEVEL box (vs_box, vs_draw) replaces the CPU's
  * command box once its difficulty is chosen; the CPU side's grid tag says CPU and its tags (grid and portrait) are grey
@@ -54,6 +55,7 @@
  */
 
 #define VCPU             ((u8 *)LINKED_VERSUS_CPU)
+#define PLAYER_CHAR(k)   RAM(s32, LINKED_PLAYER_CHARACTER + (k) * 4)   /* g_PlayerCharacter: SelectCursors_Setup's cells */
 #define PADW(k)          ((u16 *)LINKED_PAD + (k) * 4)       /* side k's pad words: [0] held, [1] newly pressed */
 #define PAD_STATUS(k)    RAM(u16, LINKED_PAD_STATUS + (k) * 2) /* g_PadStatus[k] (Pad_Read): status | type << 8 */
 #define V_HUMAN          0
@@ -119,7 +121,7 @@ static COMPACT GAP("c") void quad(u32 xy0, u32 xy1, int uv, int wh, u32 ct, u32 
 static const u16 tag_sheet[18] __attribute__((section(".rodata.gap.q"))) = {
     0x0407, 0x1084, 0x080F, 0x48C0, 0x397A, 0x0C17, 0x2D6B, 0x101F, 0x7520, 0x01B0,   /* portrait 1..10 */
     0x51DF, 0x69D2, 0x6D2C, 0x28B6, 0x7B5A, 0x1A7A, 0x673F, 0x1F3F };                /* grid 2..9 */
-static const u16 tag_grey[18] __attribute__((section(".rodata.gap.q"))) = {
+static const u16 tag_grey[18] __attribute__((section(".rodata.gap.r"))) = {   /* gap r since 2026-11-23 (q's room) */
     0x1084, 0, 0x2108, 0x2529, 0, 0x318C, 0, 0x4210, 0x4210, 0,
     0x4E73, 0x4E73, 0x39CE, 0x39CE, 0x6F7B, 0, 0x6F7B, 0 };
 #define TAG_P1           (1u << 0 | 1u << 2 | 1u << 5 | 1u << 7 | 1u << 10 | 1u << 13 | 1u << 16)
@@ -157,8 +159,8 @@ static COMPACT GAP("t") void tags(int v)
     p[32] = 0x01000000u;
 }
 
-/* grow 1..8: P2's portrait (Comet's, uploaded at the join) and Comet's panel colour, grow / 8 of their size about the
- * panel's centre, in front of the blue bands (0x140) and behind the grid. level 10..90 (0: closed): the CPU LEVEL box at
+/* grow 1..8: P2's portrait (uploaded at the join: Comet's, or since 2026-11-23 its last VERSUS dancer's) and that dancer's
+ * panel colour, grow / 8 of their size about the panel's centre, in front of the blue bands (0x140) and behind the grid. level 10..90 (0: closed): the CPU LEVEL box at
  * x over open / 8 of its height, then its title and the level with the one before and after it: the retail command box
  * with VS_BLANK_CLUT (its words and header ink turned into the interior and the teal), the title in the header's
  * lettering, the values in NORMAL's (tools/versus_level_art.py); CLUT row 0 shows NORMAL's inks yellow on red, row 1
@@ -173,7 +175,7 @@ COMPACT __attribute__((noinline, section(".text.gap.q.first"))) void Soundtrack_
     if (grow) {
         quad(XY(CENTRE_X - w, CENTRE_Y - h), XY(CENTRE_X + w, CENTRE_Y + h), t->u | t->v << 8, 152 | 240 << 8,
              t->clut | t->tpage << 16, OT(0x100));
-        flat_rect(CENTRE_X - w, CENTRE_Y - h, CENTRE_X + w, CENTRE_Y + h, PANEL_COLOURS[COMET], OT(0x108));
+        flat_rect(CENTRE_X - w, CENTRE_Y - h, CENTRE_X + w, CENTRE_Y + h, PANEL_COLOURS[(u8)CURSORS[1].index], OT(0x108));
     }
     if (!level)
         return;
@@ -235,6 +237,31 @@ static COMPACT GAP("c") void vs_save(void)
     }
 }
 
+/* NEW CE 2026-11-23 (user: "the previous selected character in versus mode should persist when going back into the
+ * versus screen"): the save tail's SONG_VS_LAST bytes (tools/soundtrack_songs.py VS_LAST_AT) hold each side's last
+ * VERSUS cell + 1 (0: none yet). setup: the select's setup frame, before SelectCursors_Setup places the cursors from
+ * g_PlayerCharacter (which the other modes overwrite): each kept cell goes there (a card's unlocks never close again,
+ * and the cells come with that card's tail). Else (the stage select, both
+ * sides decided): the cells are kept (RANDOM's too: it rolls only at the exit): vs_open and vs_keep, in gaps c and e
+ * (row 212, loaded with every select): gap s had no room. */
+static COMPACT GAP("c") void vs_open(void)
+{
+    u8 *t = &TAIL[SONG_VS_LAST];
+    unsigned k, n;
+
+    for (k = 0; k < 2; k++)
+        if ((n = t[k] - 1u) < 24)
+            PLAYER_CHAR(k) = (s32)n;
+}
+
+static COMPACT GAP("e") void vs_keep(SelectCursor *c)
+{
+    u8 *t = &TAIL[SONG_VS_LAST];
+
+    t[0] = (u8)(c[0].index + 1);
+    t[1] = (u8)(c[1].index + 1);
+}
+
 /* o: the CPU LEVEL override bytes (800527FC: [0] P1, [1] P2; 0xFF = OFF), from versus_cpu.c. */
 COMPACT __attribute__((noinline, section(".text.gap.s.first"))) void Versus_Update(u8 *o)
 {
@@ -252,7 +279,10 @@ COMPACT __attribute__((noinline, section(".text.gap.s.first"))) void Versus_Upda
         side = 1;
         k = TAIL[SONG_CPU_LEVEL];                     /* both CPU LEVEL boxes open on the last level chosen */
         c[0].stage_id = c[1].stage_id = (unsigned)(k - 10) <= 80 ? k : LEVEL_FIRST;
+        vs_open();                                    /* the last VERSUS dancers (2026-11-23) */
     }
+    if (state == SELECT_STAGE)
+        vs_keep(c);
     p = PADW(side);
     k = PAD_STATUS(side);
     if ((mode & 1) && p[1] && !(k & 0xFF) && (0x90 >> (k >> 12) & 1)) {

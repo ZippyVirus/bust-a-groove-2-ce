@@ -334,9 +334,9 @@ def write_gltf(path, name, nodes, world, parent, parts, mats, texfiles, anims, h
 
 
 # ---------------------------------------------------------------- one model
-def export_model(R, p, b, tex, outdir, scale, fps, log):
+def export_model(R, p, b, tex, outdir, scale, fps, log, output_name=None):
     top, sub = p.split('/')[1], p.split('/')[2]
-    name = 'bag2_' + p.strip('/').replace('/', '_')
+    name = output_name or 'bag2_' + p.strip('/').replace('/', '_')
     hands = G.HT.get(top) if sub == '0' else None
     owners = []
     nodes, world, local, tris, missing, parent = G.build(b, scale, hands, decal=0.0, owners=owners, merge_twopass=True)

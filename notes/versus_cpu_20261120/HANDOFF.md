@@ -423,3 +423,49 @@ the ending viewer, Dance View and the other selects still show the locked tile i
 `runtime/pool_cell_rt.py` (Options > TWEAKS > RIVALS, now the first TWEAKS row, > CHARACTER POOL): icon 6 and 23 at y 400,
 the cell empty (`runtime/shots/pool_after.png`); ONE PLAYER still cycles RANDOM on one panel colour. Build
 `BAG2_build/tests/vsjoin-11`: gate passed, BIN sha256 `6ddd3bf9fb524f32875f8d7664919bed6318b69512e29680ad69e07dca158220`; card unchanged.
+# Round 12, 2026-11-23: no RANDOM tile on any select that does not offer it
+
+User: "Yes, hide it everywhere" (after round 11, asked whether SOUNDTRACK and the other selects should lose the locked
+tile too). The round-11 pool-editor line moved to the top of select_variants.c pool_frame, which CE_Pool_SelectUpdate
+calls on every select: when unlocked_mask lacks object 23 (anything but the ONE PLAYER and VERSUS selects with marker 0),
+icon 23 sits at y 400. Runtime `runtime/random_cell_rt.py` (cold boot per case): SOUNDTRACK (marker 5) y 400, PRACTICE
+(game type 3) y 400, CHARACTER POOL (marker 4) y 400, ONE PLAYER and VERSUS y 140 with the RANDOM tile
+(`runtime/shots/cell_all.png`; the SOUNDTRACK shot shows its stage page). Not visited: Dance View and the ending viewer (same
+rule: their masks lack bit 23). Build `BAG2_build/tests/vsjoin-12`: gate passed, BIN sha256 `0d3cb5bc0b27028cd88b0848d87360b2d135959c3fcc1af5f969039986aa0cd7`; card 7322A7FB.
+# Round 13, 2026-11-23: last VERSUS dancers and command difficulties kept; the variant marks' places per screen
+
+User: "the previous selected character in versus mode should persist when going back into the versus screen. as well,
+the positioning of 01/04 on the versus screen needs to be a couple of pixels to the left. and the positioning of this
+indicator, and the alt indicator should only be the way it is on the multiplayer screen, not the single player screen.
+as well, ensure the soundtrack menu inherents from the versus screen stage select", then "have the command difficulty
+persist like the cpu difficulty does".
+- Save tail (tools/soundtrack_songs.py VS_LAST_AT 53): [53] P1's and [54] P2's last VERSUS cell + 1, [55] each side's last
+  command difficulty (2 bits per side). In the tail, so on the card whenever the card is saved; RAM until then.
+- versus_players.c Versus_Update: at the stage select vs_keep (gap e) keeps both cursors' cells (RANDOM's 23 before its
+  roll); at the setup frame vs_open (gap c) puts them in g_PlayerCharacter, where SelectCursors_Setup opens the cursors
+  (the other modes overwrite g_PlayerCharacter). Soundtrack_VersusDraw grows P2 in its own panel colour; tag_grey moved to
+  gap r (q's room). Gap s had no room for the loops (GCC peeled them, 160 bytes), hence the two row-212 helpers.
+- select_variants.c: versus_ui keeps P2's kept cell at the join (Comet only without one); command_keep: a command box
+  opens on the side's kept difficulty and keeps the one shown (every select with a box; the native code clears
+  command_mode on each Triangle back-step). draw_marks: VERSUS keeps the portrait corners (MARK_LEFT_EDGE 14, was 16);
+  every other select has the number and ALT beside the stats card again (STATS_INSET / COUNTER_GAP / ALT_GAP, the
+  pre-round-2 layout, only while Profile_Draw draws the card). Variants are not kept (no room). Room: frame_body and
+  label at SV_COMPACT (optimize without jump threading, -130 bytes; pool_frame keeps its plain signature for
+  test_ported_end_shots), pool_bit moved to ext1.
+- Tests: test_versus_cpu (the cells kept at the stage select and reopened; the harness now loads row 212's parts),
+  test_select_random (the command box opens on the kept difficulty in 1P and VERSUS).
+- Runtime `runtime/vs_persist_rt.py`: VERSUS P1 Comet (2) at difficulty 2, the CPU Shorty (5) at 1: tail 03 06 06; back to
+  the title and VERSUS again: P1 on 2, its box on 2, the CPU joins on 5, its box on 1; ONE PLAYER Heat R1: ALT above and
+  02/04 below the stats card (`runtime/shots/vp_all.png`). Not done: "the soundtrack menu inherents from the versus
+  screen stage select" (meaning asked). Build `BAG2_build/tests/vsjoin-13`: gate passed, BIN sha256 `63c1562d7c33b688ea2f423bd7b1f528ac09e82918fdb58c8dcdcc82abefe70b`; card restored.
+# Round 14, 2026-11-23: SOUNDTRACK on the VERSUS stage select layout
+
+User (asked what "the soundtrack menu inherents from the versus screen stage select" meant): "Soundtrack should take the
+stage select, its layout, and how the track menu pops open and closes, moving the stage select up". select_soundtrack.c:
+enter() puts the stage panel at REST_Y 76 (the VERSUS rest; STAGE_Y 37 until now); draw() runs the VERSUS box path on
+both screens (the box grows up from its bottom over OPEN_FRAMES, pushing the preview, name and arrows up to STAGE_Y, and
+back down as it closes; SOUNDTRACK's box grew from its middle under a raised stage before); the "Select TRACKS" hint
+above the stage on both screens, and Select opens the list on SOUNDTRACK too (Cross as before). test_sound_soundtrack:
+SOUNDTRACK at 76, Select / Cross open, the stage rises to 37, back to 76 after closing. Runtime
+`runtime/st_layout_rt.py st` (stepped frames): panel y 76 x8, 72 67 62 57 52 47 42 37, open, 42 .. 72 76 after Triangle
+(`art/soundtrack_track_menu.gif`). Build `BAG2_build/tests/vsjoin-14`: gate passed, BIN sha256 `e94e3f5067e91209723c7761471e3d3bc12c997b7f435823f5a58b735acf294e`; card unchanged.

@@ -1,0 +1,4 @@
+﻿SAMPLE {"label": "VS", "t": 43.5, "frame": 7668, "state": 19, "exception": "INT", "epc": "0x8002D68C", "badvaddr": "0x00000000", "row": 49, "package_end": "801E95F0", "words_differing": 330, "code_words_differing": 0, "first_code_diff": [], "lowest_nonzero_past_package": "801E95F0"}
+SAMPLE {"label": "VS", "t": 58.9, "frame": 10413, "state": 19, "exception": "INT", "epc": "0x800402AC", "badvaddr": "0x00000000", "row": 49, "package_end": "801E95F0", "words_differing": 336, "code_words_differing": 0, "first_code_diff": [], "lowest_nonzero_past_package": "801E95F0"}
+SAMPLE {"label": "VS", "t": 74.3, "frame": 13158, "state": 13, "exception": "INT", "epc": "0x000000A0", "badvaddr": "0x00000000", "row": 150, "package_end": "801E833C", "words_differing": 11331, "code_words_differing": 0, "first_code_diff": [], "lowest_nonzero_past_package": "801E833C"}
+RESULT {"left_match": true, "max_code_words_differing": 0, "rows": [49, 150]}

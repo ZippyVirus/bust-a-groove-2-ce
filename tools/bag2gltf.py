@@ -100,8 +100,9 @@ def rot_matrix(rx, ry, rz):
 
 
 def node_local(xf, scale, parent_acc):
-    """Local transform as the game builds it (world-matrix builder 0x80012D34): rotation | translation scaled by
-    the *accumulated parent* scale. A node's own scale only stretches its children's offsets, never its mesh.
+    """Pose transform (0x80012D34): rotation | translation scaled by accumulated parent scale.
+    The later 0x80012E7C/0x80013430 render pass also scales mesh matrix columns
+    by accumulated own scale. build(mesh_scale=True) bakes that into vertices.
     Returns (matrix, R, (1,1,1), T, accumulated scale for the children)."""
     rx, ry, rz = struct.unpack_from('<3h', xf, 0)
     s = np.array(struct.unpack_from('<3i', xf, 8), float) / 4096
@@ -226,7 +227,7 @@ def hand_tracks(nodes, hands, clips_events, fps):
     return sorted(allnodes - vis0), out
 
 
-def build(model_bytes, scale, hands=None, decal=DECAL_OFFSET, owners=None, merge_twopass=False):
+def build(model_bytes, scale, hands=None, decal=DECAL_OFFSET, owners=None, merge_twopass=False, mesh_scale=False):
     """decal: export-only push of two-pass texture layers (0 = exact game positions, archive mode).
     owners: if a list is given, the owning mesh node of every triangle is appended to it.
     merge_twopass: archive mode. A two-pass polygon becomes ONE triangle set with key ('dtex', slot, row, semi) whose
@@ -272,6 +273,11 @@ def build(model_bytes, scale, hands=None, decal=DECAL_OFFSET, owners=None, merge
     for i in [x for x in order if x in meshes]:
         m = meshes[i]
         V = np.array(m['verts'], float) / scale
+        # Pose_NodeTree scales child offsets; the later renderer pass
+        # 80012E7C/80013430 -> 8001337C ALSO scales each mesh's matrix columns
+        # by this node's accumulated scale. Bake that into its local vertices
+        # so glTF joint scales remain available for independent visibility.
+        if mesh_scale:V *= local[i][4]
         wv = (world[i] @ np.c_[V, np.ones(len(V))].T).T[:, :3]
         for w in m['copy_out']:
             gvert[w >> 16] = (wv[w & 0xFF], i)

@@ -282,6 +282,16 @@ def main():
         with open(copies['BUST2.BIN'], 'wb') as stream:
             stream.write(hiro_archive)
         print('  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke')
+        # Stage overlays must end below the per-frame draw work area (801EA000); Hamm's dead camera copy is cut
+        # from the disc copy after the Studio edits, before the relink (tools/stage_overlay_limit.py, 2026-11-23).
+        from stage_overlay_limit import install as limit_stage_overlays
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            limit_archive = stream.read()
+        with open(copies['SLUS_011.59'], 'rb') as stream:
+            limit_archive = limit_stage_overlays(limit_archive, stream.read(),
+                                                 log=lambda text: print('  stage_overlay_limit:', text))
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(limit_archive)
         # Combat rebalance Phase D (2026-11-21): character effect modules after the overlays' bss, in their load
         # windows; after hiro_jp (Hiro's smoke code is appended first), before the relink (prelink layout).
         sys.path.insert(0, os.path.join(PROJECT, 'tools', 'combat'))

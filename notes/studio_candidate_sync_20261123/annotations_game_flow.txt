@@ -1,0 +1,20 @@
+imported 25 header types into /BAG2CE_GameFlow; sizes: Rgb4=4 SpecialClipEntry=4 PopupGlyphDef=6 LampMeter=238 MeterLamp=12 RouteBranch=8 MatchSide=50 PopupGlyph=32 ScoreCounter=16 AttackStockAnim=7 ScorePanelFx=20 ButtonPopup=6 HudPopup=274 MeterColumn=76 PracticeRecord=2056 PracticeRecordEntry=8 HudPopupSide=550 SideAnim=36
+renamed user function Hud_DrawBanner_80092A10 -> Hud_DrawReady
+renamed user function Hud_DrawBanner_80092B28 -> Hud_DrawGo
+renamed user function CE_C_Result_DrawLose1P -> Result_DrawLose1P
+renamed user function CE_C_Result_DrawWin1P -> Result_DrawWin1P
+renamed user function CE_C_Result_DrawP1Wins -> Result_DrawP1Wins
+renamed user function CE_C_Result_DrawP2Wins -> Result_DrawP2Wins
+renamed user function CE_C_Result_DrawDraw -> Result_DrawDraw
+renamed user function CE_C_Hud_DrawScorePanelP1 -> Hud_DrawScorePanelP1
+renamed user function CE_C_Hud_DrawScorePanelP2 -> Hud_DrawScorePanelP2
+renamed user function CE_C_Hud_DrawAttackStockP1 -> Hud_DrawAttackStockP1
+renamed user function CE_C_Hud_DrawAttackStockP2 -> Hud_DrawAttackStockP2
+renamed user function CE_C_Hud_DrawCommandFrame -> Hud_DrawCommandFrame
+label only (inside CE_Timing_Command_frame): TimingGauge_Draw
+kept primary g_Actors at 80060e30; added g_DancerObjects
+applied, not yet saved: /CE Workspace/Game Flow
+kept existing name CE_DebugScene_LoadStep (annotation CE_DebugPractice_Finish)
+kept primary CE_SelectConfirmState at 800240fc; added CE_EndingHostIndex
+applied, not yet saved: /CE Workspace/Main Executable
+done: 629 applied, 0 skipped

@@ -1197,6 +1197,19 @@ The first port of a character BAG2 already has. Per-port log: `notes/heat1_port/
   body, as `heat1_stage.py` now does (package end 801E6944, the body's own end). Hamm's stage ends
   801EC09C, but everything past 801E8B58 is a dead camera copy (and his event handlers); runtime result:
   `notes/heat1_port/runtime/combined/hamm_vs_results.json`.
+- **Stage overlay limit (matches, gated, 2026-11-23):** during a match the stage node list and the dancer
+  draw wrappers (exe 80029F04 / 80029D4C, 0x15060..0x15068-byte stack frames) write their work area down to
+  about 801EA290 every frame (Heat vs Kitty-N; shallower with lighter pairs). Every stage overlay (body + bss
+  from 801DB1B8) must end at or below 801EA000 (`tools/stage_overlay_limit.py LIMIT`); retail stage 11 (row
+  241, 801EA098) keeps its retail layout and is the only exception. The port gate checks prelink and disc
+  archives (`check_port_compatibility.py`, `test_stage_overlay_limit`). Two packages broke this unnoticed:
+  Gas-O's camera C grew to 3,596 bytes after his camera block (end 801EA2FC: VS stage 23 bus error) and
+  Hamm's floor clipper put its `.far` piece at 801EBD58 in the dead camera copy (VS stage 21 reserved
+  instruction). Fixes: Gas-O's camera C is compiled at 801DBAC0 in his prefix gap (package end 801E94F0);
+  the `.far` piece is at 801E9560 after the event handlers, and the build cuts Hamm's disc copy at 801E95F0
+  after the Studio edits (the Studio component keeps 69,348 bytes; `ce_ghidra.disc_trims()`). A region that is
+  zero in the package and in a few match states is not free above 801EA000: the draw depth depends on the
+  dancers. Notes: `notes/stage_overlay_limit_20261123/HANDOFF.md`.
 
 ### Second BAG1 version of a BAG2 character (Strike (BAG1), native id 24, 2026-11-02)
 

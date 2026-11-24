@@ -1,0 +1,116 @@
+{
+ "args": {
+  "build": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\default-check",
+  "out": "notes/stage_overlay_limit_20261123/runs/n_s21_heat_kitty",
+  "stage": 21,
+  "p1": 0,
+  "p2": 7,
+  "port": 2587,
+  "costume": 0,
+  "cpu_vs": null,
+  "seconds": 60.0,
+  "every": 10,
+  "speed": 3
+ },
+ "build": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\default-check",
+ "samples": [
+  {
+   "label": "VS",
+   "t": 38.7,
+   "frame": 6758,
+   "state": 19,
+   "exception": "RI",
+   "epc": "0x801EBD58",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801EC09C",
+   "words_differing": 755,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EC09C"
+  },
+  {
+   "label": "VS",
+   "t": 49.0,
+   "frame": 8604,
+   "state": 19,
+   "exception": "RI",
+   "epc": "0x801EBD58",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801EC09C",
+   "words_differing": 755,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EC09C"
+  },
+  {
+   "label": "VS",
+   "t": 59.3,
+   "frame": 10451,
+   "state": 19,
+   "exception": "RI",
+   "epc": "0x801EBD58",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801EC09C",
+   "words_differing": 755,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EC09C"
+  },
+  {
+   "label": "VS",
+   "t": 69.6,
+   "frame": 12298,
+   "state": 19,
+   "exception": "RI",
+   "epc": "0x801EBD58",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801EC09C",
+   "words_differing": 755,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EC09C"
+  },
+  {
+   "label": "VS",
+   "t": 80.0,
+   "frame": 14145,
+   "state": 19,
+   "exception": "RI",
+   "epc": "0x801EBD58",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801EC09C",
+   "words_differing": 755,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EC09C"
+  },
+  {
+   "label": "VS",
+   "t": 90.3,
+   "frame": 15993,
+   "state": 19,
+   "exception": "RI",
+   "epc": "0x801EBD58",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801EC09C",
+   "words_differing": 755,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801EC09C"
+  }
+ ],
+ "stage_cursor": 21,
+ "result": {
+  "left_match": false,
+  "max_code_words_differing": 0,
+  "rows": [
+   49
+  ]
+ }
+}

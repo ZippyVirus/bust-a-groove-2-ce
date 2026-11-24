@@ -1,0 +1,87 @@
+{
+ "args": {
+  "build": "BAG2_build\\tests\\overlay-limit",
+  "out": "notes/stage_overlay_limit_20261123/runs/fix_s23_heat_kitty",
+  "stage": 23,
+  "p1": 0,
+  "p2": 7,
+  "port": 2587,
+  "costume": 0,
+  "cpu_vs": null,
+  "seconds": 330.0,
+  "every": 15.0,
+  "speed": 3
+ },
+ "build": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\interesting-driscoll-d84118\\BAG2_build\\tests\\overlay-limit",
+ "samples": [
+  {
+   "label": "VS",
+   "t": 44.3,
+   "frame": 7819,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402AC",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 404,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 59.8,
+   "frame": 10567,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402F4",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 411,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 75.3,
+   "frame": 13315,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402F4",
+   "badvaddr": "0x00000000",
+   "row": 210,
+   "package_end": "801E94F0",
+   "words_differing": 409,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E94F0"
+  },
+  {
+   "label": "VS",
+   "t": 90.7,
+   "frame": 16057,
+   "state": 13,
+   "exception": "INT",
+   "epc": "0x80047FC4",
+   "badvaddr": "0x00000000",
+   "row": 150,
+   "package_end": "801E833C",
+   "words_differing": 8728,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E833C"
+  }
+ ],
+ "stage_cursor": 23,
+ "result": {
+  "left_match": true,
+  "max_code_words_differing": 0,
+  "rows": [
+   150,
+   210
+  ]
+ }
+}

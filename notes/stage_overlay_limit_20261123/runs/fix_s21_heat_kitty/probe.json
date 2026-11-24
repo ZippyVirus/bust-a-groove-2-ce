@@ -1,0 +1,72 @@
+{
+ "args": {
+  "build": "BAG2_build\\tests\\overlay-limit",
+  "out": "notes/stage_overlay_limit_20261123/runs/fix_s21_heat_kitty",
+  "stage": 21,
+  "p1": 0,
+  "p2": 7,
+  "port": 2587,
+  "costume": 0,
+  "cpu_vs": null,
+  "seconds": 330.0,
+  "every": 15.0,
+  "speed": 3
+ },
+ "build": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\interesting-driscoll-d84118\\BAG2_build\\tests\\overlay-limit",
+ "samples": [
+  {
+   "label": "VS",
+   "t": 43.5,
+   "frame": 7668,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x8002D68C",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801E95F0",
+   "words_differing": 330,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E95F0"
+  },
+  {
+   "label": "VS",
+   "t": 58.9,
+   "frame": 10413,
+   "state": 19,
+   "exception": "INT",
+   "epc": "0x800402AC",
+   "badvaddr": "0x00000000",
+   "row": 49,
+   "package_end": "801E95F0",
+   "words_differing": 336,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E95F0"
+  },
+  {
+   "label": "VS",
+   "t": 74.3,
+   "frame": 13158,
+   "state": 13,
+   "exception": "INT",
+   "epc": "0x000000A0",
+   "badvaddr": "0x00000000",
+   "row": 150,
+   "package_end": "801E833C",
+   "words_differing": 11331,
+   "code_words_differing": 0,
+   "first_code_diff": [],
+   "lowest_nonzero_past_package": "801E833C"
+  }
+ ],
+ "stage_cursor": 21,
+ "result": {
+  "left_match": true,
+  "max_code_words_differing": 0,
+  "rows": [
+   49,
+   150
+  ]
+ }
+}

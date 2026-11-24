@@ -12,6 +12,15 @@ do not isolate bytes. Task changes return through guarded reconciliation into
 canonical BAG2CE_Studio, as specified in MULTI_LLM_WORKFLOW.md.
 
 The main editing workspace is `BAG2_ghidra/BAG2CE_Studio.gpr`.
+For concurrent LLM access, open a task-owned CodeBrowser with GhidraMCP enabled.
+The current plugin allocates a free loopback port when its configured port is
+occupied. Discover it with `list_ghidra_instances`, verify its project/program
+with `get_program_info(instance="<actual-port>")`, and pass that explicit port
+on every subsequent call. Do not change a shared bridge's default selection.
+Record ownership and follow the concurrent-access and project-copy procedure
+in `MULTI_LLM_WORKFLOW.md`. The normal launcher below reuses Studio; it does
+not establish a private window or independent project ownership.
+
 Double-click `Open BAG2 CE.cmd` in the project root to open Studio and its
 Character Select CodeBrowser automatically. The older BAG1
 and BAG2CE research projects remain intact.

@@ -169,6 +169,13 @@ baseline but are no longer referenced. Do not move active code into that stack
 area. Appending these streams to the native stage asset buffer caused overlap
 with character data, so the native 28-path asset layout is retained.
 
+2026-11-23: the disc copy of this package is cut at 801E95F0 after the Studio
+edits (`tools/stage_overlay_limit.py`, run by `tools/build.py` before the
+relink). The per-frame draw work area reaches about 801EA290 during matches and
+overwrote the floor clipper's `.far` piece at 801EBD58 (VS stage 21 crash with
+Heat vs Kitty-N); that piece now sits at 801E9560, after the event handlers.
+The Studio component keeps its full 69,348 bytes.
+
 The TIM-table terminator points to the resident empty string at 80010D50.
 The draw wrapper separates its load of ra from jr ra to respect MIPS load delay.
 

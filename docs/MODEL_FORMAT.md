@@ -32,7 +32,7 @@ roots chained through next_root (a character has 2-3 roots: body, props, type-4 
 Node record = `u32 type`, type-specific data, then **40-byte transform** (copied to node +0x00):
 ```
 s16 rot[3], pad      4096 = 360 degrees; R = Rz*Ry*Rx (X first)   Confirmed (0x8001EEF8)
-s32 scale[3], pad    4096 = 1.0; scales the CHILDREN's offsets only, never the node's own mesh  Confirmed (0x80012D34)
+s32 scale[3], pad    4096 = 1.0; pose scales child offsets; render also scales mesh columns by accumulated own scale
 s32 trans[3], pad    game units; Y up (root ~26401 = hip height, feet ~0); multiplied by the accumulated parent scale
 ```
 Node types (jump table `0x80010380`): 0 = no mesh (4 bytes), 1 = full mesh, 2 = reuse the mesh of the node
@@ -96,6 +96,22 @@ Primitive record (`bag2_primtable.json` has every type):
 | 4,26 | GT3 | 5,27 | GT4 | 8,28 | G3+GT3 |
 | 9,29 | G4+GT4 | 12 / 13 | G3+FT3 / G4+FT4 | 14 / 15 | F3+FT3 / F4+FT4 |
 18-23, 30, 31 add a draw-mode packet (semi-transparent). 10/11/16/17/22-31 carry baked RGB (unlit).
+
+## Lighting and culling (USA, read 2026-11-15)
+- **Back faces are culled.** Renderer type 0 (`0x80036230`): `0x80036298` `NCLIP`, `0x800362A0` `mfc2 v1,MAC0`,
+  `0x800362A8` `blez v1` skips the primitive. A model must be closed or carry both sides. **Confirmed** for type 0
+  (Ghidra, Main Executable); `LEARNING.md` records one `NCLIP` in each of the 32 renderers.
+- **Lit colours per normal** are computed before the renderers by `0x8003602C(groups, out, nA, nB)`, called from the
+  draw dispatcher `0x80029588` with `out = table + normal base * 4`. Group kind A: `RGBC` = the group's colour, normals
+  three at a time through `NCDT` (`cop2 0xF80416`), remainder through `NCDS` (`0xE80413`): colour = material x (back
+  colour + light colours x max(0, L.n)), depth cue with IR0. Group kind B: `MVMVA`, then `SQR` repeated (count = the
+  top byte of the group's first word), then `CDP`: the light term raised to a power (highlights). **Confirmed** (ops);
+  what the modellers used kind B for: **Likely**.
+- Values in the retail demo match (Shorty vs Kitty-N, DuckStation, breakpoint `0x8003604C`, a P1 mesh, one frame):
+  back colour 0xAF0/0x970/0xC50 (0.68, 0.59, 0.77); light matrix rows 1 and 2 are opposite unit vectors, row 3 a
+  third direction; light colour matrix: light 1 (0.70, 1.00, 1.88), light 2 **negative** (-0.50, -0.63, -0.31), light 3
+  zero. Group colours seen: (128,128,128) on a textured group, (168,134,99) skin. Per stage and probably animated:
+  not a constant. **Confirmed** for that frame.
 
 ## Textures
 - Slot table: static per character at `0x800548CC` (2 players x 19 characters, entries of 0x30 bytes, filled at
@@ -193,3 +209,34 @@ streams: root x/y/z, then x/y/z per listed track; each { u16 size incl. header, 
 - Node types 3/4: confirm they are the shadow (list at char+0x7EA).
 - Texture sources for ending models 321/0 (slot 3) and 275/2.
 - Interview sources for the motion-capture statement (add links).
+
+## Corrected extraction pipeline, 2026-11-15
+
+Use `tools/model_resource_export.py` and the ordered reproduction instructions
+in `notes/model_resource_20261115/CORRECTED_HANDOFF.md` for the corrected retail
+assets. Several older statements above describe the legacy exporter.
+
+- Setup copies the 40-byte transform **and the local-matrix pointer at +0x28**.
+  Alternate hands share their source hand's animated rotation. Original RAM
+  captures confirm the existing copy map for both costumes of all 12 main
+  characters. The corrected exporter shares these rotation channels.
+- Runtime reparenting requires recomputing descendants, including their setup
+  transform copies. `model_resource_pose.py` does that. Strike's multiparent
+  microphone nodes stay under a common forearm in glTF, with active-hand
+  transforms baked by `model_resource_attachments.py`.
+- The old "never its mesh" scale claim was incorrect. `80012E7C` accumulates
+  node scale and calls `8001337C`, which multiplies the mesh matrix columns.
+  Stage `80013430` does the same. The corrected pipeline uses
+  `build(mesh_scale=True)` to bake this scale into vertices while keeping
+  visibility scales independent. Normals follow the game's unscaled lighting
+  basis. Fixed-point rounding remains a renderer precision limit.
+- Ending host setup and all 258 host clips are now included. Runtime source
+  captures and native event checks underpin `tools/bag2_host_handtable.json`.
+- Comet stage `/233/10` and Strike stage `/243/13` contain skeletal clip lists.
+  Their constant-store map routines map tracks to the first 30 stage matrix
+  slots. Stage root offsets use decoded translation divided by two, added to
+  object placement, rather than the actor root's factor of 32. Native stage
+  applier tests are recorded separately from natural stage triggering.
+
+These repairs do not establish complete procedural stage/ending rendering,
+tempo scheduling, actor anchors, or scene-dependent blending equivalence.

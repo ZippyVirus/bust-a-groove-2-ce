@@ -135,6 +135,11 @@ def validate(candidate):
     game=children((candidate/'prelink/BUST2.BIN').read_bytes())
     retail=children((ROOT/'extracted/USA/BUST2.BIN').read_bytes())
     check_movement(exe)
+    # Stage overlays end at or below 801EA000, below the per-frame draw work area (2026-11-23: rows 49 and 210
+    # ran past it and VS stages 21/23 crashed). tools/stage_overlay_limit.py; test_stage_overlay_limit below.
+    import stage_overlay_limit
+    for name in ('prelink','files'):
+        stage_overlay_limit.check((candidate/name/'BUST2.BIN').read_bytes(),name+'/BUST2.BIN')
     from build_frida_stage import clip_list
     native=clip_list(children(retail[234])[-1])
     registered=json.loads((ROOT/'tools/bag1_ports.json').read_text())['ports']
@@ -154,7 +159,7 @@ def validate(candidate):
     # These integration checks cover shared framing/Ready-Go, native announcers,
     # result cameras, matrix/hype relocation, supplied art and campaign map ABI.
     os.environ['BAG2CE_PORT_GATE']='1'
-    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_stage_bonus_bridge','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_shorty1_port','test_shorty1_overlay','test_shorty1_stage','test_hiro1_port','test_hiro1_overlay','test_hiro1_stage','test_kittyn1_port','test_kittyn1_overlay','test_kittyn1_stage','test_robo1_port','test_robo1_overlay','test_robo1_stage','test_robo1_studio','test_stage11_view','test_stage11_two_giants','test_capoeira1_port','test_capoeira1_overlay','test_capoeira1_stage','test_soundtrack_songs','test_sound_soundtrack','test_xa_extend','test_xa_track_map','test_song_charts','test_xa_encode','test_song_title','test_roster_template_branches','test_victim_framing','test_port_registry','test_ending_subtitles','test_ported_ending','test_port_floor_contact','test_port_reflect','test_frida_hamm_ids','test_vs_first_groove'])
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_stage_bonus_bridge','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_shorty1_port','test_shorty1_overlay','test_shorty1_stage','test_hiro1_port','test_hiro1_overlay','test_hiro1_stage','test_kittyn1_port','test_kittyn1_overlay','test_kittyn1_stage','test_robo1_port','test_robo1_overlay','test_robo1_stage','test_robo1_studio','test_stage11_view','test_stage11_two_giants','test_capoeira1_port','test_capoeira1_overlay','test_capoeira1_stage','test_soundtrack_songs','test_sound_soundtrack','test_xa_extend','test_xa_track_map','test_song_charts','test_xa_encode','test_song_title','test_roster_template_branches','test_victim_framing','test_port_registry','test_ending_subtitles','test_ported_ending','test_port_floor_contact','test_port_reflect','test_frida_hamm_ids','test_vs_first_groove','test_stage_overlay_limit'])
     result=unittest.TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
     return {'ports':[p['name'] for p in registered],'tests':result.testsRun,

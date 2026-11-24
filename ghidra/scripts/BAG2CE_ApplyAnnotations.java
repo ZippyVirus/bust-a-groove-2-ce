@@ -35,7 +35,9 @@ public class BAG2CE_ApplyAnnotations extends GhidraScript {
         Path json = Paths.get(a[0]);
         boolean linked = a[1].equals("linked");
         JsonObject root = JsonParser.parseString(Files.readString(json)).getAsJsonObject();
-        String header = Files.readString(json.getParent().resolve(root.get("types_header").getAsString()));
+        // types_header is optional (decomp/endings has none): no header imports no types.
+        String header = root.has("types_header")
+            ? Files.readString(json.getParent().resolve(root.get("types_header").getAsString())) : "";
         // "includes": shared files (e.g. ../main_executable/annotations.json) whose
         // externals and globals are appended to this file's own.
         for (String key : new String[] {"externals", "globals"}) if (!root.has(key)) root.add(key, new JsonArray());
@@ -147,7 +149,8 @@ public class BAG2CE_ApplyAnnotations extends GhidraScript {
             ok++;
         }
         StringBuilder sizes = new StringBuilder();
-        for (DataType dt : dtm.getCategory(CAT).getDataTypes())
+        Category category = dtm.getCategory(CAT);
+        if (category != null) for (DataType dt : category.getDataTypes())
             if (dt instanceof Structure) sizes.append(' ').append(dt.getName()).append('=').append(dt.getLength());
         note("imported " + n + " header types into " + CAT + "; sizes:" + sizes);
     }
@@ -179,7 +182,7 @@ public class BAG2CE_ApplyAnnotations extends GhidraScript {
 
     void applySection(Program p, JsonObject s, boolean linked) throws Exception {
         Listing listing = p.getListing();
-        if (!linked) for (JsonElement e : s.getAsJsonArray("flow_overrides")) {
+        if (!linked && s.has("flow_overrides")) for (JsonElement e : s.getAsJsonArray("flow_overrides")) {
             JsonObject o = e.getAsJsonObject();
             Address x = addr(p, o.get("at").getAsString());
             Instruction ins = listing.getInstructionAt(x);
@@ -268,14 +271,14 @@ public class BAG2CE_ApplyAnnotations extends GhidraScript {
             ok++;
         }
         for (Function fn : touched) CreateFunctionCmd.fixupFunctionBody(p, fn, monitor);
-        for (JsonElement e : s.getAsJsonArray("comments")) {
+        if (s.has("comments")) for (JsonElement e : s.getAsJsonArray("comments")) {
             JsonObject c = e.getAsJsonObject();
             Address x = addr(p, c.get("at").getAsString());
             if (!mapped(p, x)) { skipped++; continue; }
             appendComment(p, x, CommentType.PRE, c.get("text").getAsString());
             ok++;
         }
-        for (JsonElement e : s.getAsJsonArray("labels")) applyLabel(p, e.getAsJsonObject());
+        if (s.has("labels")) for (JsonElement e : s.getAsJsonArray("labels")) applyLabel(p, e.getAsJsonObject());
     }
 
     void createLabel(Program p, Address x, String name) throws Exception {

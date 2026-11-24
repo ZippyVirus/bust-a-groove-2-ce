@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "checks": [
+    "Original executable and archive SHA-256 unchanged",
+    "All 56 analysis-cache keys match input specifications",
+    "All analyzed payload SHA-256 digests match",
+    "All function instruction ranges stay inside original module bounds",
+    "Function instruction byte totals match exported ranges",
+    "Coverage numerators stay within denominators",
+    "All recorded source/evidence hashes match current files",
+    "105 stored modules and 56 unique modules reconcile"
+  ],
+  "functions_checked": 3251,
+  "source_files_checked": 411
+}
