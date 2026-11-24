@@ -59,8 +59,8 @@ static __attribute__((unused)) int completed(int cmd) { return (u32)(cmd - 1) < 
  * the cue is over (end() below), and every hook checks `status` first, so an ended status applies nothing. The digits
  * are the score panel's own (HUD sheet 0, v - 0x70, 16 x 5; sheet order 1..9, 0) through the next CLUT row of their
  * block (g_HudSprites[4].clut + 0x40: white digits, black outline; the panel's own row is green, which no tint turns
- * gold or violet: runtime/digit_palettes.png), drawn 1.5x through the exe's scaled-quad routine; the sign is a 2-pixel
- * bar. */
+ * gold or violet: runtime/digit_palettes.png), drawn at the panel's own size (1.5x until 2026-11-24) through the
+ * exe's scaled-quad routine; the sign is a 1-pixel bar. */
 extern const HudSprite g_HudSprites[10];  /* @0x80055FCC */
 extern u32 *g_PrimNextPtr;                /* @0x80052E10 */
 extern u32 *g_OrderingTableTop;           /* @0x8006EE74 */
@@ -101,7 +101,8 @@ static u32 bgr(int k)        /* the hue at brightness k / 128 as a packet colour
 
 static void feedback(void)
 {
-    int e = POP_FRAMES - Pop.t, x, y, v = Pop.value, a, k;
+    int e = POP_FRAMES - Pop.t, x, y, v = Pop.value, a, k, gain;
+    u32 sign;
     if (Pop.wash) {                               /* the panel wash: P1 x 18..218, P2 294..494, y 202..222 */
         k = Pop.wash * (Pop.dim ? 3 : 8);
         tile0(Pop.from ? 294 : 18, 202, 200, 20, bgr(k), 1);
@@ -110,33 +111,39 @@ static void feedback(void)
     if (!Pop.t)
         return;
     /* where: the score's right edge (P1 0xA2 + 16, P2 0x1A7 + 16), rising; Siphon and Copy fly to the owner's score
-     * in the middle third */
+     * in the middle third, along an arc (user, 2026-11-24: "should transfer in an arc rather than horizontally
+     * straight"): a parabola 28 px high at its middle */
     a = Pop.from ? 0x1A7 + 16 : 0xA2 + 16;
     x = Pop.to ? 0x1A7 + 16 : 0xA2 + 16;
+    y = 0xD5 - 20 - e / 4;                        /* above the name label (runtime image t, 2026-11-23) */
     if (Pop.from == Pop.to || e < 18)
         x = a;
-    else if (e < 36)
+    else if (e < 36) {
         x = a + (x - a) * (e - 18) / 18;
-    y = 0xD5 - 20 - e / 4;                        /* above the name label (runtime image t, 2026-11-23) */
-    k = Pop.t < 12 ? Pop.t * 10 : 120;             /* fades over its last 12 frames */
-    do {                                          /* digits right to left, 22 px apart at 1.5x */
+        y -= 28 * 4 * (e - 18) * (36 - e) / (18 * 18);
+    }
+    k = Pop.t < 12 ? Pop.t * 10 : 128;             /* full brightness (the counter's), fading over its last 12
+                                                    * frames (120 until 2026-11-24: about 6 % dimmer than the counter) */
+    /* user, 2026-11-24: points lost in the Circle icon's red (its fill, 255 82 49, from the white digit row tinted
+     * 0x80 0x29 0x19; runtime/icon_colours.py), points gained exactly as the score counter draws them (its own green
+     * row, untinted). Curse: lost; Copy: gained; Siphon: lost until it reaches the thief's score, then gained. */
+    gain = FX_EFFECT == FXE_COPY || (FX_EFFECT == FXE_SIPHON && e >= 36);
+    do {                                          /* digits right to left at the score panel's own size (user,
+                                                   * 2026-11-24: 1.5x read too big) and spacing, 15 px */
         int d = v % 10;
-        x -= 22;
-        PolyFT4_DrawScaledCentered_Exe(Hue[0] * k >> 7, Hue[1] * k >> 7, Hue[2] * k >> 7, x + 12, y,
-                                       g_HudSprites[0].u + ((d + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
-                                       g_HudSprites[4].clut + 0x40, 16, 5, g_HudSprites[0].tpage, 6144, 0,
-                                       g_OrderingTableTop);
+        x -= 15;
+        PolyFT4_DrawScaledCentered_Exe(0x80 * k >> 7, (gain ? 0x80 : 0x29) * k >> 7, (gain ? 0x80 : 0x19) * k >> 7,
+                                       x + 8, y, g_HudSprites[0].u + ((d + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
+                                       g_HudSprites[4].clut + (gain ? 0 : 0x40), 16, 5, g_HudSprites[0].tpage, 4096,
+                                       0, g_OrderingTableTop);
         v /= 10;
     } while (v);
     /* the sign: "-" for points taken from the victim (Curse; Siphon until it lands), "+" for points arriving (Copy;
-     * Siphon once it reaches the thief's score) */
-    tile0(x - 9, y - 1, 8, 2, bgr(k), 0);
-#if FX_EFFECT != FXE_CURSE
-#if FX_EFFECT == FXE_SIPHON
-    if (e >= 36)
-#endif
-        tile0(x - 6, y - 4, 2, 8, bgr(k), 0);
-#endif
+     * Siphon once it reaches the thief's score); sized to the 5-pixel digits */
+    sign = gain ? (0xE6 * k >> 7) << 8 : (0x31 * k >> 7) << 16 | (0x52 * k >> 7) << 8 | (0xFF * k >> 7);
+    tile0(x - 5, y, 5, 1, sign, 0);
+    if (gain)
+        tile0(x - 3, y - 2, 1, 5, sign, 0);
     Pop.t = Pop.t > g_FrameStep ? Pop.t - g_FrameStep : 0;
 }
 #endif

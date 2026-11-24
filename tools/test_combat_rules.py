@@ -978,9 +978,6 @@ class Phase4Groove(CombatRules):
                              ('empty bar at every REBALANCE match', rules, st['calls'][:4]))
 
 
-if __name__ == '__main__':
-    unittest.main(verbosity=2)
-
 
 class CpuDefence(CombatRules):
     """User spec 2026-11-20 s65: a CPU's answer to a heavy is chosen without looking at its own timing roll. Through
@@ -1676,3 +1673,8 @@ class Phase4Interference(Phase4Transforms):
             m, _, _ = self.run_row(0, prof, lvl, seq, purify=purify, clock=clock, effect=6, step=0)
             rings = [w for w in self.tiles(m) if len(w) == 3 and w[0] == 0x601818D0 and w[2] >> 16 == 2]
             self.assertEqual(len(rings), want, (prof, lvl, purify, clock))
+
+
+# At the end (it sat before CpuDefence until 2026-11-24, so a direct run skipped every later class).
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

@@ -285,7 +285,8 @@ static __attribute__((noinline)) void cues(int s, int wave)
  * other side's gain on that frame was dropped the same day: on image u a Siphon theft and a hit fell on one frame and
  * the guessed "+75" was a net change, not a transfer.) Dance awards never lower a score and a Copy never touches the
  * victim's, so neither shows here (Curse, Siphon and Copy
- * show their own amounts from their effect modules). Bigger losses (500+) are drawn larger. The digits are the score
+ * show their own amounts from their effect modules). Drawn at the score panel's own size (1.5x, and 1.75x for
+ * 500+, until 2026-11-24). The digits are the score
  * panel's own (HUD sheet 0, v - 0x70, 16 x 5; order 1..9, 0) through the block's white row (g_HudSprites[4].clut +
  * 0x40; runtime/digit_palettes.png), scaled by the exe's routine. */
 extern void PolyFT4_DrawScaledCentered_Exe(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
@@ -314,12 +315,12 @@ static void losses(void)
             loss_new(s, -d[s], 0);
     for (l = Losses; l < Losses + 4; l++) {
         int e = LOSS_FRAMES - l->t, x = l->side ? 0x1A7 + 16 : 0xA2 + 16, y = 0xD5 - 20 - e / 4, v = l->v;
-        int k = l->t < 12 ? l->t * 10 : 120, sc = l->v >= 500 ? 7168 : 6144, w = sc * 22 >> 12;
-        u8 r = l->plus ? 0xF0 : 0xFF, g = l->plus ? 0xE0 : 0x58, b = l->plus ? 0x90 : 0x48;
+        int k = l->t < 12 ? l->t * 10 : 128, sc = 4096, w = 15;   /* the score panel's own size (user, 2026-11-24);
+                                                                   * full brightness, as the module popups */
+        u8 r = 0x80, g = 0x29, b = 0x19;          /* the Circle icon's red (user, 2026-11-24), white digit row tinted */
         u32 *p;
         if (!l->t)
             continue;
-        y -= l->plus * 10;                        /* a gain sits above a loss on the same score */
         do {
             int dg = v % 10;
             x -= w;
@@ -329,16 +330,10 @@ static void losses(void)
                                            g_OrderingTableTop);
             v /= 10;
         } while (v);
-        p = packet(4, 0);                         /* the sign's bar, and the upright of a "+" */
-        p[1] = 0x60000000 | (b * k >> 7) << 16 | (g * k >> 7) << 8 | (r * k >> 7);
-        p[2] = (u16)(x - 9) | (u32)(u16)(y - 1) << 16;
-        p[3] = 8 | 2 << 16;
-        if (l->plus) {
-            p = packet(4, 0);
-            p[1] = 0x60000000 | (b * k >> 7) << 16 | (g * k >> 7) << 8 | (r * k >> 7);
-            p[2] = (u16)(x - 6) | (u32)(u16)(y - 4) << 16;
-            p[3] = 2 | 8 << 16;
-        }
+        p = packet(4, 0);                         /* the minus sign's bar */
+        p[1] = 0x60000000 | (0x31 * k >> 7) << 16 | (0x52 * k >> 7) << 8 | (0xFF * k >> 7);   /* 255 82 49 */
+        p[2] = (u16)(x - 5) | (u32)(u16)y << 16;
+        p[3] = 5 | 1 << 16;
         l->t = l->t > g_FrameStep ? l->t - g_FrameStep : 0;
     }
 }

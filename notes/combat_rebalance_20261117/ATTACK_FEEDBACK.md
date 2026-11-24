@@ -24,6 +24,22 @@ still come from the game's own award hook).
 Digits: the score panel's own glyphs through their block's white palette row (runtime/digit_palettes.png); the
 panel's own row is green, which a tint cannot turn gold or violet (seen on image t).
 
+2026-11-24 (user: popup digits "as small as the scores in the box"; a transfer "in an arc"; "a lost score should be
+the same red as the Circle icon and a gained score should be the same blue, font size, and coloring as the score
+counter"):
+
+- every popup (pool losses and the Curse / Siphon / Copy modules) is drawn at the panel's own size (scale 4096,
+  15 px per digit);
+- a travelling popup (Siphon, Copy) rises in an arc of 28 px over its travel instead of a straight line;
+- a loss is the Circle icon's red, measured from VRAM by runtime/icon_colours.py: fill (255, 82, 49), so the white row
+  is tinted (0x80, 0x29, 0x19) and the minus bar is (255, 82, 49);
+- a gain is drawn exactly like the counter: its own green row, untinted, with a green plus. Read as "the same
+  colouring as the score counter"; if "blue" means the Cross icon's blue (98, 148, 255), that is one tint change;
+- the Curse / Siphon / Copy colours (violet, gold, cyan) are gone: the amount's sign says what happened, the
+  activation wash says who did it.
+
+Built on image x (2026-11-24, gate 945, extension build).
+
 ## What exists today (image combat-rebalance-p)
 
 | Feedback | Where | Driven by |

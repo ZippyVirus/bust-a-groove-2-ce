@@ -1234,6 +1234,29 @@ Pitfalls:
   aura). Use `runtime/defence_live.py` for real defences: both sides CPU 100, frames captured from each defence
   clip start, with the side's `tint` and MeterView `aura` per frame. MeterView is 12 bytes per side (aura at +9).
 
+## Score popups and the JAMMER hint (2026-11-24)
+
+- User requests: popup digits "as small as the scores in the box"; transfers "in an arc rather than horizontally
+  straight"; "a lost score should be the same red as the Circle icon and a gained score should be the same blue, font
+  size, and coloring as the score counter"; "the jammer controller indicator should be gone when no attacks are
+  available".
+- Built (image `BAG2_build/tests/combat-rebalance-x`, gate 945, `--gf-extension`, crc F97C6F40, BAG1 checks passed):
+  every popup at the panel's own size (scale 4096, 15 px digits); Siphon / Copy travel along a 28 px arc; losses in
+  the Circle icon's red (VRAM fill 255 82 49, `runtime/icon_colours.py`); gains through the counter's own green row,
+  untinted (ATTACK_FEEDBACK.md: "blue" may instead mean the Cross icon's 98 148 255, a one-line tint change).
+- JAMMER hint: `hint_word` (timing_display.c) also returns 0 while the opponent's `CombatSide.kd_bars` is set, where
+  D6d refuses a launch. New test `test_jammer_hint_hides_while_the_opponent_is_knocked_down`.
+- Seen on image x (Siphon, forced status, award from the game): red "-75" at Heat's score, arcs to Hiro's, lands as
+  "+75" in the counter's green; the score totals moved by exactly 75 each way.
+- After image x (unbuilt): popups reach full brightness 128 (were 120, about 6 % dimmer than the counter).
+- test_timing_display: 9 action-hint tests had failed since Meter_HintLabel (2026-11-22 glow) began drawing the
+  binding before the word and adding translucent glow layers; the test's `hints()` helper now keeps only the opaque
+  letter layers and restores word-then-binding order, and the empty-stock test checks the glow's fade instead of grey.
+  55 tests OK. A clean checkout of an older commit cannot run these tests (it lacks the untracked build inputs), so
+  "since 2026-11-22" comes from `git log -S` on the draw order, not from a run.
+- Mistake: build w failed ("fx_modules: the pool receipt is stale") because `timing_display.c` was edited while the
+  build ran. Do not edit sources during a build.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

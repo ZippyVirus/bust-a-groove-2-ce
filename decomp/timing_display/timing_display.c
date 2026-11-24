@@ -180,6 +180,7 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
 }
 /* Which hints are available this frame: the Attack/Parry word (6/8, 0 none)
  * plus 16 while Dodge is. Early returns keep one shared fade tail below. */
+extern u8 CE_CombatBytes[32] __asm__("CE_Combat");   /* combat.c CombatSide[2], read as bytes here */
 static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) int hint_word(int side,ActionHint *h)
 {
     MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
@@ -212,8 +213,10 @@ static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) in
          * +0x1B; only D6d's launch does), so Parry shows with an empty stock. */
         if(end-g_BarBeat-(g_BarJudged?4:0)<8)return dodge;
         power=8;
-    } else if(m->attack_state || !m->attack_stock)return 0;
-    else power=6;
+    } else if(m->attack_state || !m->attack_stock || CE_CombatBytes[16*(side^1)+9])return 0;
+    else power=6;   /* NEW CE 2026-11-24 (user: the JAMMER hint "should be gone when no attacks are available"): not while
+                     * the opponent is knocked down (CombatSide.kd_bars, +9), where D6d refuses a launch (match_judge.c);
+                     * 0 under CLASSIC, which never sets it */
     /* The section clock leads by four ticks; use the actual chart timestamp.
      * Eight fade ticks plus four for the native buffered display. D6d launches
      * only while g_SectionBeatsLeft > 3 at the bar judge, so an attack entered

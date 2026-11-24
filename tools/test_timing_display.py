@@ -210,6 +210,13 @@ class TimingTests(unittest.TestCase):
         calls.clear();m.put(0x80052E10,0x801E0000)
         m.call(self.symbols['action_hints'],side)
         packets=m.packets()
+        # Meter_HintLabel (meter_hud.c, since the 2026-11-22 glow) draws the binding, then the word, and a ready
+        # word (JAMMER with a heavy, DODGE with a heavy incoming) adds translucent shine / halo layers (code 0x2E).
+        # Keep the opaque letter layers (0x2C) and put each pair back in the word-then-binding order used below.
+        letters=[packets[o:o+40] for o in range(0,len(packets),40) if packets[o+7]==0x2c]
+        for k in range(0,len(letters),2):
+            letters[k],letters[k+1]=letters[k+1],letters[k]
+        packets=b''.join(letters)
         for at in range(0,len(packets),80):
             pair=[];boxes=[]
             for offset in (at,at+40):
@@ -306,6 +313,21 @@ class TimingTests(unittest.TestCase):
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
             self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
 
+    def test_jammer_hint_hides_while_the_opponent_is_knocked_down(self):
+        # NEW CE 2026-11-24 (user: the JAMMER indicator "should be gone when no attacks are available"): D6d refuses a
+        # launch while the opponent's CombatSide.kd_bars (+9) is set, so the hint goes too; it returns when that ends.
+        for side in (0,1):
+            m,calls=self.hint_machine(side)
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
+            m.put(self.symbols['CE_Combat']+16*(side^1)+9,2,'B')
+            self.hints(m,side,calls)              # word gone; the fade tail still draws the old word
+            for _ in range(12):
+                self.hints(m,side,calls)
+            self.assertEqual(calls,[])
+            m.put(self.symbols['CE_Combat']+16*side+9,2,'B')   # one's own knockdown alone does not hide it
+            m.put(self.symbols['CE_Combat']+16*(side^1)+9,0,'B')
+            self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
+
     def test_attack_hint_hides_for_solo_approach_knockdown_and_empty_stock(self):
         for side in (0,1):
             for turn,stock,recovery,command in ((1,2,0,1),(2,2,0,1),(3,0,0,1),(3,2,1,1),(3,2,0,0)):
@@ -318,7 +340,9 @@ class TimingTests(unittest.TestCase):
             m.put(0x8005F7E0+9*2,200,'h');m.put(0x8008A354,187) # end=14: four beats before the solo
             self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
             m.put(0x8008A354,188);self.assertEqual(self.hints(m,side,calls),['Jammer R1'])
-            self.assertEqual(calls[0]['rgb'],[96]*3)
+            # A stock of 2 makes JAMMER glow (Meter_HintLabel, 2026-11-22): the fade to 96 shows on the glow's
+            # full channel (0xFF), not as neutral grey.
+            self.assertEqual(calls[0]['rgb'][2],0xFF*96>>7)
             for clock in (190,192,194):
                 m.put(0x8008A354,clock);self.hints(m,side,calls)
             self.assertEqual(calls,[])
