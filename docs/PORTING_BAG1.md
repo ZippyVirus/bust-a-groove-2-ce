@@ -351,6 +351,35 @@ lines there, each through `Sfx_PlayInSlot` (Main 8002D050), which plays the FIRS
   Rule (gate `test_port_sfx_ids_are_their_own`): a port's SFX ids lie outside 0x1000..0x21FF and belong to no other
   character. Ports therefore play no step sound in the shared routines (natives hear their own); not changed.
 
+### VS portraits, win poses and the paused countdown (shared, 2026-11-25)
+
+User reports (VERSUS, Hiro (1G) P1 v Robo-Z (1G) P2): "robo z first groove has their versus sprite facing the wrong
+direction (right) ... as well, when hiro 1g won, he did not play his victory animation, only his idle shuffle"; and
+"when pausing on 1st groove stage (right at the beginning), the ready, go text still appear over the pause menu".
+
+- **VS portrait of a slot on Robo-Z Gold's / Capoeira's rows.** Most characters' P1 and P2 portrait rows hold the
+  same art and the VS screen draws P2 mirrored. Bi-O (P2 row 52), Capoeira (54) and Robo-Z Gold (78) have their own
+  left-facing P2 art, which Scene_LoadStep draws as is when the P2 packed id is 9..11 (80033AE8); Robo-Z Gold also
+  gets extra sprites (load 800333D0 / 8003343C for ids 11 / 13, draw 80033600 / 800339EC for id 11). A roster slot
+  fails every id test, so Robo-Z (1G) and Capoeira (1G) as P2 had their art mirrored back to facing right.
+  `tools/vs_presentation.py install_portrait_rows` (link time) makes all seven tests ask which row the side loaded:
+  the nops after the CE row helpers save it in RESERVED `VsPortraitRows` (P1 the row, P2 row >> 1, distinct mod 32 for
+  every P2 row, so the 6-word mirror test is a mask test: lui/lhu/lui/ori/sllv/bgez). The draw's Sushi Boy tests
+  (800336FC / 80033A60) stay retail: no port uses his rows. Readable outline:
+  `decomp/main_executable/readable/vs_portraits.c`. Lesson: a template's art can carry id tests anywhere its screen
+  is drawn; check every `li`/range compare against the template ids, not just tables.
+- **Win poses.** Logical 140 + rand() % WinPoseCount[id] = physical 94..; the shared policy fills only 94..96 with BAG1
+  victories (`bag1_animation_policy.WIN_SLOTS`). A port inherited its template's count; BAG2 Hiro has 4, so Hiro (1G)
+  could reach 97, which the frozen role map fills with BAG1 clip 0 (his basic step). `native_tables.character_overrides`
+  now writes WIN_POSES (3) for every port; gate `test_end_pose_count.test_ports_win_poses_are_their_bag1_victories`.
+- **READY/GO under the pause menu.** The BAG1 banners are drawn by the stage callback (`camera.c` ->
+  Bag1Stage_ReadyGoDraw), which keeps running while `g_PauseActive` (8005FC07) is set; retail draws them from
+  Match_UpdateFrame, which then only runs Pause_UpdateMenu. `camera.c` skips the draw while paused. The menu has no
+  continue (RETRY / QUIT), so there is no mid-countdown resume. The check is in camera.c, not the helper: Hamm's helper
+  copy (801DBBF8) has 4 bytes of room. Frida's and Hamm's camera copies are Studio code: updated offline in
+  `patches/ghidra/edits.json` (ce_c compile + `notes/arcade_songs_20261118/c_import_offline.py`, Hamm's block like
+  `tools/hamm_camera_import.py`); canonical Studio import pending.
+
 ## 4. Character code (overlay clone of Heat)
 
 All ported BAG1 dancers (Heat costumes >= 2 and native ids >= 19) share a resident

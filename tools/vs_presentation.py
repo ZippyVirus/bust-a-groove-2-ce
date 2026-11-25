@@ -140,3 +140,102 @@ def install(exe, native_ids):
     exe[TB._off(TABLE):TB._off(TABLE) + SIZE] = table_bytes(native_ids)
     struct.pack_into(f'<{len(STUDIO) - 4}I', exe, TB._off(TABLE + SIZE), *[TB.NOP] * (len(STUDIO) - 4))
     return words
+
+
+# --- VS portraits of 1st Groove slots (NEW CE code, 2026-11-25) -----------------------------------------------------
+# User report 2026-11-25 (VERSUS, Hiro (1G) P1 v Robo-Z (1G) P2): "robo z first groove has their versus sprite facing the
+# wrong direction (right), when second players should only be using their left facing portrait sprite".
+# Scene_LoadStep (Main; readable outline decomp/main_executable/readable/vs_portraits.c) loads each side's VS portrait
+# row through the CE helpers 8003ACCC (P1) / 8003ACE4 (P2): LoadPortraits[side][id], which a roster record fills for
+# its slot (25 / 26) from its template. Then it tests the side's PACKED ID four times:
+#   load  800333D0 / 8003343C  id 11 or 13: upload the row's extra sprites (TimTable 800563EC / 800564DC)
+#   draw  80033600 / 800339EC  id 11: draw Robo-Z Gold's extra sprites
+#   draw  80033AE8 (P2 only)   id 9..11: draw the P2 portrait as is; every other P2 portrait is drawn mirrored
+# Most characters' P1 and P2 rows hold the same art and P2 is mirrored; Bi-O (P2 row 52), Capoeira (54) and Robo-Z
+# Gold (78) have their own left-facing P2 art. A slot fails every id test, so Robo-Z (1G) / Capoeira (1G) as P2 had
+# their left-facing art mirrored back to facing right. Every test now asks the question the data answers: which row did
+# this side load. The nops after each helper call save it in RESERVED VsPortraitRows (P1: the row; P2: row >> 1, unique
+# for every P2 row, so the mirror test fits its 6 words as a mask test).
+P1_SAVE, P2_SAVE = 0x800333A4, (0x80033414, 0x80033418, 0x80033420)   # P2's third word: the next jal's delay slot
+LOAD_TESTS = (0x800333D0, 0x8003343C)
+DRAW_TESTS = ((0x80033600, (0x92C20000, 0x2404000B, 0x3042001F, 0x1444003B)),
+              (0x800339EC, (0x92020000, 0x2404000B, 0x3042001F, 0x14440019)))
+MIRROR_TEST = 0x80033AE8
+MIRROR_RETAIL = (0x92020000, 0, 0x3042001F, 0x2442FFF7, 0x2C420003, 0x10400039)
+LOAD_RETAIL = (0x92030000, 0x2402000B, 0x3063001F, 0x10620003, 0x2402000D, 0x14620006)
+EXTRA_IDS = (11, 13)            # retail: Robo-Z Gold, Sushi Boy
+OWN_P2_ART = (9, 10, 11)        # retail: Bi-O, Capoeira, Robo-Z Gold
+T0 = 8
+
+
+def retail_rows(retail_exe):
+    """LoadPortraits [2][18] at 80056990 (retail)."""
+    rows = struct.unpack_from('<36H', retail_exe, TB._off(0x80056990))
+    return rows[:18], rows[18:]
+
+
+def _key(side, row):
+    return row if side == 0 else row >> 1
+
+
+def mirror_mask(p2_rows):
+    """sllv moves bit (31 - (key & 31)) to the sign: set those bits for the own-art rows; the keys of all P2 rows must
+    be distinct modulo 32 (checked)."""
+    keys = [_key(1, r) & 31 for r in p2_rows]
+    if len(set(keys)) != len(keys):
+        raise ValueError('P2 portrait rows >> 1 are not distinct modulo 32')
+    mask = 0
+    for i in OWN_P2_ART:
+        mask |= 1 << (31 - (_key(1, p2_rows[i]) & 31))
+    return mask
+
+
+def _lhu(rt, base, off): return 0x94000000 | base << 21 | rt << 16 | off & 0xFFFF
+def _sh(rt, base, off): return 0xA4000000 | base << 21 | rt << 16 | off & 0xFFFF
+def _ori(rt, rs, imm): return 0x34000000 | rs << 21 | rt << 16 | imm & 0xFFFF
+def _srl(rd, rt, sa): return rt << 16 | rd << 11 | sa << 6 | 2
+def _sllv(rd, rt, rs): return rs << 21 | rt << 16 | rd << 11 | 4
+def _bgez(rs, pc, target): return 0x04010000 | rs << 21 | ((target - pc - 4) >> 2) & 0xFFFF
+
+
+def _guard(exe, at, want, reloc0=True):
+    have = TB._words(exe, at, len(want))
+    ok = all(h == w or (k == 0 and reloc0 and h >> 16 == w >> 16) for k, (h, w) in enumerate(zip(have, want)))
+    if not ok:
+        raise ValueError(f'{at:08X}: not the retail words: ' + ' '.join(f'{x:08X}' for x in have))
+
+
+def install_portrait_rows(exe, retail_exe, rows_at):
+    """Guarded rewrite of the saves and the seven tests in the final executable. Returns the row keys used."""
+    p1, p2 = retail_rows(retail_exe)
+    hi, lo1 = TB._hi_lo(rows_at)
+    _, lo2 = TB._hi_lo(rows_at + 2)
+    # saves: P1 the row, P2 row >> 1
+    _guard(exe, P1_SAVE, (0, 0), False)
+    struct.pack_into('<2I', exe, TB._off(P1_SAVE), TB.lui(TB.AT, hi), _sh(4, TB.AT, lo1))
+    for a in P2_SAVE:
+        _guard(exe, a, (0,), False)
+    struct.pack_into('<I', exe, TB._off(P2_SAVE[0]), _srl(T0, 4, 1))
+    struct.pack_into('<I', exe, TB._off(P2_SAVE[1]), TB.lui(TB.AT, hi))
+    struct.pack_into('<I', exe, TB._off(P2_SAVE[2]), _sh(T0, TB.AT, lo2))
+    keys = {0: [_key(0, p1[i]) for i in EXTRA_IDS], 1: [_key(1, p2[i]) for i in EXTRA_IDS]}
+    # load tests: extra sprites for Robo-Z Gold's / Sushi Boy's rows
+    for side, at in enumerate(LOAD_TESTS):
+        _guard(exe, at, LOAD_RETAIL)
+        lo = (lo1, lo2)[side]
+        struct.pack_into('<6I', exe, TB._off(at), TB.lui(TB.V1, hi), _lhu(TB.V1, TB.V1, lo),
+                         TB.addiu(TB.V0, 0, keys[side][0]), 0x10620003, TB.addiu(TB.V0, 0, keys[side][1]), 0x14620006)
+    # draw tests: Robo-Z Gold's extra sprites
+    for side, (at, want) in enumerate(DRAW_TESTS):
+        _guard(exe, at, want)
+        lo = (lo1, lo2)[side]
+        struct.pack_into('<4I', exe, TB._off(at), TB.lui(TB.V0, hi), _lhu(TB.V0, TB.V0, lo),
+                         TB.addiu(4, 0, keys[side][0]), want[3])
+    # P2 mirror test: own-art rows drawn as they are
+    _guard(exe, MIRROR_TEST, MIRROR_RETAIL)
+    else_target = MIRROR_TEST + 5 * 4 + 4 + 4 * (MIRROR_RETAIL[5] & 0xFFFF)
+    mask = mirror_mask(p2)
+    struct.pack_into('<6I', exe, TB._off(MIRROR_TEST), TB.lui(TB.V0, hi), _lhu(TB.V0, TB.V0, lo2),
+                     TB.lui(TB.AT, mask >> 16), _ori(TB.AT, TB.AT, mask & 0xFFFF), _sllv(TB.AT, TB.AT, TB.V0),
+                     _bgez(TB.AT, MIRROR_TEST + 20, else_target))
+    return dict(keys=keys, mask=f'{mask:08X}', else_target=f'{else_target:08X}')

@@ -273,7 +273,6 @@ INHERITED = {
         'VoiceGroup': 'pending: voice group, meaning not decoded yet',
         'LoadPortraits': 'the portrait of BAG2 Hiro (his select family); the US VS screen shows it (vs_screen portrait, 2026-11-17)',
         'FeverClipCount': 'count matches his Fever package: four routines (BAG1 82, 83, 82, 83) like BAG2 Hiro',
-        'WinPoseCount': 'win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
     'Kitty-N (BAG1)': {
         'CharOverlay_HandlerA': 'entry addresses: her overlay keeps the layout of BAG2 Kitty-N, the code there is hers',

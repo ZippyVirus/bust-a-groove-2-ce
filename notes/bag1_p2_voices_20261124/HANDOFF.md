@@ -131,10 +131,67 @@ inheritance entries in `test_port_identity.INHERITED`. Readers: Game Flow 8009BD
 
 Still open: ports play no step sound in the shared two-dancer Fever routines (natives hear their own 0xNN00/01 there).
 
+## 4. VS portrait facing, 1st Groove win poses, READY/GO under the pause menu (fixed, 2026-11-25)
+
+User reports (verbatim, relayed by the parent session): "robo z first groove has their versus sprite facing the wrong
+direction (right), when second players should only be using their left facing portrait sprite"; "when hiro 1g won, he
+did not play his victory animation, only his idle shuffle"; "when pausing on 1st groove stage (right at the beginning),
+the ready, go text still appear over the pause menu". Shared design notes: `docs/PORTING_BAG1.md` "VS portraits, win
+poses and the paused countdown".
+
+**VS portraits.** Every 1st Groove slot already loads its template's rows (LoadPortraits). Scene_LoadStep also asks
+the packed id: extra-TIM load 800333D0 / 8003343C (ids 11 / 13), extra-sprite draw 80033600 / 800339EC (id 11) and the
+P2 draw-as-is test 80033AE8 (ids 9..11: Bi-O, Capoeira, Robo-Z Gold own left-facing P2 art in rows 52 / 54 / 78; every
+other P2 is P1's art mirrored at 80033BE4). Slot ids 25 / 26 failed all of them, so Robo-Z (1G) as P2 lost its extra
+sprites and was mirrored back to facing right (Capoeira (1G) likewise). Fix: `tools/vs_presentation.py
+install_portrait_rows` (link time, from `roster.install`): the nops after the CE row helpers save the side's row in
+RESERVED `VsPortraitRows` (4 bytes, 8005F770; P2 stores row >> 1), the load and id-11 draw tests compare that row with
+the template rows, and the mirror test becomes a 32-bit mask test (0x01000030 for the retail P2 rows). Natives take
+their retail paths (gate `tools/test_vs_portraits.py`: installed words, all 18 natives' paths, every "portrait" roster
+record's classification equals its template's). Readable C: `decomp/main_executable/readable/vs_portraits.c`. Took
+three builds: load tests only (p2voices-4) and + draw tests (p2voices-5) still showed a mirrored P2 Robo; the mirror
+range test was the cause (p2voices-6).
+
+**Win poses.** Logical 140 + rand() % WinPoseCount[id] picks physical 94..; the shared BAG1 policy fills only 94..96
+(`bag1_animation_policy.RESULT_CLIPS`), physical 97 is ROLE ('F', 0) = BAG1 clip 0, his basic step. Ports inherited the
+template's count: BAG2 Hiro has 4, so Hiro (1G) could draw 97 = the shuffle the user saw. Every port now gets
+`WIN_POSES` = len(WIN_SLOTS) = 3 (`native_tables.character_overrides`; Hiro (BAG1)'s INHERITED entry removed from
+`test_port_identity`; gate `test_end_pose_count.test_ports_win_poses_are_their_bag1_victories`). The bug itself was not
+reproduced at runtime (random 1 in 4; base run `win_hiro1_p1.json` on p2voices-3 drew 94).
+
+**Pause.** `decomp/frida_stage/readable/camera.c` FridaCamera_Update skips Bag1Stage_ReadyGoDraw while
+`g_PauseActive` (8005FC07) is set (not 8005E7C4, which stays 0 while the menu is up: `run_pause_base.log`). The pause
+menu is RETRY / QUIT only, so the countdown never resumes mid-way. All BAG1 stages compile this file: generated port
+stages at build time; Frida's (C_FridaCameraCode 801DF000) and Hamm's (camera block 801DDFD0..801DE9C0) copies are
+Studio code, recompiled offline into `patches/ghidra/edits.json` (`ce_c.py compile` +
+`notes/arcade_songs_20261118/c_import_offline.py`; Hamm from `hamm_burger.current()`; components 'Frida - Stage' and
+'Hamm - Stage' only, CRLF kept).
+
+Builds: `BAG2_build/tests/p2voices-4` (win poses, pause, portrait load tests) BIN 388504BC, gate 962 OK;
+`p2voices-5` (+ draw tests) AB24A57A, 962 OK; `p2voices-6` (final, + mirror mask test, `test_vs_portraits`) BIN
+15A97065, gate 965 tests OK (skipped 1), BAG1 compatibility passed (12 ports). `build4..6.log`.
+
+| Run | Image | Result |
+|---|---|---|
+| `fix4_win_hiro_p1_1..3.json` | p2voices-4 | P1 Hiro (1G) wins v P2 Robo-Z (1G), stage 20: win clips 96, 95, 96 (loser 99/100) |
+| `fix4_win_hiro_p2.json` | p2voices-4 | P2 Hiro (1G) wins: clip 94 |
+| `pause_7_2_19_0_20.json`, `pause_7_2_19_0_14.json` | p2voices-4 | Start in the banner window, stage 20 and Hamm's stage 14: paused frames show RETRY/QUIT and no READY/GO; after RETRY the intro's Ready/Go appears |
+| `fix4_onep_hamm.json`, `onep_19_0.json` | p2voices-4 | 1P campaign match loads and runs |
+| `vs_8_2_11_2_20.json` | p2voices-6 | P1 Hiro (1G) v P2 Robo-Z (1G): P2 portrait faces left, cape and extra sprites, identical to native Robo-Z Gold P2 (`vs_8_2_11_0_20.json`); `shots/vs_compare_p2voices6.png` |
+| `vs_11_2_8_2_20.json` | p2voices-6 | P1 Robo-Z (1G): faces right like native P1; P2 Hiro mirrored as before |
+| `vs_8_2_10_2_20.json`, `vs_8_2_4_2_20.json` | p2voices-6 | P2 Capoeira (1G): own art as is; P2 Kelly (1G): mirrored as before |
+| `onep_11_2.json` | p2voices-6 | 1P campaign as Robo-Z (1G) v H-Kong: match runs (`shots/onep_11_2_later.png`) |
+| `pause_8_2_11_2_25.json` | p2voices-6 | Robo-Z (1G) stage 25: no READY/GO under the menu, Ready after RETRY |
+
+"1st Groove" under both VS names is BAG2's round label, not the 1G tag. Screenshots (`runtime/shots/`) are local only
+(PNGs are git-ignored).
+
 ## Remaining binary dependencies / integration
 
-- `patches/ghidra/edits.json` was edited offline (9 bytes). Import into canonical Studio at integration
+- `patches/ghidra/edits.json` was edited offline (9 bytes for section 2; 2026-11-25 the
+  'Frida - Stage' and 'Hamm - Stage' camera C for section 4). Import into canonical Studio at integration
   (`hamm_burger.py` plan shows 0 changes against it; `frida_fx.build(base, reflect=True)` equals the edited Frida code).
+- `VsPortraitRows` and the Scene_LoadStep words are link-time (`roster.install`), not Studio edits.
 - Decompiled this task: `decomp/main_executable/readable/sfx_lookup.c` (Sound_RegisterBankSfx excerpt, Sfx_PlayInSlot,
   Sfx_Play), annotations `Sound_RegisterBankSfx` 8002CBE0, `g_SfxTable` 80080678, `g_SfxTableCount` 8006EE98 (Ghidra
   renames pending with the Studio import). The VS winner call was already readable (`match_end_vs_practice.c`).

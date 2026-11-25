@@ -203,7 +203,7 @@ ALIASED_TABLES = ('CharModelRows', 'CharOverlayRows')
 def character_overrides(p):
     """Table -> {coords: value} of one character. Costumes 2/3 of the row tables exist for Heat's CE costumes only."""
     out = {n: {} for n in ('CharOverlayRows', 'CharModelRows', 'WinnerVoiceId', 'HitReactionClip', 'CharAnimBlock',
-                           'VsNames', 'NameLabelRecords', 'CharDrawParam', 'LoadPortraits')}
+                           'VsNames', 'NameLabelRecords', 'CharDrawParam', 'LoadPortraits', 'WinPoseCount')}
     if True:
         i, r = p['id'], p['rows']
         for c in range(4):
@@ -217,6 +217,10 @@ def character_overrides(p):
         if 'winner_voice' not in p:
             raise ValueError(f"{p['name']}: registry record has no winner_voice (BAG1 80054E3C, renumbered into its bank)")
         out['WinnerVoiceId'][(i,)] = p['winner_voice']
+        # Win poses: the BAG1 victories its clip block holds (bag1_animation_policy.WIN_SLOTS), never the template's
+        # count (2026-11-25: BAG2 Hiro's 4 made Hiro (1G) play his basic step as a "victory" one win in four).
+        import bag1_animation_policy
+        out['WinPoseCount'][(i,)] = bag1_animation_policy.WIN_POSES
         for s, row in enumerate(p.get('portraits', ())):     # VS portrait rows [side][id] (Frida, Hamm)
             out['LoadPortraits'][(s, i)] = row
         for k, v in p.get('hit_reaction', {}).items():
@@ -435,7 +439,10 @@ def apply_range_fixes(prog):
 # the slots' bytes are written by their roster records.
 # FeverStub must have its own live allocation. HandlerB's old slot is the
 # runtime g_SaveBackupB buffer, even though its initial executable bytes are zero.
-RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152), ('PropClass', 8))
+# VsPortraitRows (2026-11-25, tools/vs_presentation.py install_portrait_rows): the portrait row each VS side loaded,
+# appended last so no other block moves.
+RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152), ('PropClass', 8),
+            ('VsPortraitRows', 4))
 # Blocks in the freed RAM after its tables. RosterIcons: map record per roster id. PoolEntries: {object, route} per
 # rival pool entry (bit 24 + k). Their addresses are fixed: Studio C reads them (select_pool.c, campaign_icons.c).
 FREED_RESERVED = (('PoolEntries', 16), ('RosterIcons', 56))

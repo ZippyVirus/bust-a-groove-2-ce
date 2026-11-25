@@ -211,8 +211,9 @@ def debug_match(p1obj, p1r1, p2obj, p2r1, stage, p2_level=90):
 
 def debug_mode(args):
     p1obj, p1r1, p2obj, p2r1, stage = (int(x) for x in args[:5])
-    force = 'force' in args[5:] or 'both' in args[5:]
+    force = 'force' in args[5:] or 'both' in args[5:] or 'p1win' in args[5:]
     both = 'both' in args[5:]
+    p1win = 'p1win' in args[5:]
     global mode_trace_all
     mode_trace_all = 'traceall' in args[5:]
     tag = '_'.join(args)
@@ -227,6 +228,7 @@ def debug_mode(args):
     states, scores, fever = [], [], []
     call('breakpoint', action='clear')
     clock = []
+    clips_seen = []
     t.arm(); armed = 'intro'                         # the intro name calls, then fast through the match
     spu = []
     t0 = time.time(); ended = None
@@ -246,7 +248,12 @@ def debug_mode(args):
         if st in (15, 19) and force and not win:
             if beats is None:
                 beats = read(BEATS, 4)
-            if both:                                  # Fever mode 2: both above the threshold, within 1000
+            if p1win:                                 # P1 wins with Fever: P1 3000 above P2 and the threshold
+                thr = beats * 24000 // 256 + 3000
+                need = max(s[1] + 3000, thr)
+                if s[0] < need:
+                    write(SCORE, struct.pack('<i', need))
+            elif both:                                  # Fever mode 2: both above the threshold, within 1000
                 thr = beats * 24000 // 256 + 3000
                 if s[0] < thr or s[1] != max(s[0], thr) + 500:
                     write(SCORE, struct.pack('<ii', max(s[0], thr), max(s[0], thr) + 500))
@@ -270,6 +277,13 @@ def debug_mode(args):
                 out['capture'] = call('capture', action='start', path=cap); log('capture', out['capture'])
             except Exception as e:
                 out['capture'] = repr(e)
+        if win:                                      # both dancers' current clip (actor +0x154C) through the result
+            cl = []
+            for side in range(2):
+                actor = read(0x80060E30 + side * 8, 4)
+                cl.append(struct.unpack('<H', rt(actor + 0x154C, 2))[0] if 0x80000000 <= actor < 0x80200000 else None)
+            if not clips_seen or clips_seen[-1][1:] != (sub, cl):
+                clips_seen.append((now, sub, cl))
         if armed is True and (not spu or now - spu[-1]['t'] >= .5):
             v = call('get_spu_state', detail='voices')['voices']
             spu.append(dict(t=now, sub=sub, on=[(x['voice'], x['start_address'], x['adsr_volume'], x['endx'])
@@ -337,6 +351,8 @@ def debug_mode(args):
     out['spu'] = spu
     call('take_screenshot', path=str(SHOTS / f'debug_end_{tag}.png'))
     out['clock'] = clock
+    out['result_clips'] = clips_seen
+    log('result clips', clips_seen[:40])
     out.update(states=states, fever=fever, last_scores=scores[-5:], ended=ended, events=t.events)
     ids = {}
     for e in t.events:
@@ -350,6 +366,66 @@ def debug_mode(args):
     log('misses', out['misses'])
     log('result phase', out['result_phase'][:80])
     log('fever', fever)
+
+
+def vsshot_mode(args):
+    """VERSUS screen pictures: P1 P1OBJ (+R1), P2 P2OBJ (+R1), stage STAGE; screenshots every 0.4 s for 9 s after the
+    stage is chosen (the VS portrait screen), with the packed bytes and the portrait rows read."""
+    p1obj, p1r1, p2obj, p2r1, stage = (int(x) for x in args[:5])
+    tag = 'vs_' + '_'.join(args)
+    debug_match(p1obj, p1r1, p2obj, p2r1, stage)
+    t0 = time.time(); k = 0; seen = []; recs = {}
+    while time.time() - t0 < 9:
+        call('take_screenshot', path=str(SHOTS / f'{tag}_{k:02d}.png')); k += 1
+        if 3 <= k <= 8:                               # the VS screen: VRAM portrait pages and the TimTable records
+            r = call('read_vram_region', x=512, y=0, width=512, height=512)
+            import shutil
+            shutil.copy(r['output_path'], SHOTS / f'{tag}_vram{k}.png')
+            recs[k] = dict(p1=rt(0x800562CC, 0x120).hex(), p2=rt(0x8005644C, 0xC0).hex())
+        lp = rt(0x8005F600, 0x80)                     # LoadPortraits [2][32] (linked, p2voices-3)
+        seen.append(dict(t=round(time.time() - t0, 1), state=read(STATE), packed=[read(PACKED, 1), read(PACKED + 1, 1)],
+                         slots=[struct.unpack_from('<2H', lp, 50), struct.unpack_from('<2H', lp, 0x40 + 50)]))
+        time.sleep(.4)
+    (HERE / f'{tag}.json').write_text(json.dumps(dict(seen=seen, records=recs), indent=1) + '\n', newline='\n')
+    log('vsshot', seen[:3], '...', seen[-1])
+
+
+def pause_mode(args):
+    """READY/GO under the pause menu on a ported stage: VERSUS P1OBJ (+R1) v P2OBJ (+R1) on STAGE; Start is pressed
+    when the XA clock is inside the BAG1 banner window (the last beats before the first one, Bag1Stage_ReadyGoDraw),
+    screenshots while paused, then Start (RETRY: BAG2's pause menu has no continue) and pictures of the retried intro's
+    banner window. Logs the pause flag, the XA
+    clock and the first beat time throughout."""
+    p1obj, p1r1, p2obj, p2r1, stage = (int(x) for x in args[:5])
+    delay = int(args[5]) if len(args) > 5 else 0        # extra ticks into the window before pausing
+    tag = 'pause_' + '_'.join(args)
+    debug_match(p1obj, p1r1, p2obj, p2r1, stage)
+    call('set_speed', speed=1)
+    log_ = []
+    def sample(note=''):
+        bt = struct.unpack('<5h', raw(0x8005F7E0, 10))
+        xa = read(0x8008A354, 4, True)
+        log_.append(dict(t=round(time.time() - t0, 2), note=note, paused=read(0x8005FC07, 1), xa=xa,
+                         remaining=bt[0] - xa, window=bt[4] - bt[0], state=read(STATE)))
+        return log_[-1]
+    t0 = time.time()
+    while time.time() - t0 < 60:
+        s = sample()
+        if s['window'] > 0 and 0 < s['remaining'] <= s['window'] - delay:
+            break
+        time.sleep(.05)
+    tap('Start', .3)
+    for k in range(6):
+        s = sample('paused'); call('take_screenshot', path=str(SHOTS / f'{tag}_paused{k}.png')); time.sleep(.5)
+    tap('Start', .1)                                   # the menu's RETRY (cursor 0): the match restarts with its intro
+    shown = 0
+    for k in range(80):
+        s = sample('retry')
+        if s['window'] > 0 and 0 < s['remaining'] <= s['window'] and shown < 8:
+            call('take_screenshot', path=str(SHOTS / f'{tag}_retry{shown:02d}.png')); shown += 1
+        time.sleep(.25)
+    (HERE / f'{tag}.json').write_text(json.dumps(log_, indent=1) + '\n', newline='\n')
+    log('pause', [x for x in log_ if x['note'] == 'paused'], 'retry window samples', sum(1 for x in log_ if x['note'] == 'retry' and 0 < x['remaining'] <= x['window']))
 
 
 def onep_mode(args):
@@ -392,4 +468,4 @@ def onep_mode(args):
 
 if __name__ == '__main__':
     mode = sys.argv[1]
-    {'debug': debug_mode, 'onep': onep_mode}[mode](sys.argv[2:])
+    {'debug': debug_mode, 'onep': onep_mode, 'vsshot': vsshot_mode, 'pause': pause_mode}[mode](sys.argv[2:])
