@@ -1,5 +1,5 @@
 {
- "image": "C:\\workspace\\columbo1-port-20261125\\BAG2_build\\tests\\columbo1\\BAG2CE_USA.cue",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
  "checks": [
   {
    "name": "card pool loads (nine-entry layout)",
@@ -33,121 +33,61 @@
    "name": "run 0: one Robo-Z on the final nodes",
    "ok": true,
    "final": [
-    11,
-    11,
-    11
+    38,
+    38,
+    38
    ]
   },
   {
    "name": "run 0: no Robo-Z elsewhere, Pander kept",
    "ok": true,
    "row": [
-    19,
-    7,
-    14,
-    22,
-    8,
-    1,
-    3,
-    11,
     21,
-    33,
-    16,
-    9,
-    11,
-    34,
-    23,
-    11,
-    6
-   ]
-  },
-  {
-   "name": "run 1: one Robo-Z on the final nodes",
-   "ok": true,
-   "final": [
-    11,
-    11,
-    11
-   ]
-  },
-  {
-   "name": "run 1: no Robo-Z elsewhere, Pander kept",
-   "ok": true,
-   "row": [
-    19,
-    10,
-    32,
-    13,
-    7,
-    34,
     3,
-    11,
-    33,
-    17,
-    5,
-    21,
-    11,
+    4,
+    40,
     24,
-    23,
-    11,
+    10,
+    34,
+    38,
+    9,
+    1,
+    10,
+    15,
+    38,
+    7,
+    17,
+    38,
     6
    ]
   }
  ],
  "runs": [
   {
-   "index": 2,
+   "index": 1,
    "row": [
-    19,
-    7,
-    14,
-    22,
-    8,
-    1,
-    3,
-    11,
     21,
-    33,
-    16,
-    9,
-    11,
-    34,
-    23,
-    11,
-    6
-   ],
-   "final": [
-    11,
-    11,
-    11
-   ],
-   "robo_elsewhere": []
-  },
-  {
-   "index": 3,
-   "row": [
-    19,
-    10,
-    32,
-    13,
-    7,
-    34,
     3,
-    11,
-    33,
-    17,
-    5,
-    21,
-    11,
+    4,
+    40,
     24,
-    23,
-    11,
+    10,
+    34,
+    38,
+    9,
+    1,
+    10,
+    15,
+    38,
+    7,
+    17,
+    38,
     6
    ],
    "final": [
-    11,
-    11,
-    11
+    38,
+    38,
+    38
    ],
    "robo_elsewhere": []
   }

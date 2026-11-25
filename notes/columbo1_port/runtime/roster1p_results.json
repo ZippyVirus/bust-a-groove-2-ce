@@ -1,6 +1,6 @@
 {
  "mode": "roster1p",
- "image": "C:\\workspace\\columbo1-port-20261125\\BAG2_build\\tests\\columbo1\\BAG2CE_USA.cue",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
  "endpoint": "http://127.0.0.1:2481/mcp",
  "checks": [
   {
@@ -8,7 +8,7 @@
    "ok": true,
    "beats": [
     9,
-    25
+    24
    ],
    "p": [
     [
@@ -16,7 +16,7 @@
      0
     ],
     [
-     19,
+     26,
      0
     ]
    ]
@@ -53,7 +53,7 @@
     ]
    },
    "packed": "0x19",
-   "roster": "28002800"
+   "roster": "28202820"
   },
   {
    "name": "campaign: P1 stored as slot 25",
@@ -64,7 +64,7 @@
      0
     ],
     [
-     19,
+     26,
      0
     ]
    ]
