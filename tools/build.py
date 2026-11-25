@@ -310,12 +310,15 @@ def main():
         # The unrelinked files stay in prelink/: the port and integration checks read them in that
         # (Studio) layout; check_port_compatibility verifies files/ is exactly their relink.
         import relayout
-        # EXPERIMENTAL, opt-in (ce_build.py --gf-extension; NEW CE 2026-11-23): the timing pool variant that moves
-        # meter_hud.c out goes in before the relink, so the relink and the prelink checks see it.
+        # Game Flow Extension (NEW CE 2026-11-23; default on the combat line, ce_build.py --no-gf-extension turns it
+        # off): the timing pool variant that moves meter_hud.c out and the extension itself (its registered Studio
+        # component, at Studio addresses; 2026-11-25) go in before the relink, so the relink translates them with
+        # the program and the prelink checks see them.
         gf_extension = os.environ.get('BAG2CE_GF_EXTENSION') == '1'
         if gf_extension:
             import game_flow_extension
             game_flow_extension.install_pool(dict(copies))
+            game_flow_extension.install(dict(copies))
         prelink = os.path.join(a.out, 'prelink')
         os.makedirs(prelink, exist_ok=True)
         for name in ('SLUS_011.59', 'BUST2.BIN'):
@@ -328,7 +331,7 @@ def main():
             import bag2_decomp
             bag2_decomp.install(dict(copies), os.environ['BAG2CE_DECOMP'],
                                 receipt=os.path.join(a.out, 'DECOMP_INSTALL.json'))
-        # ... and the extension itself after it, linked at final addresses; the port gate replays GFX_INSTALL.json.
+        # ... and the check that the relinked extension equals the same code linked at final addresses.
         if gf_extension:
             game_flow_extension.install_extension(dict(copies), prelink, a.out)
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')

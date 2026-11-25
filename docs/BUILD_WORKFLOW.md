@@ -73,6 +73,10 @@ use the normal wrapper without a C import.
    recorded in `candidate/PORT_COMPATIBILITY.json` and hashed in BUILD.json.
    Register new ports in `tools/bag1_ports.json`. Runtime checks below remain
    required; do not bypass the gate to obtain a successful build receipt.
+   On the combat line (since 2026-11-25) builds include the 16 KB Game Flow
+   Extension by default (`tools/game_flow_extension.py`, a registered Studio
+   component). `--no-gf-extension` builds without it, and only such a build can
+   be published until the extension has run on real hardware.
 2. Cold-boot the candidate using DuckStation MCP at
    `http://127.0.0.1:2346/mcp`. Test affected features and record results. Never
    load an older emulator save state as evidence for new disc code.
