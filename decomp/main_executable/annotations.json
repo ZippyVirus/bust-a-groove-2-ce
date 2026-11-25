@@ -443,8 +443,8 @@
    "address": "8002D050",
    "component": "Main Executable",
    "name": "Sfx_PlayInSlot",
-   "confidence": "Likely",
-   "evidence": "(slot, id, -1, -1, -1); slot table 0x8006EEE8 + slot*8 holds the playing id. Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap)."
+   "confidence": "Confirmed",
+   "evidence": "(slot, id, volL, volR, pitch); plays the FIRST g_SfxTable (80080678) entry whose id matches (SsUtKeyOnV 8003BD5C) and records it in g_SfxSlots[slot] (0x8006EEE8, +6 id); returns -1 when no loaded bank has the id. No per-side bank choice. Readable C: decomp/main_executable/readable/sfx_lookup.c (2026-11-24). Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap, only when g_SfxSide is set)."
   },
   {
    "address": "8002D3C0",
@@ -1366,6 +1366,13 @@
    "name": "Camera_ApplyShake",
    "confidence": "Confirmed",
    "evidence": "Decompiled 2026-11-19 (notes/robo1_stage_fixes_20261119/HANDOFF.md, decomp/robo1/stage/robo1_stage.c Robo1_ReapplyShake): n = g_CameraShake 8005E4C8; dx = sin[(n*481)&0xFFF]*n/3072, dy = sin[(n*333)&0xFFF]*n/1536, dz = sin[(n*249)&0xFFF]*n/3072 (mult-hi 0x2AAAAAAB >>9/>>8, truncating); eye 8005E538 and target 8005E4A8 += (dx,dy,dz); g_CameraShake -= g_FrameStep 8006EE8C. Leaf; only caller Exe_FrameUpdateA 80013DF8 while the count is > 0, just before Camera_BuildView 80017A50 (80013E18, the call a ported stage replaces)."
+  },
+  {
+   "address": "8002CBE0",
+   "component": "Main Executable",
+   "name": "Sound_RegisterBankSfx",
+   "confidence": "Likely",
+   "evidence": "Only caller Sound_OpenBankGroup (8002CE60). Opens one VAB of a SEDT group and appends its SFX table (count + 8-byte entries) to g_SfxTable at g_SfxTableCount: +0 vab, +2 program = entry index, +4 id, +6 attr (volume from 8003BB1C tone byte 0x12 << 6), +8 pitch word; error (0x56, 3) past 110 entries. decomp/main_executable/readable/sfx_lookup.c (2026-11-24)."
   }
  ],
  "globals": [
@@ -1874,6 +1881,22 @@
    "confidence": "Confirmed",
    "evidence": "Frames of camera shake left: read at 80013DE8 (Camera_ApplyShake 8001510C while > 0), counted down by g_FrameStep there; written 0x18 by Robo-Z Gold hand code 0x834 (801D0ED0) and Robo-Z (1G) hand code 2100; also accessed by Camera_InitMatch at 80013F28 (not read here). BAG1 800613AC. Relinked to 8005F968 in CE.",
    "comment": "Main executable global. decomp/robo1/stage/robo1_stage.c (CAMERA_SHAKE)"
+  },
+  {
+   "address": "80080678",
+   "name": "g_SfxTable",
+   "type": "SfxEntry[110] (12 bytes)",
+   "confidence": "Confirmed",
+   "evidence": "Written by Sound_RegisterBankSfx 8002CD3C..8002CD7C in bank-open order, searched front to back by Sfx_PlayInSlot: the first entry with an id plays (runtime dump notes/bag1_p2_voices_20261124/HANDOFF.md).",
+   "comment": "Registered SFX of every open bank, lookup order = open order."
+  },
+  {
+   "address": "8006EE98",
+   "name": "g_SfxTableCount",
+   "type": "int",
+   "confidence": "Confirmed",
+   "evidence": "Entries used in g_SfxTable: Sound_RegisterBankSfx adds a bank's count (8002CD90), Sound_CloseBanksFrom trims it, Sfx_PlayInSlot bounds its search (8002D088).",
+   "comment": "Used entries of g_SfxTable."
   }
  ]
 }

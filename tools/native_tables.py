@@ -202,9 +202,13 @@ def character_overrides(p):
             for s in range(2):
                 out['CharOverlayRows'][(c, s, i)] = r[('alt_' if c == 1 else '') + f'tex{s + 1}']
                 out['CharModelRows'][(c, s, i)] = r['alt_model' if c == 1 else 'model']
-        # the port's own SFX bank replaces the template's, so the winner voice is its own id range
-        if 'winner_voice' in p:                         # Frida, Hamm keep the template's (2026-11-18)
-            out['WinnerVoiceId'][(i,)] = p['winner_voice']
+        # The port's own SFX bank replaces the template's, so the VS winner call (Game Flow MatchEnd_DecideWinner:
+        # Sfx_PlayInSlot(14, WinnerVoiceId[id]), decomp/game_flow/readable/game_flow/match_end_vs_practice.c) must name
+        # an id in that bank. 2026-11-24: required. Frida and Hamm had kept the template's 0x1007, which is in neither
+        # bank (Frida's remap at Main 8002D868 needs g_SfxSide, which is 0 there): their VS win calls were silent.
+        if 'winner_voice' not in p:
+            raise ValueError(f"{p['name']}: registry record has no winner_voice (BAG1 80054E3C, renumbered into its bank)")
+        out['WinnerVoiceId'][(i,)] = p['winner_voice']
         for s, row in enumerate(p.get('portraits', ())):     # VS portrait rows [side][id] (Frida, Hamm)
             out['LoadPortraits'][(s, i)] = row
         for k, v in p.get('hit_reaction', {}).items():

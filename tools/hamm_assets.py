@@ -22,6 +22,11 @@ ENTRIES = dict(tex1=46, tex2=47, model=48, stage=49, fever=50, vs1=130, vs2=132,
 # executable's model tables point the originals' users at the copy they equal.
 ALIASES = {130: 129, 132: 131, 134: 133, 136: 135, 138: 137}
 BASE = 0x801DB1B8
+# His BAG1 SFX 0x13xx renumbered (clip events, Fever, bank, burger SFX_LAND, winner 0x2F07). 2026-11-24: was 0x1D00,
+# native Sushi Boy's (id 13) range: the shared Fever block (row 33) plays every native's 0xNN00/0xNN01 on the same
+# frame for the bank that has them, so Hamm answered Sushi Boy's 0x1D00/0x1D01 over and over in a two-dancer Fever,
+# and opposite Sushi Boy the earlier bank answered both. 0x2Fxx is used by no bank or code (tools/test_port_voices.py).
+HAMM_SFX = 0x2F00
 
 def source(path):
     return f.kids((f.BAG1/path).read_bytes())
@@ -73,7 +78,7 @@ def events(clip, own=True):
     while struct.unpack_from('<H',b,p)[0]:
         typ,frame,val=struct.unpack_from('<3H',b,p);p+=6
         if typ==2:
-            val=({**f.COMMON_SFX,**{0x1300+i:0x1D00+i for i in range(32)}}.get(val)
+            val=({**f.COMMON_SFX,**{0x1300+i:HAMM_SFX+i for i in range(32)}}.get(val)
                  if own else (val if val<0x100 else None))
             if val is None:continue
         # Hamm's attack clip has two attack events: 1 takes the burger out,
@@ -122,7 +127,7 @@ def sound_bank(blob):
         for i in range(struct.unpack_from('<I',b,table)[0]):
             at=table+4+i*8;v=struct.unpack_from('<H',b,at)[0]
             assert 0x1300<=v<0x1320
-            struct.pack_into('<H',b,at,0x1D00+v-0x1300)
+            struct.pack_into('<H',b,at,HAMM_SFX+v-0x1300)
     return bytes(b)
 
 def character_entries():

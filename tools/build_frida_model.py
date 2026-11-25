@@ -159,9 +159,12 @@ def dfs(children, size=None):
 # Sound ids. A type-2 clip event's value goes straight to the SFX player (exe 0x8002ABA8 -> 0x8002D230): ids
 # < 0x100 are the common bank (BAG1 JOCYUS_E.DFS child 0 / BAG2 BUST2.BIN #1 child 0), 0xNNxx the character's
 # own bank (BAG2 Heat 0x10xx; BAG1 Frida 0x11xx, P_FRIEA1.DFS child 6).
-FRIDA_SFX = {0x1100: 0x1C00, 0x1101: 0x1C01, 0x1102: 0x1C02, 0x1103: 0x1C03,
-             0x1104: 0x1C07,     # separate from Heat: native lookup returns the first matching ID
-             0x1105: 0x1C05, 0x1106: 0x1C06}
+# 2026-11-24: 0x2Exx (was 0x1Cxx, native Columbo's (id 12) range: the shared Fever block row 33 plays every native's
+# 0xNN00/0xNN01 and Columbo's 0x1C04/0x1C05 for whichever bank has them, so Frida answered 0x1C05; opposite Columbo the
+# earlier bank answered both). The Main 8002D868 remap moves Heat's 0x1000..0x1007 by +0x1E00 to match.
+FRIDA_SFX = {0x1100: 0x2E00, 0x1101: 0x2E01, 0x1102: 0x2E02, 0x1103: 0x2E03,
+             0x1104: 0x2E07,     # separate from Heat: native lookup returns the first matching ID
+             0x1105: 0x2E05, 0x1106: 0x2E06}
 # Common ids: 0x00-0x0F are the same sounds in both games (same sample sizes, pitches and volumes); BAG1 0x1F =
 # BAG2 0x10 (identical 1680-byte sample, pitch, volume) and BAG1 0x22 = the 0x00-0x04 sample at pitch 82 = 0x02.
 COMMON_SFX = {**{i: i for i in range(0x10)}, 0x1F: 0x10, 0x22: 0x02}
@@ -666,7 +669,7 @@ def name_bank(bag2_sedt, bag2_id, bag1_sedt, bag1_id):
 
 def frida_sfx_bank(bag1_sedt):
     """Her character SFX bank = BAG1 P_FRIEA1.DFS child 6 (pBAV v7 like BAG2's, 7 programs) with its SFX-table ids
-    renumbered by FRIDA_SFX into her unique 0x1Cxx range, replacing Heat's bank (the child before the name SEDT) in her
+    renumbered by FRIDA_SFX into her unique 0x2Exx range, replacing Heat's bank (the child before the name SEDT) in her
     entries 34 / 36. Sample data 47312 B vs Heat's 78896."""
     b = bytearray(bag1_sedt)
     tab = struct.unpack_from('<I', b, 16)[0]

@@ -300,8 +300,10 @@ costume changes one TIM; Hamm's changes one TIM **and** the model geometry.
 - Clips: map by role (`build_frida_model.ROLE`/`SLOT`); BAG2 indices 84-100
   are used (idle 89), so alias rather than leave empty clips.
 - Clip events: type 2 sounds need the character's own unique SFX id range
-  (`1Cxx` Frida, `1Dxx` Hamm), because BAG2 resolves the first matching id in
-  load order. Type 0x10 events call the attack routine with
+  (`2Exx` Frida, `2Fxx` Hamm since 2026-11-24; they were `1Cxx` / `1Dxx`), because
+  BAG2 resolves the first matching id in load order (one flat table,
+  `decomp/main_executable/readable/sfx_lookup.c`). The whole native range
+  0x1000..0x21FF is off limits: see "Shared Fever block" below. Type 0x10 events call the attack routine with
   `(char, event value, duration)`; keep every value the BAG1 attack uses
   (Hamm: 1 = take burger, 2 = throw).
 - TIM placement: header positions are replaced at load by the character
@@ -311,6 +313,43 @@ costume changes one TIM; Hamm's changes one TIM **and** the model geometry.
   package for ids 3,4,5,8-12,14,16 (one object) and 7,15 (two) into
   `80060E20` (P1) / `80060E28` (P2). Heat's id 0 is not in the list; the hook
   at `80031104` adds "id 0 with costume >= 4". BAG1 used `80069380/88`.
+
+### VERSUS announcer lines: name calls and the winner call (shared, 2026-11-24)
+
+User report: "Hamm's 2 player voice when winning does not play. Ensure all BAG1 character ports have their 2nd
+player announcer lines from the first game." "2 player" is VERSUS (game type 2). BAG2 speaks three per-character
+lines there, each through `Sfx_PlayInSlot` (Main 8002D050), which plays the FIRST `g_SfxTable` entry with the id
+(tables of every open bank, in open order; readable C `decomp/main_executable/readable/sfx_lookup.c`):
+
+- **Intro name calls** (Scene_LoadStep 80034DEC..80034F4C): P1's `LoadNameVoice[id][0]`, "vs" 0x3130, P2's
+  `LoadNameVoice[id][1]`. BAG2 keeps them apart by side: a P1 overlay row's name SEDT holds only 0x3n00 (+ 0x3130), a
+  P2 row's only 0x3n01. Ports keep that: `build_frida_model.name_bank(row's SEDT, NAME_VOICE + side, BAG1 bank,
+  BAG1 80059B78[id][side])` swaps in BAG1's P1 take in P1 rows and BAG1's P2 take in P2 rows. All 12 ports + Pinky
+  were already right (Hiro (1G) uses the JPN disc's takes, by user rule).
+- **Winner call** (Game Flow `MatchEnd_DecideWinner` step 3, VERSUS only,
+  `decomp/game_flow/readable/game_flow/match_end_vs_practice.c`): `Sfx_PlayInSlot(14, WinnerVoiceId[winner's id])`,
+  then "wins" 0x100. The id must be in the winner's own character SFX bank. BAG1's is table 80054E3C[bag1 id]
+  (Hamm 0x1307, Frida 0x1104), renumbered with the bank. **Frida and Hamm had kept Heat's 0x1007** (registry
+  `winner_voice` was optional, default the template's), which is in neither bank: their VS win call was silent on
+  either side. Frida's remap (Main 8002D868, 0x1000..0x1007 -> +0xC00) only runs when `g_SfxSide` is set (clip
+  events), and the winner call runs with 0. Fixed: `winner_voice` 0x2E07 (Frida) / 0x2F07 (Hamm, after the bank moves
+  below); the registry field is now required (`native_tables.character_overrides` raises without it).
+- **Gate**: `tools/test_port_voices.py` (in `check_port_compatibility.py`) checks, for every gated port and Pinky,
+  both sides and both costumes, that the winner id and the side's name-call id resolve in that side's overlay row to
+  BAG1's own sample (USA or JPN disc), and that P1 rows hold no 0x3n01 / P2 rows no 0x3n00. A new port gets this for
+  free once it is in `bag1_ports.json` `ports`.
+- **Shared Fever block (user report "Hamm's sfx plays over and over again when he got a fever time", 2026-11-24)**:
+  `CharAnimBlock[id][1]` is the second Fever child, rows 33..50 (one near-identical copy per native). Its routines,
+  danced when both dancers are in Fever (`g_FeverMode` 2: both above the threshold within 1000 points), carry sound
+  events naming EVERY native's 0xNN00 / 0xNN01 (Columbo 0x1C04 / 0x1C05) on the same frame; only the dancer whose bank
+  holds an id is heard. Hamm's bank was 0x1Dxx (= Sushi Boy's) and Frida's 0x1Cxx (= Columbo's), so Hamm's 0x1D00 /
+  0x1D01 played 25 / 33 times in one Fever (runtime trace: Sfx_Play from the clip-event player, return 8002AE68, both
+  sides; 1,025 calls, nearly all misses). The same overlap made the earlier-opened bank answer both characters' ids
+  against Sushi Boy / Columbo. Fix: Hamm 0x2Fxx (`hamm_assets.HAMM_SFX`, burger `SFX_LAND` 0x2F06), Frida 0x2Exx
+  (`FRIDA_SFX`, `frida_fx.SFX` 0x2E06, Main 8002D868 remap +0x1E00), the three code immediates as Studio edits in
+  `patches/ghidra/edits.json` (9 bytes; canonical Studio import pending). No bank or code used 0x2E / 0x2F.
+  Rule (gate `test_port_sfx_ids_are_their_own`): a port's SFX ids lie outside 0x1000..0x21FF and belong to no other
+  character. Ports therefore play no step sound in the shared routines (natives hear their own); not changed.
 
 ## 4. Character code (overlay clone of Heat)
 
@@ -1021,7 +1060,9 @@ Section 7a's recipe for real, on Heat (BAG1)'s tools (`tools/bdog_assets.py`, `b
   `PropClass` (native_tables RESERVED, 8 bytes): Gas-O 7, ids 23/24 none, and each slot the class its
   record writes (registry `prop`: objects in model child 2). A record always writes its slot's byte.
 - **Sound ids collide across ports.** BAG1 Burger Dog's 0x1D00..0x1D09 equal CE Hamm's renumbered bank:
-  his are 0x27xx (winner 0x2705). Check every new bank against all registered ranges.
+  his are 0x27xx (winner 0x2705). Check every new bank against all registered ranges, and keep it out of the native
+  range 0x1000..0x21FF (2026-11-24: Hamm, then 0x1Dxx, collided with Sushi Boy and the shared Fever block; he is
+  0x2Fxx now). `tools/test_port_voices.py` enforces both.
 - **The gate reads roster rows from the record.** `roster.bound_bytes` (what a record writes in a slot
   when it binds) backs `check_attacks` and `test_port_identity` for ids >= 32.
 - **Variant package room:** 44 bytes were left after his Dance View guard (`apply_identities` returns in
