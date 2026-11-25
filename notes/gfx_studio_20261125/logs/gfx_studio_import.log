@@ -1,0 +1,259 @@
+﻿INFO  Using log config file: jar:file:/C:/Bust%20a%20Groove%202%20CE/ghidra_12.1.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\NinSe\AppData\Roaming\ghidra\ghidra_12.1.4_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\NinSe\AppData\Roaming\ghidra\ghidra_12.1.4_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (829 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Starting cache cleanup: C:\Users\NinSe\AppData\Local\ghidra\fscache2 (FileCacheMaintenanceDaemon)  
+WARN  Neither the -import parameter nor the -process parameter was specified; therefore, the specified prescripts and/or postscripts will be executed without any type of program context. (HeadlessAnalyzer)  
+INFO  Headless startup complete (50775 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (20 false positives) (ClassSearcher)  
+INFO  Finished cache cleanup, estimated storage used: 0 (FileCacheMaintenanceDaemon)  
+INFO  HEADLESS Script Paths:
+    C:\Users\NinSe\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\workspace\gfx-studio-20261125\ghidra\scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\8051\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio (HeadlessAnalyzer)  
+INFO  Opening project: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio (HeadlessProject)  
+INFO  REPORT: Execute script: BAG2CE_RefreshComponent.java 'C:\workspace\gfx-studio-20261125' 'Game Flow Extension'  (HeadlessAnalyzer)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\user\00\~00000000.db\tmp15767095061792745619.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\00\~00000000.db\tmp15894765899156642058.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\user\00\~00000001.db\tmp15588485788576983098.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\00\~00000002.db\tmp15955832731170580320.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\user\00\~00000003.db\tmp11983098381782557052.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\00\~00000009.db\tmp16261994504636217408.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\00\~0000000d.db\tmp2515765542992211454.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\00\~0000000e.db\tmp8977819433241217936.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~00000011.db\tmp17264704939260902096.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~00000012.db\tmp2386185198444425428.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~00000015.db\tmp2120481874613291878.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~00000019.db\tmp4257500005562607148.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~0000001b.db\tmp3791096620503257031.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~0000001c.db\tmp1274299859099671982.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~0000001d.db\tmp14133484888211345977.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\01\~0000001f.db\tmp16861802795068018869.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\02\~00000025.db\tmp5449743970151966789.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\02\~00000026.db\tmp1784899652401465553.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\02\~0000002b.db\tmp7305994467862445606.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\02\~0000002e.db\tmp13576281561417026695.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\03\~00000031.db\tmp7999919109859905640.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\03\~00000034.db\tmp1528755280858047771.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\03\~00000035.db\tmp12431991099344677096.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\03\~00000038.db\tmp2586079700590811959.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\03\~0000003c.db\tmp12962867809336884840.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\03\~0000003d.db\tmp2959612230478186146.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\04\~00000041.db\tmp9465920134626802295.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\04\~00000045.db\tmp3449490516139946261.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\04\~0000004c.db\tmp6422261252978656366.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\05\~00000050.db\tmp8817494651243859251.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\05\~00000053.db\tmp7711517312090662087.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\05\~00000056.db\tmp8672108474082129727.ps (LocalBufferFile)  
+INFO  Removed old presave file: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio.rep\idata\07\~00000070.db\tmp11831871778519101660.ps (LocalBufferFile)  
+INFO  SCRIPT: C:\workspace\gfx-studio-20261125\ghidra\scripts\BAG2CE_RefreshComponent.java (HeadlessAnalyzer)  
+INFO  BAG2CE_RefreshComponent.java> Game Flow Extension: not imported yet (GhidraScript)  
+INFO  REPORT: Execute script: BAG2CE_Setup.java 'C:\workspace\gfx-studio-20261125'  (HeadlessAnalyzer)  
+INFO  SCRIPT: C:\Users\NinSe\ghidra_scripts\BAG2CE_Setup.java (HeadlessAnalyzer)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Main Executable (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Title and Options (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Stage Play (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Game Flow (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Character Select (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Mode 1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Select Extension (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Frida - Green - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Frida - Green - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Frida - Stage (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Frida - Blue - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Frida - Blue - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Bi-O - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Bi-O - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Capoeira - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Capoeira - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Comet - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Comet - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Heat - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Heat - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hiro - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hiro - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kelly - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kelly - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kitty-N - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kitty-N - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Robo-Z Gold - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Robo-Z Gold - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Shorty - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Shorty - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Strike - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Strike - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Tsutomu - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Tsutomu - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Chichi and Sally - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Chichi and Sally - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Columbo - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Columbo - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hustle Kong - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hustle Kong - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: McLoad - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: McLoad - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Michael Doi - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Michael Doi - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Sushi Boy - Costume 1 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Sushi Boy - Costume 1 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Bi-O - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Bi-O - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Comet - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Comet - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Heat - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Heat - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hiro - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hiro - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kelly - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kelly - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kitty-N - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kitty-N - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Robo-Z Gold - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Robo-Z Gold - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Shorty - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Shorty - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Strike - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Strike - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Tsutomu - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Tsutomu - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Chichi and Sally - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Chichi and Sally - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Columbo - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Columbo - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hustle Kong - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hustle Kong - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: McLoad - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: McLoad - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Michael Doi - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Michael Doi - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Sushi Boy - Costume 2 - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Sushi Boy - Costume 2 - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Bi-O (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Capoeira (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Comet (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Heat (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hiro (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kelly (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kitty-N (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Variant 1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Variant 2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Pander - Variant 3 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Robo-Z Gold (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Shorty (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Strike (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Tsutomu (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Ending TV Studio (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Bi-O Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Capoeira Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Comet Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Heat Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hiro Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kelly Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Kitty-N Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Robo-Z Gold Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Shorty Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Strike Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Tsutomu Ending Host (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: CE Options Pages (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: CE Options Menus (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hamm - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hamm - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hamm - Stage (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hamm - Alt - P1 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: Hamm - Alt - P2 (GhidraScript)  
+INFO  BAG2CE_Setup.java> Preserved existing workspace: CE Select Assets and Hooks (GhidraScript)  
+INFO  /CE Workspace/CE Additions/Game Flow/Game Flow Extension: file created (NinSe) (LocalFileSystem)  
+INFO  BAG2CE_Setup.java> Imported /CE Workspace/CE Additions/Game Flow/Game Flow Extension (GhidraScript)  
+INFO  BAG2CE_Setup.java> CE Workspace ready. Run BAG2CE_Workspace for the component browser, change review and build action. (GhidraScript)  
+INFO  Using log config file: jar:file:/C:/Bust%20a%20Groove%202%20CE/ghidra_12.1.4_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\NinSe\AppData\Roaming\ghidra\ghidra_12.1.4_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\NinSe\AppData\Roaming\ghidra\ghidra_12.1.4_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (921 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (DefaultSSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (DefaultTrustManagerFactory)  
+INFO  Headless startup complete (2626 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 59 extension points (20 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\NinSe\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\workspace\gfx-studio-20261125\ghidra\scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Bust a Groove 2 CE\ghidra_12.1.4_PUBLIC\Ghidra\Processors\8051\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio (HeadlessAnalyzer)  
+INFO  Opening project: C:\workspace\gfx-studio-20261125\BAG2_ghidra\BAG2CE_Studio (HeadlessProject)  
+INFO  REPORT: Processing project file: /CE Workspace/CE Additions/Game Flow/Game Flow Extension (HeadlessAnalyzer)  
+INFO  REPORT: Execute script: BAG2CE_ApplyAnnotations.java 'C:\workspace\gfx-studio-20261125\decomp\game_flow\extension\annotations.json' 'linked'  (HeadlessAnalyzer)  
+INFO  SCRIPT: C:\Users\NinSe\ghidra_scripts\BAG2CE_ApplyAnnotations.java (HeadlessAnalyzer)  
+ERROR REPORT SCRIPT ERROR:  (HeadlessAnalyzer) java.lang.NullPointerException: Cannot invoke "com.google.gson.JsonElement.getAsString()" because the return value of "com.google.gson.JsonObject.get(String)" is null
+	at BAG2CE_ApplyAnnotations.run(BAG2CE_ApplyAnnotations.java:38)
+	at ghidra.app.script.GhidraScript.executeNormal(GhidraScript.java:460)
+	at ghidra.app.script.GhidraScript.doExecute(GhidraScript.java:314)
+	at ghidra.app.script.GhidraScript.execute(GhidraScript.java:290)
+	at ghidra.app.util.headless.HeadlessAnalyzer.runScript(HeadlessAnalyzer.java:585)
+	at ghidra.app.util.headless.HeadlessAnalyzer.runScriptsList(HeadlessAnalyzer.java:937)
+	at ghidra.app.util.headless.HeadlessAnalyzer.analyzeProgram(HeadlessAnalyzer.java:1093)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processFileNoImport(HeadlessAnalyzer.java:1191)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processFolderNoImport(HeadlessAnalyzer.java:1363)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processNoImport(HeadlessAnalyzer.java:1392)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processLocal(HeadlessAnalyzer.java:449)
+	at ghidra.app.util.headless.AnalyzeHeadless.launch(AnalyzeHeadless.java:199)
+	at ghidra.GhidraLauncher.launch(GhidraLauncher.java:81)
+	at ghidra.Ghidra.main(Ghidra.java:54)
+ 
+INFO  REPORT: Save succeeded for processed file: /CE Workspace/CE Additions/Game Flow/Game Flow Extension (HeadlessAnalyzer)  
+Game Flow Extension: Studio program imported and named in C:\workspace\gfx-studio-20261125\BAG2_ghidra

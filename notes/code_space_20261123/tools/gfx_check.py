@@ -43,7 +43,8 @@ INIT_HI = min(v for v in _SYMS.values() if v > INIT_LO)
 FIELDS = ('magic frames band_high guard_hits guard_high stack_hits stack_low image_bad checksum arena_max '
           'arena_over last_buffer checks').split()
 
-c = NativeMCP('http://127.0.0.1:2460/mcp', timeout=120).__enter__()
+import os   # GFX_MCP_URL: another private instance (2026-11-25: ds_gfx_studio_20261125 on 2474)
+c = NativeMCP(os.environ.get('GFX_MCP_URL', 'http://127.0.0.1:2460/mcp'), timeout=120).__enter__()
 def call(n, **k):
     r = c.call(n, k)
     if r.get('isError'):
@@ -132,12 +133,16 @@ def set_cpu(levels):
         tap('Triangle', wait=1)
     wait_state({7}, 20)
 
-def vs_from_select(stage, p1, p2):
+def vs_from_select(stage, p1, p2, command_box=False):
     time.sleep(.6); choose(p1, 0); choose(p2, 1)
     for side in (0, 1):
         tap('Cross', slot=side, wait=.5)
         for _ in range(a.costume): tap('Down', slot=side)
         tap('Cross', slot=side, wait=.6)
+    if command_box:
+        # 2026-11-25: on re-entry the VERSUS select keeps both picks and opens P2's COMMAND box (EASY/NORMAL/MIX,
+        # NORMAL lit); one more Cross on pad 2 confirms it (screenshot runs/base_requeue_select.png).
+        tap('Cross', slot=1, wait=.8)
     for _ in range(40):
         if val(0x80096F56, 1, False) == stage: break
         tap('Right')
@@ -170,7 +175,7 @@ try:
             sample('left the match')
             if state() == 7:
                 tap('Down'); tap('Cross', wait=1)
-            wait_state({13}, 30); vs_from_select(stage, p1, p2)
+            wait_state({13}, 30); vs_from_select(stage, p1, p2, command_box=True)
             time.sleep(20); sample('second VS after re-install 20s')
     elif a.scenario == 'demo':
         boot(); sample('title')

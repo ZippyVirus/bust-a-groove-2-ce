@@ -55,6 +55,23 @@ build decodes the disc stream, checks the baseline and expected bytes, applies
 your edits, recompresses, verifies the round trip and writes it back if it fits
 the 1561-byte reservation. See "Packed components" below.
 
+Since 2026-11-25 (combat line, branch `claude/gfx-studio-20261125`) there is a
+**CE Additions/Game Flow/Game Flow Extension** program: the 16 KB of Game Flow
+code at 801FA000..801FDFFF (`tools/game_flow_extension.py`; evidence in
+`notes/code_space_20261123/HANDOFF.md`). On disc it is an overlay region of Game
+Flow (entry 4, body offset 0xFD20, behind a descriptor), and the Game Flow program
+maps only its own body (`mapped_size` 0xF73B). It is **source-owned**: its bytes
+are compiled from `meter_hud.c` and `decomp/game_flow/extension`, and the build
+refuses Ghidra byte edits to it. Use the program for reading, names and comments.
+After a C change, run `python tools/game_flow_extension.py map-workspace` (the
+build stops until you do) and, with Ghidra closed, `python
+tools/game_flow_extension.py studio`, which replaces the stale program and applies
+the generated `decomp/game_flow/extension/annotations.json`. The relink
+(`tools/relayout.py`) translates the extension with the rest of the program, as
+for any component. Canonical Studio gets this program when the combat line is
+integrated; the combat line's Studio copy is that worktree's `BAG2_ghidra/`.
+Handoff: `notes/gfx_studio_20261125/HANDOFF.md`.
+
 Programs remain separate because overlays reuse RAM addresses at different
 times. They can all be opened in the same CodeBrowser/project. Import coverage
 does not mean every function has a reviewed name, readable reconstruction or

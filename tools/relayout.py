@@ -660,6 +660,8 @@ def load(src):
     paths = src if isinstance(src, dict) else {n: Path(src) / 'files' / n for n in ('SLUS_011.59', 'BUST2.BIN')}
     files = {n: Path(paths[n]).read_bytes() for n in ('SLUS_011.59', 'BUST2.BIN')}
     out = []
+    import game_flow_extension as gfx
+    m['components'] = gfx.components(m['components'], files['BUST2.BIN'])   # without the extension: no bytes
     for c in m['components']:
         loc = c['locator']
         if loc['kind'] == 'packed':

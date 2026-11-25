@@ -1,8 +1,9 @@
-"""Game Flow Extension: 16 KB more Game Flow code in high RAM. NEW CE (2026-11-23), EXPERIMENTAL, opt-in.
+"""Game Flow Extension: 16 KB more Game Flow code in high RAM. NEW CE (2026-11-23); Studio component since 2026-11-25.
 
-Enabled only by `ce_build.py build --gf-extension` (environment BAG2CE_GF_EXTENSION=1 for tools/build.py). Without
-it nothing here runs and every build byte is unchanged. Design, evidence and limits:
-notes/code_space_20261123/HANDOFF.md; RAM layout: decomp/game_flow/extension/gfx_layout.h.
+On by default on the combat line (`ce_build.py build`; `--no-gf-extension` builds without it; environment
+BAG2CE_GF_EXTENSION=1 for tools/build.py). Without it nothing here runs and every build byte is unchanged. Design,
+evidence and limits: notes/code_space_20261123/HANDOFF.md; Studio registration: notes/gfx_studio_20261125/HANDOFF.md;
+RAM layout: decomp/game_flow/extension/gfx_layout.h.
 
 What it does
 1. Pool variant (before the relink, tools/build.py): the timing pool is linked again from the default link script
@@ -11,15 +12,19 @@ What it does
    Hud_ResetMatchState's callers and native entry reach it through ld --wrap. Calls to meter_hud.c go to the
    extension's fixed entry table. Every changed pool word is checked to be one of: a hole, a call/jump whose old
    target was a moved routine, or the Hud_ResetMatchState veneer.
-2. Extension (after the relink): meter_hud.c and gfx_ext.c linked at GFX_BASE against FINAL addresses (exe
-   globals through relayout.linked). Proven equal to the project's own relink of the same code built against
-   Studio addresses. Carried in the Game Flow overlay (BUST2.BIN entry 4) after its globals, at GFX_CARRY; the
-   entry grows, its BSS count shrinks so the zeroed extent still ends at 801CC509, and it moves to the archive tail.
-3. Gates (any failure stops the build): extension size; loader frame 0x19068 and the 50-sector stack staging;
+2. Extension (before the relink, install()): meter_hud.c and gfx_ext.c linked at GFX_BASE against Studio
+   addresses, padded to the whole 16 KB and carried in the Game Flow overlay (BUST2.BIN entry 4) after its globals,
+   at GFX_CARRY; the entry grows, its BSS count shrinks so the zeroed extent still ends at 801CC509, and it moves to
+   the archive tail. The extension is the registered Studio component COMPONENT, so tools/relayout.py relinks it
+   with the rest of the program and prelink/ holds it in Studio layout.
+3. Check (after the relink, install_extension()): the relinked extension must equal the same code linked directly
+   against FINAL addresses (exe globals through relayout.linked); receipt GFX_INSTALL.json (schema 2).
+4. Gates (any failure stops the build): extension size; loader frame 0x19068 and the 50-sector stack staging;
    BSS end; no moved character table used by extension code; every model's lit-colour reach and every BPE texture
-   record below GFX_GUARD_LO; the pool diff rule; relink equivalence.
+   record below GFX_GUARD_LO; the pool diff rule; relink equivalence; Studio registration present.
 
     python tools/game_flow_extension.py check BUST2.BIN    # static gates only (models, textures)
+    python tools/game_flow_extension.py map-workspace      # register / refresh the Studio component (after C edits)
 """
 import hashlib
 import json
@@ -51,6 +56,30 @@ FRAME_WRAP = 'Exe_FrameUpdateA'       # exe 8001361C, every match frame: calls g
 GF_ENTRY, GF_BASE, GF_BODY, GF_BSS = 4, 0x8008F6C0, 0xF73B, 0x12D70E
 GF_ZERO_END = GF_BASE + GF_BODY + GF_BSS              # 801CC509: unchanged by the growth
 LOADER, LOADER_FRAME = 0x8002A6C0, 0x19068            # Mode_LoadOverlay; whole sectors + 16 + saved regs fit
+# Studio registration (NEW CE 2026-11-25). Game Flow keeps its body as a mapped prefix (mapped_size GF_BODY); the
+# extension is the overlay region at GFX_CARRY_DATA, mapped at GFX_BASE, always the whole 16 KB (zero padded) so the
+# component's size never changes. Source-owned: Studio holds it for reading, names and comments; the build refuses
+# Ghidra byte edits to it (ce_ghidra.apply_edits). Refresh after a C change: `game_flow_extension.py map-workspace`.
+COMPONENT = 'Game Flow Extension'
+PROJECT_PATH = '/CE Workspace/CE Additions/Game Flow/' + COMPONENT
+LOCATOR = dict(kind='overlay_region', entry=GF_ENTRY, offset=L['GFX_CARRY_DATA'] - GF_BASE, size=EXT_SIZE)
+ANNOTATIONS = ROOT / 'decomp/game_flow/extension/annotations.json'
+
+
+def present(bust2):
+    """True when BUST2.BIN's Game Flow entry carries the extension (its descriptor at GFX_CARRY)."""
+    off, size = struct.unpack_from('<II', bust2, 8 + 8 * GF_ENTRY)
+    at = 12 + L['GFX_CARRY'] - GF_BASE
+    return size >= at + 32 and struct.unpack_from('<2I', bust2, off + at) == (L['GFX_MAGIC'], L['GFX_BASE'])
+
+
+def components(manifest_components, bust2):
+    """The manifest's components that have bytes in this BUST2.BIN: without the extension (a --no-gf-extension
+    build, the shared candidate, any older disc) its Studio component is left out. Every loader that spans all
+    components uses this (tools/relayout.py, tools/roster_scope.py, ce_ghidra.verified_candidate)."""
+    if present(bust2):
+        return list(manifest_components)
+    return [c for c in manifest_components if c['name'] != COMPONENT]
 EXE_LIB = dict(EnterCriticalSection=0x8004B6DC, ExitCriticalSection=0x8004B6EC, FlushCache=0x8004B60C)
 EXT_GLOBALS = dict(g_DisplayBuffer=0x8006EE90, g_ArenaEnd=0x8008A2CC)
 # Measured 2026-11-23 (notes/code_space_20261123/litbase_*.json, timtable_bases.json): highest lit-colour table
@@ -300,24 +329,18 @@ def compile_extension(pool_symbols, linked):
     return body, syms, provide
 
 
-def verify_relink(prelink, pool_symbols, linked_body):
-    """The extension built against Studio addresses, relinked by tools/relayout.py together with the prelink
-    program, must equal the extension linked directly against final addresses."""
-    import relayout as R
-    body, _, _ = compile_extension(pool_symbols, linked=False)
-    _, _, modules = R.load({n: Path(prelink) / n for n in ('SLUS_011.59', 'BUST2.BIN')})
-    prog = R.Program(modules + [('Game Flow Extension', L['GFX_BASE'], body)])
-    bodies, _ = R.relink(prog, R.all_flows(prog))
-    relinked = bodies['Game Flow Extension']
-    if relinked != linked_body:
-        diff = [L['GFX_BASE'] + o for o in range(0, len(body), 4) if relinked[o:o + 4] != linked_body[o:o + 4]]
-        raise SystemExit(f'game_flow_extension: relink equivalence failed at {[f"{d:08X}" for d in diff[:8]]}')
-    changed = sum(1 for o in range(0, len(body), 4) if body[o:o + 4] != linked_body[o:o + 4])
-    return changed
+def padded(image):
+    """The component's bytes: the image and zeros to the whole 16 KB."""
+    if len(image) > EXT_SIZE:
+        raise SystemExit(f'game_flow_extension: image of {len(image)} bytes exceeds {EXT_SIZE}')
+    return image + bytes(EXT_SIZE - len(image))
 
 
 def grow_entry(bust2, image):
-    """BUST2.BIN with entry 4 grown to carry `image` (descriptor + image after the Game Flow globals)."""
+    """BUST2.BIN with entry 4 grown to carry `image` padded to 16 KB (descriptor + image after the Game Flow
+    globals). The descriptor's size is the whole component; its fifth word is the first 32 bits of the padded
+    Studio-address image's SHA-256 (informational: the relink changes the image, nothing reads the word)."""
+    image = padded(image)
     data = bytearray(bust2)
     off, size = struct.unpack_from('<II', data, 8 + 8 * GF_ENTRY)
     old = bytes(data[off:off + size])
@@ -351,25 +374,69 @@ def check_loader(exe):
         raise SystemExit(f'game_flow_extension: Mode_LoadOverlay frame is not 0x19068 ({words})')
 
 
-def install_extension(copies, prelink, out_dir, log=print):
-    """After the relink: link the extension at final addresses, prove it equals the relink, carry it in entry 4."""
+def registered():
+    """The Studio component record; the build stops if the workspace manifest does not register the extension
+    exactly as LOCATOR with Game Flow as a mapped prefix (python tools/game_flow_extension.py map-workspace)."""
+    import ce_ghidra as g
+    m = json.loads(g.MANIFEST.read_text())
+    names = {c['name']: c for c in m['components']}
+    c, gf = names.get(COMPONENT), names.get('Game Flow')
+    if (c is None or c['locator'] != LOCATOR or int(c['base'], 16) != L['GFX_BASE'] or c['size'] != EXT_SIZE
+            or gf is None or gf['locator'].get('mapped_size') != GF_BODY):
+        raise SystemExit(f'game_flow_extension: {COMPONENT} is not registered in the Studio workspace '
+                         f'({g.MANIFEST}); run `python tools/game_flow_extension.py map-workspace` first')
+    return c
+
+
+def install(copies, log=print):
+    """Before the relink, after install_pool(): carry the Studio-address extension in Game Flow (entry 4), so the
+    relink (tools/relayout.py) translates it with the rest of the program and prelink/ holds the Studio layout."""
+    component = registered()
     pool = json.loads((WORK / 'pool_variant.json').read_text())
-    pool_symbols = pool['symbols']
-    image, syms, provide = compile_extension(pool_symbols, linked=True)
-    relinked_words = verify_relink(prelink, pool_symbols, image)
+    image, _, _ = compile_extension(pool['symbols'], linked=False)
+    if sha(padded(image)) != component['baseline_sha256']:
+        raise SystemExit('game_flow_extension: the extension C (meter_hud.c, gfx_ext.c, the pool it calls) changed '
+                         f'since its Studio registration; run `python tools/game_flow_extension.py map-workspace` '
+                         'to refresh the Studio component (then `... studio` to re-import the program)')
+    grown, info = grow_entry(Path(copies['BUST2.BIN']).read_bytes(), image)
+    Path(copies['BUST2.BIN']).write_bytes(grown)
+    (WORK / 'prelink_install.json').write_text(json.dumps(dict(used=len(image), studio_sha256=sha(padded(image)),
+                                                                entry=info), indent=1) + '\n', newline='\n')
+    log(f'  gf-extension: Studio component carried in Game Flow ({len(image)} of {EXT_SIZE} bytes, entry '
+        f'{info["old_sectors"]} -> {info["sectors"]} sectors before the relink)')
+    return info
+
+
+def install_extension(copies, prelink, out_dir, log=print):
+    """After the relink: the relinked extension must equal the same code linked directly at final addresses."""
+    import ce_ghidra as g
+    pool = json.loads((WORK / 'pool_variant.json').read_text())
+    pre = json.loads((WORK / 'prelink_install.json').read_text())
+    image, syms, provide = compile_extension(pool['symbols'], linked=True)
+    bust2 = Path(copies['BUST2.BIN']).read_bytes()
+    off, size = g.span(bust2, LOCATOR)
+    relinked, want = bust2[off:off + size], padded(image)
+    if relinked != want:
+        diff = [L['GFX_BASE'] + o for o in range(0, size, 4) if relinked[o:o + 4] != want[o:o + 4]]
+        raise SystemExit(f'game_flow_extension: relink equivalence failed at {[f"{d:08X}" for d in diff[:8]]}')
+    studio = Path(prelink, 'BUST2.BIN').read_bytes()
+    so, ss = g.span(studio, LOCATOR)
+    relinked_words = sum(1 for o in range(0, size, 4) if studio[so + o:so + o + 4] != relinked[o:o + 4])
     exe = Path(copies['SLUS_011.59']).read_bytes()
     check_loader(exe)
-    bust2 = Path(copies['BUST2.BIN']).read_bytes()
     gates = static_gates(bust2, exe)
-    grown, info = grow_entry(bust2, image)
-    Path(copies['BUST2.BIN']).write_bytes(grown)
-    entry = grown[info['offset']:info['offset'] + info['size']]
+    e_off, e_size = struct.unpack_from('<II', bust2, 8 + 8 * GF_ENTRY)
+    entry = bust2[e_off:e_off + e_size]
+    if (e_size + 2047) // 2048 * 2048 + 16 > LOADER_FRAME - 16:
+        raise SystemExit('game_flow_extension: the relinked Game Flow entry exceeds Mode_LoadOverlay\'s staging')
     Path(out_dir, ENTRY_NAME).write_bytes(entry)
+    info = dict(pre['entry'], offset=e_off, size=e_size, sectors=(e_size + 2047) // 2048, entry_sha256=sha(entry))
     code_end = syms['__gfx_text_end']
-    receipt = dict(schema=1, experimental=True, layout={k: f'{v:08X}' for k, v in L.items()},
+    receipt = dict(schema=2, studio_component=COMPONENT, layout={k: f'{v:08X}' for k, v in L.items()},
                    extension=dict(base=f'{L["GFX_BASE"]:08X}', capacity=EXT_SIZE, used=len(image),
                                   free=EXT_SIZE - len(image), code_and_rodata=code_end - L['GFX_BASE'],
-                                  image_sha256=sha(image), diag=f'{syms["gfx_diag"]:08X}',
+                                  image_sha256=sha(image), studio_sha256=pre['studio_sha256'],
+                                  diag=f'{syms["gfx_diag"]:08X}',
                                   symbols={k: f'{v:08X}' for k, v in syms.items() if not k.startswith('.')}),
                    entry=info, pool=dict(freed_bytes=pool['freed_pool_bytes'], loader=pool['loader'],
                                          redirected=pool['redirected']),
@@ -377,8 +444,9 @@ def install_extension(copies, prelink, out_dir, log=print):
                    bindings={k: f'{v:08X}' for k, v in sorted(provide.items())}, gates=gates)
     Path(out_dir, RECEIPT_NAME).write_text(json.dumps(receipt, indent=1) + '\n', newline='\n')
     log(f'  gf-extension: {len(image)} of {EXT_SIZE} bytes at {L["GFX_BASE"]:08X} ({EXT_SIZE - len(image)} free); '
-        f'Game Flow entry {info["old_sectors"]} -> {info["sectors"]} sectors (limit 50); relink-equal '
-        f'({relinked_words} words translated); lit reach {gates["lit"]["reach"]} < guard {L["GFX_GUARD_LO"]:08X}')
+        f'Game Flow entry {info["old_sectors"]} -> {info["sectors"]} sectors (limit 50); relinked as a Studio '
+        f'component, equal to the direct link ({relinked_words} words translated); lit reach '
+        f'{gates["lit"]["reach"]} < guard {L["GFX_GUARD_LO"]:08X}')
     for o in gates['stage_overlays']['past_draw_frame']:
         reach = 'the measured draw frame overwrites its tail' if int(o['end'], 16) > DRAW_FRAME_LOW else \
                 'inside the draw-frame safety margin'
@@ -388,8 +456,11 @@ def install_extension(copies, prelink, out_dir, log=print):
 
 
 def replay(files, receipt_path):
-    """Port gate: repeat the recorded growth on a fresh relink of the prelink files."""
+    """Port gate: repeat the recorded growth on a fresh relink of the prelink files. Schema 2 (Studio component,
+    2026-11-25): prelink/ already carries the extension and the relink translates it, so nothing is repeated."""
     receipt = json.loads(Path(receipt_path).read_text())
+    if receipt.get('schema', 1) >= 2:
+        return
     entry = Path(receipt_path).with_name(ENTRY_NAME).read_bytes()
     if sha(entry) != receipt['entry']['entry_sha256']:
         raise ValueError('GFX_ENTRY.bin does not match its receipt')
@@ -502,9 +573,143 @@ def static_gates(bust2, exe=None):
                                     past_draw_frame=over))
 
 
+# ---------------------------------------------------------------------------------------------------------------
+# 4. Studio registration (NEW CE 2026-11-25)
+# ---------------------------------------------------------------------------------------------------------------
+def _typed(tc, path):
+    """{name: (address, kind)} of an object or ELF: kind 'F' function, 'O' object, '' other."""
+    out = {}
+    for line in subprocess.check_output([str(tc['objdump']), '-t', str(path)], text=True).splitlines():
+        f = line.split()
+        if len(f) >= 5 and re.fullmatch('[0-9a-fA-F]{8}', f[0]) and f[-3] != '*UND*':
+            out[f[-1]] = (int(f[0], 16), 'F' if 'F' in f[1:-3] else 'O' if 'O' in f[1:-3] else '')
+    return out
+
+
+def annotations(tc):
+    """Names for the Studio program from the Studio-address link (decomp/game_flow/extension/annotations.json)."""
+    import timing_display as T
+    work = WORK / 'ext_prelink'
+    syms = _typed(tc, work / 'gfx.elf')
+    owner = {}
+    for src, obj in ((EXT_SRC, 'gfx_ext.o'), (Path(T.METER_HUD), 'meter_hud.o')):
+        src = Path(src).resolve().relative_to(ROOT).as_posix()
+        for n, (_, k) in _typed(tc, work / obj).items():
+            if k:
+                owner[n] = src
+    lo, hi = L['GFX_BASE'], L['GFX_END']
+    entries = {ENTRY(i): n for n, i in [('Gfx_Init', E['INIT']), ('Meter_Reset', E['METER_RESET']),
+                                        ('Meter_HintLabel', E['HINT_LABEL']), ('Meter_StockP1', E['STOCK_P1']),
+                                        ('Meter_StockP2', E['STOCK_P2']), ('Gfx_Frame', E['FRAME'])]}
+    functions = [dict(entry=f'{a:08X}', name='Gfx_Entry_' + n, confidence='Confirmed',
+                      comment=f'Fixed entry table slot (j {n}; nop): pool code calls only these addresses.',
+                      evidence='gfx_layout.h GFX_E_*; gfx_ext.c .gfx_entries') for a, n in sorted(entries.items())]
+    labels = []
+    for n, (a, k) in sorted(syms.items(), key=lambda s: s[1][0]):
+        if not lo <= a < hi or n.startswith(('.', '$')) or a in entries:
+            continue
+        src = owner.get(n, 'the extension link')
+        if k == 'F':
+            functions.append(dict(entry=f'{a:08X}', name=n, confidence='Confirmed',
+                                  comment=f'NEW CE compiled code from {src} (Game Flow Extension, source-owned: '
+                                          'edit the C, not these bytes).',
+                                  evidence='Studio-address link symbols (tools/game_flow_extension.py map-workspace)'))
+        elif k == 'O' or n.startswith('__gfx'):
+            labels.append(dict(at=f'{a:08X}', name=n, confidence='Confirmed',
+                               comment=f'NEW CE data from {src} (Game Flow Extension).',
+                               **({'type': 'GfxDiag'} if n == 'gfx_diag' else {})))
+    # types_header/types_category: required by older installed copies of BAG2CE_ApplyAnnotations.java too.
+    doc = dict(schema=1, about='Game Flow Extension (NEW CE): names generated from the Studio-address link by '
+                               '`python tools/game_flow_extension.py map-workspace`; do not edit by hand.',
+               types_header='gfx_types.h', types_category='/BAG2CE_GameFlowExtension',
+               sections=[dict(component=COMPONENT, program=PROJECT_PATH, functions=functions, labels=labels,
+                              flow_overrides=[], comments=[])])
+    ANNOTATIONS.write_text(json.dumps(doc, indent=1) + '\n', newline='\n')
+    return len(functions), len(labels)
+
+
+def map_workspace(log=print):
+    """Register (or refresh after a C change) the Studio component in this checkout's workspace manifest: Game
+    Flow becomes a mapped prefix of its own body, the extension's baseline is its Studio-address image."""
+    import ce_ghidra as g
+    m = json.loads(g.MANIFEST.read_text())
+    gf = next(c for c in m['components'] if c['name'] == 'Game Flow')
+    if gf['size'] != GF_BODY or gf['locator'].get('entry') != GF_ENTRY or gf['base'] != f'{GF_BASE:08X}':
+        raise SystemExit('game_flow_extension: the Game Flow component is not the expected entry 4 body')
+    p = compile_pool()
+    image, _, _ = compile_extension(p['symbols'], linked=False)
+    body = padded(image)
+    baseline = g.WORK / 'baseline' / f'{COMPONENT}.bin'
+    record = dict(name=COMPONENT, file='BUST2.BIN', locator=LOCATOR, base=f'{L["GFX_BASE"]:08X}', size=EXT_SIZE,
+                  baseline_sha256=sha(body), baseline=str(baseline), project_path=PROJECT_PATH,
+                  mapping_evidence='tools/game_flow_extension.py carries this image in the Game Flow overlay (entry 4) '
+                  'after its globals, at 8009F3E0 behind a 32-byte descriptor; the timing pool loader (gfx_pool.c) '
+                  'copies it to 801FA000 at the first Hud_ResetMatchState after each Game Flow install. Linked at '
+                  'Studio addresses; tools/relayout.py relinks it with the program.',
+                  address_status='801FA000..801FDFFF in Game Flow only (measured free during matches: '
+                  'notes/code_space_20261123/HANDOFF.md). Entry table at +0, then code, read-only data, data. '
+                  'Source-owned (meter_hud.c, gfx_ext.c): Ghidra byte edits are refused by the build.')
+    old = next((c for c in m['components'] if c['name'] == COMPONENT), None)
+    tc = _tc()
+    funcs, labels = annotations(tc)
+    if old == record and gf['locator'].get('mapped_size') == GF_BODY and baseline.exists() \
+            and sha(baseline.read_bytes()) == record['baseline_sha256']:
+        log(f'{COMPONENT}: already registered and current ({len(image)} bytes used)')
+        return False
+    baseline.parent.mkdir(parents=True, exist_ok=True)
+    baseline.write_bytes(body)
+    gf['locator']['mapped_size'] = GF_BODY
+    if old is None:
+        m['components'].append(record)
+    else:
+        m['components'][m['components'].index(old)] = record
+    g.MANIFEST.write_text(json.dumps(m, indent=2) + '\n')
+    log(f'{COMPONENT}: {"registered" if old is None else "refreshed"} in {g.MANIFEST} ({len(image)} of {EXT_SIZE} '
+        f'bytes used, baseline {record["baseline_sha256"][:12]}); Game Flow mapped_size {GF_BODY:#x}; '
+        f'{funcs} functions, {labels} labels in {ANNOTATIONS.relative_to(ROOT)}. '
+        f'Import into this checkout\'s Studio: python tools/game_flow_extension.py studio')
+    return True
+
+
+def studio(log=print):
+    """Import (or replace a stale copy of) the component program into this checkout's BAG2CE_Studio project
+    (BAG2_ghidra/), then apply the generated names. Ghidra must not have that project open."""
+    import ce_ghidra as g
+    registered()
+    project = ROOT / 'BAG2_ghidra'
+    if (project / 'BAG2CE_Studio.lock').exists() and (project / 'BAG2CE_Studio.lock~').exists():
+        log('  note: BAG2CE_Studio.lock present; close Ghidra on this project first if it is open')
+    primary = Path(json.loads(g.MANIFEST.read_text())['root'])       # worktrees use the primary's Ghidra
+    launcher = next((p for p in (ROOT / 'ghidra_12.1.4_PUBLIC', primary / 'ghidra_12.1.4_PUBLIC')
+                     if (p / 'support/analyzeHeadless.bat').exists()), None)
+    if launcher is None:
+        raise SystemExit('game_flow_extension: Ghidra 12.1.4 (ghidra_12.1.4_PUBLIC) not found')
+    head = [str(launcher / 'support/analyzeHeadless.bat'), str(project), 'BAG2CE_Studio',
+            '-scriptPath', str(ROOT / 'ghidra/scripts')]
+    _run(head + ['-preScript', 'BAG2CE_RefreshComponent.java', str(ROOT), COMPONENT,
+                 '-preScript', 'BAG2CE_Setup.java', str(ROOT), '-noanalysis'])
+    folder, name = PROJECT_PATH.rsplit('/', 1)
+    report = WORK / 'studio_annotations.txt'
+    report.unlink(missing_ok=True)
+    out = subprocess.run([str(launcher / 'support/analyzeHeadless.bat'), str(project), 'BAG2CE_Studio' + folder,
+                          '-process', name, '-scriptPath', str(ROOT / 'ghidra/scripts'),
+                          '-postScript', 'BAG2CE_ApplyAnnotations.java', str(ANNOTATIONS), 'linked', str(report),
+                          '-noanalysis'], capture_output=True, text=True)
+    text = out.stdout + out.stderr
+    # analyzeHeadless exits 0 after a script error; the script's own report file is written only on success.
+    if out.returncode or 'SCRIPT ERROR' in text or not report.exists():
+        raise SystemExit(f'game_flow_extension: naming the Studio program failed:\n{text[-3000:]}')
+    log(f'{COMPONENT}: Studio program imported and named in {project}: '
+        + report.read_text().strip().splitlines()[-1])
+
+
 if __name__ == '__main__':
     if sys.argv[1:2] == ['check']:                    # check BUST2.BIN [SLUS_011.59]
         exe = Path(sys.argv[3]).read_bytes() if len(sys.argv) > 3 else None
         print(json.dumps(static_gates(Path(sys.argv[2]).read_bytes(), exe), indent=1))
+    elif sys.argv[1:2] == ['map-workspace']:
+        map_workspace()
+    elif sys.argv[1:2] == ['studio']:
+        studio()
     else:
         print(__doc__)
