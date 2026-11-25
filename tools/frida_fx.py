@@ -44,7 +44,9 @@ STAGE11_SIDE = 0x801EA08C                                       # g_Stage11Side 
 
 AUTO_FRAMES = 50     # BAG1 events at frames 45 (value 1) and 95 (value 3); BAG2 build keeps only frame 45 (value 0)
 OT_BIAS = 0x64       # retain BAG1's ordering bias after transforming into BAG2's stage frame
-SFX = 0x1C06         # Frida's unique bank ID, distinct from a Heat opponent
+SFX = 0x2E06         # Frida's unique bank ID (FRIDA_SFX; 0x1C06 until 2026-11-24, native Columbo's range): the installed
+                     # (reflect) build, a Studio edit in patches/ghidra/edits.json
+BASELINE_SFX = 0x1C06   # the generated default build is the frozen Studio baseline (its hash is checked); Studio overwrites it
 ABR_BITS = 0x60      # BAG1 ORs (abr-1)<<5 into the shared record each call: steady state = 0x60 (B + F/4)
 STATE = 0x58
 STATE_REFLECT = 0x60   # + 0x58 armed, 0x59 source side, 0x5A target side, 0x5B judgement seen (port_reflect.h)
@@ -52,7 +54,9 @@ JUDGE_TICK = 0x8005FBC8                                         # g_JudgeTick (S
 MATCH_SIDE = 0x8005FC18                                         # MatchSide[2], 0x32 bytes each
 
 
-def source(stage_hook=False, sfx=SFX, reflect=False):
+def source(stage_hook=False, sfx=None, reflect=False):
+    if sfx is None:
+        sfx = SFX if reflect else BASELINE_SFX
     s = []
     # NEW CE (2026-11-15, decomp/ports/port_rider.h in asm; with the installed reflect build only, so the generated
     # baselines keep their bytes): a rider's wolf (stage object rider view +3 == 11 and Frida's side != g_Stage11Side)

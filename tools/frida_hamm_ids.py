@@ -27,7 +27,7 @@ Sites (all CE Studio code; retail where noted):
 3. Main 8002DA6C Frida_Select_PreserveCostume (the chain's last link, then SelectState_BeginExit): object 18 -> id
    19 (was id 0, costume |2). The costume the select stored (0/1) stays. The 1P/challenger commit is select C
    (select_commit_identity, select_cursor.c), changed the same way.
-4. Main 8002D868 Frida's SFX remap (0x1000..0x1007 -> her bank +0xC00): packed & 0xDF == 0x13 (was 0x40).
+4. Main 8002D868 Frida's SFX remap (0x1000..0x1007 -> her bank +0x1E00 since 2026-11-24, was +0xC00): packed & 0xDF == 0x13 (was 0x40).
 5. Frida's stage: Main 8002D978 (Debug Stage Select stage 13 gives 0x13, was 0x40) and Frida_StageLoad 80018830/34
    (P2 & 0xDF == 0x13; was P2 & 0xE0 == 0x40).
 6. Main 80048520 (ending, game type 5): Frida's model row 37 for P1 packed & 0xDF == 0x13 (was 0x40).

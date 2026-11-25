@@ -16,7 +16,7 @@ frida_sfx:
  andi t0, t0, 0xdf
  bne t0, t1, sfx_done
  nop
- addiu a1, a1, 0xc00
+ addiu a1, a1, 0x1e00
 sfx_done:
  j 0x8002d058
  sll a2, a2, 16

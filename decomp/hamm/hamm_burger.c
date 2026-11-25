@@ -104,7 +104,7 @@ extern volatile s16 g_sfx_side;              /* 80080676 */
 #define Sfx_Play      ((void (*)(int, int, int, int))0x8002D230)
 
 #define HAND_PARENT   17              /* Hamm's right forearm; its child is the hand mesh in use */
-#define SFX_LAND      0x1D06          /* BAG1 0x1306, renumbered by hamm_assets.sound_bank */
+#define SFX_LAND      0x2F06          /* BAG1 0x1306, renumbered by hamm_assets.sound_bank (0x1D06 until 2026-11-24) */
 #define BAG1_SCALE    128             /* ordinary BAG1 scale, not stage 11's /8 */
 
 /* Zero-initialised data inside the overlay image: reset on every overlay load. */

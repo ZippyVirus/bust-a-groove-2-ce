@@ -443,8 +443,8 @@
    "address": "8002D050",
    "component": "Main Executable",
    "name": "Sfx_PlayInSlot",
-   "confidence": "Likely",
-   "evidence": "(slot, id, -1, -1, -1); slot table 0x8006EEE8 + slot*8 holds the playing id. Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap)."
+   "confidence": "Confirmed",
+   "evidence": "(slot, id, volL, volR, pitch); plays the FIRST g_SfxTable (80080678) entry whose id matches (SsUtKeyOnV 8003BD5C) and records it in g_SfxSlots[slot] (0x8006EEE8, +6 id); returns -1 when no loaded bank has the id. No per-side bank choice. Readable C: decomp/main_executable/readable/sfx_lookup.c (2026-11-24). Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap, only when g_SfxSide is set)."
   },
   {
    "address": "8002D3C0",
@@ -1408,6 +1408,13 @@
    "name": "Scene_AllocStageWork",
    "confidence": "Likely",
    "evidence": "Scene step after both dancers (Scene_LoadStep case 0xb). Sets dancer flags, then g_ArenaEnd += Stage_RunInit(g_ArenaEnd) (80032A98..80032AB0). The arena end it leaves is the measured high-water mark of the stage arena. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+  },
+  {
+   "address": "8002CBE0",
+   "component": "Main Executable",
+   "name": "Sound_RegisterBankSfx",
+   "confidence": "Likely",
+   "evidence": "Only caller Sound_OpenBankGroup (8002CE60). Opens one VAB of a SEDT group and appends its SFX table (count + 8-byte entries) to g_SfxTable at g_SfxTableCount: +0 vab, +2 program = entry index, +4 id, +6 attr (volume from 8003BB1C tone byte 0x12 << 6), +8 pitch word; error (0x56, 3) past 110 entries. decomp/main_executable/readable/sfx_lookup.c (2026-11-24)."
   }
  ],
  "globals": [
