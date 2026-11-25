@@ -94,6 +94,14 @@
  *   - BAG1 divides Columbo's fall by 8 on stage 11 (800979D4 type 0xB); BAG2 stage numbers differ: 1 here;
  *   - a voice index past BAG2's 14 slots reads as "not this sound" (BAG1 reads unbounded);
  *   - divisions by 0 give 0 (GCC's R3000 code traps); no opponent object: the candies fall over her.
+ *
+ * Columbo (1G) build, -DPORT_COLUMBO1 (NEW CE, 2026-11-25; tools/columbo1_overlay.py, notes/columbo1_port/OVERLAY.md):
+ * BAG1 Columbo's overlay (USA PLAYER1E/P_PET_A1.DFS, body at 801DA778) holds this same attack: his 801DAA1C..801DBB00
+ * is word for word BAG1 Shorty's 801DB00C..801DC0F0 apart from the overlay addresses, the texture-record index (his
+ * id 12) and two immediates: the landing sound 0x1C06 (his bank; -> 0x2E06) and the sprite size 0xA0 (hers 0x100;
+ * 801DB18C / 801DB94C / 801DBAA8). His overlay has one blink (801DBB00, hand codes 101..103) drawing her face place B,
+ * no Columbo second actor (no jump, no release), and his own actor scale 800558FC[12] = 34. The macros below select
+ * exactly those differences; everything else is this one implementation. Default build: Shorty (1G), unchanged.
  */
 typedef signed char s8;
 typedef unsigned char u8;
@@ -173,16 +181,27 @@ extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (nativ
 #define TEX1_X           0x58
 #define TEX1_Y           0x5A
 
+#ifdef PORT_COLUMBO1
+/* Columbo (1G): BAG1 P_PET_A1 (Confirmed: tools/test_columbo1_overlay.py reads each value from the BAG1 bytes) */
+#define BAG1_SHORTY_SCALE 34     /* BAG1 800558FC[12]: his actor scale (the name stays: one implementation) */
+#define SFX_LAND         0x2E06  /* BAG1 0x1C06 (801DAE80 ..): his bank 0x1Cxx -> 0x2Exx */
+#define CANDY_SCALE      0xA0    /* BAG1 801DB18C `li v0, 0xa0` -> the sprite's size argument */
+#define FACE_B_FORCE_X   0x31    /* hand code 0 (BAG1 801DA9F4) writes place B where the blink does */
+#define BLINKS           1       /* one blink (801DBB00), hand codes 101..103 */
+#else
 #define BAG1_SHORTY_SCALE 122    /* BAG1 800558FC[5] */
 #define SFX_JUMP         0x2904  /* BAG1 0x1504 */
 #define SFX_LAND         0x2907  /* BAG1 0x1507 */
+#define CANDY_SCALE      0x100
+#define FACE_B_FORCE_X   0x32    /* BAG1 801DAEA4: one VRAM unit off the blink's +0x31 */
+#define BLINKS           2       /* blink A (101..103) and blink B (107..109) */
+#endif
 #define VOICES           14
 #define WAVES            3
 #define CANDIES          8
 #define CANDY_W          0x40    /* sprite half extents and texel size (BAG1 801DB740/801DB748) */
 #define CANDY_H          0x1A
 #define CANDY_V          0x38    /* below record 1's v */
-#define CANDY_SCALE      0x100
 #define GRAVITY          6
 
 /* One candy, 0x28 bytes as in BAG1 (801DD5C4 + wave * 0x140 + candy * 0x28). */
@@ -232,7 +251,8 @@ static struct {
     u8 blink_on[2];                /* 801DD506 / 801DD509 */
     u8 blink_t[2];                 /* 801DD507 / 801DD50A */
     u8 blink_phase[2];             /* 801DD508 / 801DD50B */
-    u8 columbo_t;                  /* 801DD5B8: frames since Columbo jumped (wraps at 256, as BAG1) */
+    u8 columbo_t;                  /* 801DD5B8: frames since Columbo jumped (wraps at 256, as BAG1; unused in
+                                    * the Columbo (1G) build, whose BAG1 bss 801DBDEC.. has no such byte) */
     u8 running;                    /* 801DD9CC */
     u8 current;                    /* 801DD9CD: wave of the last attack */
     s32 base;                      /* BAG2 only: her base scale, for len() / unlen() */
@@ -598,7 +618,8 @@ void shorty1_effect_attack(u8 *c, int value, int frames)
 /* Hand codes 101..103 / 107..109 and 0 (BAG1 801DAB54..801DAEB4): copy face frame `frame` from her second
  * model TIM (record 1's pixel origin) onto her first (record 0's): place 0 = 14 x 56 VRAM units, frames 14
  * apart, to (+0x32, +0x18); place 1 = 6 x 32 units from +0x2A, frames 6 apart, to (+0x31, +0x80) (code 0
- * writes place 1 at +0x32, as BAG1 801DAEA4 does). */
+ * writes place 1 at +0x32, as BAG1 801DAEA4 does). Columbo (1G) (BLINKS 1): place 1 only, code 0 at +0x31 too
+ * (BAG1 801DA828; place 0's copy compiles away). */
 void shorty1_face(u8 *c, int place, int frame, int force)
 {
     u8 *tex = g_tex_slots[c[CHAR_SIDE]][c[CHAR_ID] & 31];
@@ -607,11 +628,11 @@ void shorty1_face(u8 *c, int place, int frame, int force)
     if (!force && S.face[place] == frame)
         return;
     r.y = AT(tex, TEX1_Y, s16);
-    if (place) {
+    if (place || BLINKS == 1) {
         r.x = AT(tex, TEX1_X, s16) + 0x2A + frame * 6;
         r.w = 6;
         r.h = 0x20;
-        MoveImage(&r, AT(tex, TEX0_X, s16) + (force ? 0x32 : 0x31), AT(tex, TEX0_Y, s16) + 0x80);
+        MoveImage(&r, AT(tex, TEX0_X, s16) + (force ? FACE_B_FORCE_X : 0x31), AT(tex, TEX0_Y, s16) + 0x80);
     } else {
         r.x = AT(tex, TEX1_X, s16) + frame * 0xE;
         r.w = 0xE;
@@ -647,6 +668,7 @@ NOINLINE static void shorty1_blink(u8 *c, int place, int request)
         S.blink_on[place] = 0;
 }
 
+#ifndef PORT_COLUMBO1   /* Shorty only: Columbo as her second actor (BAG1 Columbo's own overlay has none of it) */
 /* Her own second actor if it is Columbo (see the deviations above). */
 NOINLINE static u8 *columbo(u8 *c)
 {
@@ -697,9 +719,11 @@ NOINLINE static void columbo_jump(u8 *c)
     AT(p, CHAR_POSE_X, s32) += c[CHAR_SIDE] ? len(10 * step) : -len(10 * step);
     S.columbo_t = (u8)(S.columbo_t + step);
 }
+#endif
 
 /* 801DCFA8: one blink chance per elapsed frame for each place (1 in 256, not while paused), Columbo's jump,
- * then every wave whose candies are due (24 frames before its request ends). */
+ * then every wave whose candies are due (24 frames before its request ends). Columbo (1G): BAG1 801DBC04, his one
+ * blink, no jump, then the waves. */
 void shorty1_effect_frame(u8 *c)
 {
     u32 k;
@@ -708,10 +732,14 @@ void shorty1_effect_frame(u8 *c)
     measure(c);
     for (k = 0; k < (u32)g_frame_step; k++)
         shorty1_blink(c, 0, !(Rand() & 0xFF) && !g_paused);
+#if BLINKS == 2
     for (k = 0; k < (u32)g_frame_step; k++)
         shorty1_blink(c, 1, !(Rand() & 0xFF) && !g_paused);
+#endif
+#ifndef PORT_COLUMBO1
     if (S.columbo_t)
         columbo_jump(c);
+#endif
     if (port_result(&S.R, c) == PORT_REFLECT)   /* NEW CE: a wave over the new target, landing at the */
         wave_start(c, S.R.dst, port_reflect_arrive(c));   /* native arrival time */
     if (S.running != 1)
@@ -735,19 +763,26 @@ void shorty1_effect_frame(u8 *c)
     }
 }
 
-/* 801DD45C..801DD4CC (state part of init): Columbo's counter, his actor off, both blinks, every wave. */
+/* 801DD45C..801DD4CC (state part of init): Columbo's counter, his actor off, both blinks, every wave.
+ * Columbo (1G): BAG1 801DBD64, all of his init: hand code 0, the blink reset, every wave. */
 void shorty1_effect_reset(u8 *c)
 {
+#ifndef PORT_COLUMBO1
     u8 *p = columbo(c);
+#endif
     int g;
 
     measure(c);
+#ifndef PORT_COLUMBO1
     S.columbo_t = 0;
     if (p)
         p[0] = 0;
+#endif
     shorty1_hand(c, 0);
     shorty1_blink(c, 0, -1);
+#if BLINKS == 2
     shorty1_blink(c, 1, -1);
+#endif
     S.running = 0;
     S.current = 0;
     for (g = 0; g < WAVES; g++)

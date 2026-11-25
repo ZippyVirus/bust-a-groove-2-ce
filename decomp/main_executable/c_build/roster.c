@@ -194,5 +194,5 @@ __attribute__((noinline)) int Roster_MapIcon(int rival)
         return r - 23;
     if (r - SLOT_FIRST < 2)
         r = g_Roster[r - SLOT_FIRST];
-    return r - ROSTER_FIRST < RECORD_ROWS ? g_RosterIcons[r - ROSTER_FIRST] : 12;
+    return r - ROSTER_FIRST < ROSTER_ICONS ? g_RosterIcons[r - ROSTER_FIRST] : 12;   /* ids 32..83 (2026-11-25) */
 }

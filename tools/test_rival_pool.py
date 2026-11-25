@@ -39,13 +39,15 @@ HIDDEN=1<<6|1<<11                      # Pander, Robo-Z: never drawn for the ord
 POOLABLE=MASK&~HIDDEN
 PANDER=1<<6                            # the only cell the editor hides since 2026-11-17
 GOLD=1<<11                             # Robo-Z Gold: final fight only (2026-11-17)
-ROBO1=1<<31                            # Robo-Z (1G): pool entry 7, final fight only (2026-11-17)
+ENTRY=23                               # pool entry k is bit 23 + k since 2026-11-25 (24 + k before; 9 entries)
+ROBO1=1<<(ENTRY+7)                     # Robo-Z (1G): pool entry 7, final fight only (2026-11-17)
+COLUMBO1=1<<(ENTRY+8)                  # Columbo (1G): pool entry 8, saved in +0x3A bit 7 (2026-11-25)
 def expect(pool):
  """pool_load after pool_store(pool): Pander never loads; Gold stays unless Robo-Z (1G) replaces him."""
  pool&=~PANDER
  return pool if pool&(GOLD|ROBO1) else pool|GOLD
-PORT=1<<24                             # the 1st Groove entry (Heat (BAG1), route value 23)
-STRIKE=1<<25                           # the 1st Groove entry of object 1 (Strike (BAG1), route value 24)
+PORT=1<<ENTRY                          # the 1st Groove entry (Heat (BAG1), route value 23)
+STRIKE=1<<(ENTRY+1)                    # the 1st Groove entry of object 1 (Strike (BAG1), route value 24)
 PATHS=[[n for n in range(17) if p>>n&1] for p in (0x000FF,0x01C1F,0x01F07,0x1E307)]
 class Pool(unittest.TestCase):
  def setUp(self):
@@ -55,7 +57,7 @@ class Pool(unittest.TestCase):
   self.write(SAVE,bytes(148))
   # the link writes this table into the freed RAM; C reads it at its Studio address (tools/roster.py)
   import port_registry
-  self.write(0x8005E9A8,(bytes(v for e in port_registry.POOL_ENTRIES for v in e)+bytes([255]*16))[:16])
+  self.write(0x8005E9A8,(bytes(v for e in port_registry.POOL_ENTRIES for v in e)+bytes([255]*20))[:20])
  def write(self,a,data):self.u.mem_write(a&0x1fffffff,data)
  def read(self,a,n):return bytes(self.u.mem_read(a&0x1fffffff,n))
  def call(self,name,*args):
@@ -97,11 +99,11 @@ class Pool(unittest.TestCase):
    for i in range(148):
     if i not in (0x3A,0x45,0x46,0x47,0x91):self.assertEqual(after[i],before[i],hex(i))   # +3A: cleared[27], pool entries 2..7
  def test_entries_above_the_first_two_are_saved(self):
-  for k in range(8):
-   self.write(SAVE,bytes(148));self.write(SAVE+0x91,bytes([3]));self.store(0x7bf|1<<(24+k))
-   self.assertEqual(self.call('pool_load')>>24,1<<k,k)
-   if k>=2:self.assertEqual(self.read(SAVE+0x3A,1)[0],1<<(k-2)|0x40,k)   # +0x40: Gold left out
-  self.write(SAVE,bytes(148));self.assertEqual(self.call('pool_load')>>24,0,'an old card has no entry in the pool')
+  for k in range(9):
+   self.write(SAVE,bytes(148));self.write(SAVE+0x91,bytes([3]));self.store(0x7bf|1<<(ENTRY+k))
+   self.assertEqual(self.call('pool_load')>>ENTRY,1<<k,k)
+   if k>=2:self.assertEqual(self.read(SAVE+0x3A,1)[0],(1<<(k-2) if k<8 else 0x80)|0x40,k)   # +0x40: Gold left out; entry 8 in bit 7 (2026-11-25)
+  self.write(SAVE,bytes(148));self.assertEqual(self.call('pool_load')>>ENTRY,0,'an old card has no entry in the pool')
  def test_legacy_shared_remaps_migrate_without_losing_p2(self):
   self.write(SAVE+0x3f,b'\x54\x98');self.write(SAVE+0x91,b'\x01\x00\x00')
   self.store(MASK);self.assertEqual(self.read(SAVE+0x92,2),b'\x54\x98')
@@ -189,7 +191,7 @@ class Pool(unittest.TestCase):
   for pool,stored,loaded in ((0x7bf,0x40,0x7bf|GOLD),(0x7bf|GOLD,0,0x7bf|GOLD),(0x7bf|ROBO1,0x60,0x7bf|ROBO1),
                              (0x7bf|GOLD|ROBO1,0x20,0x7bf|GOLD|ROBO1)):
    self.write(SAVE,bytes(148));self.write(SAVE+0x3A,b'\x80');self.store(pool)
-   self.assertEqual(self.read(SAVE+0x3A,1)[0],stored|0x80,hex(pool))   # bit 7 preserved
+   self.assertEqual(self.read(SAVE+0x3A,1)[0],stored,hex(pool))   # bit 7 is entry 8 (Columbo (1G)) since 2026-11-25: not in these pools
    self.assertEqual(self.call('pool_load'),loaded,hex(pool))
   self.write(SAVE,bytes(148));self.write(SAVE+0x3A,b'\x40')   # a pre-layout-3 card: bit 6 is not a choice
   self.assertEqual(self.call('pool_load')&GOLD,GOLD)

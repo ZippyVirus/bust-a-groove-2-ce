@@ -37,7 +37,7 @@ DOC = _load()
 NATIVE = DOC['native_ids']
 ROSTER = DOC.get('roster', [])
 ADDED_STAGES = DOC['added_stages']
-POOL_ENTRIES = DOC['pool_entries']     # [family object, route value] of each rival pool entry, bit 24 + index
+POOL_ENTRIES = DOC['pool_entries']     # [family object, route value] of each rival pool entry, bit 23 + index (24 + index until 2026-11-25)
 STAGE_RING = DOC['stage_ring']
 GATED_PORTS = DOC['ports']
 

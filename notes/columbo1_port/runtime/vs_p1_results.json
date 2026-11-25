@@ -1,0 +1,185 @@
+{
+ "case": "p1",
+ "image": "C:\\workspace\\columbo1-port-20261125\\BAG2_build\\tests\\columbo1\\BAG2CE_USA.cue",
+ "checks": [
+  {
+   "name": "P1 CPU LEVEL byte 80",
+   "ok": true,
+   "level": 80
+  },
+  {
+   "name": "VERSUS select",
+   "ok": true,
+   "game_type": 2
+  },
+  {
+   "name": "stage select previews stage 21",
+   "ok": true,
+   "previewed": 21
+  },
+  {
+   "name": "slot 25 bound to Columbo (1G)",
+   "ok": true,
+   "dancer": "COLUMBO",
+   "packed": "0x19",
+   "window": [
+    37475,
+    16989
+   ],
+   "file": [
+    37475,
+    16989
+   ]
+  },
+  {
+   "name": "Shorty (1G) stage song (200 or 203)",
+   "ok": true,
+   "track": 200
+  },
+  {
+   "name": "the beat counter ran through the Shorty (1G) chart (292 beats)",
+   "ok": true,
+   "max_beat": 293
+  },
+  {
+   "name": "Columbo danced many clips",
+   "ok": true,
+   "n": 34
+  },
+  {
+   "name": "the match ran to its end and left the dance state",
+   "ok": true,
+   "states": [
+    19,
+    33,
+    16,
+    13
+   ]
+  }
+ ],
+ "to_match": [
+  [
+   0.0,
+   19,
+   0
+  ]
+ ],
+ "max_beat": 293,
+ "states": [
+  19,
+  33,
+  16,
+  13
+ ],
+ "clips": [
+  [
+   0,
+   2,
+   4,
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   13,
+   16,
+   17,
+   19,
+   20,
+   21,
+   24,
+   25,
+   26,
+   31,
+   34,
+   35,
+   36,
+   51,
+   52,
+   53,
+   63,
+   64,
+   66,
+   71,
+   73,
+   79,
+   80,
+   96,
+   128
+  ],
+  [
+   0,
+   2,
+   4,
+   5,
+   6,
+   7,
+   9,
+   10,
+   11,
+   12,
+   16,
+   17,
+   19,
+   20,
+   21,
+   22,
+   24,
+   25,
+   26,
+   28,
+   31,
+   34,
+   36,
+   38,
+   39,
+   43,
+   45,
+   52,
+   53,
+   54,
+   63,
+   64,
+   66,
+   68,
+   71,
+   73,
+   79,
+   99,
+   129,
+   133,
+   135
+  ]
+ ],
+ "peak": [
+  28650,
+  28440
+ ],
+ "anchor_0": {
+  "x": [
+   -116,
+   660
+  ],
+  "z": [
+   -153,
+   56
+  ],
+  "ids": [
+   25
+  ]
+ },
+ "anchor_1": {
+  "x": [
+   -844,
+   852
+  ],
+  "z": [
+   -1841,
+   2045
+  ],
+  "ids": [
+   2
+  ]
+ }
+}

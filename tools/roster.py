@@ -35,11 +35,14 @@ FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abica
          '-Os', '-std=c11', '-ffreestanding', '-fno-builtin', '-fno-common', '-fno-stack-protector',
          '-fno-unwind-tables', '-fno-asynchronous-unwind-tables', '-ffunction-sections', '-fdata-sections',
          '-fno-ivopts', '-Wall', '-Werror', f'-DSLOT_FIRST={SLOT_FIRST}', f'-DROSTER_FIRST={ROSTER_FIRST}',
-         f'-DRECORD_ROWS={RECORD_ROWS}', f'-DRECORD_FIRST_ROW={RECORD_FIRST_ROW}',
+         f'-DRECORD_ROWS={RECORD_ROWS}', f'-DROSTER_ICONS={RECORD_ROWS - 4}', f'-DRECORD_FIRST_ROW={RECORD_FIRST_ROW}',
          f'-DFIRST_ROSTER_STAGE={FIRST_ROSTER_STAGE}', f'-DSTAGE_WINDOW={STAGE_WINDOW}', '-DCALL_ADDRESS=0x80013E18u']
-ICONS_SIZE = RECORD_ROWS
+# 2026-11-25: the map records cover roster ids 32..83 (52 bytes): PoolEntries grew by 4 bytes (nine entries) and the
+# roster code after these blocks must stay at the address Studio C calls (campaign_icons.ROSTER_MAP_ICON). Ids 84..87
+# show '?' on the campaign map.
+ICONS_SIZE = RECORD_ROWS - 4
 if ICONS_SIZE != dict(__import__('native_tables').FREED_RESERVED)['RosterIcons']:
-    raise ValueError('native_tables.FREED_RESERVED RosterIcons must hold RECORD_ROWS bytes')
+    raise ValueError('native_tables.FREED_RESERVED RosterIcons must hold ICONS_SIZE bytes')
 # The model loader's prop class (FUN_80030A4C 80031104..80031174, retail, read 2026-11-05): ids 3, 4, 5, 8..12, 14
 # and 16 load one prop object from the model package's child 2 into 80060E20/28 (s1 = 1), 7 and 15 two (s1 = 2), and
 # every other id none; in game type 5 (ending) only id 0x12 does (one). CE's hook at 800240AC (Studio, entered from
@@ -54,6 +57,7 @@ PROP_CLASS = {0: 0, 1: 4, 2: 7}          # prop objects -> an id of that class i
 PROP_HOOK = 0x800240AC
 PROP_HOOK_WORDS = (0x93C30004, 0x93C80006, 0x38690016, 0x31080004, 0x15200002, 0x00681825, 0x24030007, 0x0800C443,
                    0x00000000, 0x00000000)   # Gas-O's version: lbu v1,4(fp); lbu t0,6(fp); xori t1,v1,0x16; ...
+POOL_ENTRY_MAX = 9                       # select_pool.c / select_variants.c (pool bits 23..31, 2026-11-25)
 # Floor offset (NEW CE data, 2026-11-07, notes/bdog_port/FLOAT_FIX.md). Actor_BindData (80029088) gives the retail
 # secret ids 12..17 a vertical spawn offset from the halfword table 80052C9C[id - 12] (McLoad -236, H-Kong -144 ...);
 # CE's range fix (native_tables.RANGE_FIXES, 80029390) limits that to ids 12..18. BAG1 has the same kind of offset
@@ -349,13 +353,24 @@ def stage_entry(character, exe=None):
     Burger Dog to Hamm's (BAG1 80032264: stage 13 -> 3). The record then names the same row, call, track and
     host values as that stage's added-stage entry, so the character needs no stage id or row of its own.
     Otherwise `stage: {id, track, module}` is its own stage in its own row, on the host values added
-    stages share (Gas-O's)."""
+    stages share (Gas-O's).
+
+    NEW CE 2026-11-25 (Columbo (1G)): `shared` may also name a roster character with a stage of its own, as BAG1
+    sends Columbo to Shorty's (BAG1 80032264: stage 12 -> 5). The record then carries that character's resolved
+    stage (row, call, track, host values, stride, alternate track), so both records load the same stage."""
     import added_stages as A
     import importlib
     import native_tables as N
     s = character.get('stage')
     if not s:
         return character
+    host = next((r for r in port_registry.ROSTER if 'shared' in s and r['name'] == s['shared']), None)
+    if host is not None:
+        if 'shared' in host.get('stage', {}):
+            raise ValueError(f"{character['name']}: shares {host['name']}'s stage, which is shared itself")
+        h = stage_entry(host, exe)['stage']
+        return dict(character, stage=dict(s, **{k: h[k] for k in ('row', 'call', 'track', 'values', 'stride')},
+                                          **{k: h[k] for k in ('alt_track', 'alt_bit') if k in h}))
     if 'shared' in s:
         e = port_registry.added_stage(s['shared'])
         symbols = A.linked_symbols(exe) if exe is not None else dict(A.STUDIO)
@@ -467,7 +482,10 @@ def install(exe, files, old_tables):
     for character in port_registry.ROSTER:
         if not ROSTER_FIRST <= character['id'] < ROSTER_FIRST + RECORD_ROWS:
             raise ValueError(f"{character['name']}: roster ids are {ROSTER_FIRST}..{ROSTER_FIRST + RECORD_ROWS - 1}")
-        icons[character['id'] - ROSTER_FIRST] = character.get('map_icon', 12)
+        if character['id'] - ROSTER_FIRST >= ICONS_SIZE and character.get('map_icon', 12) != 12:
+            raise ValueError(f"{character['name']}: roster ids past {ROSTER_FIRST + ICONS_SIZE - 1} have no map record")
+        if character['id'] - ROSTER_FIRST < ICONS_SIZE:
+            icons[character['id'] - ROSTER_FIRST] = character.get('map_icon', 12)
         for key, row in character['rows'].items():
             if row < FIRST_FILE_ROW:
                 raise ValueError(f"{character['name']} {key}: a roster character's rows start at {FIRST_FILE_ROW}")
@@ -491,12 +509,14 @@ def install(exe, files, old_tables):
     draw_offset_hook(exe)
     import native_tables as N
     entries_at = N.reserved('PoolEntries')
-    table = bytearray(b'\xff' * 16)            # 0xFF: no entry
-    if len(port_registry.POOL_ENTRIES) > 8:
-        raise ValueError('the rival pool holds 8 entries, bits 24..31')
+    size = dict(N.FREED_RESERVED)['PoolEntries']
+    table = bytearray(b'\xff' * size)          # 0xFF: no entry
+    # 2026-11-25 (Columbo (1G), user: "expand the pool"): 9 entries, pool bits 23..31 (select_pool.c POOL_ENTRY_MAX)
+    if len(port_registry.POOL_ENTRIES) > POOL_ENTRY_MAX or POOL_ENTRY_MAX * 2 > size:
+        raise ValueError(f'the rival pool holds {POOL_ENTRY_MAX} entries, bits 23..31')
     for k, (obj, route) in enumerate(port_registry.POOL_ENTRIES):
         table[k * 2:k * 2 + 2] = bytes((obj, route))
-    exe[off(entries_at):off(entries_at) + 16] = table
+    exe[off(entries_at):off(entries_at) + size] = table
     return entries
 
 

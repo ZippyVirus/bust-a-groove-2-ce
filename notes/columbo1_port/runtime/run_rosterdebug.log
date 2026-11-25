@@ -1,0 +1,16 @@
+﻿Traceback (most recent call last):
+At line:8 char:66
++ ... mbo_rt.py $Mode $Extra 2>&1 } else { & $py columbo_rt.py $Mode 2>&1 }
++                                          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "C:\workspace\columbo1-port-20261125\notes\columbo1_port\runtime\columbo_rt.py", line 1185, in <module>
+    globals()[MODE]()
+    ~~~~~~~~~~~~~~~^^
+  File "C:\workspace\columbo1-port-20261125\notes\columbo1_port\runtime\columbo_rt.py", line 387, in rosterdebug
+    drv.cpu_level(0, 80)
+    ~~~~~~~~~~~~~^^^^^^^
+  File "C:\workspace\columbo1-port-20261125\notes\gaso_port\runtime\drv.py", line 206, in cpu_level
+    raise RuntimeError(('cpu level', side, read(0x800527FC + side, 1)))
+RuntimeError: ('cpu level', 0, 255)

@@ -28,13 +28,14 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / 'decomp/character_select/readable/select_soundtrack'
 WORK = ROOT / 'BAG2_build/generated/select_soundtrack'
 TITLE_DATA = ROOT / 'decomp/timing_display/song_title_data.h'
-PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E7000     # select_soundtrack.h; Kelly (BAG1)'s preview at 800E7000
+PACKAGE_ADDR, PACKAGE_LIMIT = 0x800E60C0, 0x800E6F48     # select_soundtrack.h; 800E6F48..800E7000 (before Kelly (BAG1)'s
+#                                                          preview) is select_variants.py's .ext4 since 2026-11-25
 # Smaller row-212 gaps for single functions (section .text.gap.<name>): the unused tails of the 0x3000 slots of the
 # 11704-byte (0x2DB8) stage-preview TIMs and the gap after the ROBO-Z name image. Each part is checked against its gap.
 # h (2026-11-19): the tail of Capoeira (1G)'s preview slot (the TIM ends 800F5DB8; Robo-Z (1G)'s starts 800F5E00).
 # i (2026-11-19): after the Heat portrait TIM (select_variants.heat_portrait, 0x90A0 bytes from 800D0000: ends 800D90A0)
 #   up to the 1st Groove texels (FIRST_GROOVE_PIXELS 800D9100); zero padding before (select_variants.attach checks overlap).
-GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ED000), 'c': (0x800EFDC0, 0x800F0000),
+GAPS = {'a': (0x800E9DC0, 0x800EA000), 'b': (0x800ECDC0, 0x800ECFA0), 'c': (0x800EFDC0, 0x800F0000),
         'd': (0x800F2DC0, 0x800F3000), 'e': (0x800DCDC0, 0x800DD000), 'f': (0x800D9E20, 0x800DA000),
         'g': (0x800F8BB8, 0x800F8CF8), 'h': (0x800F5DC0, 0x800F5E00), 'i': (0x800D90A0, 0x800D9100),
         'r': (0x800A7578, 0x800A8000), 'q': (0x800A8560, 0x800A8800),

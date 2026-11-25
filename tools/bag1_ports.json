@@ -300,6 +300,28 @@
           "effect": "at the counter the volley starts again from the parrier's chest node and flies at Robo-Z; the last ring lands at the native arrival time, then the cylinder and sparks hit him (decomp/robo1/overlay/robo1_attack.c)"
         }
       }
+    },
+    {
+      "name": "Columbo (BAG1)",
+      "char_id": 40,
+      "stage_row": 599,
+      "xa_track": 200,
+      "chart_offset": 64,
+      "bag1_id": 12,
+      "attack": {
+        "effect": "BAG1 Columbo's attack is BAG1 Shorty's candy wave (byte-identical routines in his overlay): one implementation, decomp/shorty1/overlay/shorty1_attack.c compiled for him (tools/columbo1_overlay.py)",
+        "bag1_victim": [
+          202,
+          1
+        ],
+        "victim": [
+          202,
+          1
+        ],
+        "reflect": {
+          "effect": "a wave of candies rains on Columbo (decomp/shorty1/overlay/shorty1_attack.c wave_start)"
+        }
+      }
     }
   ],
   "attack_policy": "Every port implements its BAG1 attack effect. attack.bag1_victim is BAG1's victim state/effect for the BAG1 id (table 80054E78, or the attacker-9 branch at 80022564: state 0x7B, effect skipped = null); attack.victim is the BAG2 HitReactionClip row the built exe must hold for the port's char_id (0 for costume ports); bag1_victim_clip / victim_clip (optional): the clip BAG1's victim state plays (BAG1 state table 8005589C + state - 100) and the clip slot the BAG2 victim state plays (state table 80052BF8 + state - 100), both for states 100..199, checked in both executables; attack.reflect (NEW CE 2026-11-12): how the port's effect comes back when the opponent counters, read as native BAG2 effects read it (native Heat_CheckArrival 801CC860; decomp/ports/port_reflect.h): on the g_JudgeTick frame the target's hit_flag_a decides a hit, the launcher's attack_state == 2 a reflect (source and target swap, arrival after the native wait + flight, timer_0x24 / 5 * 3 + timer_0x24 / 5), anything else a dodge. check_attacks scans every built overlay of the port (rows: [row, DBI_ child] for costume ports; registry rows for id ports, plus registry characters outside this list such as Pinky) for an attack_state == 2 test and a g_JudgeTick read (tools/port_reflect_check.py)",
@@ -571,7 +593,7 @@
     16,
     0
   ],
-  "pool_entries_policy": "Rival pool entries beyond the select objects: [family object, route value], in pool-bit order (bit 24 + index, at most 8). A BAG1 version of a BAG2 character needs one so it can be a campaign rival without its family's own character being one.",
+  "pool_entries_policy": "Rival pool entries beyond the select objects: [family object, route value], in pool-bit order (bit 23 + index since 2026-11-25, at most 9; bit 24 + index and 8 before). A BAG1 version of a BAG2 character needs one so it can be a campaign rival without its family's own character being one.",
   "pool_entries": [
     [
       0,
@@ -604,6 +626,10 @@
     [
       11,
       38
+    ],
+    [
+      12,
+      40
     ]
   ],
   "roster": [
@@ -905,6 +931,46 @@
       },
       "why": "BAG1 Robo-Z (BAG1 id 11, files P_ROBO*, stage ST_ROBO), user request 2026-11-13: \"Port Robo-z from BAG1 to BAG2CE along with his stage ... ensure that the stage replicates its behavior from single player and 2 player versus\" (stage picture attached); song: US only (user answer). Robo-Z Gold's variants 03/04 on BAG2 Robo-Z Gold (template 11), USA character files, USA ST_ROBO. His stage is stage 25 (roster stage of id 38), ring slot after BAG2 Robo-Z Gold's stage 11: a CPU Robo-Z (1G) in a 1P campaign match is the giant at the origin, every other dancer 1/8 on the rooftops (VS, Debug Stage Select: both tiny), BAG1's stage-11 camera, lights and crowd (decomp/robo1/stage/robo1_stage.c; tiny root motion via the Clip_RootOffset edit, tools/robo1_studio.py). Song: USA \"FLY'N TO YOUR SOUL\" BAG1 DANCEXA2 ch 3 as XA track 198 (BUST2E21 ch 6). BAG1 winner voice 0x1B01 -> 0x2D01 (bank renumbered 0x2Dxx past Capoeira (BAG1)'s 0x2Cxx). BAG1 sizes him 128 like Heat: 85. Map icon: BAG2 Robo-Z Gold's record 11. HUD/VS name: BAG2's own ROBO-Z lettering. No prop. Victim (200, 0): BAG1 80054E78[11] = (200, 0xFF). notes/robo1_port/PLAN.md. 2026-11-14 (user): Robo-Z is a giant on either side of both Robo stages; template_branches marks his slot BRANCH = 11, the Robo-Z test of BAG2 Robo-Z Gold's stage INIT (robo1_studio dispatch2, notes/robo_giant_20261114/HANDOFF.md).",
       "template_branches": true
+    },
+    {
+      "name": "Columbo (BAG1)",
+      "vs_screen": "portrait",
+      "id": 40,
+      "template": 12,
+      "overlay": "columbo1_overlay",
+      "rows": {
+        "tex1": 640,
+        "tex2": 641,
+        "model": 642,
+        "alt_tex1": 643,
+        "alt_tex2": 644,
+        "alt_model": 645,
+        "fever": 646
+      },
+      "winner_voice": 11779,
+      "hit_reaction": {
+        "0": 202,
+        "1": 1
+      },
+      "vs_name": {
+        "text": "COLUMBO"
+      },
+      "name_label": [
+        0,
+        249,
+        112,
+        7,
+        1,
+        0
+      ],
+      "draw_param": 22,
+      "bag1_draw_offset": -64,
+      "map_icon": 12,
+      "prop": 0,
+      "stage": {
+        "shared": "Shorty (BAG1)"
+      },
+      "why": "BAG1 Columbo (BAG1 id 12, files P_PET_*), user request 2026-11-25: \"port Columbo from BAG1 ... He is a clone character of Shorty from BAG1, and his associated stage is Shorty's 1st groove stage. This is the final ported character from that game.\" Columbo's variants 03/04 on BAG2 Columbo (template 12, BaseCharacter[12] = 5), USA character files. Roster id 40: id 39 stays with the unmerged Banbi slot. Stage: shared with Shorty (BAG1) (stage 21, row 599, track 200; the SOUNDTRACK group SHORTY (1G) picks 200 / 203), as BAG1 sends stage 12 to 5 (80032264 / 80021358). BAG1 winner voice 0x1C03 -> 0x2E03 (bank renumbered 0x2Exx past Robo-Z (BAG1)'s 0x2Dxx; CE Frida owns 0x1Cxx). Victim (202, 1) = BAG1 80054E78[12] and BAG2 HitReactionClip[12]. BAG1 sizes him 34 against Heat's 128: 85*34/128 = 22 (BAG2 Columbo 26); BAG1 bind gives id 12 a -64 floor offset (800309D0). Map icon: BAG2 Columbo's record 12 ('?'). HUD/VS name: BAG2's own COLUMBO lettering. No prop, no companion, no template branches (BAG2's id-12 branches 8002C0B8 / 800308C4 are the companion's). No rival-pool entry: the eight entries are full (notes/columbo1_port/PLAN.md, open decision). notes/columbo1_port/PLAN.md."
     }
   ]
 }
