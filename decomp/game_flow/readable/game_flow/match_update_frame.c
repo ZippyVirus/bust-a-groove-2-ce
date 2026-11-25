@@ -45,6 +45,8 @@
 #define HitReactionClip(ch)  RAM(u8, 0x800527D0 + (ch) * 2)  /* clip played when hit by char ch */
 #define HitReaction(ch)      RAM(u8, 0x800527D1 + (ch) * 2)  /* Actor_StartEffect id, 0 none */
 #define EndPoseCount    ((u8 *)0x80052B48)   /* [char] number of end-of-section poses (clips 0x65+) */
+/* CE (2026-11-24): retail 18 rows; the relink grows the table in place to capacity 27 (tools/native_tables.py
+ * EndPoseCount, over the pad and WinPoseCount's vacated slot). Unmoved, id 19 read a zero pad byte and the rand() % below divided by zero (break, game hung). */
 #define FeverClipCount  ((u8 *)0x80052B70)   /* [char] number of Fever routine clips (0xA0+) */
 #define SpecialStartIds ((u8 *)0x8004ED94)   /* [24] specials that restart the streak at 1
                                                 (inside the region of g_CmdByLevel 0x8004ED8C) */

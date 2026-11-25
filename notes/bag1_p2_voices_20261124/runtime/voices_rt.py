@@ -226,6 +226,7 @@ def debug_mode(args):
     log('match loading', out)
     states, scores, fever = [], [], []
     call('breakpoint', action='clear')
+    clock = []
     t.arm(); armed = 'intro'                         # the intro name calls, then fast through the match
     spu = []
     t0 = time.time(); ended = None
@@ -278,10 +279,43 @@ def debug_mode(args):
             if win and tag_now not in shots and len(shots) < 12:
                 shots.add(tag_now); call('take_screenshot', path=str(SHOTS / f'{tag}_{tag_now}.png'))
         scores.append(s)
+        if len(scores) % 25 == 0:                     # beat clock vs the XA clock (Match_UpdateFrame compares them)
+            xa = raw(0x8008A34C, 0x10)
+            clock.append(dict(t=now, beat=read(0x8005F7C0, 2), total=read(0x8005FCA2, 2), first=read(0x8005FB5A, 2),
+                              xa_pos=hex(struct.unpack_from('<I', xa, 0)[0]), xa_track=struct.unpack_from('<i', xa, 4)[0],
+                              xa_clock=struct.unpack_from('<i', xa, 8)[0], xa_start=hex(struct.unpack_from('<I', xa, 12)[0]),
+                              wait=read(0x8005F7C4, 2), started=read(0x8005F7C8, 2), sub=sub))
+            if len(clock) % 4 == 1:
+                log('clock', clock[-1])
         if len(scores) > 300 and scores[-1] == scores[-300] and st == 19 and not win and 'stall' not in out:
             out['stall'] = dict(t=now, scores=s, sub=sub)     # the match stopped scoring: record what is on screen
             call('take_screenshot', path=str(SHOTS / f'{tag}_stall.png')); log('STALL', out['stall'])
             out['stall']['pc'] = call('get_status'); out['stall']['regs'] = regs()
+            out['stall']['cdrom'] = call('get_cdrom_state', detail='basic')
+            probe = []                                # does the VSync callback (8001ED0C) still run?
+            for _ in range(3):
+                probe.append(dict(frame=call('get_status').get('frame_number'), vsync_count=read(0x8005E7B0, 4),
+                                  xa_clock=read(0x8008A354, 4, True), xa_track=read(0x8008A350, 2), fade=read(0x8008A348, 2)))
+                time.sleep(1)
+            out['stall']['probe'] = probe; log('probe', probe)
+            epc = out['stall']['regs'].get('cop0_epc', 0)
+            if 0x80000000 <= epc < 0x80200000:          # the code that trapped (cause 9 = break: a /0 guard)
+                out['stall']['epc_code'] = rt((epc - 0x100) & ~3, 0x180).hex()
+                out['stall']['epc_dis'] = call('disassemble', address=hex((epc - 0x40) & ~3), count=40)
+                log('epc', hex(epc), 'cause', hex(out['stall']['regs'].get('cop0_cause', 0)))
+            linked = drv.R.linked(0x8008A354, drv.EXE)
+            call('breakpoint', action='add', type='write', address=hex(linked))
+            writes = []
+            for _ in range(30):
+                st2 = call('get_status')
+                if st2.get('state') == 'paused':
+                    r = regs(); writes.append(dict(pc=hex(r['pc']), ra=hex(r['ra']))); call('continue')
+                    if len(writes) >= 5: break
+                time.sleep(.2)
+            call('breakpoint', action='clear')
+            if call('get_status').get('state') == 'paused':
+                call('continue')
+            out['stall']['xa_clock_writes'] = writes; log('xa clock writes', writes)
             break
         if len(scores) % 100 == 0:                    # hang check: the frame counter must move
             fr = call('get_status').get('frame_number')
@@ -302,6 +336,7 @@ def debug_mode(args):
             log('capture stop', e)
     out['spu'] = spu
     call('take_screenshot', path=str(SHOTS / f'debug_end_{tag}.png'))
+    out['clock'] = clock
     out.update(states=states, fever=fever, last_scores=scores[-5:], ended=ended, events=t.events)
     ids = {}
     for e in t.events:

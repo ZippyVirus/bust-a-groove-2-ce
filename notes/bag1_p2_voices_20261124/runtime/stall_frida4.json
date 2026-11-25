@@ -1,0 +1,710 @@
+{
+ "mode": "debug",
+ "args": [
+  "7",
+  "2",
+  "18",
+  "0",
+  "20",
+  "force"
+ ],
+ "image": "C:/Bust a Groove 2 CE/.claude/worktrees/hungry-cerf-0fa17f/BAG2_build/tests/p2voices-2",
+ "endpoint": "http://127.0.0.1:2471/mcp",
+ "packed": [
+  0,
+  0
+ ],
+ "game_type": 2,
+ "cpu_override": "505a",
+ "table_match": {
+  "count": 65,
+  "runs": [
+   [
+    0,
+    "0x0",
+    "0x18",
+    25
+   ],
+   [
+    1,
+    "0x100",
+    "0x111",
+    18
+   ],
+   [
+    2,
+    "0x2b00",
+    "0x2b09",
+    10
+   ],
+   [
+    3,
+    "0x5000",
+    "0x5007",
+    8
+   ],
+   [
+    4,
+    "0x4000",
+    "0x4000",
+    1
+   ],
+   [
+    5,
+    "0x3070",
+    "0x3130",
+    2
+   ],
+   [
+    6,
+    "0x3001",
+    "0x3001",
+    1
+   ]
+  ]
+ },
+ "_last_frame": 22962,
+ "table_match2": {
+  "count": 69,
+  "runs": [
+   [
+    0,
+    "0x0",
+    "0x18",
+    25
+   ],
+   [
+    1,
+    "0x100",
+    "0x111",
+    18
+   ],
+   [
+    2,
+    "0x2b00",
+    "0x2b09",
+    10
+   ],
+   [
+    3,
+    "0x5000",
+    "0x5007",
+    8
+   ],
+   [
+    4,
+    "0x4000",
+    "0x4000",
+    1
+   ],
+   [
+    5,
+    "0x2e00",
+    "0x2e06",
+    7
+   ]
+  ]
+ },
+ "stall": {
+  "t": 91.43,
+  "scores": [
+   19170,
+   24810
+  ],
+  "sub": 32,
+  "pc": {
+   "state": "running",
+   "game_serial": "SLUS-01159",
+   "game_title": "Bust A Groove 2",
+   "frame_number": 23582,
+   "internal_frame_number": 10587,
+   "global_tick_counter": 13351636198
+  },
+  "regs": {
+   "zero": 0,
+   "at": 0,
+   "v0": 2684412560,
+   "v1": 2684411944,
+   "a0": 4026531856,
+   "a1": 4096,
+   "a2": 4,
+   "a3": 0,
+   "t0": 3217086688,
+   "t1": 64,
+   "t2": 160,
+   "t3": 1,
+   "t4": 50,
+   "t5": 144,
+   "t6": 616,
+   "t7": 22,
+   "s0": 0,
+   "s1": 6656,
+   "s2": 24,
+   "s3": 2684411908,
+   "s4": 2684411940,
+   "s5": 1,
+   "s6": 28072,
+   "s7": 23,
+   "t8": 616,
+   "t9": 0,
+   "k0": 2684412580,
+   "k1": 25624,
+   "gp": 62544,
+   "sp": 34240,
+   "fp": 34264,
+   "ra": 6928,
+   "hi": 0,
+   "lo": 22,
+   "pc": 160,
+   "cop0_sr": 1073742852,
+   "cop0_cause": 1060,
+   "cop0_epc": 2148122448,
+   "cop0_badvaddr": 0,
+   "v0_xy": 5792,
+   "v0_z": 4294961504,
+   "v1_xy": 7568,
+   "v1_z": 4294964162,
+   "v2_xy": 5792,
+   "v2_z": 4294961504,
+   "rgbc": 4484026,
+   "otz": 0,
+   "ir0": 0,
+   "ir1": 549,
+   "ir2": 844,
+   "ir3": 3881,
+   "sxy0": 13304118,
+   "sxy1": 13566261,
+   "sxy2": 13304118,
+   "sxyp": 0,
+   "sz0": 3972,
+   "sz1": 3881,
+   "sz2": 3798,
+   "sz3": 3881,
+   "rgb0": 1714050,
+   "rgb1": 1052796,
+   "rgb2": 399871,
+   "res1": 0,
+   "mac0": 4149608448,
+   "mac1": 549,
+   "mac2": 844,
+   "mac3": 3881,
+   "irgb": 0,
+   "orgb": 0,
+   "lzcs": 15635873,
+   "lzcr": 8,
+   "rt_0": 96,
+   "rt_1": 1572769,
+   "rt_2": 917375,
+   "rt_3": 4293001114,
+   "rt_4": 4294967237,
+   "trx": 279,
+   "try": 830,
+   "trz": 3942,
+   "llm_0": 246021590,
+   "llm_1": 36305316,
+   "llm_2": 106688854,
+   "llm_3": 4073519905,
+   "llm_4": 4294965291,
+   "rbk": 2560,
+   "gbk": 2176,
+   "bbk": 2176,
+   "lcm_0": 4288679488,
+   "lcm_1": 146804992,
+   "lcm_2": 141619088,
+   "lcm_3": 4093644032,
+   "lcm_4": 512,
+   "rfc": 0,
+   "gfc": 0,
+   "bfc": 0,
+   "ofx": 16777216,
+   "ofy": 7864320,
+   "h": 384,
+   "dqa": 4294934528,
+   "dqb": 67108864,
+   "zsf3": 341,
+   "zsf4": 256,
+   "flag": 4096
+  },
+  "cdrom": {
+   "has_media": true,
+   "disc_region": "NTSC-U",
+   "is_ps1_disc": true,
+   "is_audio_cd": false,
+   "current_sub_image": 0,
+   "status_register": "0x00000038",
+   "current_lba": 148377,
+   "current_track": 1,
+   "track_count": 1,
+   "media_path": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\BAG2_build\\tests\\p2voices-2\\BAG2CE_USA.cue"
+  }
+ },
+ "spu": [],
+ "clock": [
+  {
+   "t": 4.85,
+   "beat": 0,
+   "total": 0,
+   "first": 0,
+   "xa_pos": "0xffffffff",
+   "xa_track": 65535,
+   "xa_clock": 306,
+   "xa_start": "0xffffffff",
+   "wait": 1,
+   "started": 0,
+   "sub": 0
+  },
+  {
+   "t": 9.87,
+   "beat": 0,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 137,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 13.32,
+   "beat": 6,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 757,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 16.77,
+   "beat": 24,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 1376,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 20.24,
+   "beat": 42,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 1998,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 23.7,
+   "beat": 60,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 2619,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 27.15,
+   "beat": 78,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 3238,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 30.6,
+   "beat": 96,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 3857,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 34.06,
+   "beat": 114,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 4479,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 53.53,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 57.01,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 60.43,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 63.86,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 67.32,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 70.76,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 74.19,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 77.64,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 81.07,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 84.57,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 88.01,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 91.43,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  }
+ ],
+ "states": [
+  [
+   0.0,
+   19
+  ]
+ ],
+ "fever": [
+  [
+   0.2,
+   19,
+   0,
+   0,
+   0
+  ],
+  [
+   8.6,
+   19,
+   0,
+   0,
+   3
+  ],
+  [
+   8.8,
+   19,
+   0,
+   0,
+   17
+  ],
+  [
+   9.0,
+   19,
+   0,
+   0,
+   29
+  ],
+  [
+   9.2,
+   19,
+   0,
+   0,
+   32
+  ]
+ ],
+ "last_scores": [
+  [
+   19170,
+   24810
+  ],
+  [
+   19170,
+   24810
+  ],
+  [
+   19170,
+   24810
+  ],
+  [
+   19170,
+   24810
+  ],
+  [
+   19170,
+   24810
+  ]
+ ],
+ "ended": null,
+ "events": [
+  {
+   "t": 2.84,
+   "f": 8447,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3070",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700260,
+   "side": 0
+  },
+  {
+   "t": 2.84,
+   "f": 8447,
+   "tag": "match",
+   "at": "miss",
+   "id": "0x3070"
+  },
+  {
+   "t": 5.11,
+   "f": 8575,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3070",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700260,
+   "side": 0
+  },
+  {
+   "t": 5.11,
+   "f": 8575,
+   "tag": "match",
+   "at": "found",
+   "id": "0x3070"
+  },
+  {
+   "t": 6.29,
+   "f": 8638,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3130",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700336,
+   "side": 0
+  },
+  {
+   "t": 6.29,
+   "f": 8638,
+   "tag": "match",
+   "at": "found",
+   "id": "0x3130"
+  },
+  {
+   "t": 7.28,
+   "f": 8692,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3001",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700444,
+   "side": 0
+  },
+  {
+   "t": 7.28,
+   "f": 8692,
+   "tag": "match",
+   "at": "found",
+   "id": "0x3001"
+  },
+  {
+   "t": 8.37,
+   "f": 8757,
+   "tag": "match",
+   "at": "call",
+   "slot": 15,
+   "id": "0xc",
+   "ra": "0x8009774c",
+   "sp_ra": null,
+   "side": 0
+  },
+  {
+   "t": 8.37,
+   "f": 8757,
+   "tag": "match",
+   "at": "found",
+   "id": "0xc"
+  },
+  {
+   "t": 8.37,
+   "f": 8757,
+   "tag": "match",
+   "at": "call",
+   "slot": 16,
+   "id": "0xd",
+   "ra": "0x80097764",
+   "sp_ra": null,
+   "side": 0
+  },
+  {
+   "t": 8.37,
+   "f": 8757,
+   "tag": "match",
+   "at": "found",
+   "id": "0xd"
+  }
+ ],
+ "call_counts": {
+  "0x3070": 2,
+  "0x3130": 1,
+  "0x3001": 1,
+  "0xc": 1,
+  "0xd": 1
+ },
+ "misses": [
+  {
+   "t": 2.84,
+   "f": 8447,
+   "tag": "match",
+   "at": "miss",
+   "id": "0x3070"
+  }
+ ],
+ "result_phase": []
+}

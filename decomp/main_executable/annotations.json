@@ -1589,7 +1589,7 @@
    "name": "g_EndPoseCount",
    "type": "u8[20]",
    "confidence": "Confirmed",
-   "evidence": "[character] number of end-of-section poses, clips 0x65 + rand % n (2 for most, McLoad 1). Match_UpdateFrame D6e.",
+   "evidence": "[character] number of end-of-section poses, clips 0x65 + rand % n (2 for most, McLoad 1). Match_UpdateFrame D6e. Readers Game Flow 8009BD40/8009BF30 and Mode 1 8008F998 (rand() % n: n = 0 traps, break 8009BD60). 18 retail rows + 2 zero pad bytes; CE grows it in place to capacity 27 (tools/native_tables.py EndPoseCount, 2026-11-24) after Frida (id 19) hung VERSUS on the pad byte.",
    "comment": "Number of end-of-match poses per character (Match_UpdateFrame)."
   },
   {

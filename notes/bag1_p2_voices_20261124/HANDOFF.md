@@ -82,7 +82,9 @@ and P2 name bank 0x3001; after the intro the name banks close and P2's bank 0x1D
 
 - `BAG2_build/tests/p2voices-1` (winner ids only, 0x1C07/0x1D07): BIN CRC32 21653D57, gate 957 tests OK, BAG1
   compatibility passed (12 ports). `build1.log`.
-- `BAG2_build/tests/p2voices-2` (final: winner ids + bank moves): BIN CRC32 8E15795F, gate 959 tests OK (skipped 1),
+- `BAG2_build/tests/p2voices-3` (final: + EndPoseCount): BIN CRC32 D2617426, gate 961 tests OK (skipped 1), BAG1
+  compatibility passed (12 ports). `build3.log`.
+- `BAG2_build/tests/p2voices-2` (winner ids + bank moves): BIN CRC32 8E15795F, gate 959 tests OK (skipped 1),
   BAG1 compatibility passed for Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1),
   Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1). `build2.log`.
   `ce_build.py build --experiment community --out BAG2_build/tests/p2voices-2`.
@@ -105,15 +107,29 @@ Files in `runtime/` (event lists with frame numbers; `misses` = Sfx_PlayInSlot f
 | `fix2_frida.json` | p2voices-2 | intro 0x3001, bank 0x2E00..0x2E06; match did not end (see below) |
 | `fix2_onep_hamm.json`, `onep_hamm_table.json` | p2voices-2 / -1 | 1P campaign (game type 1): Hamm vs Hiro / Pinky, match runs, P1 bank loaded |
 
+| `fix3_frida1..6.json` | p2voices-3 | P2 Frida, 6 of 6 runs end normally (song, result, Fever, back to select); winner 0x2E07 + 0x100. Before: 4 of 9 hung (`stall_frida4/7.json`, base `base_frida.json`) |
+| `fix3_hamm_both.json` | p2voices-3 | two-dancer Fever still clean: 702 shared-step calls miss, Hamm's 0x2F03 / winner 0x2F07 found |
+| `fix3_onep_hamm.json` | p2voices-3 | 1P campaign match loads and runs (game type 1) |
+
 Every intro also shows P1's first 0x3070 call missing once before the bank opens and the retail retry finding it.
 
-## Found, not fixed (pre-existing)
+## 3. VERSUS hang near the end of the song with Frida (fixed, 2026-11-25, user "fix the bugs you mentioned")
 
-- **P2 Frida vs P1 Kitty-N (1G) on stage 20: the match can stop scoring and never end** (state 19, sub-step 32,
-  frames advancing, both dancers still moving; `runtime/shots/base_frida_p2_stage20_stall.png`). Reproduced on the
-  base image B4AA5B6F (`base_frida.json`) and on p2voices-2; one of two p2voices-1 runs finished normally. Not
-  investigated further (outside this task).
-- Ports play no step sound in the shared two-dancer Fever routines (natives hear their own 0xNN00/01 there).
+Symptom: P2 Frida v P1 Kitty-N (1G) on stage 20: the match stopped scoring and never ended (base image too). Driver
+clock samples (`stall_frida4.json`, `stall_frida7.json`): the chart reached beat 192 of 192, then g_XaClock froze at
+7162 and so did the VSync counter 8005E7B0 (the callback 8001ED0C increments both every vblank): the game was hung, PC
+0xA0 / RA 0x1B10 in the BIOS exception path, cause 0x424 (code 9 = `break`), EPC 8009BD60 in Game Flow. That `break` is
+the divide-by-zero trap of `rand() % EndPoseCount[actor id]` (Match_UpdateFrame D6e, 8009BD30: the end-of-section pose,
+clip 0x65 + ...). `g_EndPoseCount` 80052B48 is a retail [18] byte table followed by two zero pad bytes; the capacity
+relayout never moved it, so id 19 (Frida) read 0. It is reached only in some section ends (random), hence 4 of 9 runs.
+Ids 20..26 read stale WinPoseCount bytes (3, 4) instead of their template's 2.
+
+Fix: `native_tables` table `EndPoseCount`, grown in place to 27 rows (`extends_into=('WinPoseCount',)`: the pad and
+WinPoseCount's vacated old slot; the data area had 16 spare bytes, and freed RAM placement moved fixed-address blocks /
+the roster code, which broke 10 gate tests in the first attempt). Gate `tools/test_end_pose_count.py`; reviewed
+inheritance entries in `test_port_identity.INHERITED`. Readers: Game Flow 8009BD40 / 8009BF30, Mode 1 8008F998.
+
+Still open: ports play no step sound in the shared two-dancer Fever routines (natives hear their own 0xNN00/01 there).
 
 ## Remaining binary dependencies / integration
 

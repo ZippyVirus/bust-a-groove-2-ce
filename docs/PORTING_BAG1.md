@@ -1197,6 +1197,17 @@ The first port of a character BAG2 already has. Per-port log: `notes/heat1_port/
   it owns HitReactionClip's and WinnerVoiceId's old slots, so those two must stay data-area tables. Remaining free vacated space is tiny (VsNames tail
   80052820..8005283F; 17/18-byte old u8 slots). Widescreen owns WinnerVoiceId/HitReactionClip old slots,
   CharDanceBytes' tail 8004F4C8.., and the CharOverlay/ModelRows old slots.
+- **EndPoseCount (80052B48), missed by the scope scans (found 2026-11-24):** Match_UpdateFrame D6e picks the
+  end-of-section pose as clip 0x65 + rand() % EndPoseCount[id] (Game Flow 8009BD40 / 8009BF30, Mode 1 8008F998). The
+  retail table has 18 rows, then two zero pad bytes and WinPoseCount's old slot. Frida (id 19) read the pad 0 and
+  divided by zero: `break` at 8009BD60 (cause 9), the game hung near the end of a VERSUS song (VSync clock and XA
+  clock frozen, both dancers' last frame on screen; P2 Frida v Kitty-N (1G) on stage 20 hung 4 of 9 runs, also on
+  the base image). Ids 20..26 read stale WinPoseCount bytes. `native_tables` now grows it in place to
+  ID_MAJOR_CAPACITY rows (new ids copy their template's count) over its pad bytes and WinPoseCount's vacated slot
+  (`extends_into`; the data area had 16 spare bytes and freed RAM is followed by fixed-address blocks and the roster
+  code); gate `test_end_pose_count`. Lesson: any per-id byte
+  table a divide or a clip index reads is a crash for ids >= 18 until it is in TABLES; WinPoseCount, FeverClipCount
+  and this one were all found by a crash, not the scan.
 - **Added-stage list:** a fixed count (`ADDED_STAGES` = 4 entries of 12 B, no terminator) with
   `{marker, identity, row, track, values, u8 stride, pad, u16 call}`. Added stages share the base
   801DB1B8 and Pinky's prefix, so their 14 host values differ only in slot 12 (Main 80013E18, the
