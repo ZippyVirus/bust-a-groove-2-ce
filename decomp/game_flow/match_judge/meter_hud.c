@@ -306,6 +306,11 @@ static void losses(void)
     MATCH_BSS;
     int s, d[2];
     Loss *l;
+    /* 2026-11-25 (user: in 1P mode "both players scores show the animation that their score was subtracted by -9999.
+     * this animation should not display"): the match start zeroes both scores after Meter_Reset took its copy; play
+     * never zeroes both at once, so that is a restart, not a loss */
+    if (!(g_Score[0] | g_Score[1]))
+        Seen[0] = Seen[1] = 0;
     for (s = 0; s < 2; s++) {
         d[s] = g_Score[s] - Seen[s];
         Seen[s] = g_Score[s];
@@ -451,10 +456,10 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
     /* the breath (user, 2026-11-22: "make the glow animated"): a smooth sine of about 1.6 s, 0..64 */
     int w = (sn(g_XaClock * 40) + 4096) >> 7, i, l, dodge = word == 7, x = 214 + side * 255, sc = scale,
         t = ((g_XaClock * 2) & 127) - 22 - hint_words[word][2], half = hint_words[button][2] * 3u / 4 / 2;
-    /* JAMMER while a heavy is ready; DODGE while a heavy is on its way (NEW CE 2026-11-23, in place of the band:
-     * the same breathing glow in warm colours, the channels reversed below) */
-    int ready = word == 6 ? g_MatchSide[side].attack_stock >= 2 : dodge && Combat_HeavyIncoming(side),
-        k = (dodge & ready) << 1;
+    /* JAMMER glows while a heavy is ready (two full attacks). DODGE glowed warm while a heavy was on its way
+     * (2026-11-23, in place of the band) until 2026-11-25 (user: "Dodge sprite should not glow when a player has two
+     * full attacks"): it never glows now */
+    int ready = word == 6 && g_MatchSide[side].attack_stock >= 2;
     u8 lit[3] = {0x50 + w, 0x98 + w, 0xFF}, halo[3] = {0x10, 0x28 + (w >> 1), 0x50 + w};
     const u8 *d, *c;
     for (i = 0; i < 2; i++) {                     /* the binding, then the word */
@@ -474,7 +479,7 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
                 u += t;
                 n = 7;
             }
-            PolyFT4_DrawScaledCentered_Exe(c[k] * alpha >> 7, c[1] * alpha >> 7, c[2 - k] * alpha >> 7, xx,
+            PolyFT4_DrawScaledCentered_Exe(c[0] * alpha >> 7, c[1] * alpha >> 7, c[2] * alpha >> 7, xx,
                                            141 - dodge * 37, g_HudSprites[0].u + u, g_HudSprites[0].v + d[1],
                                            g_HudSprites[1].clut + (12 - dodge * 8) * 0x40, n, 7,
                                            g_HudSprites[0].tpage, l == 2 ? sc + (sc * w >> 8) : sc, l != 1 ? 2 : 0,

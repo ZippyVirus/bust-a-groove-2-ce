@@ -24,6 +24,7 @@ extern const u16 **const g_CommandTableShort[]; /* @0x8004EDCC */
 extern const u16 **const g_CommandTableLong[];  /* @0x8004F00C */
 extern void PadJudge_OpenWindow(int delay);      /* exe 80011700 */
 extern int  Combat_Pick(int side, int id);       /* combat.c, NEW CE (P4 group B) */
+extern u8   CE_LevelUp[2];                       /* combat.c, NEW CE 2026-11-25: a level rose */
 
 /* First free candidate of a band: start at k, step down over used slots, keep k if all are used.
  * Indexes are not clamped (as the original). */
@@ -51,8 +52,14 @@ void Command_SelectNext(void)
             id = 0;
         else if ((measure < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0)
             id = 0;
-        else if (g_SectionTurn == 3)               /* both sides dance */
-            id = (r == 0 || r > 42) ? g_CmdByLevel[p->level] : PAIR(r, p->last_perfect ^ 1);
+        else if (g_SectionTurn == 3) {             /* both sides dance */
+            /* NEW CE 2026-11-25 (user: higher-level commands "still dont appear very often"; a level-up restarts the
+             * chain): the level is read only at a chain start, so a clean chain kept a side on its first level's
+             * commands; a REBALANCE level-up (CE_LevelUp, Tier_Update / Groove_Prize) now starts the next shared
+             * command from the new level. Never set under CLASSIC. */
+            id = (r == 0 || r > 42 || CE_LevelUp[side]) ? g_CmdByLevel[p->level] : PAIR(r, p->last_perfect ^ 1);
+            CE_LevelUp[side] = 0;
+        }
         else if (side + 1 == g_SectionTurn) {      /* this side's own turn */
             id = 0;
             if (r != 0 && r <= 80)

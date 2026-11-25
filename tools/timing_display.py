@@ -61,18 +61,25 @@ _E = ['-fno-caller-saves', '-fno-tree-ter']
 # meter_hud.c (about -108), combat.c (-28), lamp_meter.c (-40), hud_popup.c (-4); -fno-cse-follow-jumps on match_load.c (-8)
 # and match_judge.c (-4).
 SOURCES = {SOURCE: [], MATCH_JUDGE: REBUILT + _A + _C + ['-fno-ivopts', '-fno-tree-tail-merge', '-fno-gcse', '-fno-tree-vrp',
-                                             '-fno-tree-loop-optimize', '-fno-cse-follow-jumps'],
+                                             '-fno-tree-loop-optimize', '-fno-cse-follow-jumps', '-fno-shrink-wrap'],
            COMMAND_SELECT: REBUILT + _C,
            LAMP_METER: REBUILT + _C + _D + _E + ['-fno-ipa-cp', '-fno-tree-forwprop'],
            PRACTICE_SCREENS: REBUILT, HUD_POPUP: REBUILT + ['-fno-tree-forwprop'],
            HUD_POPUPS: REBUILT + _C + _D + ['-fno-tree-ter'],
            MATCH_FLOW: REBUILT + _B + _C + _E + ['-fno-tree-dominator-opts', '-fno-tree-loop-optimize'],
-           RETRY_MENU: REBUILT, COMBAT: REBUILT + ['-fno-inline-functions-called-once', '-fno-tree-loop-optimize',
-                                                  '-fno-tree-forwprop'] + _A + _C,
+           RETRY_MENU: REBUILT + ['-fno-tree-tail-merge'], COMBAT: REBUILT + ['-fno-inline-functions-called-once', '-fno-tree-loop-optimize',
+                                                  '-fno-tree-forwprop'] + _A + _C +
+                   # fair-lottery round (2026-11-25, the same one-switch search): -72 bytes
+                   ['-fno-tree-ter', '-fno-tree-tail-merge', '-fno-tree-dominator-opts', '-fno-thread-jumps',
+                    '-fno-tree-sink', '-fno-if-conversion2', '-fno-tree-slsr'],
            METER_HUD: REBUILT + ['-fno-inline-small-functions'] + _A + _C + ['-fno-tree-tail-merge', '-fno-tree-loop-im',
-                                                                        '-fno-tree-forwprop'],
-           MATCH_FRAME: REBUILT + _A + _C + ['-fno-tree-sink', '-fno-caller-saves', '-fno-tree-tail-merge'],
-           MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A + _B + ['-fno-cse-follow-jumps']}
+                                                                        '-fno-tree-forwprop', '-fno-tree-vrp',
+                                                                        '-fno-tree-dominator-opts', '-fno-thread-jumps',
+                                                                        '-fno-tree-sink', '-fno-shrink-wrap',
+                                                                        '-fno-if-conversion2'],
+           MATCH_FRAME: REBUILT + _A + _C + ['-fno-tree-sink', '-fno-caller-saves', '-fno-tree-tail-merge',
+                                             '-fno-tree-loop-optimize'],
+           MATCH_SETUP: REBUILT + _A + _C + _D, MATCH_LOAD: REBUILT + _A + _B + ['-fno-cse-follow-jumps', '-fno-tree-vrp', '-fno-shrink-wrap']}
 WORK = ROOT / 'BAG2_build/generated/timing_display'
 RECEIPT = ROOT / 'decomp/timing_display/imported.json'
 SLOTS = [

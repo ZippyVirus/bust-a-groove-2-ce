@@ -1301,6 +1301,81 @@ Pitfalls:
 - BAG1 ports' P2 announcer lines and Hamm's repeating Fever SFX (user, same afternoon) were split into their own session
   on a branch from candidate; its branch is to be merged here for testing.
 
+## Fix batch (2026-11-25)
+
+User list: purple blotches (DEMONSTRATION, memory-card YES/NO and campaign save text, behind subtraction popups);
+Pander's ending crash (check Robo-Z's); -9999 popups at 1P match start; 3-turn knockdown replays the fall; DODGE glows
+with two full attacks; PIERCED text; later SHOW STEALER! graphic and Shorty's BAG2 stage lag / rendering.
+
+- Merged `claude/bag1-p2-voices-20261124` c0210f7 (the voice session: own VS winner calls for all BAG1 ports, Frida /
+  Hamm SFX moved out of native ranges, which ended Hamm's repeating Fever sound). Conflicts: `edits.json` (both sides
+  changed Frida/Hamm components; theirs is one byte patch per component, applied onto ours by offset) and
+  `annotations.json` (union by component/address, 199 entries).
+- -9999: `meter_hud.c` losses() resyncs when both scores are 0 (the 1P start zeroes them after Meter_Reset's copy).
+- DODGE glow removed (`Meter_HintLabel`: only JAMMER with two full attacks glows); `Combat_HeavyIncoming` deleted
+  (no other user), its test replaced by test_timing_display `test_dodge_never_glows`.
+- PIERCED: `combat.c` sets `CE_Pierced[side]` when a Just attack lands on a Guard (0xAA), Counter (0x6E) or combo
+  finisher; `HudPopup_DrawMissText` says PIERCED for that miss (font 2 has every capital) and clears it.
+- Knockdown: `bars[side] = t + 1` (was capped at 3). Reactions 200..204 are two-part clips at natural speed
+  (Actor_RequestClip 80027B10 starts part 2 so it ends with `bars`); with 4 sit-out bars and 3 clip bars part 2 (the
+  get-up, or Pander's drop from the sky, clip 93 loops) wrapped in the 4th. Falls 85/87/89 hold their lying last frame
+  (trailer byte 5), so the extra bar lies still; Pander / Kitty-N lifts stay aloft a bar longer and fall once.
+- Pander's ending: the effect-module stub stored `CE_FxMod[side]` (a Game Flow pool address) on every character
+  overlay load, also under Stage Play (endings), where that word is Stage Play code: Pander's header address became
+  `lb sp, 0xB7C(zero)` in the ending's slot-4 event handler (events at 11.0 s). Fix: pool word `CE_FxModTag`
+  (0x47584D46) and a 13-word stub that stores only while it reads that value; `unmodule()` now compares the whole
+  stub with `stub()`'s; `movable()` keeps the moved Setup words off v0/v1/t9. Robo-Z Gold / Robo-Z (1G) have no
+  module. Runtime check pending.
+- Purple blotches: reproduced only after a played match (cold boot -> demo is clean). VRAM diff: font sheet 1's
+  palette entries 0-1 (x 944-945, rows 242-255; font palettes 16+) hold 0x66FF / 0x06FF etc. after play, so
+  transparent texels draw pink. The writer is a 4bpp image about 34 words wide at x 912, rows ~243-254 (overlapping
+  the HUD row-8 palettes at 912/928 and two words of the font's). VRAM write watch probe running to name it.
+- SHOW STEALER!: made in the Lettering Studio (served by `.claude/launch.json` "lettering-studio", page functions
+  render()/encodeTim(); texture posted to a scratch receiver, sha256 f55ab6ae... = the page's), palette options sent
+  to the user; building waits for the choice (user rule: approve art first).
+- Shorty BAG2 stage: research summary (agent): speed-ups f861399 and the panorama fix are on this branch; the edge
+  cull and Heat clipper were removed 2026-11-19 (user, frame cost); tunnel wedges are GPU-dropped clamped polygons
+  (fix needs a 3D near-plane clip for objects 4/5). Plan: measure first (tools/frame_profile.py, ab_stage.py).
+
+## Fair lottery, level restart, light steal, select fixes, CPU Fever skip (2026-11-25, afternoon)
+
+- Lottery (user: "way more even in terms of odds ... the rich shouldnt get richer, and the poor shouldnt get poorer",
+  "tie into players reaching high level inputs faster"; decisions: prize = a level boost, level-ups restart the chain):
+  - `groove_draw` draws the winner first at `Groove_OddsP1` (128 + 4 per lamp of difference + up to 64 toward the side
+    behind, full at an 8,192-point deficit (`>> 5`), clamped 77..179) and stops on one of the winner's lamps (a winner
+    without lamps lights one). Measured on unit tests only; LOTTERY.md had the leader at 75 % before.
+  - Prize under REBALANCE (`Groove_Latch`): 4 double bars (was 8) and one command level (max L4) with `CE_LevelUp`;
+    CLASSIC keeps retail's 8 bars per matched side.
+  - `CE_LevelUp` (Tier_Update on a REBALANCE level rise, and the prize) makes Command_SelectNext's next shared command
+    start from the new level (the level was read only at chain starts, so clean chains stayed low).
+  - Pool space: `Groove_OddsP1` / `Groove_Latch` are compiled in timing_display.c (the match units were full); more
+    one-switch options (combat.c -72, meter_hud.c -64, match_load / match_judge / match_frame / retry_menu);
+    removed (user choice): `Groove_Knock` (a heavy knocked a lamp off) and `Groove_HeavyLevel` (CPU lamp preference).
+    Pool after the batch: 124 bytes free.
+- Solo steal: every profile `steal` [1, 1] (user: "ensure that light attacks can still steal solos").
+- Select screens (research: command_keep already from 1fe86d0):
+  - the command box's last difficulty now also for the RANDOM cell (command_keep runs before the RANDOM branch), and
+    `vs_save` writes the card when any of tail bytes 52..55 changed (one word compare; the snapshot is word aligned);
+  - VERSUS RANDOM rolls on the exit fade's black frame (fade_timer >= 16), and the identity/mirror block waits for it;
+  - a chosen RANDOM stage: the preview sprite's height is 0 (versus_players.c stage_cover, gap t; no gap had room for a
+    drawn cover); the border lines meet in one pulsing line. Not yet seen at runtime.
+  - test_select_variants RegistryTests (3) and test_registry_table_in_package fail already (variant counts that
+    predate the 1st Groove ports); not touched.
+- VERSUS Fever: a CPU winner (CPU LEVEL override set) lets either pad's Start skip its Fever (match_flow.c
+  VsMatch_Update); 1P already takes the player's Start whoever won.
+- Runtime (disc ab): VS Heat v Kitty-N: CE_FxMod[0] = Heat's module (the guarded stub stores under Game Flow); after
+  that VERSUS select + match the attract demo's DEMONSTRATION had 0 magenta pixels (the palette fix). 1P start: no
+  "-9999". Pander's ending: not yet run at runtime (`runtime/ending_probe.py` launches via RAM do not take on these
+  images: the CE state numbers differ, title = 7); use the DEBUG ending viewer.
+- Workflow: a job's combined unittest call hit its 900 s limit (test_match_judge_decomp is slow): run it alone.
+- OPEN: one hang on disc ac (combat-rebalance-ac, crc 6F5AC3FD), VERSUS Heat (a player who pressed nothing) v Kitty-N
+  (CPU 100), stage 0, at beat 160 of 280: DuckStation's internal frame counter stopped while display frames ran; EPC
+  80035F7C in Mesh_TransformVertices with a0 = 0x2280 (vertices in kernel RAM), a3 = 0x00A6385F (count), a1 =
+  0x1F801140 (I/O space), output from 801EB740, sp 801EA5E0: a mesh record with garbage fields. Not reproduced in two
+  more runs of the same pairing (runtime/hang_probe.py; one with the draw forced open on 1 lamp: the draw and the
+  4-bar prize ran, P2 won, full song). Kitty-N did not attack in either repeat. Needs a soak (more runs, other
+  pairings, a VRAM/RAM write watch on the mesh record) before the merge into candidate.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

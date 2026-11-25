@@ -493,8 +493,6 @@ static void stage_label(void)
     if (s->state != SELECT_STATE_STAGE_SELECT
             && !(s->state == SELECT_STATE_EXIT_FADE && GAME_TYPE == 2 && !CHALLENGER))
         return;
-    if ((unsigned)id >= STAGE_IDS || STAGE_RING[(u8)c->index] != id || !(stage_flags[id] & VARIANT_FIRST_GROOVE))
-        return;
     k = c->anim_timer;
     if (k != st.stage_timer && (u8)(k - 1) < 8) {     /* advanced this frame: the preview shook */
         st.stage_timer = (s8)k;
@@ -504,6 +502,8 @@ static void stage_label(void)
     } else {
         st.stage_timer = (s8)k;
     }
+    if ((unsigned)id >= STAGE_IDS || STAGE_RING[(u8)c->index] != id || !(stage_flags[id] & VARIANT_FIRST_GROOVE))
+        return;
     x += img->w - STAGE_INSET_X - LABEL_INK_RIGHT;
     y += img->h - STAGE_INSET_Y - LABEL_H;
     PolyFT4_DrawRect(0x80, 0x80, 0x80, x, y, x + LABEL_W, y + LABEL_H, LABEL_U, LABEL_V,
@@ -799,6 +799,11 @@ static SV_COMPACT void frame_body(void)
             st.cursor_state[side] = c->state;
             continue;
         }
+        /* NEW CE 2026-11-23, every cell since 2026-11-25 (user: the chosen difficulty "persists through the game like the
+         * previous selected character and cpu difficulty"; the RANDOM cell skipped it): the command box opens on the
+         * side's last difficulty, and the one shown is kept while it is open */
+        if (!in_pool && c->state == CURSOR_COMMAND_MODE)
+            command_keep(c, side, st.cursor_state[side] != CURSOR_COMMAND_MODE);
         /* RANDOM (NEW CE 2026-11-21): unlocked only in the ONE PLAYER and VERSUS selects. VERSUS rolls at its exit (the
          * stage was chosen; the native commit stored id 0 for the cell, so the rolled id is stored here, and the identity
          * and mirror rules below follow); ONE PLAYER (and a challenger) rolls once the choice is decided, 8 frames
@@ -808,7 +813,9 @@ static SV_COMPACT void frame_body(void)
          * six secret dancers, whose cells keep the "?" art once unlocked too). */
         if (object == RANDOM_OBJECT && (s->unlocked_mask >> RANDOM_OBJECT & 1)) {
             int vs = GAME_TYPE == 2 && !CHALLENGER;
-            if (!(vs ? s->state == SELECT_STATE_EXIT_FADE : c->state == CURSOR_DECIDED)) {
+            /* 2026-11-25 (user: the frame after picking a random stage "spoils the selected characters portrait"):
+             * VERSUS rolls on the exit fade's black frame (fade_timer 16, ScreenFade_UpdateExit), not on its first */
+            if (!(vs ? s->state == SELECT_STATE_EXIT_FADE && s->fade_timer >= 16 : c->state == CURSOR_DECIDED)) {
                 if (object != st.family[side] || (FRAME_COUNTER & RANDOM_PACE) == RANDOM_PACE) {
                     v = random_pick(&key, st.random_shown[side], 1);
                     st.random_shown[side] = (u8)key;
@@ -883,13 +890,9 @@ static SV_COMPACT void frame_body(void)
             if (v)
                 c->costume = v->costume;              /* replaces Cross/Circle's 0/1 */
             st.confirmed[side] = 1;
-            if (c->state == CURSOR_COMMAND_MODE)
-                command_keep(c, side, 1);             /* NEW CE 2026-11-23: the last difficulty */
         } else if (c->state == CURSOR_CHOOSING) {
             st.confirmed[side] = 0;
         }
-        if (c->state == CURSOR_COMMAND_MODE && st.cursor_state[side] == CURSOR_COMMAND_MODE)
-            command_keep(c, side, 0);
         st.cursor_state[side] = c->state;
         key = portrait_key(object, v);
         if (key != st.shown[side])
@@ -902,7 +905,8 @@ static SV_COMPACT void frame_body(void)
             draw_marks(side, v, in_pool ? pool_entries(f, object, st.variant[side]) : st.variant[side] + 1,
                          in_pool?pool_entries(f,object,f->count-1):f->count);
     }
-    if (s->state == SELECT_STATE_EXIT_FADE && !in_pool) {
+    /* the black frame of the exit fade since 2026-11-25 (after VERSUS's roll; 1P and challengers applied at its first) */
+    if (s->state == SELECT_STATE_EXIT_FADE && s->fade_timer >= 16 && !in_pool) {
         if (!st.applied) {
             apply_identities();
             /* a rolled VERSUS side missed the native mirror rule (it compared the RANDOM cell): two equal dancers in

@@ -84,10 +84,11 @@ static void add_lamp(int ev, int other, int second)
  * passed CB_GROOVE_EARLIEST_Q8 / 256 of its beats, while CB_GROOVE_LEFT_BEATS or more beats are left (2026-11-21,
  * amendment s4: more often than vanilla, never certain; values 2/3/4 and 5 lamps from measured runs, LOTTERY.md).
  * The 2026-11-19 late shortcut (CB_GROOVE_DEADLINE_LAMPS from CB_GROOVE_DEADLINE_Q8) is off at 0 lamps. A roulette
- * over the lit lamps stops on one, so each player's odds are
- * the share of lamps they own; the winner goes through the native chain (g_LampMatchPlayers: hype voice, stage
- * callback, the 8 bonus bars), once per song. A landed heavy turns the victim's newest lamp off (Groove_Knock,
- * combat.c). Under REBALANCE the bar is drawn here instead of by the retail lamp states; COMBAT RULES = CLASSIC
+ * over the lit lamps stops on one: since 2026-11-25 on one of the winner's, drawn first at Groove_OddsP1's
+ * near-even chance (combat.c; until then each player's odds were the share of lamps they owned); the winner goes
+ * through the native chain (g_LampMatchPlayers: hype voice, stage callback, the bonus bars: CB_GROOVE_PRIZE_BARS
+ * and one command level under REBALANCE since 2026-11-25, match_frame.c), once per song. (A landed heavy turned the victim's newest lamp off, Groove_Knock,
+ * until 2026-11-25.) Under REBALANCE the bar is drawn here instead of by the retail lamp states; COMBAT RULES = CLASSIC
  * runs the retail lottery below, unchanged. */
 static const u8 GrooveValue[3] = {CB_GROOVE_VALUE_0, CB_GROOVE_VALUE_1, CB_GROOVE_VALUE_2};
 static const u32 Tint[3] = {0x808080, CB_GROOVE_TINT_1, CB_GROOVE_TINT_2};
@@ -136,14 +137,6 @@ static int next_lamp(int side, int col)
     return n;
 }
 
-/* A CPU side's heavy chance (in 128): its level, doubled while the opponent owns more lamps (as last drawn), since
- * a heavy knocks one of them (combat.c Combat_Intent; only REBALANCE has heavies; once the draw opens a knock does
- * nothing, so the preference no longer matters). */
-int Groove_HeavyLevel(int side, int level)
-{
-    return level << (G.cnt[2 - side] > G.cnt[side + 1]);
-}
-
 /* Light `value` lamps for side from a word of column col. */
 static NOINLINE void groove_light(int side, int col, int value)
 {
@@ -189,19 +182,6 @@ static NOINLINE int groove_frame(void)
     return 1;
 }
 
-/* Only a landed heavy calls this (combat.c CB_HIT), and only REBALANCE outside Practice has heavies. */
-void Groove_Knock(int side)
-{
-    int n, at;
-    if (g_LampMeter.matched)                     /* the draw has opened: the bar is final */
-        return;
-    for (at = 9, n = 0; n < 9; n++)              /* the victim's newest lamp (CB_GROOVE_HEAVY_KNOCKS is 1) */
-        if (G.own[n] == side + 1 && (at == 9 || G.age[n] > G.age[at]))
-            at = n;
-    if (at < 9)
-        G.own[at] = 0;                           /* it goes dark */
-}
-
 /* The draw (finale states 1 and 2 under REBALANCE). A highlight runs over the lit lamps, slowing down (pulse_count =
  * position, empty lamps skipped; pulse_limit = two laps plus the winning ticket, rand() % 9 drawn again until it is
  * a lit lamp, so every lit lamp is one ticket), and stops on a lamp; its owner's bit is handed over as retail hands
@@ -214,9 +194,17 @@ static NOINLINE void groove_draw(void)
 {
     MATCH_BSS;
     if (g_LampMeter.finale_state == 1) {
-        do
-            g_LampMeter.pulse_limit = 18 + rand() % 9;
-        while (!G.own[g_LampMeter.pulse_limit % 9]);
+        /* 2026-11-25 (user: "way more even in terms of odds ... the rich shouldnt get richer"): the winner is drawn
+         * first, at Groove_OddsP1's chance (combat.c: even, a little for lamps, tilted to the trailing side), and the
+         * roulette stops on one of its lamps; a winner with no lamp lights an empty one (else the loser's oldest) in
+         * its colour. Until then every lit lamp was one ticket, and the points leader won 75% of draws. */
+        int w = (rand() & 255) < Groove_OddsP1(G.cnt[1], G.cnt[2]) ? 1 : 2, n, t = 9;
+        for (n = 0; n < 9; n++)                      /* the winner's last lamp (the winner is already drawn) */
+            if (G.own[n] == w)
+                t = n;
+        if (t == 9)
+            G.own[t = next_lamp(w - 1, 0)] = w;
+        g_LampMeter.pulse_limit = 18 + t;
         g_LampMeter.finale_state = 2;
         g_LampMeter.pulse_count = 0xFF;              /* the first step lands on the first lit lamp, at once */
         G.pop = 0x7F;                                /* past the first threshold, without wrapping the byte */

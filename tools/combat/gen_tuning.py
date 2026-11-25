@@ -103,7 +103,11 @@ def build(t):
                CB_GROOVE_OPEN_LAMPS=rng(gr['open_lamps'], 1, 10, 'groove.open_lamps (10: never, for measuring)'),
                # 2026-11-21: at least the 8 prize bars (32 beats) plus the roulette and the wait for a shared section
                CB_GROOVE_LEFT_BEATS=rng(gr['left_beats'], 40, 128, 'groove.left_beats (beats left for the draw to open)'),
-               CB_GROOVE_HEAVY_KNOCKS=rng(gr['heavy_knocks'], 1, 1, 'groove.heavy_knocks (the code knocks one lamp)'))
+               # 2026-11-25: even odds tilted to the trailing side, and the level prize (combat.c Groove_OddsP1)
+               CB_GROOVE_LAMP_Q8=rng(gr['lamp_q8'], 0, 14, 'groove.lamp_q8 (per lamp of difference, 9 lamps)'),
+               CB_GROOVE_CATCHUP_Q8=rng(gr['catchup_q8'], 0, 128, 'groove.catchup_q8 (at the full comeback deficit)'),
+               CB_GROOVE_MIN_Q8=rng(gr['min_q8'], 26, 128, 'groove.min_q8 (each side keeps at least this chance)'),
+               CB_GROOVE_PRIZE_BARS=rng(gr['prize_bars'], 1, 8, 'groove.prize_bars (double bars for the winner)'))
     for k, side in (('p1', 1), ('p2', 2)):
         rgb = [rng(v, 0, 255, f'groove.tint.{k}') for v in gr['tint'][k]]
         out[f'CB_GROOVE_TINT_{side}'] = f'0x{rgb[2]:02X}{rgb[1]:02X}{rgb[0]:02X}'

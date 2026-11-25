@@ -21,6 +21,20 @@ extern s32 g_FrameStep;                                  /* @0x8006EE8C */
 static const CombatProfile Profiles[CB_PROFILE_COUNT] = { CB_PROFILE_ROWS };
 
 CombatSide CE_Combat[2] = {{0}};
+/* NEW CE 2026-11-25 (user: "When an attacker pierces a defense, have a text display PIERCED on the opponent screen in
+ * the same style as the EARLY, MISS, and LATE displays"): 1 while the side's last resolved attack pierced its Guard,
+ * Counter or finisher; HudPopup_DrawMissText (timing_display.c) says PIERCED for that miss and clears it */
+u8 CE_Pierced[2] = {0};
+/* NEW CE 2026-11-25 (user: high-level commands "still dont appear very often"; level-ups restart the chain): set when a
+ * side's REBALANCE command level rises (match_flow.c Tier_Update, Groove_Prize); Command_SelectNext's next shared
+ * command then starts from the new level instead of following the Good/Just route, and clears it */
+u8 CE_LevelUp[2] = {0};
+/* NEW CE 2026-11-25: the effect-module stubs (tools/combat/fx_modules.py stub()) store into CE_FxMod only while this
+ * word reads its own value, i.e. while Game Flow is the mode overlay at 8008F6C0. Character overlays also load under
+ * Stage Play (the endings, Dance View), where these addresses are Stage Play's code: Pander's ending crashed about 11 s
+ * in after the unguarded store (2026-11-25, user: "Panders ending crashes partway through") turned a load-delay nop
+ * into `lb sp, ...`. */
+u32 CE_FxModTag = 0x47584D46;
 CombatFx *CE_FxMod[2] = {0};
 
 extern void Command_SelectNext(void);
@@ -67,6 +81,7 @@ void Combat_Reset(void)
         u8 *p = (u8 *)C, ch = g_Actors[s].actor[4];
         int k;
         for (k = 0; k < (int)sizeof(*C); k++) p[k] = 0;
+        CE_LevelUp[s] = CE_Pierced[s] = 0;
         C->meter = classic ? CB_CLASSIC_START_Q8 : CB_START_Q8;
         C->profile = CB_POOL_PROFILE(ch);
         if (CE_FxMod[s] && CE_FxMod[s]->tag != (CB_FX_TAG | identity(ch)))
@@ -112,7 +127,9 @@ int Combat_Intent(int side, int human)
         return 1;
     if (human)
         return S->command_len >= 3 && g_SideAnim[side].steps_entered >= S->command_len - 1 ? 2 : 1;
-    return (rand() & 127) < Groove_HeavyLevel(side, S->cpu_level) ? 2 : 1;
+    /* a CPU heavy at its level in 128 (2026-11-19..25 doubled while the opponent owned more lamps, Groove_HeavyLevel;
+     * dropped with the near-even draw of 2026-11-25, where a lamp is worth about 1.6 %) */
+    return (rand() & 127) < S->cpu_level ? 2 : 1;
 }
 
 /* D6d: pay for a launch. Classic: vanilla, the stock is the resource. Rebalance: a light costs one
@@ -195,16 +212,6 @@ int Combat_Pick(int side, int id)
     return m && id && !D->kd_bars ? m->pick(side, id) : id;
 }
 
-/* A heavy is on its way to `side`: the opponent's (odd power) or its own reflected one (even power). */
-int Combat_HeavyIncoming(int side)
-{
-    MATCH_BSS;
-    MatchSide *o = &g_MatchSide[side ^ 1], *m = &g_MatchSide[side];
-    if (o->attack_state && (o->attack_power & 1))
-        return CE_Combat[side ^ 1].flight >> 1 & 1;
-    return m->attack_state && !(m->attack_power & 1) && CE_Combat[side].flight >> 1 & 1;
-}
-
 /* Plan 7.3: a CPU side launches on (1 + full circles) in 32, doubled while it trails by more than half the
  * comeback deficit; never at a knocked-down opponent (the launch would be refused). */
 int Combat_CpuLaunch(int side)
@@ -268,6 +275,7 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
     else if (res == 0xAA)         out = S->perfect ? CB_DODGE : just ? CB_HIT : CB_BLOCK;
     else if (res == 0x6E)         out = S->perfect ? CB_REFLECT : just ? CB_HIT : CB_COUNTER;
     else                          out = CB_HIT;
+    CE_Pierced[side] = out == CB_HIT && (S->big_move || res == 0xAA || res == 0x6E);
 
     /* NEW CE (user, 2026-11-22: a defending dancer "should not turn blue"): for a bar after a Block, Dodge, Counter or
      * Reflect, `tint` keeps the collecting aura (the blue glow while earned meter flies in) off the defender
@@ -316,9 +324,14 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
             S->hit_flag_b = 1;
         result[side] = 0;
         S->last_attacker = ch;
-        /* the reaction clip spans `bars`, at most the retail 3 (a hit in vanilla): a 3-turn knockdown (kd 3, user trial
-         * 2026-11-23) keeps the clip at retail pace instead of slowing it over 4 bars; the dancer still sits out t + 1 */
-        bars[side] = t < 2 ? t + 1 : 3;
+        /* the reaction clip spans the whole knockdown, t + 1 bars. Reactions 200..204 are two-part clips that play at
+         * natural speed (Actor_RequestClip 80027B10): the engine starts part 2 so that it ends when `bars` run out, and
+         * part 1 (a fall that holds its lying last frame, or the attacker's lift) fills the rest. Until 2026-11-25 a
+         * 3-turn knockdown capped the clip at 3 bars while the dancer sat out 4, so part 2 (the get-up, or Pander's
+         * drop from the sky) wrapped and replayed in the fourth (user: "make it so that on the third down ... they
+         * simply lay there for an additional turn rather than replaying the animation"). Retail's 4-bar specials read
+         * the same beat-time span. */
+        bars[side] = t + 1;
         S->recover_bars = S->sitout_bars = D->kd_bars = t + 1;
         if (t == 0) {
             J->next_clip = CB_STAGGER_CLIP;       /* the miss chain does not advance: result stays 0 */
@@ -331,8 +344,8 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
         }
         if (CE_FxMod[owner])                      /* the attack's effect (a reflected one keeps its owner's) */
             CE_FxMod[owner]->hit(side, heavy, side ^ 1);
-        if (heavy)                                /* user, 2026-11-19: a heavy knocks a groove lamp off */
-            Groove_Knock(side);
+        /* 2026-11-19..25 a heavy also knocked the victim's newest groove lamp off (Groove_Knock); removed with the
+         * near-even draw (user, 2026-11-25: pool space; a lamp is now worth about 1.6 % of the odds) */
         g_BonusBars[side] = 0;
         g_QueuedBeatSound = (rand() & 1) ? 0x10A : 0x107;
         g_ScoreFlashRequest[side ^ 1] = 1;

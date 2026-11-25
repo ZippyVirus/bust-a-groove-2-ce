@@ -107,8 +107,12 @@
     "deadline_lamps": 0,
     "open_lamps": 5,
     "left_beats": 48,
+    "_doc_2026_11_25": "user, 2026-11-25: 'the lottery system should be way more even in terms of odds ... the rich shouldnt get richer ... perhaps it should tie into players reaching high level inputs faster'. The winner is drawn first: P1's chance in 256 is 128 + lamp_q8 x (P1's lamps - P2's) + catchup_q8 x (P2's lead share - P1's) / 256 (lead share: the lead over the comeback deficit, 0..256), clamped to [min_q8, 256 - min_q8]; the roulette then stops on one of the winner's lamps. The prize under REBALANCE is one command level (to at most L4, the chain restarting there) and prize_bars double bars (was 8); CLASSIC keeps the retail lottery and its 8 bars. The heavy-hit lamp knock (heavy_knocks, Groove_Knock) was removed the same day for pool space (user choice): a lamp is now worth about 1.6 % of the odds.",
+    "lamp_q8": 4,
+    "catchup_q8": 64,
+    "min_q8": 77,
+    "prize_bars": 4,
     "_doc_2026_11_21": "user amendment s4 (2026-11-21): the draw must happen more often than vanilla but never be certain; the late shortcut (deadline_lamps 3 from deadline_q8 65%, which made a draw near-certain) is off (0). Chosen from 19 measured runs replayed under every rule (notes/combat_rebalance_20261117/LOTTERY.md): words light 2/3/4 lamps (was 1/2/3; still COOL < CHILLIN' < FREEZE, and one streak to FREEZE fills the bar), open_lamps 5 (two words of one or both players) from earliest_q8 40%, and only while left_beats 48 are left so the whole 8-bar prize fits: 12 of 19 runs drew (63%), every prize complete, the leader's chance 76%; matches with fewer than two words (beginners, low CPU levels) end without one",
-    "heavy_knocks": 1,
     "clut": {
       "p1": 1,
       "p2": 2
@@ -222,7 +226,7 @@
       ],
       "effect": "none",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -247,7 +251,7 @@
       ],
       "effect": "siphon",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -271,7 +275,7 @@
       ],
       "effect": "none",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -295,7 +299,7 @@
       ],
       "effect": "curse",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -319,7 +323,7 @@
       ],
       "effect": "gravity",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -343,7 +347,7 @@
       ],
       "effect": "none",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -367,7 +371,7 @@
       ],
       "effect": "none",
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -403,7 +407,7 @@
         0
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -440,7 +444,7 @@
         3
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -477,7 +481,7 @@
         0
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -509,7 +513,7 @@
       ],
       "meter_penalty": 0,
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -540,7 +544,7 @@
       ],
       "meter_penalty": 0,
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -572,7 +576,7 @@
       ],
       "meter_penalty": 1,
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -603,7 +607,7 @@
       ],
       "meter_penalty": 0,
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -636,7 +640,7 @@
         2
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -670,7 +674,7 @@
         2
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -704,7 +708,7 @@
         2
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -738,7 +742,7 @@
         0
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -773,7 +777,7 @@
         2
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -806,7 +810,7 @@
         4
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -843,7 +847,7 @@
         3
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -874,7 +878,7 @@
       ],
       "meter_penalty": 1,
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -907,7 +911,7 @@
         4
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -940,7 +944,7 @@
         3
       ],
       "steal": [
-        0,
+        1,
         1
       ],
       "category": [
@@ -957,5 +961,6 @@
   "_doc_profiles_p4c": "2026-11-22 (P4 group C): Kitty-N / Michael Doi, Kelly / McLoad and Bi-O get the visual and timing interference (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses; Tsutomu's Pop Quiz adds the false 4th-beat pulse.",
   "_doc_profiles_1g": "2026-11-22 (amendment s9): 1st Groove versions. Strike (1G) 24, Kelly (1G) 33 and Hiro (1G) 35 have their BAG2 counterpart's attack concept and share its profile; Heat (1G), Shorty (1G), Kitty-N (1G) and Capoeira (1G) get their own rows where the 1G Jammer differs; Robo-Z (1G) keeps its Power row; Hustle Kong stays standard.",
   "_doc_profiles_20261123": "User trial knockdowns 2026-11-23 (supersede the same day's blanket one-turn light knockdown): kd = full command opportunities denied (0 = a stagger, no command lost). Measured on image p (runtime/denied_report.py): engine kd 1 denied exactly 1 offered command in 23 of 24 hits, so kd is the opportunity count itself (3 = three commands, not four). Trial values, to measure. Before (2026-11-22): generic 0/1, hiro 0/1, hamm 1/2, pinky 0/1, pander 1/2, robo 1/2, robo1 1/2, gaso 0/1, heat 0/1, columbo 0/1, strike 0/2, tsutomu 0/1, shorty 0/1, bdog 0/1, frida 0/1, comet 0/1, capoeira 0/1, kitty 0/2, kelly 0/1, bio 0/1, heat1 0/1, shorty1 0/1, kitty1 0/1, capoeira1 0/1",
-  "_doc_pose_guard_heavy": "Not read since 2026-11-23: a combo finisher counts as a Good Guard (see defence._doc_defence_table_20261123)."
+  "_doc_pose_guard_heavy": "Not read since 2026-11-23: a combo finisher counts as a Good Guard (see defence._doc_defence_table_20261123).",
+  "_doc_steal_2026_11_25": "user, 2026-11-25: 'ensure that light attacks can still steal solos': every profile's steal is [1, 1] (a landed light or heavy hit before a solo hands it over, hit_flag_b); since 2026-11-19 only heavies did."
 }

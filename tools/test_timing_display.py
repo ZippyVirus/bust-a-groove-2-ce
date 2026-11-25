@@ -313,6 +313,18 @@ class TimingTests(unittest.TestCase):
             other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
             self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
 
+    def test_dodge_never_glows(self):
+        # 2026-11-25 (user: "Dodge sprite should not glow when a player has two full attacks"): with a stock of 2 and
+        # the opponent's heavy on its way (CombatSide.flight bit 1), Dodge and Parry draw only their letters.
+        for side in (0,1):
+            m,calls=self.hint_machine(side)
+            other=side^1;m.put(0x8005FC44+other*50,1,'B');m.put(0x8005FC3E+other*50,1,'h')
+            m.put(self.symbols['CE_Combat']+16*other+7,3,'B')
+            self.assertEqual(self.hints(m,side,calls),['Dodge L1','Parry R1'])
+            packets=m.packets()
+            self.assertEqual([packets[o+7] for o in range(0,len(packets),40) if packets[o+7]!=0x2c],[])
+            self.assertEqual(calls[0]['rgb'],[173,56,34])
+
     def test_jammer_hint_hides_while_the_opponent_is_knocked_down(self):
         # NEW CE 2026-11-24 (user: the JAMMER indicator "should be gone when no attacks are available"): D6d refuses a
         # launch while the opponent's CombatSide.kd_bars (+9) is set, so the hint goes too; it returns when that ends.

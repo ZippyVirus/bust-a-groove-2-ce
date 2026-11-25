@@ -549,7 +549,7 @@ REBALANCE; Classic runs it unchanged.
 
 Tuning: `combat_tuning.json` `groove` (values, open_lamps, earliest_q8, left_beats, deadline, palettes and tints, step_frames, sfx ids and
 volumes). Code: `lamp_meter.c` (`groove_frame`, `next_lamp`, `groove_light`, `draw_bar`, `groove_draw`,
-`Groove_Knock`, `Groove_HeavyLevel`) and `combat.c` (the knock call, the CPU heavy choice).
+since 2026-11-25 `Groove_OddsP1` and `Groove_Latch` in `decomp/timing_display/timing_display.c` for pool space; the lamp knock and the CPU lamp preference were removed that day).
 
 ## 12. Open items
 

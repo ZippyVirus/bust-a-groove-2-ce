@@ -9,7 +9,8 @@ character id, side and overlay copy (costume 1 and 2 rows, which are byte-identi
   - grows the overlay's DBI_: its bss becomes explicit zeros (the loader wrote zeros there anyway), then a stub
     and the module follow, all inside the side's 0x7654-byte load window;
   - moves the first two instructions of the overlay's Setup routine (exe CharOverlay_Setup [side][id], called on
-    every load and retry) into the stub, which stores the module's address in CE_FxMod[side] and continues.
+    every load and retry) into the stub, which stores the module's address in CE_FxMod[side] (only while Game
+    Flow is the mode overlay: the CE_FxModTag guard, 2026-11-25) and continues.
 
 Then it proves the registration safe: no DBI_ in the archive holds a tag-like word (CB_FX_TAG | id) at any module
 header address of its side except the module's own copies, so Combat_Reset's tag check cannot accept a pointer
@@ -41,8 +42,10 @@ WINDOW = 0x7654
 SETUP_TABLE, OVERLAY_ROWS = 0x800549FC, 0x800448CC      # [side][19] words; CE's live [costume 4][side][18] halfwords
 # (costumes 0/1 equal retail 80056778; 2/3 are Heat's Frida rows and everyone else's costume-1 rows)
 TAG, TAG_MASK = 0xCEF10000, 0xFFFFFF00
-STUB_WORDS = 8
-POOL_SYMBOLS = ('CE_Combat', 'CE_FxMod', 'Combat_AddMeter', 'Combat_Gravity')
+STUB_WORDS = 13
+# 2026-11-25: the stub stores only while the pool word CE_FxModTag holds this (Game Flow loaded; combat.c)
+FXMOD_MAGIC = 0x47584D46
+POOL_SYMBOLS = ('CE_Combat', 'CE_FxMod', 'CE_FxModTag', 'Combat_AddMeter', 'Combat_Gravity')
 EFFECTS = {'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5, 'trap': 6, 'transform': 7, 'interfere': 8}
 # exe routines a module calls (P4 group A, 2026-11-22); globals come from the source's `/* @0x... */` externs
 FUNCTIONS = {'rand': 0x8004B5DC,
@@ -169,9 +172,18 @@ def compile_module(name, cid, effect, side, address, symbols):
 
 
 def stub(side, header, setup, w0, w1, symbols):
-    slot = symbols['CE_FxMod'] + 4 * side
-    words = (0x3C020000 | hi(header), 0x24420000 | lo(header),     # lui v0 / addiu v0: the header
-             0x3C030000 | hi(slot), 0xAC620000 | lo(slot),          # lui v1 / sw v0: CE_FxMod[side]
+    """2026-11-25: the store is guarded. Character overlays also load while Stage Play is the mode overlay (the
+    endings, Dance View), where CE_FxMod's address is Stage Play code: the unguarded store crashed Pander's ending
+    (user, 2026-11-25). The stub stores only while the pool word CE_FxModTag reads FXMOD_MAGIC (Game Flow loaded).
+    Clobbers v0, v1 and t9, which hold nothing at Setup's entry (the unguarded stub already clobbered v0 and v1;
+    some Setups' first words write them, e.g. `lw t1, 0x28(a0); addiu v0, zero, 1` at +0x2bbc)."""
+    slot, tag = symbols['CE_FxMod'] + 4 * side, symbols['CE_FxModTag']
+    words = (0x3C030000 | hi(tag), 0x8C790000 | lo(tag),            # lui v1 / lw t9: the pool's tag word
+             0x3C020000 | FXMOD_MAGIC >> 16, 0x34420000 | FXMOD_MAGIC & 0xFFFF,   # lui v0 / ori v0: the magic
+             0x14000000 | 25 << 21 | 2 << 16 | 4,                   # bne t9, v0, (Setup's moved words)
+             0x3C030000 | hi(slot),                                 #  lui v1 (delay slot)
+             0x3C020000 | hi(header), 0x24420000 | lo(header),     # lui v0 / addiu v0: the header
+             0xAC620000 | lo(slot),                                 # sw v0: CE_FxMod[side]
              w0, w1, H.j(setup + 8), 0)                             # Setup's first two words, then the rest of it
     return struct.pack(f'<{STUB_WORDS}I', *words)
 
@@ -197,7 +209,8 @@ def grown(dbi, side, setup_offset, module, header_offset, symbols):
 def unmodule(mine, want, base):
     """mine with its effect-module install undone, if and only if that install is exactly what grown() writes on
     want's layout: want's body unchanged up to its size, then zeros for its bss and the alignment, the stub (header
-    address, a store to a CE_FxMod slot, two moved words, j Setup + 8, nop), a module header with a tag, and the one
+    address and a store to a CE_FxMod slot behind the CE_FxModTag guard, two moved words, j Setup + 8, nop: exactly
+    stub()'s words), a module header with a tag, and the one
     `j stub; nop` at Setup whose two moved words go back. Anything else returns mine unchanged, so the "BAG2 X is
     untouched" guards (test_heat1_port, test_bdog_port, test_hiro1_port) still fail on any other change. Both are
     DBI_ children loaded at `base`."""
@@ -211,20 +224,20 @@ def unmodule(mine, want, base):
     if mbss or msize != len(body) or len(body) < header + 16 + 4 * CALLBACKS or any(body[size:stub_at]):
         return mine
     w = struct.unpack_from(f'<{STUB_WORDS}I', body, stub_at)
-    head, slot = base + header, None
-    if (w[0], w[1]) != (0x3C020000 | hi(head), 0x24420000 | lo(head)) or w[2] >> 16 != 0x3C03 or \
-            w[3] >> 16 != 0xAC62 or w[7] != 0 or w[6] >> 26 != 2 or not movable(w[4], w[5]):
+    if base not in BASE or w[11] >> 26 != 2 or not movable(w[9], w[10]):
         return mine
-    slot = ((w[2] & 0xFFFF) << 16) + ((w[3] & 0xFFFF) ^ 0x8000) - 0x8000
     tag, = struct.unpack_from('<I', body, header)
-    setup = ((w[6] & 0x3FFFFFF) << 2 | base & 0xF0000000) - 8 - base
+    setup = ((w[11] & 0x3FFFFFF) << 2 | base & 0xF0000000) - 8 - base
+    symbols = json.loads(RECEIPT.read_text())['symbols']
+    # 2026-11-25: the whole stub must be exactly what stub() writes for this side, header and Setup
+    if body[stub_at:header] != stub(BASE.index(base), base + header, base + setup, w[9], w[10], symbols):
+        return mine
     jump = struct.pack('<2I', H.j(base + stub_at), 0)
     sites = [o for o in range(0, size - 7, 4) if body[o:o + 8] == jump]
-    fxmod = json.loads(RECEIPT.read_text())['symbols'].get('CE_FxMod')
-    if tag & TAG_MASK != TAG or sites != [setup] or base not in BASE or slot != fxmod + 4 * BASE.index(base):
+    if tag & TAG_MASK != TAG or sites != [setup]:
         return mine
     out = bytearray(body[:size])
-    struct.pack_into('<2I', out, setup, w[4], w[5])
+    struct.pack_into('<2I', out, setup, w[9], w[10])
     return b'DBI_' + struct.pack('<II', size, bss) + bytes(out)
 
 

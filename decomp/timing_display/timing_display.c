@@ -289,7 +289,8 @@ void Hud_DrawGo(void){banner(0x1A);}
  * D6b's miss test is |offset| > Good), judged against the nearest 4th beat: the
  * window opens 5 ticks after the previous judge, so a press more than half a bar
  * (g_BarFrames / 2) before this bar's 4th beat came after the previous one: LATE. A wrong command inside the window, and
- * every CPU miss (CPU offsets are only ever the Good or Just window), keeps MISS. */
+ * every CPU miss (CPU offsets are only ever the Good or Just window), keeps MISS. NEW CE 2026-11-25: a miss caused by
+ * a Just attack piercing the side's Guard, Counter or combo finisher says PIERCED (combat.c CE_Pierced). */
 #undef g_HudPopups
 extern HudPopupSide g_HudPopups[2]; /* @0x8009EF70 */
 #undef g_ChallengerTextSets
@@ -300,7 +301,8 @@ extern u8 g_TextSetIndex; /* @0x8005E6A6 */
 extern s8 g_JudgeWindowGood; /* @0x8005FBF1 */
 /* Drawn from MISS's left edge (font 2 advances, retail glyph table 800524A0:
  * MISS 38, EARLY 48, LATE 39 pixels). */
-static const char miss_words[2][8]={"EARLY","LATE"};
+static const char miss_words[3][8]={"EARLY","LATE","PIERCED"};
+extern u8 CE_Pierced[2];   /* combat.c: the defence was pierced (NEW CE 2026-11-25) */
 void HudPopup_DrawMissText(HudPopup *p)
 {
     const char *text=*g_ChallengerTextSets[g_TextSetIndex];
@@ -310,11 +312,13 @@ void HudPopup_DrawMissText(HudPopup *p)
      * reads as more than half a bar early: it was late for the beat before. */
     if(off+(g_BarFrames>>1)<0||off>good) w=2;
     else if(off+good<0) w=1;
+    if(CE_Pierced[p>=g_HudPopups[1].popup]) w=3;   /* a pierced Guard / Counter / finisher (user, 2026-11-25) */
     if(w) text=miss_words[w-1];
     Font_DrawText(0x80,0x80,0x80,p->text_x,p->text_y,13,0,2,text);
     /* int sum: the s16 timer never nears 32767 (duration 3/4 bar) */
     if((p->text_timer=w=p->text_timer+g_FrameStep),w>=p->text_duration) {
         p->text_timer=p->text_duration=0;
+        CE_Pierced[p>=g_HudPopups[1].popup]=0;
         if(p->type<0) p->state=0;
     }
 }
@@ -1118,4 +1122,41 @@ void RetryMenu_Draw(u8 selection)
         PolyFT4_DrawScaledCentered_Exe(0x00,0x14,0x8F,0x100,0x87,t[0].u,t[0].v+0xC0,t[4].clut+0x80,
             0x58,0x20,t[0].tpage,0x1F80,1,OT_TOP_SLOT(1));
     } else hud_sprite(XY(0xD4,0x68),UVC(t[0].u,t[0].v+0xC0,t[4].clut+0x80),XY(0x58,0x20),0x02AFA800,1);
+}
+
+/* ---- The groove-bar draw's odds and prize (NEW CE 2026-11-25) ------------------------------------------------------
+ * Logically combat.c / lamp_meter.c code (the REBALANCE groove bar); compiled in this unit only for pool space: in
+ * the 2026-11-25 fair-lottery round the match units' slots were full while this unit's own slots had room.
+ *
+ * Groove_OddsP1 (lamp_meter.c groove_draw; user: "the lottery system should be way more even in terms of odds ... the
+ * rich shouldnt get richer, and the poor shouldnt get poorer"): P1's chance of the draw in 256. Even, CB_GROOVE_LAMP_Q8
+ * per lamp of difference, and tilted toward the trailing side by up to CB_GROOVE_CATCHUP_Q8 (reached at an 8,192-point
+ * deficit; a shift, not combat.c's song-scaled lead_q8, for pool space); clamped so each side keeps at least
+ * CB_GROOVE_MIN_Q8. */
+#include "../game_flow/match_judge/combat_tuning.h"
+extern int Combat_Classic(void);     /* combat.c */
+extern u8 CE_LevelUp[2];             /* combat.c */
+int Groove_OddsP1(int lamps1,int lamps2)
+{
+    int f=(g_Score[1]-g_Score[0])>>5,q;          /* P2's lead in 32-point steps: the full tilt at 8,192 points */
+    if(f>256) f=256; else if(f<-256) f=-256;
+    q=128+CB_GROOVE_LAMP_Q8*(lamps1-lamps2)+(CB_GROOVE_CATCHUP_Q8*f>>8);
+    return q<CB_GROOVE_MIN_Q8?CB_GROOVE_MIN_Q8:q>256-CB_GROOVE_MIN_Q8?256-CB_GROOVE_MIN_Q8:q;
+}
+
+/* Groove_Latch: the x2 bonus latch's prize (match_frame.c section C, once per song). Retail (and CLASSIC): 8 double
+ * bars for each matched side. Under REBALANCE (user decision 2026-11-25: a level boost): the draw's one winner gets
+ * CB_GROOVE_PRIZE_BARS double bars (was 8) and one command level, to at most L4, its chain restarting there
+ * (CE_LevelUp, Command_SelectNext). */
+void Groove_Latch(int matched)
+{
+    int w;
+    if(Combat_Classic()) {
+        for(w=0;w<2;w++) if(matched>>w&1) g_BonusBars[w]=8;
+        return;
+    }
+    w=matched>>1&1;
+    g_BonusBars[w]=CB_GROOVE_PRIZE_BARS;
+    CE_LevelUp[w]=1;
+    {MatchSide *S=g_MatchSide+w; S->level+=S->level<4;}
 }

@@ -44,15 +44,16 @@ class FxModules(unittest.TestCase):
 
     def test_exact_install_is_undone(self):
         self.assertEqual(self.undo(self.mine), self.retail)
-        self.assertEqual(struct.unpack_from('<2I', self.mine, 12 + 0x3C80), (H.j(self.base + self.header - 32), 0))
+        self.assertEqual(struct.unpack_from('<2I', self.mine, 12 + 0x3C80), (H.j(self.base + self.header - 4 * FX.STUB_WORDS), 0))
 
     def test_other_changes_are_kept(self):
         size = struct.unpack_from('<I', self.retail, 4)[0]
-        stub = self.header - 32
+        stub = self.header - 4 * FX.STUB_WORDS
         cases = {
             'bss byte': self.edit(size + 7, b'\x01'),
-            'stub word': self.edit(stub + 8, struct.pack('<I', 0x3C030000)),
-            'other side slot': self.edit(stub + 12, struct.pack('<I', 0xAC620000 | (SYMS['CE_FxMod'] + 4) & 0xFFFF)),
+            'stub word': self.edit(stub + 20, struct.pack('<I', 0x3C030000)),
+            'other side slot': self.edit(stub + 32, struct.pack('<I', 0xAC620000 | (SYMS['CE_FxMod'] + 4) & 0xFFFF)),
+            'no guard': self.edit(stub + 16, struct.pack('<I', 0)),
             'second jump': self.edit(0x100, struct.pack('<2I', H.j(self.base + stub), 0)),
             'no tag': self.edit(self.header, b'\0\0\0\0'),
         }
@@ -66,6 +67,19 @@ class FxModules(unittest.TestCase):
         planted = self.edit(self.header, struct.pack('<I', FX.TAG | 5))
         with self.assertRaises(ValueError):
             FX.check_tags(planted, ({self.header: 0}, {}), set())
+
+    def test_store_is_guarded(self):
+        # 2026-11-25 (Pander's ending crash): the stub loads CE_FxModTag, compares it with FXMOD_MAGIC and branches
+        # over the store unless they match; then Setup's two moved words, j Setup + 8.
+        w = struct.unpack_from(f'<{FX.STUB_WORDS}I', self.mine, 12 + self.header - 4 * FX.STUB_WORDS)
+        tag, slot = SYMS['CE_FxModTag'], SYMS['CE_FxMod']
+        self.assertEqual(w[0], 0x3C030000 | FX.hi(tag))
+        self.assertEqual(w[1], 0x8C790000 | FX.lo(tag))
+        self.assertEqual(((w[2] & 0xFFFF) << 16) | (w[3] & 0xFFFF), FX.FXMOD_MAGIC)
+        self.assertEqual(w[4], 0x17220004)                                     # bne t9, v0 -> word 9
+        self.assertEqual(w[8], 0xAC620000 | FX.lo(slot))
+        self.assertEqual((w[5] & 0xFFFF) << 16, FX.hi(slot) << 16)
+        self.assertEqual(w[11], H.j(self.base + 0x3C80 + 8))
 
     def test_movable(self):
         self.assertTrue(FX.movable(0x27BDFFE8, 0xAFB00010))                     # addiu sp / sw s0 (retail Setup)

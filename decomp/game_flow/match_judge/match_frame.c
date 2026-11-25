@@ -121,6 +121,7 @@ extern void CE_IntroHud(int t);
 extern void Match_JudgeBar(int human0, int human1);
 extern int  Combat_Gravity(int side);                        /* combat.c, NEW CE */
 extern void Combat_Row(int side, const u16 *seq, u32 *icons); /* combat.c, NEW CE (P4 groups A and B) */
+extern void Groove_Latch(int matched);                  /* combat.c, NEW CE 2026-11-25 (the draw prize) */
 extern u32 *g_PrimNextPtr;                                    /* @0x80052E10 */
 extern u8   CE_TimingMode;                                   /* timing_display.c: 0 hides the feedback row */
 
@@ -579,8 +580,8 @@ void Match_Frame(void)
     g_SideAnim[1].cur_clip = -1;
     if (g_BonusLatched == 0 && g_LampMatchPlayers < 0) {
         g_BonusLatched = 1;
-        if (g_LampMatchLatched & 1) g_BonusBars[0] = 8;
-        if (g_LampMatchLatched & 2) g_BonusBars[1] = 8;
+        Groove_Latch(g_LampMatchLatched);   /* retail: 8 double bars per matched side; NEW CE 2026-11-25 (REBALANCE,
+                                             * user decision): the draw's winner gets CB_GROOVE_PRIZE_BARS and a level */
     }
 
     /* D. the beat engine, only in phases 2, 3 and 7 while the song lasts */

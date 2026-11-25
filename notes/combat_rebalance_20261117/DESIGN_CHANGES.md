@@ -12,7 +12,7 @@ Branch `experiment/combat-rebalance-phase1-20261118`, as of 2026-11-22 (test dis
 |---|---|---|
 | Attack resource | 2 stocked attacks | A meter of 2 circles, earned by dancing; start with 1 |
 | Attacks | One Jammer, the same for everyone | Light (1 circle) or heavy (2 circles); each character has its own strength and effect |
-| Hit | Lose 1,000+ points, busy 3 bars, lose your next solo | Points, knockdown and effect from the attacker's profile; only a heavy steals the next solo |
+| Hit | Lose 1,000+ points, busy 3 bars, lose your next solo | Points, knockdown and effect from the attacker's profile; any landed hit (light or heavy) steals the next solo |
 | Defence | Just Jammer reflects, Just Dodge dodges, Good Dodge still loses 200+ | Block, Dodge, Counter and Reflect, each with a clear reward or cost |
 | Command level | Follows your score | Follows groove points from your own dancing; never falls |
 | Lamp lottery | Shared counters, random start, mostly luck | Owned lamps and a weighted draw: your share of the lamps is your chance |
@@ -77,8 +77,9 @@ gets through is the attacker's ordinary full hit (no extra damage).
 - **Points:** the attacker's profile sets the points that move (light / heavy) and the knockdown, in turns. In
   vanilla every hit cost 1,000 points (+200 per reflect) and kept the victim busy for 3 bars.
 - **Knockdown (trial values, user 2026-11-23):** counted in command turns actually denied. 0 is a one-foot stagger
-  (no command lost); 1-3 play the attacker's reaction clip at retail pace (at most 3 bars long) while the victim sits
-  out that many commands. Measured on a test image: a 1-turn knockdown denied exactly one offered command.
+  (no command lost); 1-3 play the attacker's reaction clip at retail pace while the victim sits out that many commands.
+  The clip spans the whole knockdown (2026-11-25): a 3-turn down lies on the floor for the extra turn (or, for
+  Pander's and Kitty-N's lift, stays aloft a turn longer and falls once) instead of replaying the fall. Measured on a test image: a 1-turn knockdown denied exactly one offered command.
 
   | Light / heavy turns | Characters |
   |---|---|
@@ -88,7 +89,8 @@ gets through is the attacker's ordinary full hit (no extra damage).
   | 2 / 3 | Pander, Robo-Z Gold, Robo-Z (1G), Hamm |
 
   Pander's heavy Gravity lasts one affected command after recovery (was 2), since its knockdown is 3 turns.
-- **Solo steal:** only a heavy hit steals the victim's next solo.
+- **Solo steal:** any landed hit, light or heavy, steals the victim's next solo (2026-11-25; from 2026-11-19 only a
+  heavy did).
 - **Groove bar:** a heavy that lands also knocks one of the victim's lamps off the groove bar (section 8).
 - **Vanilla quirk removed:** the retail one-bar "autohit" after Pander's, Kitty-N's or Michael Doi's hit is not
   used.
@@ -195,15 +197,20 @@ Meter rate, knockdown turns (light / heavy), points moved (light / heavy) and ef
 - **CE lighting:** one shared bar of 9 lamps starts empty. COOL lights 2 lamps, CHILLIN' 3, FREEZE 4, in the
   player's colour (P1 red, P2 blue).
 - **Contest:** on a full bar, new words repaint the opponent's oldest lamps.
-- **Heavy hit:** a heavy that lands turns off the victim's newest lamp.
+- **Heavy hit:** until 2026-11-25 a heavy that landed turned off the victim's newest lamp (removed with the even draw).
 - **The draw** opens when all of these hold:
   - 5 lamps are lit;
   - the song is past 40%;
   - at least 48 beats are left.
-- **The roulette:** a highlight hops over the lit lamps and stops on one, with the menu click and decide sounds.
-  Each lamp is one ticket, so owning 6 of 9 gives a 2-in-3 chance.
-- **The prize** is unchanged: 8 bars of double points, the hype voice, the stage event and the campaign route,
-  once per song.
+- **The roulette (2026-11-25):** the winner is drawn at near-even odds and the highlight stops on one of its lamps:
+  50%, plus about 1.6% per lamp more than the opponent, plus up to 25% for the side that is behind (full at
+  8,192 points), never below 30% or above 70%. The leader with a full bar of its own has 39%; until 2026-11-25 each
+  lamp was one ticket and the points leader won about 75% of draws.
+- **The prize (2026-11-25):** one command level (to at most L4, the chain restarting at the new level) and 4 bars of
+  double points (was 8), plus the hype voice, the stage event and the campaign route, once per song. CLASSIC keeps
+  the vanilla prize.
+- **Level-ups restart the chain:** whenever a player's command level rises, its next shared command comes from the new
+  level, so higher-level commands appear as soon as they are earned.
 - **How often:** in measured runs about 63% of songs have a draw. It is never certain; a song may end without one.
 
 ## 9. CPU opponents

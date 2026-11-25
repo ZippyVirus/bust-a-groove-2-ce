@@ -555,6 +555,8 @@ void Tier_Update(int side)
     const s16 *t = groove ? Groove : g_ScoreTierThresholds;
     for (i = 0; i < 4; i++)
         if (v < (u32)(t[i] * g_ChartScoringBeats / 256)) break;
+    if (groove && i > S->level)
+        CE_LevelUp[side] = 1;                    /* NEW CE 2026-11-25: restart the chain at the new level */
     if (!groove || i > S->level)
         S->level = i;
 }
@@ -642,8 +644,17 @@ void VsMatch_Update(void)
         if (g_FlowStep < 4) Pause_CheckOpen();
         if ((g_FlowStep == 6 && g_FlowSubStep > 1) || g_FlowStep == 7) {   /* a winner's Start skips */
             u16 pr = 0;
-            if (g_MatchWinner & 1) pr = g_Pad[1];
-            if (g_MatchWinner & 2) pr |= g_Pad[5];
+            u32 end;
+            int w = g_MatchWinner;
+            /* NEW CE 2026-11-25 (user: "allow for start to skip player 2 cpus fever time"): a CPU winner (its VERSUS /
+             * DEBUG CPU LEVEL override set, exe 800527FC + side; addressed from 80052840 as match_frame.c cpu_override,
+             * for the relink) has no player to press Start, so either pad's Start skips its Fever. 1P already takes the
+             * player's Start whoever won (OnePlayer_Update). */
+            __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
+            if ((w & 1 && *(volatile u8 *)(end - 0x44) != 0xFF) || (w & 2 && *(volatile u8 *)(end - 0x43) != 0xFF))
+                w = 3;
+            if (w & 1) pr = g_Pad[1];
+            if (w & 2) pr |= g_Pad[5];
             if (pr & 0x800) g_FlowPhase = 2;
         }
     } else if (g_FlowPhase == 0)

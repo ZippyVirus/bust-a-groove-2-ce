@@ -54,7 +54,6 @@ int  Combat_Gravity(int side);              /* 0, or the Gravity level showing o
 void Combat_Row(int side, const u16 *seq, u32 *icons);  /* every frame after the side's row is drawn: the row hook */
 int  Combat_Pick(int side, int id);         /* Command_SelectNext: the command to offer (a transformation's pick) */
 int  Combat_CpuLaunch(int side);            /* plan 7.3: launch chance in 32 for a CPU side */
-int  Combat_HeavyIncoming(int side);        /* 1 while a heavy attack is on its way to this side */
 
 /* statuses (plan 6); drain and copy: Phase D group 1, 2026-11-20; trap: P4 group A, transform: group B, 2026-11-22. Their code is in the effect modules
  * (combat_fx.h); the pool reads only CB_GRAVITY (the command row and the pad judge) */
@@ -64,7 +63,9 @@ enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY, CB_DRAIN, CB_COPY, CB_TRAP, CB_TRANS
 enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };
 #define CB_STAGGER_CLIP 0x7C                /* 0-turn hit: the victim's one-foot stagger (user pick 2026-11-18) */
 void Combat_OnAward(int side, int cmd);  /* D6e: meter for a completed command */
-void Groove_Knock(int side);            /* lamp_meter.c: a landed heavy knocks the victim's newest lamp off */
-int  Groove_HeavyLevel(int side, int level);  /* lamp_meter.c: a CPU heavy chance (in 128), doubled while behind on the bar */
+void Groove_Latch(int matched);                /* combat.c: the draw prize, retail or REBALANCE (2026-11-25) */
+int  Groove_OddsP1(int lamps1, int lamps2);    /* combat.c: P1's chance of the draw in 256 (2026-11-25) */
+extern u8 CE_LevelUp[2];                       /* combat.c: a level rose, restart the chain (2026-11-25) */
+extern u8 CE_Pierced[2];                       /* combat.c: the last attack pierced the defence (2026-11-25) */
 int  Combat_GainQ8(int side, int base);  /* base meter points -> Q8 gain with rate, comeback, section */
 #endif

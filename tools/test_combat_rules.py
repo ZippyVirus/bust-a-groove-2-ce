@@ -239,7 +239,7 @@ def model_resolve(side, res, perfect, big_move, kd, heavy, power, prof, score, m
         e['clip'] = 0xAB                            # 2026-11-22: the block animation in a Rebel's Guard aura
     elif out == 'hit':
         t = P['kd'][heavy]
-        e.update(flash=True, hit_a=1, hit_b=P['steal'][heavy], bars=min(t + 1, 3), kd=t + 1)   # clip at most 3 bars
+        e.update(flash=True, hit_a=1, hit_b=P['steal'][heavy], bars=t + 1, kd=t + 1)   # the clip spans the knockdown (2026-11-25; capped at 3 until then)
         burn = P.get('burn', [0, 0])[heavy]     # Phase D: Heat's hit burns the victim's meter (its effect module)
         meter[side] = clamp(meter[side] - burn * TUNING['meter']['burn_step'] * 256)
         if t == 0:
@@ -369,7 +369,8 @@ class Phase2Rules(CombatRules):
             mach.run(dict(mem=[(self.combat, 51200, 2), (MS + 0x30, level, 1)],
                           regs={M.R.UC_MIPS_REG_A0: 0, M.R.UC_MIPS_REG_A1: 0}), [roll])
             self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level else 1, (level, roll))
-        # NEW CE 2026-11-19: a CPU side behind on the groove bar (lamps as last drawn, G.cnt) doubles its heavy chance
+        # 2026-11-19..25 a CPU side behind on the groove bar (lamps as last drawn, G.cnt) doubled its heavy chance;
+        # removed with the near-even draw (2026-11-25): lamps no longer change the chance
         cnt = self.sym['G'] + 21
         for side, p1, p2, level, roll in ((0, 2, 5, 40, 60), (0, 5, 2, 40, 60), (1, 5, 2, 40, 60), (1, 3, 3, 40, 60),
                                           (0, 0, 9, 60, 119), (0, 0, 9, 60, 120)):
@@ -377,8 +378,7 @@ class Phase2Rules(CombatRules):
             mach.run(dict(mem=[(self.combat + 16 * side, 51200, 2), (MS + 0x32 * side + 0x30, level, 1),
                                (cnt + 1, p1, 1), (cnt + 2, p2, 1)],
                           regs={M.R.UC_MIPS_REG_A0: side, M.R.UC_MIPS_REG_A1: 0}), [roll])
-            behind = (p2, p1)[side] > (p1, p2)[side]
-            self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level << behind else 1,
+            self.assertEqual(mach.uc.reg_read(M.R.UC_MIPS_REG_V0), 2 if roll < level else 1,
                              (side, p1, p2, level, roll))
 
     # test_block_tint went with Combat_Tint (2026-11-22: a Good Block no longer turns blue); the Counter's Rebel's
@@ -718,17 +718,6 @@ class Phase2Statuses(Phase2Rules):
                   [r])
             self.assertEqual(m.r(SA + 0x10, 1, True), -1 if slips else 1, ('CPU slip', r))
 
-    def test_heavy_incoming(self):
-        """The heavy warning cue: a heavy in flight to this side (the opponent's with odd power, or its own
-        reflected with even power)."""
-        for st0, p0, st1, p1, f0, f1 in ((0, 0, 1, 1, 0, 2), (0, 0, 1, 1, 0, 1), (2, 2, 0, 0, 2, 0), (2, 2, 0, 0, 1, 0),
-                                         (0, 0, 2, 2, 0, 2), (1, 1, 0, 0, 2, 0), (0, 0, 0, 0, 2, 2)):
-            mem = [(MS + 0x2C, st0, 1), (MS + 0x26, p0, 2), (MS + 0x32 + 0x2C, st1, 1), (MS + 0x32 + 0x26, p1, 2),
-                   (self.combat + 7, f0, 1), (self.combat + 23, f1, 1)]
-            m = self.call('Combat_HeavyIncoming', (0,), mem)
-            want = (st1 and p1 & 1 and f1 == 2) or (not (st1 and p1 & 1) and st0 and not p0 & 1 and f0 == 2)
-            self.assertEqual(m.uc.reg_read(M.R.UC_MIPS_REG_V0), int(bool(want)), (st0, p0, st1, p1, f0, f1))
-
     test_defence_matrix = test_launch_costs = test_intent = test_end_bar = None
 
 
@@ -796,8 +785,8 @@ class Phase4Groove(CombatRules):
     """Words light 2/3/4 lamps (1/2/3 until 2026-11-21) owned by their player (their column first, then the lowest
     empty lamp); a full bar repaints the opponent's oldest lamps; the draw opens on a settled bar of open_lamps or more
     (CE_GrooveOpenLamps; no late shortcut since 2026-11-21) past earliest_q8 / 256 of the song with left_beats left;
-    the roulette's winner owns lamp (18 + rand % 9) % 9, the draw
-    repeated until that lamp is lit, so the odds are the lamp shares; a heavy knocks the victim's newest lamp;
+    since 2026-11-25 the winner is drawn first at near-even odds (Groove_OddsP1) and the roulette stops on its lamp
+    (until then a lamp was one ticket, and a heavy knocked the victim's newest lamp);
     COMBAT RULES = CLASSIC never touches the groove state."""
     GR = TUNING['groove']
 
@@ -807,7 +796,8 @@ class Phase4Groove(CombatRules):
         mem = [(M.RULES, st.get('rules', 0), 1), (GAME_TYPE, st.get('gt', 1), 2), (0x8006EE8C, st.get('step', 1), 4),
                (0x8005F7C0, st.get('beat', 0), 2), (0x8005FCA2, st.get('total', 300), 2),
                (0x80052E10, 0x80190000, 4), (0x8006EE74, 0x80191000, 4),
-               (0x8005FBC5, st.get('players', 0) & 0xFF, 1), (0x8005FBF4, 0, 1)]
+               (0x8005FBC5, st.get('players', 0) & 0xFF, 1), (0x8005FBF4, 0, 1),
+               (0x8005FBE8, st.get('score', (0, 0))[0], 4), (0x8005FBEC, st.get('score', (0, 0))[1], 4)]
         mem += [(LM + i, b, 1) for i, b in enumerate(st.get('lm', bytes(0xEE)))]
         mem += [(g + i, b, 1) for i, b in enumerate(st.get('g', bytes(24)))]
         if 'open' in st:                                   # 2026-11-21: the lamps that open the draw (a data byte)
@@ -878,38 +868,65 @@ class Phase4Groove(CombatRules):
             st = self.frame('LampMeter_Update', dict(g=g, beat=beat, **extra))
             self.assertEqual((st['lm'][0xE8], st['lm'][0xE9]), (opens, opens), (beat, list(g[:9]), g[20], extra))
 
-    def test_roulette_odds_follow_the_lamps(self):
-        own = [1, 1, 2, 1, 1, 2, 1, 1, 2]
-        wins = {1: 0, 2: 0}
-        for r in range(9):
-            lm = bytearray(0xEE)
-            lm[0xE8], lm[0xE9], lm[0xEA] = 1, 1, 1
-            st = dict(lm=bytes(lm), g=self.bar(own), step=64)
-            for k in range(60):
-                st = self.frame('LampMeter_UpdateMatchFinale', st, rand=[r] if k == 0 else [])
-                if st['players']:
-                    break
-            self.assertEqual(st['players'], own[r], ('lands on lamp', r))
-            self.assertEqual(st['latched'], own[r])
-            wins[st['players']] += 1
-        self.assertEqual(wins, {1: 6, 2: 3}, 'each lamp is one ticket')
+    def spin(self, own, r, scores=(0, 0)):
+        """Run the draw from finale state 1 with rand() = r first; G.cnt as draw_bar last left it."""
+        lm = bytearray(0xEE)
+        lm[0xE8], lm[0xE9], lm[0xEA] = 1, 1, 1
+        g = bytearray(self.bar(own)); g[22], g[23] = own.count(1), own.count(2)
+        st = dict(lm=bytes(lm), g=bytes(g), step=64, score=scores)
+        for k in range(60):
+            st = self.frame('LampMeter_UpdateMatchFinale', st, rand=[r] if k == 0 else [])
+            if st['players']:
+                break
+        return st
 
-    def test_partial_bar_roulette_lands_on_lit_lamps(self):
-        own = [1, 2, 2, 0, 0, 0, 0, 0, 0]            # a partial bar (open_lamps below 9): three lit lamps
-        wins = {1: 0, 2: 0}
-        for r in range(9):
-            lm = bytearray(0xEE)
-            lm[0xE8], lm[0xE9], lm[0xEA] = 1, 1, 1
-            st = dict(lm=bytes(lm), g=self.bar(own), step=64)
-            draws = [r] + [(r + k) % 9 for k in range(1, 9)]  # rand() goes on through the lamps until one is lit
-            for k in range(60):
-                st = self.frame('LampMeter_UpdateMatchFinale', st, rand=draws if k == 0 else [])
-                if st['players']:
-                    break
-            want = next(own[x] for x in draws if own[x])
-            self.assertEqual(st['players'], want, ('first lit ticket', r))
-            wins[st['players']] += 1
-        self.assertEqual(wins, {1: 7, 2: 2})          # rand values 0, 3..8 roll on to lamp 0; 1, 2 are P2's
+    def test_draw_odds_are_near_even(self):
+        """2026-11-25 (user: "way more even in terms of odds ... the rich shouldnt get richer"): the winner is drawn first,
+        P1 when rand() & 255 < 128 + lamp_q8 x (lamps1 - lamps2) + catchup_q8 x (P2's lead >> 5, clamped +-256) / 256,
+        clamped to [min_q8, 256 - min_q8]; the roulette stops on one of the winner's lamps."""
+        G = self.GR
+        self.assertEqual((G['lamp_q8'], G['catchup_q8'], G['min_q8']), (4, 64, 77), 'the cases below')
+        own = [1, 1, 2, 1, 1, 2, 1, 1, 2]                     # P1 6 lamps, P2 3: P1's chance 140 / 256
+        for r, want in ((0, 1), (139, 1), (140, 2), (255, 2), (256 + 139, 1)):
+            st = self.spin(own, r)
+            self.assertEqual((st['players'], st['latched']), (want, want), r)
+            self.assertIn(st['players'], [own[n] for n in range(9)], 'stops on a lamp of the winner')
+        # P2 leads by 9000 (>= 8192: the full tilt), so the trailing P1 gains: 140 + 64 = 204, clamped to 179 (70 %)
+        self.assertEqual(self.spin(own, 178, scores=(0, 9000))['players'], 1)
+        self.assertEqual(self.spin(own, 179, scores=(0, 9000))['players'], 2)
+        # P1 leads by 9000: 140 - 64 = 76, clamped to 77 (the leader with twice the lamps keeps 30 %)
+        self.assertEqual(self.spin(own, 76, scores=(9000, 0))['players'], 1)
+        self.assertEqual(self.spin(own, 77, scores=(9000, 0))['players'], 2)
+        allp1 = [1] * 9
+        # P1 owns every lamp and leads by 20000: 128 + 36 - 64 = 100, so the leader with the full bar has 39 %
+        self.assertEqual(self.spin(allp1, 99, scores=(20000, 0))['players'], 1)
+        st = self.spin(allp1, 100, scores=(20000, 0))
+        self.assertEqual(st['players'], 2, 'the trailing side with no lamp wins 61 %')
+        self.assertEqual(list(st['g'][:9]).count(2), 1, 'and one lamp lights in its colour')
+        # P1 owns every lamp and trails by 20000: 128 + 36 + 64 = 228, clamped to 179 (each side keeps 30 %)
+        self.assertEqual(self.spin(allp1, 178, scores=(0, 20000))['players'], 1)
+        self.assertEqual(self.spin(allp1, 179, scores=(0, 20000))['players'], 2)
+
+    def test_prize_is_a_level(self):
+        """2026-11-25 (user decision): under REBALANCE the draw's winner gets prize_bars double bars, one command level
+        (at most L4) and a chain restart (CE_LevelUp); CLASSIC keeps retail's 8 bars for every matched side."""
+        BONUS, lvl_at = 0x8005FBDC, lambda side: MS + side * 0x32 + 0x1C          # MatchSide.level, u16
+        up = self.sym['CE_LevelUp']
+        for rules, matched, levels, want_bars, want_levels, want_up in (
+                (0, 2, (1, 2), [0, self.GR['prize_bars']], [1, 3], [0, 1]),
+                (0, 1, (4, 0), [self.GR['prize_bars'], 0], [4, 0], [1, 0]),   # L4 stays L4
+                (1, 3, (1, 2), [8, 8], [1, 2], [0, 0])):
+            m = M.Machine(self.gf, self.main, entry=self.sym['Groove_Latch'], stop=M.RET)
+            mem = [(M.RULES, rules, 1), (BONUS, 0, 2), (up, 0, 2), (lvl_at(0), levels[0], 2), (lvl_at(1), levels[1], 2)]
+            m.run(dict(mem=mem, regs={M.R.UC_MIPS_REG_A0: matched}), [])
+            got = ([m.r(BONUS + i, 1) for i in (0, 1)], [m.r(lvl_at(i), 2) for i in (0, 1)], [m.r(up + i, 1) for i in (0, 1)])
+            self.assertEqual(got, (want_bars, want_levels, want_up), (rules, matched, levels))
+
+    def test_winner_without_lamps_lights_one(self):
+        own = [2, 2, 0, 0, 0, 0, 0, 0, 0]                     # P1 owns none: an empty lamp of column 0 lights for it
+        st = self.spin(own, 0)
+        self.assertEqual(st['players'], 1)
+        self.assertEqual(list(st['g'][:9]), [2, 2, 0, 1, 0, 0, 0, 0, 0])
 
     def test_roulette_sound_and_steps(self):
         """Every step plays the menu cursor click softly and moves to the next lit lamp, slowing down; the stop
@@ -954,17 +971,6 @@ class Phase4Groove(CombatRules):
         self.assertEqual(states.index(0), 16, 'after 16 frames')
         self.assertNotIn(4, states, 'no retail fly-off')
         self.assertEqual([st['lm'][c * 0x4C + 0x48] for c in range(3)], [2, 1, 0], 'column counts: the lamps of the bar')
-
-    def test_heavy_knocks_the_newest_lamp(self):
-        own, ages = [1, 2, 1, 2, 1, 0, 0, 0, 0], [1, 2, 3, 4, 5, 0, 0, 0, 0]
-        st = self.frame('Groove_Knock', dict(g=self.bar(own, ages)), args=(0,))
-        self.assertEqual(list(st['g'][:9]), [1, 2, 1, 2, 0, 0, 0, 0, 0], 'P1 loses its newest (age 5)')
-        st = self.frame('Groove_Knock', dict(g=self.bar(own, ages)), args=(1,))
-        self.assertEqual(list(st['g'][:9]), [1, 2, 1, 0, 1, 0, 0, 0, 0], 'P2 loses its newest (age 4)')
-        lm = bytearray(0xEE); lm[0xE8] = 1
-        st = self.frame('Groove_Knock', dict(g=self.bar(own, ages), lm=bytes(lm)), args=(0,))   # after the draw
-        self.assertEqual(list(st['g'][:9]), own)
-        # CLASSIC and Practice have no heavies, so they never call it (combat.c CB_HIT: `if (heavy)`)
 
     def test_classic_and_init(self):
         st = self.frame('LampMeter_Update', self.with_events(dict(rules=1), 6, 8))

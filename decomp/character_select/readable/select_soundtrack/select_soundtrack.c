@@ -176,7 +176,8 @@ static struct {
     int pos;                       /* list position, 8.8 rows, eases toward focus */
     int marquee, marquee_wait, marquee_back;   /* back: scrolling back to the start */
     int value;                     /* the bar, 8.8 weight units */
-    u8  snapshot[SONG_TAIL_SIZE];  /* the tail on entry: save only when it changed */
+    u8  snapshot[SONG_TAIL_SIZE] __attribute__((aligned(4)));  /* the tail on entry: save only when it changed (word
+                                       * aligned since 2026-11-25: vs_save compares its VERSUS bytes 52..55 as one word) */
     int entered;                   /* the stage select has been entered (enter()) */
     int rest;                      /* VERSUS: the preview's y when the list opened (round 8), where it returns */
 } st;

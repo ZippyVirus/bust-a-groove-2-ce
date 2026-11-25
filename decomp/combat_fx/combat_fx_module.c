@@ -125,16 +125,20 @@ static void feedback(void)
     k = Pop.t < 12 ? Pop.t * 10 : 128;             /* full brightness (the counter's), fading over its last 12
                                                     * frames (120 until 2026-11-24: about 6 % dimmer than the counter) */
     /* user, 2026-11-24: points lost in the Circle icon's red (its fill, 255 82 49, from the white digit row tinted
-     * 0x80 0x29 0x19; runtime/icon_colours.py), points gained exactly as the score counter draws them (its own green
-     * row, untinted). Curse: lost; Copy: gained; Siphon: lost until it reaches the thief's score, then gained. */
+     * 0x80 0x29 0x19; runtime/icon_colours.py), points gained in the score counter's green. Curse: lost; Copy: gained;
+     * Siphon: lost until it reaches the thief's score, then gained. 2026-11-25: gains no longer use the counter's own
+     * green row (g_HudSprites[4].clut, VRAM 1008,71): its entry 0 is 0x8000, opaque black, and the digit cells'
+     * background is index 0, so every gained digit drew a black 16 x 5 box (user: "Sprite blotches appear behind any
+     * subtraction point sprites"); the counter hides it on its dark panel. Both now use the white row (+0x40, entry 0
+     * transparent); a pure green tint turns its grey ramp into the counter's green ramp within a step or two. */
     gain = FX_EFFECT == FXE_COPY || (FX_EFFECT == FXE_SIPHON && e >= 36);
     do {                                          /* digits right to left at the score panel's own size (user,
                                                    * 2026-11-24: 1.5x read too big) and spacing, 15 px */
         int d = v % 10;
         x -= 15;
-        PolyFT4_DrawScaledCentered_Exe(0x80 * k >> 7, (gain ? 0x80 : 0x29) * k >> 7, (gain ? 0x80 : 0x19) * k >> 7,
+        PolyFT4_DrawScaledCentered_Exe((gain ? 0 : 0x80) * k >> 7, (gain ? 0x80 : 0x29) * k >> 7, (gain ? 0 : 0x19) * k >> 7,
                                        x + 8, y, g_HudSprites[0].u + ((d + 9) % 10) * 16, g_HudSprites[0].v - 0x70,
-                                       g_HudSprites[4].clut + (gain ? 0 : 0x40), 16, 5, g_HudSprites[0].tpage, 4096,
+                                       g_HudSprites[4].clut + 0x40, 16, 5, g_HudSprites[0].tpage, 4096,
                                        0, g_OrderingTableTop);
         v /= 10;
     } while (v);

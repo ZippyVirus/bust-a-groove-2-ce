@@ -560,7 +560,7 @@ class CommandSelectDifferential(MatchJudgeDifferential):
     def test_mutations_are_detected(self):
         """Deliberate errors in a copy of command_select.c must produce a difference."""
         src = T.COMMAND_SELECT.read_text()
-        for old, new in [('id = (r == 0 || r > 42)', 'id = (r == 0 || r > 41)'),
+        for old, new in [('id = (r == 0 || r > 42 || CE_LevelUp[side])', 'id = (r == 0 || r > 41 || CE_LevelUp[side])'),
                          ('g_CmdByLevel[16 + band_pick', 'g_CmdByLevel[17 + band_pick'),
                          ('lv * 3 / 4', 'lv * 3 >> 2 | 1'),
                          ('p->cpu_variant = 0;', ';')]:
@@ -851,6 +851,10 @@ def flow_state(rng):
     # COMBAT RULES = CLASSIC: Score_UpdateTier follows the score as retail (REVISED's groove level is
     # test_combat_rules'). Left at the image default (REVISED since 2026-11-20) the level differed.
     add(RULES, 1, 1)
+    # CE: the DEBUG / VERSUS CPU LEVEL overrides OFF, as retail has none: since 2026-11-25 a CPU winner (override set) lets
+    # either pad's Start skip its Fever in VsMatch_Update (8009D65C), which retail cannot do (user request)
+    for a in (0x800527FC, 0x800527FD):
+        add(a, 0xFF, 1)
     add(0x8005E7B8, rng.choice([0, 1, 1, 1, 2, 3, 4]), 4)
     add(0x8005E7BC, rng.choice(range(10)), 4)
     add(0x8005E7C0, rng.choice([0, 1, 2, 3, 4, 5, 6, 7, -1 & 0xFFFFFFFF]), 4)
