@@ -1,0 +1,13 @@
+﻿pool_open 0xfffffbf 0x7
+PASS card pool loads (nine-entry layout) {'pool': '0xfffffbf'}
+columbo_1g 0x8fffefbf 0x87
+PASS Columbo (1G) is pool bit 31, saved in +0x3A bit 7, BAG2 Columbo out {'pool': '0x8fffefbf'}
+robo_both 0xcfffefbf 0xa7
+PASS both Robo-Zs chosen {'pool': '0xcfffefbf'}
+heat_1g_only 0xcfffefbe 0xa7
+PASS Heat (1G) in (bit 23), BAG2 Heat out {'pool': '0xcfffefbe'}
+PASS split icons lit while one half is in (Heat, Columbo) {'shades': [128, 128]}
+run 0 {'index': 1, 'row': [21, 3, 4, 40, 24, 10, 34, 38, 9, 1, 10, 15, 38, 7, 17, 38, 6], 'final': [38, 38, 38], 'robo_elsewhere': []}
+PASS run 0: one Robo-Z on the final nodes {'final': [38, 38, 38]}
+PASS run 0: no Robo-Z elsewhere, Pander kept {'row': [21, 3, 4, 40, 24, 10, 34, 38, 9, 1, 10, 15, 38, 7, 17, 38, 6]}
+ALL PASS []
