@@ -691,6 +691,10 @@ save record (records +0x94, inside the checksum) and in `Song_Ram` (linked 80061
 Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
 capitals, lettered from the arcade glyphs when the arcade has no strip), then
 `python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
+**The title text lives off screen, in VRAM rows 240..255 (x 0..511) and 496..511 (x 32..511)**, the 16 rows under each
+240-line frame buffer (`song_title.py` bands A/B). Retail and BAG1 leave them unused, so a port never knew they were
+shown. Any ported code that textures from a frame buffer (a 16-bit tpage at x < 512) must keep its v range within
+0..239, including before its own rectangle is first set (Hiro (1G)'s TV, 2026-11-25, below).
 A JP alternate track gets its own entry (the variant groups of `tools/soundtrack_songs.json` list both). Use the
 **simplified** titles (user rule): the US title for US recordings, the romanized JP title for
 JP recordings, no subtitles.
@@ -1351,6 +1355,13 @@ BAG1 Hiro (id 8, `P_HIRO*`, `ST_HIRO`) on BAG2 Hiro (template 8), Hiro's variant
   BAG1's address and the first frame took a bus error (native Hiro froze on the stage too). `hiro1_stage.SPILLED_LO`
   rewrites them; `test_hiro1_stage.test_no_unrelocated_lo_half` scans the relocated body for any memory/addiu
   immediate equal to the low half of a mapped BAG1 address. Run that scan on every new stage.
+- **A TV that copies the last frame must not reach rows 240..255 (2026-11-25).** In floor mode 0 the same routine draws
+  the monitor as a POLY_FT4 textured from the previous frame's buffer (GetTPage(16-bit, x, parity ? 0 : 256)), with
+  u/v/w/h from bss 801E4692. Only entering mode 0 from another mode sets them (rows 71..167); INIT leaves the mode at 0,
+  so through the intro they are zero, u+w-1 / v+h-1 wrap to 0xFF and the TV showed all 256 rows, the bottom 16 being the
+  song-title text (a stripe of glyphs under the picture). `hiro1_stage.TV_RECT_PRESET` writes {0, 0, 0x100, 0xF0} into
+  the package's bss (whole frame, visible rows only); `test_hiro1_stage.test_tv_samples_only_visible_rows`; readable C
+  `decomp/hiro1/stage/tv_monitor.c`. When porting a stage, grep its calls for GetTPage (BAG1 8004F96C) with mode 2.
 - **Fever row with four slots** (BAG2 Hiro's row 21, like Kelly's): two BAG1 routines fill it a, b, a, b.
 - **Retail row 13 must keep its size.** Character Select reads its compressed package at 80096FCC and decompresses to just
   after it (80096FCC + rounded size = 800F8CF8); CE loads rows 40/43/212 into the dead compressed copy up to 800F8CF8

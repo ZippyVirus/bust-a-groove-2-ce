@@ -170,6 +170,19 @@ NOT_ADDRESSES = set()                   # no lui/lo constant pairs inside 800100
 # relocated body for any other lo half of a mapped address left unchanged.
 SPILLED_HI = (0x801E2A9C, 0x3C188005)  # lui t8, 0x8005
 SPILLED_LO = (0x801E2B18, 0x801E2C78, 0x801E2CF4, 0x801E2D08, 0x801E2F18, 0x801E2F28)   # 0x6D48(t8)
+
+# The frame-buffer TV (NEW CE preset, 2026-11-25; notes/hiro1_port/STAGE.md s9, decomp/hiro1/stage/tv_monitor.c).
+# His floor machine 801E23EC draws the monitor as a POLY_FT4 textured from the previous frame (801E294C..801E2A40):
+# GetTPage(16-bit, 0, x, parity ? 0 : 256) with x = the halfword at TV_RECT, UVs (u, v)..(u+w-1, v+h-1) from the
+# halfwords u/x, v, w, h at TV_RECT. Only case 0 of the machine (floor mode 0 entered from another mode, at a 512-frame
+# boundary) stores them (u = 0 or 256 at random, v 0x47, w 0x100, h 0x61: rows 71..167). Until then they are bss
+# zero, so u+w-1 and v+h-1 wrap to 0xFF and the TV samples all 256 rows of the page. Rows 240..255 below each
+# 240-line buffer hold CE's song-title text (tools/song_title.py band A), which showed as a stripe of glyphs along
+# the bottom of the TV through the intro. The preset keeps BAG1's whole-frame picture, cut to the 240 visible rows.
+TV_RECT = 0x801E4692
+TV_RECT_STORES = (0x801E24C0, 0x801E24CC, 0x801E24D8, 0x801E24E8)   # sh v0, 0x4692/94/96/98(v1)
+TV_RECT_PRESET = (0, 0, 0x100, 0xF0)                                 # u/x, v, width, height: rows 0..239
+VISIBLE_ROWS = 240
 SPILLED_ADDRESS = 0x80056D48
 
 
@@ -188,6 +201,30 @@ def dbi_body():
     body = bytearray(dbi[12:12+size])
     body += bytes(bss+(-size-bss) % 4)           # size 0x2ED4 + bss 0xFC: ends at 801E4780
     return body, size, bss
+
+
+def tv_rect_stores(body, lo=CODE, hi=END_CODE, base=OLD):
+    """Every sb/sh/sw in his code whose immediate falls in the TV rectangle's low halves (0x4692..0x4699)."""
+    out = []
+    for pc in range(lo, hi, 4):
+        w = struct.unpack_from('<I', body, pc-base)[0]
+        if w >> 26 in (40, 41, 43) and TV_RECT & 0xFFFF <= w & 0xFFFF < (TV_RECT & 0xFFFF)+8:
+            out.append(pc)
+    return out
+
+
+def preset_tv_rect(body, size, bss):
+    """Write TV_RECT_PRESET into his zero-filled bss (NEW CE; see TV_RECT). Returns the report entry."""
+    assert OLD+size <= TV_RECT and TV_RECT+8 <= OLD+size+bss, 'the TV rectangle is in his bss'
+    at = TV_RECT-OLD
+    assert body[at:at+8] == bytes(8), 'bss starts zero'
+    assert tv_rect_stores(body) == list(TV_RECT_STORES), [hex(pc) for pc in tv_rect_stores(body)]
+    for i, pc in enumerate(TV_RECT_STORES):                  # sh v0, 0x4692+2i(v1), v1 = lui 0x801e
+        assert struct.unpack_from('<I', body, pc-OLD)[0] == 0xA4620000 | (TV_RECT+2*i) & 0xFFFF, hex(pc)
+    u, v, w, h = TV_RECT_PRESET
+    assert (u & 0xFF)+(w & 0xFF)-1 & 0xFF == 0xFF and v+h <= VISIBLE_ROWS, 'whole width, visible rows only'
+    struct.pack_into('<4H', body, at, *TV_RECT_PRESET)
+    return {'address': f'{TV_RECT:08X}', 'preset': list(TV_RECT_PRESET), 'stores': [f'{pc:08X}' for pc in TV_RECT_STORES]}
 
 
 def indirect_jumps(body, lo=CODE, hi=END_CODE, base=OLD):
@@ -378,6 +415,7 @@ init:
         assert w >> 26 in (35, 43) and (w >> 21) & 31 == 24 and w & 0xFFFF == SPILLED_ADDRESS & 0xFFFF, (hex(pc), hex(w))
         struct.pack_into('<I', body, pc-OLD, (w & 0xFFFF0000) | new & 0xFFFF)
     report['spilled_lo'] = {f'{pc:08X}': f'{SPILLED_ADDRESS:08X} -> {new:08X}' for pc in SPILLED_LO}
+    report['tv_rect'] = preset_tv_rect(body, size, bss)
     # The emblem lookup reads the BAG2-id table (lui v0, hi / addiu v0, v0, lo; both words asserted).
     lui, addiu = (struct.unpack_from('<I', body, pc-OLD)[0] for pc in EMBLEM_SITE)
     assert (lui, addiu) == (0x3C02801E, 0x2442461C), (hex(lui), hex(addiu))
