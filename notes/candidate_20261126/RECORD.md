@@ -46,3 +46,21 @@ Combat rules met the Columbo (1G) port (3a2d578, 2026-11-25), which candidate ga
 **1010 tests OK** (1 skipped), BAG1 compatibility for all 13 ports including Columbo (BAG1); CRC32 3FF38741,
 sha256 acd430c0204f4131.... The shared `BAG2_build/candidate` image is not rebuilt yet (next: with the SHOW STEALER!
 spacing / cheer / word hiding from the combat line).
+
+## SHOW STEALER! update and the shared image (afternoon)
+
+- 03e68f9a: merge of combat 91a91acc (SHOW STEALER! retail letter spacing, the ending crowd cheer as SFX 0x19 in the
+  common sound bank, combo words hidden behind it; verified on combat disc ag). No conflicts; the timing pool is
+  byte-identical (receipt unchanged); the Game Flow Extension baseline re-registered (map-workspace, 9,048 bytes).
+- Shared image `BAG2_build/candidate` (ce_build build --experiment community, Game Flow Extension on): port gate
+  **1010 tests OK** (1 skipped), BAG1 compatibility for all 13 ports; CRC32 **C9F79E33**, sha256 a3e11d02d9c40210....
+- Cold boots of the shared image (combat session's DuckStation, MCP 2433, private card): VERSUS Heat v Hiro with a
+  forced steal (P1 hit_flag_b / recover_bars held, FORCED): SHOW STEALER! over P2, SFX 0x19 playing in voice slot 4,
+  VAB header heap 64,192 of 71,360 bytes (`runtime/stealer_candidate.json`); VERSUS Heat v Kitty-N, both CPU 100, the
+  whole song to its end (beat 281), no hang (`runtime/soak_candidate_1.json`).
+- Not run on this image: Columbo (1G) in play (his sound move is unit-tested and gated), 1P campaign, Practice,
+  endings, widescreen.
+- Canonical Studio: the Game Flow Extension program is one version behind the new baseline (source-owned, not read by
+  the build). BAG2CE_RefreshComponent refuses while the program is open in the CodeBrowser and patch_bytes refuses
+  writes over defined instructions; rerun `studio_ext_refresh.py` once its tab is closed. (BAG2CE_RefreshComponent.java
+  was copied unchanged into the primary checkout's ghidra/scripts, Ghidra's registered script folder.)

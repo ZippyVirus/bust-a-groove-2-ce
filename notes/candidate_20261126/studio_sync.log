@@ -40,3 +40,32 @@ Exported changes in 94 components to patches/ghidra/edits.json.
 
 12:12:33 after the C sync, components differing from the merged edits: []
 C receipt synced: True
+Traceback (most recent call last):
+  File "C:\workspace\candidate-build-20261112\notes\candidate_20261126\studio_ext_refresh.py", line 16, in <module>
+    S.say(S.script('BAG2CE_RefreshComponent.java', [str(S.ROOT), S.EXT])[-300:].strip())
+          ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\workspace\candidate-build-20261112\notes\candidate_20261126\studio_sync.py", line 71, in script
+    raise RuntimeError(r.get('error', '') + '\n' + r.get('log', str(r)))
+RuntimeError: java.io.IOException: Game Flow Extension is in use; close it first.
+
+13:09:25 810 ranges, 6642 bytes differ
+Traceback (most recent call last):
+  File "C:\workspace\candidate-build-20261112\notes\candidate_20261126\studio_ext_patch.py", line 46, in <module>
+    S.request('patch_bytes', dict(project=S.PROJECT, path=ext['project_path'], changes=json.dumps(changes)))
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\workspace\candidate-build-20261112\notes\candidate_20261126\studio_sync.py", line 53, in request
+    with HTTP.open(urllib.request.Request('http://127.0.0.1:8080/' + endpoint, data=data), timeout=timeout) as r:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 493, in open
+    response = meth(req, response)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 602, in http_response
+    response = self.parent.error(
+        'http', request, response, code, msg, hdrs)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 531, in error
+    return self._call_chain(*args)
+           ~~~~~~~~~~~~~~~~^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\urllib\request.py", line 611, in http_error_default
+    raise HTTPError(req.full_url, code, msg, hdrs, fp)
+urllib.error.HTTPError: HTTP Error 500: Internal Server Error
