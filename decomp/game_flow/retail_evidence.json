@@ -21,6 +21,34 @@
   }
  },
  "Command_SelectNext": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_CommandsStarted",
+    "g_GameType",
+    "g_MatchSide",
+    "g_SectionBeatsLeft",
+    "g_SectionTurn"
+   ],
+   "result": "pass",
+   "retail_blocks": "41/43",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 400
+  },
+  "path_forcing_targeted": {
+   "forced": "beats left 14..17, turn 1/2, history bytes, no generic fuzz",
+   "result": "pass",
+   "retail_blocks": "43/43",
+   "trials": 600
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -454,6 +482,36 @@
   }
  },
  "Match_Prepare": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_PlayerCharacter",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_RouteIndex",
+    "g_RouteNode",
+    "g_RouteNodeState"
+   ],
+   "result": "pass",
+   "retail_blocks": "15/15",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 400
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -763,6 +821,42 @@
   }
  },
  "Practice_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_ChartScoringBeats",
+    "g_FlowPhase",
+    "g_FlowStep",
+    "g_MatchFinished",
+    "g_MatchMusicStarted",
+    "g_PauseActive",
+    "g_PracticeCommentPlayed",
+    "g_Score",
+    "g_SideAnim",
+    "g_XaWaitStart"
+   ],
+   "result": "pass",
+   "retail_blocks": "14/14",
+   "states": "captured",
+   "stubbed": [
+    "Practice_LoadScene",
+    "Match_UpdateFrame",
+    "Practice_DrawHud",
+    "Pause_CheckOpen",
+    "PracticeResult_ResetChoice",
+    "PracticeResult_Update",
+    "Practice_ExitToMenu",
+    "LoopSfx_UpdateFade"
+   ],
+   "trials": 400
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"

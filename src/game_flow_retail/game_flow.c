@@ -193,7 +193,128 @@ INCLUDE_ASM(const s32, "game_flow", RetryMenu_Draw);
 void func_800962EC(void) {
 }
 
-INCLUDE_ASM(const s32, "game_flow", Match_Prepare);
+extern u8 g_RouteTable[];            /* 800526AC: 17 stage bytes per route */
+extern s8 g_RouteIndex;              /* 8005FB50 */
+extern u8 g_RouteNode;               /* 8005FC7C */
+extern s8 g_RouteNodeState[];        /* 8005FB78 */
+extern u8 g_PlayerCommandMode[2];    /* 8005FBBC */
+extern s8 Retail_SecretOf[];         /* 8009EC74: secret rival of a character */
+extern u8 g_SideAnimCtrl[];
+extern u8 *g_Actors[];
+extern u8 g_SideAnim[] __attribute__((aligned(4)));
+extern s32 g_MatchTimer;
+extern s32 g_PlayerCharacter[2];
+extern u8 g_PlayerCostume[2];
+extern u8 g_PackedPlayer, D_8008A319;
+extern void *g_SceneParam304, *g_SceneParam310, *g_SceneParam314;
+extern u8 D_800DDF88[], D_800DDF98[], D_80155234[], D_8009F3C0[];
+extern s16 g_StageId;
+extern u8 *g_StageObject;
+extern u8 g_StageMixLevel[];
+extern s8 g_ContinueCount;
+void Hud_ResetMatchState(void);
+void Xa_Stop(void);
+void Frame_ResetGraphics(void);
+void Match_LoadSharedArchive(void *dst, void *work);
+s32 Scene_LoadStep(s32 step);
+void Camera_InitMatch(void);
+void Actor_BindData(void *ctrl, void *actor);
+void Chart_Load(s32 chart) __attribute__((noinline));
+void Match_ResetState(void) __attribute__((noinline));
+void LoopSfx_StartPair(void) __attribute__((noinline));
+
+/* 800962F4 (944 B) Retail: 1P phase 0, prepare the match. Once (sub-step 0): the route node's stage (signed
+ * byte) becomes the stage id and the rival's character, the rival takes the player's command mode; a node
+ * state of 2+ swaps in the stage character's secret rival. The rival wears the other costume when it is the
+ * player's character (12 counts as 5), else costume 0. Steps as VsMatch_LoadScene, except that step 0 stops
+ * there (no fall-through to step 1) and step 3 also resets the continue count (-1). */
+void Match_Prepare(void)
+{
+    if (g_FlowSubStep == 0) {
+        s32 side = (s8)g_ActiveSide;
+        s32 rival = (side + 1) & 1;
+        s32 stage = (s8)g_RouteTable[g_RouteIndex * 17 + g_RouteNode];
+        s32 c;
+        g_StageId = stage;
+        g_PlayerCharacter[rival] = stage;
+        c = g_RouteNodeState[g_RouteNode];
+        g_PlayerCommandMode[rival] = g_PlayerCommandMode[side];
+        if (c >= 2)
+            g_PlayerCharacter[rival] = Retail_SecretOf[stage];
+        side = (s8)g_ActiveSide;
+        c = g_PlayerCharacter[side];
+        if (c == 12)
+            c = 5;
+        rival = (side + 1) & 1;
+        if (c == g_PlayerCharacter[rival])
+            g_PlayerCostume[rival] = (g_PlayerCostume[side] + 1) & 1;
+        else
+            g_PlayerCostume[rival] = 0;
+        g_FlowSubStep = 1;
+    }
+    switch (g_FlowStep) {
+    case 0:
+        Hud_ResetMatchState();
+        Xa_Stop();
+        g_XaWaitStart = 1;
+        if ((s8)g_RetryRequested != 0) {
+            g_FlowStep = 3;
+            break;
+        }
+        Sfx_StopAll();
+        g_FlowStep = 1;
+        break;
+    case 1: {
+        s32 ch;
+        Frame_ResetGraphics();
+        Match_LoadSharedArchive(D_800DDF88, D_800DDF98);
+        ch = g_PlayerCharacter[0];
+        if (g_PlayerCostume[0] == 1)
+            ch += 0x20;
+        g_PackedPlayer = ch;
+        ch = g_PlayerCharacter[1];
+        if (g_PlayerCostume[1] == 1)
+            ch += 0x20;
+        D_8008A319 = ch;
+        g_SceneParam314 = D_80155234;
+        g_SceneParam310 = D_800DDF98;
+        g_SceneParam304 = D_8009F3C0;
+        g_SceneStage = *(u8 *)&g_StageId;
+        Scene_LoadStep(0);
+        g_FlowStep = 2;
+    }
+        /* fall through */
+    case 2:
+        if (Scene_LoadStep(1) == 0)
+            g_FlowStep = 3;
+        break;
+    case 3:
+        g_MatchTimer = 0;
+        g_MatchMusicStarted = 0;
+        g_UnknownE6CC = 0;
+        Camera_InitMatch();
+        Actor_BindData(g_SideAnimCtrl, g_Actors[0]);
+        Actor_BindData(g_SideAnimCtrl + 0x98, g_Actors[2]);
+        Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[1]);
+        Actor_BindData(g_SideAnimCtrl + 0xE4, g_Actors[3]);
+        Chart_Load(*g_StageObject);
+        *(s16 *)(g_SideAnim + 0x18) = 0x6A;
+        *(s32 *)(g_SideAnim + 0x1C) = 0xF8000000;
+        *(s16 *)(g_SideAnim + 0x20) = 0;
+        *(s16 *)(g_SideAnim + 0x3C) = 0x6A;
+        *(s32 *)(g_SideAnim + 0x40) = 0xF8000000;
+        *(s16 *)(g_SideAnim + 0x44) = 0;
+        Match_ResetState();
+        Sound_SetMixLevel(g_StageMixLevel[g_StageId], g_StageMixLevel[g_StageId]);
+        LoopSfx_StartPair();
+        g_RetryRequested = 0;
+        g_ContinueCount = -1;
+        g_FlowPhase = 1;
+        g_FlowStep = 0;
+        g_FlowSubStep = 0;
+        break;
+    }
+}
 
 extern s8 g_ContinueCount;           /* 8005FC0C: -1 = countdown not started */
 extern s32 g_ContinueTimer;          /* 801CC4D0 */
@@ -666,7 +787,100 @@ void Match_SetExitPhase(void)
     g_FlowPhase = 2;
 }
 
-INCLUDE_ASM(const s32, "game_flow", Command_SelectNext);
+extern u8 Cmd_BothTurnPairTable[];   /* both-turn command pairs, 2 per special id */
+extern s16 g_SectionBeatsLeft;
+extern u8 g_SectionTurn, g_CommandsStarted, g_InputWindowDelay;
+extern u8 g_SpecialStartIds[];       /* +0 / +8 / +0x10: start ids for the three section lengths */
+extern u8 g_CmdByLevel[];            /* command id by level */
+extern u8 D_8009ECF0[];              /* single-turn special ids, indexed by special - 0x32 */
+extern u8 g_PlayerCommandMode[2];
+extern u8 g_CommandTableShort[], g_CommandTableLong[];   /* u16 *[side][mode][kind] command lists */
+void PadJudge_OpenWindow(s32 delay);
+
+/* the start id of a section-length class: the highest k <= start whose history byte hist[base - k] is 0
+ * (start itself when none is); k may exceed base (retail reads below the history row) */
+static inline u8 Command_PickStart(u8 *hist, s32 base, s32 start, u8 *ids)
+{
+    s32 k;
+    for (k = start; k >= 0; k--)
+        if (hist[base - k] == 0)
+            break;
+    if (k < 0)
+        k = start;
+    return ids[base - k];
+}
+
+/* 80099280 (1224 B) Retail: choose each side's next command (Practice: the active side only), id in side
+ * record +2. 0 while the side is locked (+0x20), or once commands started (beats left < 4 or no turn); the
+ * both-turn section (turn 3) takes a pair-table entry of the side's special (+0x18, 1..0x2A) or the level's
+ * command; the turn owner (turn = side + 1) takes its special's id (1..0x50, table D_8009ECF0 - 0x32) and when
+ * that is 0 a start id by the beats left (<6, 10..13, 18+: class 0; 6..9: class 1; 14..17: class 2) from
+ * the class's history row; others 0. Then +6 = old +4, +4 = the command's first button, +8 = its length
+ * (ids below 0x32 from the short table, others the long table at id - 0x32), +0x31 = 0. Last, the pad judge
+ * window opens with the input delay. */
+void Command_SelectNext(void)
+{
+    s32 beats = g_SectionBeatsLeft;
+    s32 s;
+    for (s = 0; s < 2; s++) {
+        u8 *m, *tbl;
+        u16 *cmd;
+        u16 id;
+        s32 n;
+        if (g_GameType == 3 && s != (s8)g_ActiveSide)
+            continue;
+        m = g_MatchSide + s * 0x32;
+        if (*(s16 *)(m + 0x20) != 0) {
+            *(u16 *)(m + 2) = 0;
+        } else if ((beats < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0) {
+            *(u16 *)(m + 2) = 0;
+        } else if (g_SectionTurn == 3) {
+            s32 sp = *(s16 *)(m + 0x18);
+            if (sp != 0 && sp < 0x2B)
+                *(u16 *)(m + 2) = Cmd_BothTurnPairTable[sp * 2 + (m[0x1A] ^ 1)];
+            else
+                *(u16 *)(m + 2) = g_CmdByLevel[*(u16 *)(m + 0x1C)];
+        } else if (g_SectionTurn != s + 1) {
+            *(u16 *)(m + 2) = 0;
+        } else {
+            s32 sp = *(s16 *)(m + 0x18);
+            s32 pick = 1;
+            if (sp != 0 && sp < 0x51) {
+                *(u16 *)(m + 2) = *(D_8009ECF0 + sp - 0x32);
+                pick = *(u16 *)(m + 2) == 0;
+            }
+            if (pick) {
+                s32 lv = *(u16 *)(m + 0x1C);
+                s32 cls;
+                if (beats < 6)
+                    cls = 0;
+                else if (beats < 10)
+                    cls = 1;
+                else if (beats < 14)
+                    cls = 0;
+                else
+                    cls = beats < 0x12 ? 2 : 0;
+                if (cls == 0)
+                    *(u16 *)(m + 2) = Command_PickStart(m + 9, 2, lv >> 1, g_SpecialStartIds);
+                else if (cls == 1)
+                    *(u16 *)(m + 2) = Command_PickStart(m + 0xC, 5, lv * 5 / 4, g_SpecialStartIds + 8);
+                else
+                    *(u16 *)(m + 2) = Command_PickStart(m + 0x12, 3, lv * 3 / 4, g_SpecialStartIds + 0x10);
+            }
+        }
+        id = *(u16 *)(m + 2);
+        *(u16 *)(m + 6) = *(u16 *)(m + 4);
+        tbl = id < 0x32 ? g_CommandTableShort : g_CommandTableLong;
+        tbl += s * 4 + g_PlayerCommandMode[s] * 8 + g_Actors[s * 2][4] * 32;
+        cmd = (*(u16 ***)tbl)[id < 0x32 ? id : id - 0x32];
+        *(u16 *)(m + 4) = cmd[0];
+        for (n = 0; cmd[n] != 0; n++)
+            ;
+        m[8] = n;
+        m[0x31] = 0;
+    }
+    PadJudge_OpenWindow((s8)g_InputWindowDelay);
+}
 
 extern u8 g_ReadyGoStep, g_ReadyStarted, g_ResultPosesStarted, g_BonusLatched;
 extern u8 g_BonusBars[2], g_ScorePanelPulse[2], g_ScoreFlashRequest[2], g_ScoreShakeRequest[2];
@@ -1103,7 +1317,7 @@ void Practice_LoadScene(void)
 
 extern s16 Practice_HudColumnX[2];   /* 8009EDF8: side 1 reads past the image end (retail quirk) */
 extern const char Str_POINTS[], Str_REST_TIMES[];
-void Font_DrawNumber(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, s32 value);  /* 8001FC48 */
+s32 Font_DrawNumber(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, s32 value);  /* 8001FC48: returns the width */
 const char Str_LEVEL[8] = "LEVEL";   /* 8008F7FC */
 
 /* 8009DB04 (516 B) Retail: the Practice side column: LEVEL (score tier + 1), POINTS, and REST TIMES =
@@ -1251,7 +1465,74 @@ void Practice_ExitToMenu(void)
     g_NextState = 6;
 }
 
-INCLUDE_ASM(const s32, "game_flow", Practice_Update);
+void Practice_LoadScene(void) __attribute__((noinline));
+void Practice_DrawHud(void) __attribute__((noinline));
+void PracticeResult_ResetChoice(void) __attribute__((noinline));
+void PracticeResult_Update(void) __attribute__((noinline));
+void Practice_ExitToMenu(void) __attribute__((noinline));
+/* one shared epilogue instead of tail calls: the routine is pinned and must fit its retail size */
+void Practice_Update(void) __attribute__((optimize("no-optimize-sibling-calls")));
+
+/* 8009E5D0 (732 B) Retail: state 23, Practice every frame. Phase 0 loads the scene; phase 1 runs the match:
+ * the side column (unpaused), the pause check; while the XA stream runs, each new clip of the active side
+ * (+0x1A >= 0 of its 0x24-byte animation record) is recorded (XA clock, clip, +0x1C) into the practice
+ * record. From step 4 the comment plays once (slot 14: 0x4C01 below 15000/256 x scoring beats, 0x4C00 below
+ * 21000/256 x, else 0x4C02; signed). Unpaused at the match end -> phase 2 (replay index 0, fade 0). Phase 2
+ * is the result, phase 3 leaves for the menu. */
+void Practice_Update(void)
+{
+    Xa_Update(g_XaWaitStart);
+    Sound_UpdateVoiceSlots();
+    Frame_Begin();
+    LoopSfx_UpdateFade();
+    switch (g_FlowPhase) {
+    case 0:
+        Practice_LoadScene();
+        break;
+    case 1:
+        Match_UpdateFrame();
+        if (g_MatchMusicStarted == 0)
+            break;
+        if (g_PauseActive == 0)
+            Practice_DrawHud();
+        Pause_CheckOpen();
+        if (g_XaWaitStart == 0 && *(s16 *)(g_SideAnim + (s8)g_ActiveSide * 0x24 + 0x1A) >= 0) {
+            u8 *rec = g_PracticeRecord;
+            u8 *e = rec + *(s32 *)(rec + 0x800) * 8;
+            *(s16 *)e = g_XaClock;
+            *(u16 *)(e + 2) = *(u16 *)(g_SideAnim + (s8)g_ActiveSide * 0x24 + 0x1A);
+            *(s32 *)(e + 4) = *(s32 *)(g_SideAnim + (s8)g_ActiveSide * 0x24 + 0x1C);
+            *(s32 *)(rec + 0x800) += 1;
+        }
+        if (g_PracticeCommentPlayed == 0 && g_FlowStep >= 4) {
+            s32 beats = g_ChartScoringBeats;
+            s32 score = (s32)g_Score[(s8)g_ActiveSide];
+            s32 id;
+            if (score < (beats * 15000) / 256)
+                id = 0x4C01;
+            else if (score < (beats * 21000) / 256)
+                id = 0x4C00;
+            else
+                id = 0x4C02;
+            Sfx_PlayInSlot(0xE, id, -1, -1, -1);
+            g_PracticeCommentPlayed = 1;
+        }
+        if (g_PauseActive == 0 && g_MatchFinished != 0) {
+            *(s32 *)(g_PracticeRecord + 0x804) = 0;
+            PracticeResult_ResetChoice();
+            g_FlowPhase = 2;
+            g_FlowStep = 0;
+            g_PracticeResultFade = 0;
+        }
+        break;
+    case 2:
+        PracticeResult_Update();
+        break;
+    case 3:
+        Practice_ExitToMenu();
+        break;
+    }
+}
 
 /* 8009E8AC (116 B) Retail: state 22. */
 void Practice_Init(void)

@@ -5,9 +5,9 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 243 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 48, asm: 54); code bytes 61348, of which C 9484.
-- Verification of functions: asm relocated, checked 1: 48, differential 13 captured: 5, differential 26 captured: 1, differential 26 synthetic: 9, differential 39 captured: 2, differential 52 captured: 31, none: 6.
+- Rows: 245 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 102 (C: 51, asm: 51); code bytes 60964, of which C 12000.
+- Verification of functions: asm relocated, checked 1: 45, differential 13 captured: 5, differential 26 captured: 1, differential 26 synthetic: 9, differential 39 captured: 2, differential 52 captured: 34, none: 6.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -196,17 +196,18 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `800958F0` | `80095F8C` | 1692 | function | Hud_DrawButtonPopup | asm | asm relocated, checked 1 | Likely |  |
 | `80095F8C` | `800962E8` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
 | `800962E8` | `800962F0` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
-| `800962F0` | `800966A0` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
-| `800966A0` | `800968E4` | 580 | function | Match_Update | C | differential 52 captured | Likely |  |
-| `800968E4` | `80096A70` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
-| `80096A70` | `80096DE0` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
-| `80096DE0` | `80096E04` | 36 | gap | gap_80096DE0 | asm-data | none |  | unlabelled bytes |
+| `800962F0` | `80096660` | 880 | function | Match_Prepare | C | differential 52 captured | Likely |  |
+| `80096660` | `800968A4` | 580 | function | Match_Update | C | differential 52 captured | Likely |  |
+| `800968A4` | `80096A30` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
+| `80096A30` | `80096A6C` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
+| `80096A6C` | `80096DDC` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
+| `80096DDC` | `80096E04` | 40 | gap | gap_80096DDC | asm-data | none |  | unlabelled bytes |
 | `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | asm | asm relocated, checked 1 | Confirmed |  |
 | `800972BC` | `80097378` | 188 | function | GameFlow_Init | C | differential 52 captured | Confirmed |  |
 | `80097378` | `80097444` | 204 | function | Pad_ReadPressedCheckConnected | C | differential 52 captured | Likely |  |
 | `80097444` | `800974F0` | 172 | function | Pause_CheckOpen | C | differential 52 captured | Likely |  |
 | `800974F0` | `80097670` | 384 | function | Pause_UpdateMenu | asm | asm relocated, checked 1 | Likely |  |
-| `80097670` | `800976AC` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
+| `80097670` | `800976AC` | 60 | gap | gap_80097670 | asm-data | none |  | unlabelled bytes |
 | `800976AC` | `800976BC` | 16 | function | Dancer_StartVibration | C | differential 26 synthetic | Likely |  |
 | `800976BC` | `800976C4` | 8 | function | func_800976D4 | C | differential 26 synthetic |  |  |
 | `800976C4` | `800976CC` | 8 | function | func_800976DC | C | differential 26 synthetic |  |  |
@@ -235,8 +236,8 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `80099020` | `80099194` | 372 | function | FeverTime_Begin | C | differential 13 captured | Likely |  |
 | `80099194` | `80099258` | 196 | function | FeverTime_Update | C | differential 26 synthetic | Likely |  |
 | `80099258` | `80099268` | 16 | function | Match_SetExitPhase | C | differential 26 synthetic | Confirmed |  |
-| `80099268` | `80099730` | 1224 | function | Command_SelectNext | asm | asm relocated, checked 1 | Likely |  |
-| `80099730` | `80099748` | 24 | gap | gap_80099730 | asm-data | none |  | unlabelled bytes |
+| `80099268` | `80099618` | 944 | function | Command_SelectNext | C | differential 52 captured | Likely |  |
+| `80099618` | `80099748` | 304 | gap | gap_80099618 | asm-data | none |  | unlabelled bytes |
 | `80099748` | `8009993C` | 500 | function | Match_ResetState | C | differential 52 captured | Likely |  |
 | `8009993C` | `8009999C` | 96 | gap | gap_8009993C | asm-data | none |  | unlabelled bytes |
 | `8009999C` | `80099B48` | 428 | function | Chart_Load | C | differential 52 captured | Likely |  |
@@ -257,7 +258,8 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8009E2FC` | `8009E548` | 588 | function | PracticeResult_Update | C | differential 39 captured | Likely |  |
 | `8009E548` | `8009E5B0` | 104 | function | Practice_ExitToMenu | C | differential 26 synthetic | Likely |  |
 | `8009E5B0` | `8009E5D0` | 32 | gap | gap_8009E5B0 | asm-data | none |  | unlabelled bytes |
-| `8009E5D0` | `8009E8AC` | 732 | function | Practice_Update | asm | asm relocated, checked 1 | Likely |  |
+| `8009E5D0` | `8009E884` | 692 | function | Practice_Update | C | differential 52 captured | Likely |  |
+| `8009E884` | `8009E8AC` | 40 | gap | gap_8009E884 | asm-data | none |  | unlabelled bytes |
 | `8009E8AC` | `8009E920` | 116 | function | Practice_Init | C | differential 13 captured | Likely |  |
 | `8009E920` | `8009E928` | 8 | data | LampFlyoffDir | asm-data | none | Confirmed |  |
 | `8009E928` | `8009E93A` | 18 | data | LampFinaleDelay | asm-data | none | Confirmed |  |
