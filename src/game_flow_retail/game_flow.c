@@ -313,7 +313,111 @@ void Match_StopAudio(void)
     g_UnknownE6B4 = 1;
 }
 
-INCLUDE_ASM(const s32, "game_flow", GameFlow_FinishMatch);
+extern s32 D_80060A40, D_80060A44;
+extern u8 D_80060A48;
+extern u8 g_RouteBranchFlagA;
+extern u8 g_FeverMode;
+extern u8 g_PlayerCommandMode[];     /* byte +2: set when the stage ended without Fever */
+extern u8 g_RouteNode;
+extern u8 g_RouteNodeState[];
+extern u8 g_RouteBranchTaken[];
+extern u8 Route_BranchTable[];       /* three 8-byte rows: node, next (normal), next (branch), slot, value, value */
+extern u8 g_CpuLevel;
+extern u8 g_StagesCleared;
+extern u32 g_SaveScoreThreshold;
+void Match_ReplayReset(void);
+
+/* 80096A94 (880 B) Retail: end of a 1P match. A challenger match goes back to the VS select (state 33 ->
+ * mode 2, state 16, game type VS). A win adds the score, notes a negative lamp-match count (branch flag A)
+ * and a stage without Fever (+2 of g_PlayerCommandMode); route nodes 7, 12 and 16 are the final stage:
+ * record the clear and go to state 32 (state 33 -> mode 3, state 26 queued at 80060A40..48). Otherwise the
+ * CPU level rises by 10, one more stage is cleared and the route advances: a branch row for the node picks
+ * its branch target when flag A is set or the no-Fever flag is clear, else its normal target (both flags
+ * then clear); without a row the node simply increments. Node 9 with the route cleared but its secret
+ * character still locked gets state 2 (the secret stage), else the new node's state is 1. A loss with the
+ * retry flag replays; otherwise the score is added and the game ends (state 33 -> mode 4, then state 30
+ * when the total passes the save's score threshold, unsigned, else state 6). */
+void GameFlow_FinishMatch(void)
+{
+    s32 side;
+    Frame_EndCleanup();
+    g_FlowStep = 0;
+    g_FlowSubStep = 0;
+    g_FlowPhase = 0;
+    if (g_ChallengerFlag != 0) {
+        Match_StopAudio();
+        g_GlobalState = 0x21;
+        g_NextOverlayMode = 2;
+        g_NextState = 0x10;
+        g_GameType = 2;
+        return;
+    }
+    side = (s8)g_ActiveSide;
+    if (g_MatchWinner == side + 1) {
+        s32 i, advanced;
+        u8 flagA, flagB;
+        u8 *row;
+        g_TotalScore += g_Score[side];
+        if ((s8)g_LampMatchPlayers < 0)
+            g_RouteBranchFlagA = 1;
+        if (g_FeverMode == 0)
+            g_PlayerCommandMode[2] = 1;
+        Match_StopAudio();
+        if (g_RouteNode == 7 || g_RouteNode == 12 || g_RouteNode == 16) {
+            Campaign_RecordClearUnlocks();
+            g_GlobalState = 0x20;
+            D_80060A40 = 0x21;
+            D_80060A48 = 3;
+            g_FlowPhase = 0;
+            D_80060A44 = 0x1A;
+            return;
+        }
+        advanced = 0;
+        flagA = g_RouteBranchFlagA;
+        flagB = g_PlayerCommandMode[2];
+        g_CpuLevel += 10;
+        g_StagesCleared += 1;
+        for (i = 0, row = Route_BranchTable; i < 3; i++, row += 8) {
+            if (g_RouteNode == row[0]) {
+                if (flagA != 0 || flagB == 0) {
+                    g_RouteNode = row[2];
+                    g_RouteBranchTaken[row[3]] = row[5];
+                } else {
+                    g_RouteNode = row[1];
+                    g_RouteBranchTaken[row[3]] = row[4];
+                }
+                flagA = 0;
+                flagB = 0;
+                advanced = 1;
+                break;
+            }
+        }
+        g_PlayerCommandMode[2] = flagB;
+        g_RouteBranchFlagA = flagA;
+        if (!advanced)
+            g_RouteNode++;
+        if (g_RouteNode == 9) {
+            s32 route = g_RouteIndex;
+            if (D_8004F650[0x31 + route] != 0 &&
+                D_8004F650[Route_SecretCharacterByRoute[route] + 0xD] == 0) {
+                g_RouteNodeState[9] = 2;
+                return;
+            }
+        }
+        g_RouteNodeState[g_RouteNode] = 1;
+        return;
+    }
+    if ((s8)g_RetryRequested != 0) {
+        Sfx_StopAll();
+        Match_ReplayReset();
+        return;
+    }
+    Match_StopAudio();
+    g_GlobalState = 0x21;
+    g_NextOverlayMode = 4;
+    g_TotalScore += g_Score[(s8)g_ActiveSide];
+    g_NextState = (g_SaveScoreThreshold < (u32)g_TotalScore) ? 0x1E : 6;
+}
 
 INCLUDE_ASM(const s32, "game_flow", GameFlow_Update);
 
@@ -392,7 +496,6 @@ void Pause_CheckOpen(void)
 }
 
 void RetryMenu_Draw(s32 choice);
-void Match_ReplayReset(void);
 
 /* 8009752C (384 B) Retail: the pause menu. Up (0x1000) picks RETRY (0), down (0x4000) QUIT (1), both
  * together nothing; a change plays sound 0x18 and restarts the sub-step counter. Circle/Start (0x840):
@@ -497,7 +600,62 @@ void LoopSfx_FadeDown(s16 duration, u8 target)
     g_LoopSfxFadeStart = g_LoopSfxVolume;
 }
 
-INCLUDE_ASM(const s32, "game_flow", LoopSfx_UpdateFade);
+void Sfx_SetSlotVolume(s32 slot, s32 left, s32 right);
+
+/* 80097834 (632 B) Retail: one frame of the loop-sound envelope (mode -1 = idle). Past the duration the
+ * envelope ends. Mode 1 rises start -> target while below the target; mode 2 falls start -> end while above
+ * the target; mode 0 rises start -> target over the first half (only while below the target), then falls
+ * target -> end over the second. Progress is (t << 12) / span, the volume k * delta / 4096 (signed) plus
+ * the base, sent to slot 15 (left) and slot 16 (right). Division by a zero span traps as in retail. */
+void LoopSfx_UpdateFade(void)
+{
+    s16 mode = g_LoopSfxFadeMode;
+    s32 t, d, k, vol, base;
+    if (mode == -1)
+        return;
+    t = (s16)(g_LoopSfxFadeElapsed + 1);
+    g_LoopSfxFadeElapsed = t;
+    d = g_LoopSfxFadeDuration;
+    if (d < t) {
+        g_LoopSfxFadeMode = -1;
+        return;
+    }
+    if (mode == 1) {
+        if (!(g_LoopSfxVolume < g_LoopSfxFadeTarget)) {
+            g_LoopSfxFadeMode = -1;
+            return;
+        }
+        k = (t << 12) / d;
+        base = g_LoopSfxFadeStart;
+        vol = (k * (g_LoopSfxFadeTarget - base)) / 4096 + base;
+    } else if (mode == 0) {
+        s32 half = d / 2;
+        if (t < half) {
+            if (!(g_LoopSfxVolume < g_LoopSfxFadeTarget))
+                return;
+            k = (t << 12) / half;
+            base = g_LoopSfxFadeStart;
+            vol = (k * (g_LoopSfxFadeTarget - base)) / 4096 + base;
+        } else {
+            k = ((t - half) << 12) / half;
+            base = g_LoopSfxFadeEnd;
+            vol = ((0x1000 - k) * (g_LoopSfxFadeTarget - base)) / 4096 + base;
+        }
+    } else if (mode == 2) {
+        if (!(g_LoopSfxFadeTarget < g_LoopSfxVolume)) {
+            g_LoopSfxFadeMode = -1;
+            return;
+        }
+        k = (t << 12) / d;
+        base = g_LoopSfxFadeEnd;
+        vol = ((0x1000 - k) * (g_LoopSfxFadeStart - base)) / 4096 + base;
+    } else {
+        return;
+    }
+    Sfx_SetSlotVolume(15, (s16)vol, 0);
+    Sfx_SetSlotVolume(16, 0, (s16)vol);
+    g_LoopSfxVolume = vol;
+}
 
 /* 80097AAC (104 B) Retail: play the queued sound in slot 14 on a beat with index % 4 == 2. */
 void Sfx_PlayQueuedOnBeat(void)
