@@ -536,7 +536,7 @@ void HudPopup_UpdateSide(s32 side_arg, s32 level_arg)
 {
     u8 side = side_arg, level = level_arg;
     u8 *s = D_8009EF70 + side * 0x226;
-    MatchSide *ms = &g_MatchSide[side];
+    MatchSide *ms = g_MatchSide + side;
     u8 miss;
     s32 k;
     if (g_JudgeTick != 0 && (level >= 3 || (ms->miss != 0 && ms->hit_flag_b == 0)) &&
@@ -582,7 +582,7 @@ void HudPopup_UpdateSide(s32 side_arg, s32 level_arg)
 /* 80091538 (112 B) Retail: take the first free of the side's two pop-up slots (0x112 bytes each). */
 void HudPopup_Spawn(u8 *popup, u8 kind, u8 side)
 {
-    MatchSide *ms = &g_MatchSide[side];
+    MatchSide *ms = g_MatchSide + side;
     s32 i = 0;
     do {
         i++;
@@ -1857,7 +1857,7 @@ void Hud_DrawButtonPopup(s32 side_arg)
     s16 t, angle;
     s32 scale;
     if (g_JudgeTick != 0) {
-        MatchSide *ms = &g_MatchSide[side];
+        MatchSide *ms = g_MatchSide + side;
         if (ms->perfect == 1 && ms->result_kind != 0) {
             u16 button;
             u8 icon;
@@ -2181,9 +2181,9 @@ extern s8 g_RouteNodeState[];        /* 8005FB78: [9] >= 2 = node 9's secret enc
 extern u8 Route_SecretCharacterByRoute[];
 
 /* 800968CC (396 B) Retail: record a cleared 1P campaign in the save block: the character's clear flag
- * (g_SaveDanceViewFlags[character], save +0x1F), the route's flag (g_SaveRouteCleared[route], +0x31),
+ * (g_Save.cleared[character], save +0x1F), the route's flag (g_Save.route_cleared[route], +0x31),
  * character 5 -> unlock 2 (+0x19), character 10 -> unlock 4 (+0x1B), a node-9 secret encounter (node state
- * 2 or more) -> the route's secret character (save +0xD + id = g_SaveUnlockFlags[id - 10]); six or more of
+ * 2 or more) -> the route's secret character (save +0xD + id = g_Save.unlock[id - 10]); six or more of
  * the twelve first clear flags -> unlock 1 (+0x18), eleven or more -> unlock 0 (+0x17). Returns 1 when
  * anything was newly set (the secret character counts as new whenever it is written). */
 s32 Campaign_RecordClearUnlocks(void)
@@ -2191,39 +2191,39 @@ s32 Campaign_RecordClearUnlocks(void)
     s32 changed = 0;
     s32 ch = g_PlayerCharacter[(s8)g_ActiveSide];
     s32 i, n;
-    if (g_SaveDanceViewFlags[ch] == 0) {
-        g_SaveDanceViewFlags[ch] = 1;
+    if (g_Save.cleared[ch] == 0) {
+        g_Save.cleared[ch] = 1;
         changed = 1;
     }
-    if (g_SaveRouteCleared[g_RouteIndex] == 0) {
-        g_SaveRouteCleared[g_RouteIndex] = 1;
+    if (g_Save.route_cleared[g_RouteIndex] == 0) {
+        g_Save.route_cleared[g_RouteIndex] = 1;
         changed = 1;
     }
     if (ch == 5) {
-        if (g_SaveUnlockFlags[2] == 0) {
-            g_SaveUnlockFlags[2] = 1;
+        if (g_Save.unlock[2] == 0) {
+            g_Save.unlock[2] = 1;
             changed = 1;
         }
     } else if (ch == 10) {
-        if (g_SaveUnlockFlags[4] == 0) {
-            g_SaveUnlockFlags[4] = 1;
+        if (g_Save.unlock[4] == 0) {
+            g_Save.unlock[4] = 1;
             changed = 1;
         }
     }
     if (g_RouteNodeState[9] >= 2) {
         changed = 1;
-        g_SaveUnlockFlags[Route_SecretCharacterByRoute[g_RouteIndex] - 10] = 1;
+        g_Save.unlock[Route_SecretCharacterByRoute[g_RouteIndex] - 10] = 1;
     }
     n = 0;
     for (i = 0; i < 12; i++)
-        if (g_SaveDanceViewFlags[i] != 0)
+        if (g_Save.cleared[i] != 0)
             n++;
-    if (n >= 6 && g_SaveUnlockFlags[1] == 0) {
-        g_SaveUnlockFlags[1] = 1;
+    if (n >= 6 && g_Save.unlock[1] == 0) {
+        g_Save.unlock[1] = 1;
         changed = 1;
     }
-    if (n >= 11 && g_SaveUnlockFlags[0] == 0) {
-        g_SaveUnlockFlags[0] = 1;
+    if (n >= 11 && g_Save.unlock[0] == 0) {
+        g_Save.unlock[0] = 1;
         changed = 1;
     }
     return changed;
@@ -2327,8 +2327,8 @@ void GameFlow_FinishMatch(void)
             g_RouteNode++;
         if (g_RouteNode == 9) {
             s32 route = g_RouteIndex;
-            if (g_SaveRouteCleared[route] != 0 &&
-                g_SaveUnlockFlags[Route_SecretCharacterByRoute[route] - 10] == 0) {
+            if (g_Save.route_cleared[route] != 0 &&
+                g_Save.unlock[Route_SecretCharacterByRoute[route] - 10] == 0) {
                 g_RouteNodeState[9] = 2;
                 return;
             }
@@ -2459,7 +2459,7 @@ result:
 }
 
 /* 800972BC (200 B) Retail: state 14, 1P story init. Stage skip stays enabled only when all eighteen
- * per-character clear flags of the save block (g_SaveDanceViewFlags, +0x1F..+0x30) are set. */
+ * per-character clear flags of the save block (g_Save.cleared, +0x1F..+0x30) are set. */
 void GameFlow_Init(void)
 {
     u32 i = 0;
@@ -2472,7 +2472,7 @@ void GameFlow_Init(void)
     g_RetryRequested = 0;
     g_StageSkipEnabled = 1;
     do {
-        if (g_SaveDanceViewFlags[i] == 0) {
+        if (g_Save.cleared[i] == 0) {
             g_StageSkipEnabled = 0;
             break;
         }
@@ -2867,7 +2867,7 @@ void TimingGauge_Draw(s32 x, s32 y, s32 side, s32 flash)
         }
     }
     if (g_CommandsStarted != 0) {
-        SideAnim *sa = &g_SideAnim[side];
+        SideAnim *sa = g_SideAnim + side;
         s32 px;
         if (sa->input_time >= 0) {
             px = TimingGauge_TimeToX(sa->input_time);
@@ -2986,7 +2986,7 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
     }
     Hud_DrawCommandFrame(x, y);
     if (g_GameType == 3) {
-        SideAnim *sa = &g_SideAnim[side];
+        SideAnim *sa = g_SideAnim + side;
         s16 rect[4];
         if (sa->gauge_flash_req != 0 && g_CommandsStarted != 0)
             sa->gauge_flash_timer = 0x3C;
@@ -3375,7 +3375,7 @@ void Command_SelectNext(void)
         s32 n;
         if (g_GameType == 3 && s != (s8)g_ActiveSide)
             continue;
-        m = &g_MatchSide[s];
+        m = g_MatchSide + s;
         if (m->sitout_bars != 0) {
             m->command_id = 0;
         } else if ((beats < 4 || g_SectionTurn == 0) && g_CommandsStarted != 0) {
@@ -3385,7 +3385,7 @@ void Command_SelectNext(void)
             if (sp != 0 && sp < 0x2B)
                 m->command_id = Cmd_BothTurnPairTable[sp * 2 + (m->last_perfect ^ 1)];
             else
-                m->command_id = g_CmdByLevel[m->level];
+                m->command_id = g_CmdByLevel[(u16)m->level];
         } else if (g_SectionTurn != s + 1) {
             m->command_id = 0;
         } else {
@@ -3396,7 +3396,7 @@ void Command_SelectNext(void)
                 pick = m->command_id == 0;
             }
             if (pick) {
-                s32 lv = m->level;
+                s32 lv = (u16)m->level;
                 s32 cls;
                 if (beats < 6)
                     cls = 0;
@@ -3454,7 +3454,7 @@ void Match_ResetState(void)
     g_MatchFinished = 0;
     g_BonusLatched = 0;
     for (s = 0; s < 2; s++) {
-        MatchSide *m = &g_MatchSide[s];
+        MatchSide *m = g_MatchSide + s;
         g_Score[s] = 0;
         g_BonusBars[s] = 0;
         g_ScorePanelPulse[s] = 0;
@@ -3665,7 +3665,7 @@ void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu)
 {
     s32 stale, pos, beat, at, i;
     u32 len;
-    __asm__ volatile("move %0, $18" : "=r"(stale));
+    __asm__ volatile("move %0, $18" : "=r"(stale) : : "$18");   /* the caller's $s2: keep it out of $s2's way */
     if (side->cpu_variant == 0 && side->command_len >= 2)
         side->cpu_variant = rand() % CpuTiming_VariantsByLen[side->command_len - 2] + 1;
     for (i = 0; i < g_FrameStep; i++)
@@ -4254,7 +4254,7 @@ static void MatchFrame_JudgeBar(s32 human0, s32 human1)
  * timing (good / perfect / miss chain), the next clip, and the answer to an incoming attack. */
 static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
 {
-    MatchSide *m = &g_MatchSide[s];
+    MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
     u8 *a = MF_ACTOR(s);
     if (m->recover_bars == 0)
@@ -4464,7 +4464,7 @@ static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
  * the steps latch is negative). */
 static void MatchFrame_AddPoints(s32 s, s32 cmd)
 {
-    MatchSide *m = &g_MatchSide[s];
+    MatchSide *m = g_MatchSide + s;
     u32 pts = 0;
     if ((u32)(cmd - 1) < 0x2A || (u32)(cmd - 0x32) < 0x1F) {
         pts = g_CommandPoints[cmd];
@@ -4491,7 +4491,7 @@ static void MatchFrame_AddPoints(s32 s, s32 cmd)
  * flags, points (x2 bonus), the last result, special clips and the clip length. */
 static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
 {
-    MatchSide *m = &g_MatchSide[s];
+    MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
     s32 nbars = bj->bars[s];
     u8 *a = MF_ACTOR(s);
@@ -4942,8 +4942,9 @@ void VsMatch_Exit(void) __attribute__((noinline));
 /* 8009D65C (348 B) Retail: state 19, VS every frame. Phase 0 loads the scene, phase 1 runs the match
  * (pause check before step 4); at the result (step 6 sub-step >= 2, or step 7) Start on a winning side's pad
  * (winner bit 0 = side 0, bit 1 = side 1, so both on a draw) -> phase 2, which leaves the match. */
-/* one shared epilogue instead of tail calls: the routine is pinned and must fit its retail size */
-void VsMatch_Update(void) __attribute__((optimize("no-optimize-sibling-calls", "no-code-hoisting")));
+/* one shared epilogue instead of tail calls: the routine is pinned and must fit its retail size; no-gcse keeps
+ * the two pad words as separate lui/lhu pairs (retail form) instead of a shared g_Pad base, which overran */
+void VsMatch_Update(void) __attribute__((optimize("no-optimize-sibling-calls", "no-gcse")));
 void VsMatch_Update(void)
 {
     Xa_Update(g_XaWaitStart);
@@ -5086,7 +5087,7 @@ void Practice_DrawHud(void)
     s32 beats, rest, last;
     Font_DrawText(0x80, 0x80, 0x80, x, 0x3C, 0x11, 0, 1, Str_LEVEL);
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x50, 0x12, 0, 1,
-                    g_MatchSide[(s8)g_ActiveSide].level + 1);
+                    (u16)g_MatchSide[(s8)g_ActiveSide].level + 1);
     Font_DrawText(0x80, 0x80, 0x80, x, 0x6E, 0x11, 0, 1, Str_POINTS);
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x82, 0x12, 0, 1, g_Score[(s8)g_ActiveSide]);
     beats = g_ChartTotalBeats;
@@ -5328,6 +5329,7 @@ void Practice_Update(void)
             e->time = g_XaClock;
             e->clip_id = (u16)g_SideAnim[(s8)g_ActiveSide].cur_clip;
             e->clip_param = g_SideAnim[(s8)g_ActiveSide].clip_param;
+            __asm__ volatile("" ::: "memory");   /* retail reloads count: entry[256] would overlay it */
             rec->count += 1;
         }
         if (g_PracticeCommentPlayed == 0 && g_FlowStep >= MATCH_STEP_SONG_END) {

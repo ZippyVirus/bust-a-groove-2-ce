@@ -7,6 +7,7 @@ Game Flow,8009EE00,g_ResultBannerTimer,global s16,Confirmed,"Hud_ResetMatchState
 
 
 Game Flow,00000003,section_match_and_flow,marker,,"batch C rows below"
+Main Executable,8004F650,g_Save,global SaveBlock,Confirmed,"The 0x80-byte save block (notes/native_ids/SAVE_BLOCK.md: g_Save 8004F650; the card screens copy 0x80 bytes from it). Campaign_RecordClearUnlocks, GameFlow_FinishMatch and GameFlow_Init address +0x17 unlocks, +0x1F per-character clears and +0x31 route flags from this one base."
 Main Executable,80060A40,g_AutosaveExitState,global s32,Confirmed,"State 32 is the autosave memory-card screen (exe state table 8004F77C, handler 80024EA0, backup B 80060990). Its exit step (g_FlowPhase 100, 800256F0..80025730) runs Frame_EndCleanup and loads g_GlobalState from this word (lw 8002570C). GameFlow_FinishMatch stores 33 before entering state 32 on a final-node win."
 Main Executable,80060A44,g_AutosaveExitNextState,global s32,Confirmed,"Same exit step: lw 80025728 -> g_NextState (80060CC0). GameFlow_FinishMatch stores 26 (the ending)."
 Main Executable,80060A48,g_AutosaveExitOverlayMode,global u8,Confirmed,"Same exit step: lbu 8002571C -> g_NextOverlayMode (80060CC4). GameFlow_FinishMatch stores 3 (the ending overlay)."

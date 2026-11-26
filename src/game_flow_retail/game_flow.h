@@ -47,7 +47,7 @@ extern u8 g_GaugeX[7];               /* 801CC4E8: the same marks in pixels */
 extern u8 g_JudgeWindowGood;
 extern u8 g_JudgeWindowPerfect;
 extern s16 g_BarJudgeOffset;         /* 8005F7CA (read as a byte by the gauge) */
-extern MatchSide g_MatchSide[2];     /* 8005FC18 */
+extern MatchSide g_MatchSide[2] __attribute__((aligned(4)));   /* 8005FC18 */
 extern SideAnim g_SideAnim[2];       /* 8005E2E8 */
 extern u8 g_NextOverlayMode;         /* 80060CC4 */
 extern s32 g_NextState;              /* 80060CC0 */
@@ -73,10 +73,7 @@ void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
 /* ---- batch 3 (2026-11-25) ---- */
 extern s8 g_ChallengerFlag;          /* read signed (lb) by VsMatch_Exit */
 extern u8 g_StageSkipEnabled;
-/* the save block g_Save (8004F650), by its parts (notes/native_ids/SAVE_BLOCK.md) */
-extern u8 g_SaveUnlockFlags[8];      /* 8004F667 = +0x17: character unlocks (objects 6, 11..17); +0x0D + id for a secret id */
-extern u8 g_SaveDanceViewFlags[18];  /* 8004F66F = +0x1F: per-character campaign clears */
-extern u8 g_SaveRouteCleared[4];     /* 8004F681 = +0x31: routes A-D cleared */
+extern SaveBlock g_Save;             /* 8004F650 */
 extern u8 g_MatchWinner;             /* 0 none, else winning side + 1 */
 extern u8 g_ActiveSide;
 extern s32 g_TotalScore;

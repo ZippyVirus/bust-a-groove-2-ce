@@ -34,7 +34,8 @@ typedef struct MatchSide {
     s16 last_result;        /* +18 previous bar's judged command; picks the next command in the pair table 0x8009EC98. Confirmed */
     u8  last_perfect;       /* +1A previous bar's perfect flag (copy of +2B); selects the pair-table column (^1). Confirmed */
     u8  attack_stock;       /* +1B attacks left, starts at 2. Likely */
-    u16 level;              /* +1C 0..4 from score thresholds 0x80052794 (Score_UpdateTier); Practice shows level+1. Confirmed */
+    s16 level;              /* +1C 0..4 from score thresholds 0x80052794 (Score_UpdateTier); Practice shows level+1. Confirmed.
+                             * Stored as s16; Command_SelectNext and Practice_DrawHud read it unsigned (lhu) */
     s16 attack_timer;       /* +1E frames, two bars at launch, decays by g_FrameStep. Likely */
     s16 sitout_bars;        /* +20 bars this side does not dance; nonzero -> command 0. Likely */
     s16 recover_bars;       /* +22 bars the dancer is busy after a hit (3) or a two-bar move (2); while 0 the hit
@@ -80,6 +81,19 @@ typedef struct SideAnim {
     s16 pending_event;      /* +20 actor event sent with the next clip (exe 80030600). Confirmed */
     u8  pad_0x22[2];        /* +22 */
 } SideAnim;
+
+/* The save block, 0x8004F650 (g_Save; notes/native_ids/SAVE_BLOCK.md). Only the parts Game Flow touches are
+ * named; the card screens copy all 0x80 bytes. */
+typedef struct SaveBlock {
+    u8  header[0x17];       /* +00 "BUST A GROOVE 2" ... */
+    u8  unlock[8];          /* +17 character unlocks -> objects 6, 11..17 (g_SaveUnlockFlags); the secret
+                             * character id 13..17 is unlock[id - 10] (written as save +0x0D + id). Confirmed */
+    u8  cleared[18];        /* +1F per-character campaign clears (g_SaveDanceViewFlags); all 18 enable stage skip,
+                             * six / eleven of the first twelve unlock[1] / unlock[0]. Confirmed */
+    u8  route_cleared[4];   /* +31 routes A-D cleared (g_SaveRouteCleared). Confirmed */
+    u8  unk_35[0x47];       /* +35 */
+    u32 score_threshold;    /* +7C lowest ranking score (g_SaveScoreThreshold). Likely */
+} SaveBlock;
 
 /* Pad record per side, 0x8005FD60 + side*8 (g_Pad). Bits follow the PsyQ pad layout (Start 0x800). */
 typedef struct PadState {
@@ -282,6 +296,7 @@ GF_ASSERT(hud_popup_side, sizeof(HudPopupSide) == 0x226);
 GF_ASSERT(practice_record, sizeof(PracticeRecord) == 0x808);
 GF_ASSERT(sound_slot, sizeof(SoundSlot) == 8);
 GF_ASSERT(pad_state, sizeof(PadState) == 8);
+GF_ASSERT(save_block, sizeof(SaveBlock) == 0x80);
 GF_ASSERT(special_clip_entry, sizeof(SpecialClipEntry) == 4);
 GF_ASSERT(route_branch, sizeof(RouteBranch) == 8);
 
