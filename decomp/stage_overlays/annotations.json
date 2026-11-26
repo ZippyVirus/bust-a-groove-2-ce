@@ -34,6 +34,20 @@
       "name": "g_HeatSoloPoolCut",
       "confidence": "Likely",
       "evidence": "RETAIL-2026-11-25-CAMERA: Heat overlay byte set by script cases 801DF8E0/801DF8F0; with 801E71A1 (801DF8C4/801DF8D4) it shrinks the exe's Heat long-solo pool (800171E0..800172C4). Meaning of the script command Unknown. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801E787C",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_Stage12BeatHeader",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Read by Ending_InitBeatTable (Stage Play 8009204C..800920A0): +0 first beat, +2 period, +4 count, +6 bar value. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801E5A78",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_PanderEndingScripts",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: Ten script lists for winner 6 chosen by Ending_Init (801E5A78 music .. 801E5BAC slot 8); decoded in notes/vanilla_ending_20261125/static/scripts_decoded.txt. Live checks: notes/vanilla_ending_20261125/TRACE.md."
     }
   ],
   "externals": [
@@ -99,6 +113,55 @@
       "name": "Heat_StageEventCamera",
       "confidence": "Likely",
       "evidence": "RETAIL-2026-11-25-CAMERA: Heat overlay, from the pre-draw body 801DC2B4 (801DC2BC): cue 0/1 -> type 2 (orbit 0x12C) 4 beats; cue 2 -> type 0 slot 27 4 beats; 8005FBE6 = 0. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDFF0",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_Init",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StageInit[12] (exe 80055F98+0x30). Light_SetStageLights(801E7938, 801DFF58, 801DFFB8) (801DE018), then per-object setup. First run from Stage_RunInit in the ending sub-step 11. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDDD4",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_Update",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StageUpdate[12] (exe 80052F10+0x30); reached via Exe_FrameUpdateA (Stage Play 80093AE8). Body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDDF4",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_PreDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StagePreDraw[12] (exe 80052F44+0x30). Body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDDFC",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_PostDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StagePostDraw[12] (exe 80052F78+0x30). Body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DD8E0",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_Command",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Director kind 2 target (Stage Play 80092A1C). 13 cases via 801DB228 setting fields of 801E8EB4 (+0, +8, +0xC) and calling 801DE970/801DEB24/801DEBE8. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801E0EAC",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_CreditsReset",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Clears 801E9514/801E9518/801E951C; called by director command 4 (Stage Play 80092264). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801E0EC8",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_CreditsUpdate",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Per frame while 801C9E90; state 801E9518: 0 counts 801E9514 by vsyncs to 0x24A0, then 1 (801E0F0C..801E0F38); later states not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
     }
   ],
   "sections": [

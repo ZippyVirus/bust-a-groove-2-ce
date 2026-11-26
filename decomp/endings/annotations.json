@@ -1,7 +1,106 @@
 {
  "schema": 1,
  "about": "Stage Play (overlay #3, BUST2.BIN entry 3, RAM 8008F6C0) ending functions, Studio addresses (identical to the USA bytes except the CE entry). Readable C: readable/ending_subtitles.c, readable/ending_music.c, readable/ending_pictures.c. Recorded 2026-11-19 for the next Studio import (no Studio session in the arcade-songs worktree).",
- "globals": [],
+ "globals": [
+  {
+   "address": "801C9EA0",
+   "component": "Stage Play",
+   "name": "g_EndingTimer",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Script clock compared by every slot loop (e.g. 80092980); +1 per vsync (800942D8) except held frames; zeroed by Ending_Init (80092548). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9E70",
+   "component": "Stage Play",
+   "name": "g_EndingScriptDirector",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Slot 5 cursor, 8-byte {time, u8 kind, u8, u16 arg} records, kinds via 8008F794 (80092964..80092A90). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9E8C",
+   "component": "Stage Play",
+   "name": "g_EndingOutroState",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: 0 none; 1..3 outro steps (80091980); back to 0 -> exit (80094168..800941C0). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9E9C",
+   "component": "Stage Play",
+   "name": "g_EndingOutroCounter",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Incremented by Ending_RunOutro (800919B8); step thresholds 0x78, 0x100, 0x79. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9E90",
+   "component": "Stage Play",
+   "name": "g_EndingStageHook",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Set by command 4 (80092278); when nonzero the update calls stage-12 801E0EC8 each frame (8009414C..8009415C). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9E93",
+   "component": "Stage Play",
+   "name": "g_EndingMusicTrack",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Last XA track started by the music step (80092B3C); -1 at init (80092748); the beat clock runs only when 0x1F (80092BB0..80092BC0). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9D8C",
+   "component": "Stage Play",
+   "name": "g_EndingMusicState",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Music step state 0..3 (80092AAC..80092BA8); states 1..3 hold the clock (sp+0x60). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9D84",
+   "component": "Stage Play",
+   "name": "g_EndingFirstFrames",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Two bytes (801C9D84/85) counted to 2; while below 2 the clock is held (800941D0..80094214). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C9E94",
+   "component": "Stage Play",
+   "name": "g_EndingFade",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Fade level << 12, drawn as a TILE when 1..0xFE (80093320..80093428), ramped by 801C9E98 * vsyncs (80094224..800942B8); Exe_FrameUpdateB skipped at 0xFF (80094128..80094138). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801C99A8",
+   "component": "Stage Play",
+   "name": "g_EndingEffectRing",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Slot-4 queue [3 tracks][16] x 20 bytes = 801C99A8..801C9D68, write cursors 801C9D78[3], read 801C9D68[3] (800931CC..800932EC). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80099900",
+   "component": "Stage Play",
+   "name": "g_EndingHandler",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: 18 words indexed by the winner id (P1 actor +4), called with event numbers by phase 1 (800928A4) and director kind 4 (80092A74). Targets in entry 3, the P1 slot, the host slot and the stage-12 slot. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "8008F72C",
+   "component": "Stage Play",
+   "name": "g_EndingCommandTable",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: 26 case addresses for Ending_DirectorCommand (800921B0). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "8008F794",
+   "component": "Stage Play",
+   "name": "g_EndingDirectorKinds",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: 5 case addresses: 0 Actor_SendEvent(P1), 1 Actor_SendEvent(P2 host), 2 stage-12 801DD8E0, 3 Ending_DirectorCommand, 4 g_EndingHandler[winner] (800929B0). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80099AA8",
+   "component": "Stage Play",
+   "name": "g_EndingOutroSteps",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: {800919D0, 80091A2C, 80091BC4, 80091D64} (80091990). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  }
+ ],
  "externals": [],
  "sections": [
   {
@@ -12,7 +111,7 @@
      "entry": "800927F8",
      "name": "Ending_Update",
      "confidence": "Confirmed",
-     "evidence": "patches/ending_host_events.patch names it the US ending update; its display pass 80093428..80093924 (16 slots of g_EndingDisplay 801C9DA8, type 4 image lists, types 0..7 through jump table 8008F7C4) and its camera director call 80093AE8 (jal Exe_FrameUpdateA) read instruction by instruction 2026-11-19, readable/ending_pictures.c."
+     "evidence": "patches/ending_host_events.patch names it the US ending update; its display pass 80093428..80093924 (16 slots of g_EndingDisplay 801C9DA8, type 4 image lists, types 0..7 through jump table 8008F7C4) and its camera director call 80093AE8 (jal Exe_FrameUpdateA) read instruction by instruction 2026-11-19, readable/ending_pictures.c. RETAIL-2026-11-25-ENDING: g_StateTable[27]. Phase 0 Scene_LoadStep(1) until 0 (80092868); in the same frame phase 1 (80092880..80092944: handler[winner](0), beat table, Camera_InitMatch, Actor_BindData x4, entry 246 TIMs) and the frame body: director slot 5 (80092950), music, beat clock, vibration, camera, display, sound, effects, fade, pictures, Exe_FrameUpdateA (80093AE8), dancers, Exe_FrameUpdateB (80094140), stage-12 hook (8009415C), outro / START exit (80094168..800941C8), clock (800942BC..). Live checks: notes/vanilla_ending_20261125/TRACE.md."
     },
     {
      "entry": "80091F50",
@@ -24,7 +123,7 @@
      "entry": "8009218C",
      "name": "EndingStage_Command",
      "confidence": "Confirmed",
-     "evidence": "readable/ending_subtitles.c: 26-case jump table 8008F72C; cases 0..3 read (CG streaming, bank load)."
+     "evidence": "readable/ending_subtitles.c: 26-case jump table 8008F72C; cases 0..3 read (CG streaming, bank load). RETAIL-2026-11-25-ENDING: Director slot-5 kind 3 (80092A38). 26 commands via 8008F72C: 0-3 subtitle banks (80091E24 / EndingBank_Load 80091F50), 4 credits roll on (801E0EAC, 801C9E90 = 1), 5-10 fades, 11-13 clear actor byte 0, 14-21 records 80060D00/80060D4C = 0xF0/0x1E0/0x3C0/0x780, 22/23 host scale 0xF00/0x1000, 24 Xa_RequestFade(0x3C), 25 start the outro (80091980). Live checks: notes/vanilla_ending_20261125/TRACE.md. (this pass names it Ending_DirectorCommand; existing name kept)"
     },
     {
      "entry": "800926C8",
@@ -32,6 +131,78 @@
      "confidence": "Confirmed",
      "evidence": "NEW CE 2026-11-19 (tools/ending_ws_bars.py, receipt decomp/widescreen/ending_bars.json): runs Exe_FrameUpdateA, then on a frame that drew a CG picture (flag byte 80092704, set by the former type-4 slot 80093678) clears the camera's 3D mark 8005E4E2 so WIDESCREEN pillarboxes the frame. Placed over the dead tail of the retail no-ending set-up code (ending_pointers.patch jumps over it).",
      "comment": "NEW CE code, not retail."
+    },
+    {
+     "entry": "80092450",
+     "name": "Ending_Init",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-ENDING: g_StateTable[26]. g_GameType 5 (80092460), Display_SetSize(512, 240), Xa_Stop, Match_LoadSharedArchive(8009C798, 8009C7A8), winner by g_ActiveSide -> 8008A318 (+0x20 costume 1), 8008A319 = 0x12 host, 8008A308 = 12, buffers 8009C7A8/80113A44/8018ACE0, Scene_LoadStep(0) (80092538), script pointers (Pander vs common, 80092540..80092704), g_GlobalState 27 (80092780). Retail form; CE rewrites 80092540..80092708. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80095258",
+     "name": "Ending_ExitToTitle",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-ENDING: Only caller 800941C0. Frame_EndCleanup, 8005E6B4 = 1, Xa_StopNow, Sound_SetMixLevel(0, 0), Sound_CloseBanksFrom(2), g_GlobalState 33, g_NextOverlayMode 4, g_NextState = 8004F6CC < 8005FBA4 ? 30 : 6 (80095260..800952D0). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80091980",
+     "name": "Ending_RunOutro",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-ENDING: state = table 80099AA8[state]() with counter 801C9E9C++ (8009198C..800919C0). Started by command 25, then every frame while 801C9E8C != 0 (80094178); state 0 -> Ending_ExitToTitle. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "800919D0",
+     "name": "EndingOutro_Start",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-ENDING: Outro step 0: counter 0, 800953F4(1, 0), Sfx_Play 0x2212 and 0x2213, Xa_StopNow; returns 1 (800919D0..80091A28). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80091A2C",
+     "name": "EndingOutro_Wipe",
+     "confidence": "Likely",
+     "evidence": "RETAIL-2026-11-25-ENDING: Outro step 1: primitives sized from the counter (c*c/4 + 8c) until >= 0x78, then runs step 2 (80091A84). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80091BC4",
+     "name": "EndingOutro_Fade",
+     "confidence": "Likely",
+     "evidence": "RETAIL-2026-11-25-ENDING: Outro step 2: 0xFF-coloured primitives; when its level reaches 0x100 it resets the counter and returns 3 (80091CA8..80091CB0). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80091D64",
+     "name": "EndingOutro_Black",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-ENDING: Outro step 3: 512x240 black TILE each call (80091D98..80091DE8); returns 0 once 801C9E9C >= 0x79, else 3 (80091DF8..80091E10). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "8009278C",
+     "name": "Ending_LoadPresentationTims",
+     "confidence": "Likely",
+     "evidence": "RETAIL-2026-11-25-ENDING: Frame 0x15058; Archive_LoadEntry(246, sp+0x10) until DFS_ (800927A8..800927BC), TimTable_LoadCore(80099948, buf, buf, 0) (800927D4). Only caller phase 1 (80092938). Content of the two TIMs not identified. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80092040",
+     "name": "Ending_InitBeatTable",
+     "confidence": "Likely",
+     "evidence": "RETAIL-2026-11-25-ENDING: Reads the header at stage-12 801E787C into 8005FB5A/8005FB44/8005FCA2/8005FBCC and fills 0x1B0 halfword beat times at 8005F7E0 (800920B8..800920E4); clears the beat/bar state 8005FC0E..8005FC02. Called once in phase 1 (800928AC). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80094328",
+     "name": "Ending_PrepareScene",
+     "confidence": "Unknown",
+     "evidence": "RETAIL-2026-11-25-ENDING: Called once when loading completes (80092878); copies records into 801C9xxx (effect/scene setup), calls 800948D4 and 80094808. Not decompiled. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "80094FC0",
+     "name": "Ending_Tick",
+     "confidence": "Unknown",
+     "evidence": "RETAIL-2026-11-25-ENDING: Called once per elapsed vsync after the clock increment (800942DC). Not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+     "entry": "8008F858",
+     "name": "EndingHandler_Heat",
+     "confidence": "Likely",
+     "evidence": "RETAIL-2026-11-25-ENDING: g_EndingHandler[0] (80099900). Events 0..5 via 8008F6CC; event 0: 80090980(8009A338), +6 = 1, +0xC = 800956AC (8008F8A4..8008F8C0). Called with 0 twice in the load-complete frame (800928A4, 80092A74). Live checks: notes/vanilla_ending_20261125/TRACE.md."
     }
    ]
   }

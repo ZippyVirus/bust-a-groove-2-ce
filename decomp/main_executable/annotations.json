@@ -21,7 +21,7 @@
    "component": "Main Executable",
    "name": "Campaign_InitNewRun",
    "confidence": "Confirmed",
-   "evidence": "Live Studio static trace 2026-10-25: title single-player launch calls at 80099A80. Clears total score/stages, chooses route rand()%4, clears CPU skill 8005FB51 at 8001FE80, initializes route node/state. Nonfinal wins add10 in GameFlow_FinishMatch. CPU skill is separate from each side's score-derived command tier. See notes/CPU_AND_COMMAND_SELECTION.md."
+   "evidence": "Live Studio static trace 2026-10-25: title single-player launch calls at 80099A80. Clears total score/stages, chooses route rand()%4, clears CPU skill 8005FB51 at 8001FE80, initializes route node/state. Nonfinal wins add10 in GameFlow_FinishMatch. CPU skill is separate from each side's score-derived command tier. See notes/CPU_AND_COMMAND_SELECTION.md. RETAIL-2026-11-25-ENDING: Existing name; evidence added: only writer of route 8005FB50 (rand % 4, 8001FE74), resets node 8005FC7C (8001FEAC), node states 8005FB78[17] = {1, 0..}, score 8005FBA4, challenger 8005FB71, branch flags 8005FBBE/8005FBD8, g_SelChar {0, 2}. Caller Title e2 80099A80. Live checks: notes/vanilla_ending_20261125/TRACE.md."
   },
   {
    "address": "8002A7DC",
@@ -1343,8 +1343,8 @@
    "address": "80023978",
    "component": "Main Executable",
    "name": "MemCard_FileExists",
-   "confidence": "Likely",
-   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: MemCard_Save creates the file (open mode blocks<<16|0x200) when it returns 0."
+   "confidence": "Confirmed",
+   "evidence": "Listing of the current Studio bytes read 2026-11-18 (SOUNDTRACK feature); readable/memcard_save.c: MemCard_Save creates the file (open mode blocks<<16|0x200) when it returns 0. RETAIL-2026-11-25-ENDING: Name kept; semantics confirmed and inverted vs a boolean: returns 0 when open(bu00:BASLUS-01159.., 1) succeeds (800239B8), -1 when the card is not ready or the open fails (80023988, 800239A8). MemCard_Save creates the file when the result is nonzero; state 32 phase 3 loads+merges when it is 0 (80025024). Live checks: notes/vanilla_ending_20261125/TRACE.md."
   },
   {
    "address": "80023C48",
@@ -1905,6 +1905,55 @@
    "name": "Stage_LoadItems",
    "confidence": "Likely",
    "evidence": "RETAIL-2026-11-25-CAMERA: Copies stage items s2 (model), s2+1 (camera paths) and for kinds 1/2 s2+2 into the record; builds +0xA4 path index and +0xA0 count (80031AC4..80031AD0). [R] Shorty count 18. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80024EA0",
+   "component": "Main Executable",
+   "name": "AutoSave_Run",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: g_StateTable[32] (8004F778+0x80). Phase in g_FlowPhase, jump table 8001056C (0x65 words). Phase 1 tests g_Save+0x80 (80024F5C): 1 -> card save (probe 80023D90, backup B copy 80024FE4.., load+OR-merge 80025040..800250F8, settings/ranking 80025180..800251B4, MemCard_SaveRetry 800251C0), else phase 100. Phase 100 (800256F0..80025730) copies 80060A40/48/44 into g_GlobalState/g_NextOverlayMode/g_NextState. Messages from 80052B44. ending_flow_retail.c. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80023E3C",
+   "component": "Main Executable",
+   "name": "MemCard_SaveRetry",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Calls MemCard_Save 800239CC up to 6 times until 0 (80023E54..80023E74); returns 0 or the last result. Caller: state 32 phase 6 (800251C0). decomp/controller_remapping/README.md already uses this name. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80023DE8",
+   "component": "Main Executable",
+   "name": "MemCard_FormatRetry",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Calls 800238EC up to 6 times until it returns 0 (80023E00..80023E24); 0 or -1. Caller found: state 32 phase 23 (8002559C) right after FORMATTING MEMORY CARD. 800238EC itself not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80026AC8",
+   "component": "Main Executable",
+   "name": "Dialog_OpenYesNo",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Initialises the YES/NO box record 80060A20 (state 1, x 0x164, y 0xA6, sizes) and sets result 80060A3D = -1, cursor 80060A3C = 1 (80026AC8..80026B24). Opened by state 32 before every question. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80026B28",
+   "component": "Main Executable",
+   "name": "Dialog_UpdateYesNo",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: State 1 grows the box (80026B68..80026C50); state 2: Up/Down (0x1000/0x4000) toggle 80060A3C with Sfx 0x18 or 0x200 (by argument), Cross (0x40) on pad 1 or 2 returns the cursor (80026C54..80026C8C); -1 otherwise. Choice 0 = YES, 1 = NO by the state 32 uses. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80026D94",
+   "component": "Main Executable",
+   "name": "Dialog_Draw",
+   "confidence": "Unknown",
+   "evidence": "RETAIL-2026-11-25-ENDING: Called by state 32 in every dialog phase (800254E8) after Dialog_UpdateYesNo; body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "8001ED78",
+   "component": "Main Executable",
+   "name": "Display_SetSize",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Writes (a0, a1) into the w/h fields of both display environments 8005E788 (+4/+6, +0x18/+0x1A) and both draw environments 8005E6D0 (+4/+6, +0x60/+0x62) (8001ED88..8001EDA8). Ending_Init calls it with (0x200, 0xF0) (Stage Play 8009247C). Live checks: notes/vanilla_ending_20261125/TRACE.md."
   }
  ],
  "globals": [
@@ -3033,6 +3082,104 @@
    "name": "g_StageEventShotType",
    "confidence": "Confirmed",
    "evidence": "RETAIL-2026-11-25-CAMERA: Jump index of 800180E4 (0..5); 8005FBA1 slot; 8005FBAA s16 whose high byte is the length in beats; 8005FBE0 look target with enable 8005FBE6; 8005FC14 no-rig flag. Written by stage overlays only (Heat 801DC960.., Shorty 801E25D0..). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A40",
+   "component": "Main Executable",
+   "name": "g_QueuedState",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Read only by state 32 phase 100 (8002570C) into g_GlobalState. Written by GameFlow_FinishMatch 80096BD0 (33) and the Title overlay 800903E8/8009300C (6). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A44",
+   "component": "Main Executable",
+   "name": "g_QueuedNextState",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Read by state 32 phase 100 (80025728) into g_NextState 80060CC0; written only by GameFlow_FinishMatch 80096BEC (26). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A48",
+   "component": "Main Executable",
+   "name": "g_QueuedOverlayMode",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Read by state 32 phase 100 (8002571C) into g_NextOverlayMode 80060CC4; written only by GameFlow_FinishMatch 80096BDC (3). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A14",
+   "component": "Main Executable",
+   "name": "g_AutoSaveError",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: State 32 error kind selecting the message lines in phase 10 (8002528C..80025340): 1 probe -1, 2 probe 2, 3 no room (save returned 1), 4 save failed, 5 format declined. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A32",
+   "component": "Main Executable",
+   "name": "g_AutoSaveProbe",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: State 32 stores MemCard_ProbeRetry results (80024F80, 80025228, 800255CC). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A34",
+   "component": "Main Executable",
+   "name": "g_AutoSaveMsgFirst",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: First message index into *80052B44 drawn by the state 32 tail (800257E4..80025800); -1 none (80024F18). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A36",
+   "component": "Main Executable",
+   "name": "g_AutoSaveMsgCount",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Lines drawn by the state 32 tail (80025738, 80025810). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A38",
+   "component": "Main Executable",
+   "name": "g_AutoSaveMsgY",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Passed with each line to Font_DrawText (800257A8, stack +0x14); values 0x15/0x16/0x17. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A3A",
+   "component": "Main Executable",
+   "name": "g_AutoSaveTimer",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: State 32 frame countdown (80025110.., 80025390.., 80025448..). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A3C",
+   "component": "Main Executable",
+   "name": "g_DialogCursor",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: YES/NO cursor: 0 YES, 1 NO; default 1 (80026AEC); returned by Dialog_UpdateYesNo. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80060A3D",
+   "component": "Main Executable",
+   "name": "g_DialogResult",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Dialog_UpdateYesNo result stored by state 32 (80025350, 80025494, 80025638); -1 while open. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80052B44",
+   "component": "Main Executable",
+   "name": "g_CardMessages",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Pointer to 80052AAC, 35 memory-card message strings (19 SAVING DATA TO MEMORY CARD, 20 SAVE OK !, 23..31 error/continue lines, 32..34 insert-card prompt). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F6D0",
+   "component": "Main Executable",
+   "name": "g_SaveLoadedFlag",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: g_Save+0x80 (SAVE_BLOCK.md loaded flag). State 32 phase 1 (80024F5C): == 1 -> autosave to the card, else no card I/O at all. Setters not traced. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F6CC",
+   "component": "Main Executable",
+   "name": "g_SaveScoreThreshold",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-ENDING: Existing name, confidence Unknown -> Likely: g_Save+0x7C = ranking[5].score (ranking 6 x 12 at +0x38, score word +8). Ending_ExitToTitle (Stage Play 800952A4) and the Game Flow game over (80096DA8) go to name entry (state 30) when g_TotalScore 8005FBA4 is above it. Live checks: notes/vanilla_ending_20261125/TRACE.md."
   }
  ]
 }

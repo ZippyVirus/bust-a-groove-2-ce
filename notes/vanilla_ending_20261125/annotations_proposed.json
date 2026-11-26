@@ -1,0 +1,509 @@
+{
+ "about": "Proposed names from the 2026-11-25 static ending pass (retail USA). Not merged; the parent decides. Addresses are run-time addresses inside the named module.",
+ "entries": [
+  {
+   "component": "Main Executable",
+   "address": "80024EA0",
+   "kind": "function",
+   "name": "AutoSave_Run",
+   "confidence": "Confirmed",
+   "evidence": "g_StateTable[32] (8004F778+0x80). Phase in g_FlowPhase, jump table 8001056C (0x65 words). Phase 1 tests g_Save+0x80 (80024F5C): 1 -> card save (probe 80023D90, backup B copy 80024FE4.., load+OR-merge 80025040..800250F8, settings/ranking 80025180..800251B4, MemCard_SaveRetry 800251C0), else phase 100. Phase 100 (800256F0..80025730) copies 80060A40/48/44 into g_GlobalState/g_NextOverlayMode/g_NextState. Messages from 80052B44. ending_flow_retail.c."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80023E3C",
+   "kind": "function",
+   "name": "MemCard_SaveRetry",
+   "confidence": "Confirmed",
+   "evidence": "Calls MemCard_Save 800239CC up to 6 times until 0 (80023E54..80023E74); returns 0 or the last result. Caller: state 32 phase 6 (800251C0). decomp/controller_remapping/README.md already uses this name."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80023DE8",
+   "kind": "function",
+   "name": "MemCard_FormatRetry",
+   "confidence": "Likely",
+   "evidence": "Calls 800238EC up to 6 times until it returns 0 (80023E00..80023E24); 0 or -1. Caller found: state 32 phase 23 (8002559C) right after FORMATTING MEMORY CARD. 800238EC itself not read."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80023978",
+   "kind": "function",
+   "name": "MemCard_FileExists",
+   "confidence": "Confirmed",
+   "evidence": "Name kept; semantics confirmed and inverted vs a boolean: returns 0 when open(bu00:BASLUS-01159.., 1) succeeds (800239B8), -1 when the card is not ready or the open fails (80023988, 800239A8). MemCard_Save creates the file when the result is nonzero; state 32 phase 3 loads+merges when it is 0 (80025024)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80026AC8",
+   "kind": "function",
+   "name": "Dialog_OpenYesNo",
+   "confidence": "Likely",
+   "evidence": "Initialises the YES/NO box record 80060A20 (state 1, x 0x164, y 0xA6, sizes) and sets result 80060A3D = -1, cursor 80060A3C = 1 (80026AC8..80026B24). Opened by state 32 before every question."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80026B28",
+   "kind": "function",
+   "name": "Dialog_UpdateYesNo",
+   "confidence": "Likely",
+   "evidence": "State 1 grows the box (80026B68..80026C50); state 2: Up/Down (0x1000/0x4000) toggle 80060A3C with Sfx 0x18 or 0x200 (by argument), Cross (0x40) on pad 1 or 2 returns the cursor (80026C54..80026C8C); -1 otherwise. Choice 0 = YES, 1 = NO by the state 32 uses."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80026D94",
+   "kind": "function",
+   "name": "Dialog_Draw",
+   "confidence": "Unknown",
+   "evidence": "Called by state 32 in every dialog phase (800254E8) after Dialog_UpdateYesNo; body not read."
+  },
+  {
+   "component": "Main Executable",
+   "address": "8001ED78",
+   "kind": "function",
+   "name": "Display_SetSize",
+   "confidence": "Likely",
+   "evidence": "Writes (a0, a1) into the w/h fields of both display environments 8005E788 (+4/+6, +0x18/+0x1A) and both draw environments 8005E6D0 (+4/+6, +0x60/+0x62) (8001ED88..8001EDA8). Ending_Init calls it with (0x200, 0xF0) (Stage Play 8009247C)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "8001FE24",
+   "kind": "function",
+   "name": "Campaign_InitNewRun",
+   "confidence": "Confirmed",
+   "evidence": "Existing name; evidence added: only writer of route 8005FB50 (rand % 4, 8001FE74), resets node 8005FC7C (8001FEAC), node states 8005FB78[17] = {1, 0..}, score 8005FBA4, challenger 8005FB71, branch flags 8005FBBE/8005FBD8, g_SelChar {0, 2}. Caller Title e2 80099A80."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A40",
+   "kind": "global",
+   "name": "g_QueuedState",
+   "confidence": "Confirmed",
+   "evidence": "Read only by state 32 phase 100 (8002570C) into g_GlobalState. Written by GameFlow_FinishMatch 80096BD0 (33) and the Title overlay 800903E8/8009300C (6)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A44",
+   "kind": "global",
+   "name": "g_QueuedNextState",
+   "confidence": "Confirmed",
+   "evidence": "Read by state 32 phase 100 (80025728) into g_NextState 80060CC0; written only by GameFlow_FinishMatch 80096BEC (26)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A48",
+   "kind": "global",
+   "name": "g_QueuedOverlayMode",
+   "confidence": "Confirmed",
+   "evidence": "Read by state 32 phase 100 (8002571C) into g_NextOverlayMode 80060CC4; written only by GameFlow_FinishMatch 80096BDC (3)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A14",
+   "kind": "global",
+   "name": "g_AutoSaveError",
+   "confidence": "Confirmed",
+   "evidence": "State 32 error kind selecting the message lines in phase 10 (8002528C..80025340): 1 probe -1, 2 probe 2, 3 no room (save returned 1), 4 save failed, 5 format declined."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A32",
+   "kind": "global",
+   "name": "g_AutoSaveProbe",
+   "confidence": "Confirmed",
+   "evidence": "State 32 stores MemCard_ProbeRetry results (80024F80, 80025228, 800255CC)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A34",
+   "kind": "global",
+   "name": "g_AutoSaveMsgFirst",
+   "confidence": "Confirmed",
+   "evidence": "First message index into *80052B44 drawn by the state 32 tail (800257E4..80025800); -1 none (80024F18)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A36",
+   "kind": "global",
+   "name": "g_AutoSaveMsgCount",
+   "confidence": "Confirmed",
+   "evidence": "Lines drawn by the state 32 tail (80025738, 80025810)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A38",
+   "kind": "global",
+   "name": "g_AutoSaveMsgY",
+   "confidence": "Likely",
+   "evidence": "Passed with each line to Font_DrawText (800257A8, stack +0x14); values 0x15/0x16/0x17."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A3A",
+   "kind": "global",
+   "name": "g_AutoSaveTimer",
+   "confidence": "Confirmed",
+   "evidence": "State 32 frame countdown (80025110.., 80025390.., 80025448..)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A3C",
+   "kind": "global",
+   "name": "g_DialogCursor",
+   "confidence": "Likely",
+   "evidence": "YES/NO cursor: 0 YES, 1 NO; default 1 (80026AEC); returned by Dialog_UpdateYesNo."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80060A3D",
+   "kind": "global",
+   "name": "g_DialogResult",
+   "confidence": "Likely",
+   "evidence": "Dialog_UpdateYesNo result stored by state 32 (80025350, 80025494, 80025638); -1 while open."
+  },
+  {
+   "component": "Main Executable",
+   "address": "80052B44",
+   "kind": "global",
+   "name": "g_CardMessages",
+   "confidence": "Confirmed",
+   "evidence": "Pointer to 80052AAC, 35 memory-card message strings (19 SAVING DATA TO MEMORY CARD, 20 SAVE OK !, 23..31 error/continue lines, 32..34 insert-card prompt)."
+  },
+  {
+   "component": "Main Executable",
+   "address": "8004F6D0",
+   "kind": "global",
+   "name": "g_SaveLoadedFlag",
+   "confidence": "Likely",
+   "evidence": "g_Save+0x80 (SAVE_BLOCK.md loaded flag). State 32 phase 1 (80024F5C): == 1 -> autosave to the card, else no card I/O at all. Setters not traced."
+  },
+  {
+   "component": "Main Executable",
+   "address": "8004F6CC",
+   "kind": "global",
+   "name": "g_SaveScoreThreshold",
+   "confidence": "Likely",
+   "evidence": "Existing name, confidence Unknown -> Likely: g_Save+0x7C = ranking[5].score (ranking 6 x 12 at +0x38, score word +8). Ending_ExitToTitle (Stage Play 800952A4) and the Game Flow game over (80096DA8) go to name entry (state 30) when g_TotalScore 8005FBA4 is above it."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80092450",
+   "kind": "function",
+   "name": "Ending_Init",
+   "confidence": "Confirmed",
+   "evidence": "g_StateTable[26]. g_GameType 5 (80092460), Display_SetSize(512, 240), Xa_Stop, Match_LoadSharedArchive(8009C798, 8009C7A8), winner by g_ActiveSide -> 8008A318 (+0x20 costume 1), 8008A319 = 0x12 host, 8008A308 = 12, buffers 8009C7A8/80113A44/8018ACE0, Scene_LoadStep(0) (80092538), script pointers (Pander vs common, 80092540..80092704), g_GlobalState 27 (80092780). Retail form; CE rewrites 80092540..80092708."
+  },
+  {
+   "component": "Stage Play",
+   "address": "800927F8",
+   "kind": "function",
+   "name": "Ending_Update",
+   "confidence": "Confirmed",
+   "evidence": "g_StateTable[27]. Phase 0 Scene_LoadStep(1) until 0 (80092868); in the same frame phase 1 (80092880..80092944: handler[winner](0), beat table, Camera_InitMatch, Actor_BindData x4, entry 246 TIMs) and the frame body: director slot 5 (80092950), music, beat clock, vibration, camera, display, sound, effects, fade, pictures, Exe_FrameUpdateA (80093AE8), dancers, Exe_FrameUpdateB (80094140), stage-12 hook (8009415C), outro / START exit (80094168..800941C8), clock (800942BC..)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80095258",
+   "kind": "function",
+   "name": "Ending_ExitToTitle",
+   "confidence": "Confirmed",
+   "evidence": "Only caller 800941C0. Frame_EndCleanup, 8005E6B4 = 1, Xa_StopNow, Sound_SetMixLevel(0, 0), Sound_CloseBanksFrom(2), g_GlobalState 33, g_NextOverlayMode 4, g_NextState = 8004F6CC < 8005FBA4 ? 30 : 6 (80095260..800952D0)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "8009218C",
+   "kind": "function",
+   "name": "Ending_DirectorCommand",
+   "confidence": "Confirmed",
+   "evidence": "Director slot-5 kind 3 (80092A38). 26 commands via 8008F72C: 0-3 subtitle banks (80091E24 / EndingBank_Load 80091F50), 4 credits roll on (801E0EAC, 801C9E90 = 1), 5-10 fades, 11-13 clear actor byte 0, 14-21 records 80060D00/80060D4C = 0xF0/0x1E0/0x3C0/0x780, 22/23 host scale 0xF00/0x1000, 24 Xa_RequestFade(0x3C), 25 start the outro (80091980)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80091980",
+   "kind": "function",
+   "name": "Ending_RunOutro",
+   "confidence": "Confirmed",
+   "evidence": "state = table 80099AA8[state]() with counter 801C9E9C++ (8009198C..800919C0). Started by command 25, then every frame while 801C9E8C != 0 (80094178); state 0 -> Ending_ExitToTitle."
+  },
+  {
+   "component": "Stage Play",
+   "address": "800919D0",
+   "kind": "function",
+   "name": "EndingOutro_Start",
+   "confidence": "Confirmed",
+   "evidence": "Outro step 0: counter 0, 800953F4(1, 0), Sfx_Play 0x2212 and 0x2213, Xa_StopNow; returns 1 (800919D0..80091A28)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80091A2C",
+   "kind": "function",
+   "name": "EndingOutro_Wipe",
+   "confidence": "Likely",
+   "evidence": "Outro step 1: primitives sized from the counter (c*c/4 + 8c) until >= 0x78, then runs step 2 (80091A84)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80091BC4",
+   "kind": "function",
+   "name": "EndingOutro_Fade",
+   "confidence": "Likely",
+   "evidence": "Outro step 2: 0xFF-coloured primitives; when its level reaches 0x100 it resets the counter and returns 3 (80091CA8..80091CB0)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80091D64",
+   "kind": "function",
+   "name": "EndingOutro_Black",
+   "confidence": "Confirmed",
+   "evidence": "Outro step 3: 512x240 black TILE each call (80091D98..80091DE8); returns 0 once 801C9E9C >= 0x79, else 3 (80091DF8..80091E10)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "8009278C",
+   "kind": "function",
+   "name": "Ending_LoadPresentationTims",
+   "confidence": "Likely",
+   "evidence": "Frame 0x15058; Archive_LoadEntry(246, sp+0x10) until DFS_ (800927A8..800927BC), TimTable_LoadCore(80099948, buf, buf, 0) (800927D4). Only caller phase 1 (80092938). Content of the two TIMs not identified."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80092040",
+   "kind": "function",
+   "name": "Ending_InitBeatTable",
+   "confidence": "Likely",
+   "evidence": "Reads the header at stage-12 801E787C into 8005FB5A/8005FB44/8005FCA2/8005FBCC and fills 0x1B0 halfword beat times at 8005F7E0 (800920B8..800920E4); clears the beat/bar state 8005FC0E..8005FC02. Called once in phase 1 (800928AC)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80094328",
+   "kind": "function",
+   "name": "Ending_PrepareScene",
+   "confidence": "Unknown",
+   "evidence": "Called once when loading completes (80092878); copies records into 801C9xxx (effect/scene setup), calls 800948D4 and 80094808. Not decompiled."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80094FC0",
+   "kind": "function",
+   "name": "Ending_Tick",
+   "confidence": "Unknown",
+   "evidence": "Called once per elapsed vsync after the clock increment (800942DC). Not read."
+  },
+  {
+   "component": "Stage Play",
+   "address": "8008F858",
+   "kind": "function",
+   "name": "EndingHandler_Heat",
+   "confidence": "Likely",
+   "evidence": "g_EndingHandler[0] (80099900). Events 0..5 via 8008F6CC; event 0: 80090980(8009A338), +6 = 1, +0xC = 800956AC (8008F8A4..8008F8C0). Called with 0 twice in the load-complete frame (800928A4, 80092A74)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9EA0",
+   "kind": "global",
+   "name": "g_EndingTimer",
+   "confidence": "Confirmed",
+   "evidence": "Script clock compared by every slot loop (e.g. 80092980); +1 per vsync (800942D8) except held frames; zeroed by Ending_Init (80092548)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9E70",
+   "kind": "global",
+   "name": "g_EndingScriptDirector",
+   "confidence": "Confirmed",
+   "evidence": "Slot 5 cursor, 8-byte {time, u8 kind, u8, u16 arg} records, kinds via 8008F794 (80092964..80092A90)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9E8C",
+   "kind": "global",
+   "name": "g_EndingOutroState",
+   "confidence": "Confirmed",
+   "evidence": "0 none; 1..3 outro steps (80091980); back to 0 -> exit (80094168..800941C0)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9E9C",
+   "kind": "global",
+   "name": "g_EndingOutroCounter",
+   "confidence": "Confirmed",
+   "evidence": "Incremented by Ending_RunOutro (800919B8); step thresholds 0x78, 0x100, 0x79."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9E90",
+   "kind": "global",
+   "name": "g_EndingStageHook",
+   "confidence": "Confirmed",
+   "evidence": "Set by command 4 (80092278); when nonzero the update calls stage-12 801E0EC8 each frame (8009414C..8009415C)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9E93",
+   "kind": "global",
+   "name": "g_EndingMusicTrack",
+   "confidence": "Confirmed",
+   "evidence": "Last XA track started by the music step (80092B3C); -1 at init (80092748); the beat clock runs only when 0x1F (80092BB0..80092BC0)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9D8C",
+   "kind": "global",
+   "name": "g_EndingMusicState",
+   "confidence": "Confirmed",
+   "evidence": "Music step state 0..3 (80092AAC..80092BA8); states 1..3 hold the clock (sp+0x60)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9D84",
+   "kind": "global",
+   "name": "g_EndingFirstFrames",
+   "confidence": "Confirmed",
+   "evidence": "Two bytes (801C9D84/85) counted to 2; while below 2 the clock is held (800941D0..80094214)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C9E94",
+   "kind": "global",
+   "name": "g_EndingFade",
+   "confidence": "Likely",
+   "evidence": "Fade level << 12, drawn as a TILE when 1..0xFE (80093320..80093428), ramped by 801C9E98 * vsyncs (80094224..800942B8); Exe_FrameUpdateB skipped at 0xFF (80094128..80094138)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "801C99A8",
+   "kind": "global",
+   "name": "g_EndingEffectRing",
+   "confidence": "Likely",
+   "evidence": "Slot-4 queue [3 tracks][16] x 20 bytes = 801C99A8..801C9D68, write cursors 801C9D78[3], read 801C9D68[3] (800931CC..800932EC)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80099900",
+   "kind": "global",
+   "name": "g_EndingHandler",
+   "confidence": "Confirmed",
+   "evidence": "18 words indexed by the winner id (P1 actor +4), called with event numbers by phase 1 (800928A4) and director kind 4 (80092A74). Targets in entry 3, the P1 slot, the host slot and the stage-12 slot."
+  },
+  {
+   "component": "Stage Play",
+   "address": "8008F72C",
+   "kind": "global",
+   "name": "g_EndingCommandTable",
+   "confidence": "Confirmed",
+   "evidence": "26 case addresses for Ending_DirectorCommand (800921B0)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "8008F794",
+   "kind": "global",
+   "name": "g_EndingDirectorKinds",
+   "confidence": "Confirmed",
+   "evidence": "5 case addresses: 0 Actor_SendEvent(P1), 1 Actor_SendEvent(P2 host), 2 stage-12 801DD8E0, 3 Ending_DirectorCommand, 4 g_EndingHandler[winner] (800929B0)."
+  },
+  {
+   "component": "Stage Play",
+   "address": "80099AA8",
+   "kind": "global",
+   "name": "g_EndingOutroSteps",
+   "confidence": "Confirmed",
+   "evidence": "{800919D0, 80091A2C, 80091BC4, 80091D64} (80091990)."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801DDFF0",
+   "kind": "function",
+   "name": "Stage12_Init",
+   "confidence": "Confirmed",
+   "evidence": "g_StageInit[12] (exe 80055F98+0x30). Light_SetStageLights(801E7938, 801DFF58, 801DFFB8) (801DE018), then per-object setup. First run from Stage_RunInit in the ending sub-step 11."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801DDDD4",
+   "kind": "function",
+   "name": "Stage12_Update",
+   "confidence": "Confirmed",
+   "evidence": "g_StageUpdate[12] (exe 80052F10+0x30); reached via Exe_FrameUpdateA (Stage Play 80093AE8). Body not read."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801DDDF4",
+   "kind": "function",
+   "name": "Stage12_PreDraw",
+   "confidence": "Confirmed",
+   "evidence": "g_StagePreDraw[12] (exe 80052F44+0x30). Body not read."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801DDDFC",
+   "kind": "function",
+   "name": "Stage12_PostDraw",
+   "confidence": "Confirmed",
+   "evidence": "g_StagePostDraw[12] (exe 80052F78+0x30). Body not read."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801DD8E0",
+   "kind": "function",
+   "name": "Stage12_Command",
+   "confidence": "Likely",
+   "evidence": "Director kind 2 target (Stage Play 80092A1C). 13 cases via 801DB228 setting fields of 801E8EB4 (+0, +8, +0xC) and calling 801DE970/801DEB24/801DEBE8."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801E0EAC",
+   "kind": "function",
+   "name": "Stage12_CreditsReset",
+   "confidence": "Likely",
+   "evidence": "Clears 801E9514/801E9518/801E951C; called by director command 4 (Stage Play 80092264)."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801E0EC8",
+   "kind": "function",
+   "name": "Stage12_CreditsUpdate",
+   "confidence": "Likely",
+   "evidence": "Per frame while 801C9E90; state 801E9518: 0 counts 801E9514 by vsyncs to 0x24A0, then 1 (801E0F0C..801E0F38); later states not read."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801E787C",
+   "kind": "global",
+   "name": "g_Stage12BeatHeader",
+   "confidence": "Likely",
+   "evidence": "Read by Ending_InitBeatTable (Stage Play 8009204C..800920A0): +0 first beat, +2 period, +4 count, +6 bar value."
+  },
+  {
+   "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+   "address": "801E5A78",
+   "kind": "global",
+   "name": "g_PanderEndingScripts",
+   "confidence": "Confirmed",
+   "evidence": "Ten script lists for winner 6 chosen by Ending_Init (801E5A78 music .. 801E5BAC slot 8); decoded in notes/vanilla_ending_20261125/static/scripts_decoded.txt."
+  },
+  {
+   "component": "Ending host overlay (BUST2.BIN 320/0 and the 11 identical DBI_ children, 801D3B64)",
+   "address": "801D915C",
+   "kind": "global",
+   "name": "g_CommonEndingScripts",
+   "confidence": "Confirmed",
+   "evidence": "Ten script lists for every winner except 6 (801D915C music, 801D916C, 801D9174 camera, 801D918C display, 801D919C effects, 801D9214 director, 801D929C sound, 801D92A4/AC/B4 unused); byte-identical in all 12 host overlays."
+  },
+  {
+   "component": "Ending host overlay (BUST2.BIN 320/0 and the 11 identical DBI_ children, 801D3B64)",
+   "address": "801D52C4",
+   "kind": "function",
+   "name": "Host_CharSetup",
+   "confidence": "Confirmed",
+   "evidence": "g_CharSetup[37] (exe 80054964 + 37*4): P2 slot, character 0x12. First host code to run (Actor_LoadModelPackage during the P2 build)."
+  },
+  {
+   "component": "Ending host overlay (BUST2.BIN 320/0 and the 11 identical DBI_ children, 801D3B64)",
+   "address": "801D6958",
+   "kind": "function",
+   "name": "Host_CharInit",
+   "confidence": "Confirmed",
+   "evidence": "g_CharInit[37] (exe 800549FC + 37*4)."
+  }
+ ]
+}

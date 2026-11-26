@@ -1,0 +1,179 @@
+80026AC8: 3C038006  lui     v1, 0x8006 
+80026ACC: 2402FFFF  addiu   v0, zero, -1 
+80026AD0: 3C048006  lui     a0, 0x8006 
+80026AD4: 24050001  addiu   a1, zero, 1 
+80026AD8: A0620A3D  sb      v0, 0xa3d(v1) ; [80060A3D]
+80026ADC: 3C028006  lui     v0, 0x8006 
+80026AE0: A0450A20  sb      a1, 0xa20(v0) ; [80060A20]
+80026AE4: 24420A20  addiu   v0, v0, 0xa20 ; =80060A20
+80026AE8: 24030164  addiu   v1, zero, 0x164 
+80026AEC: A0850A3C  sb      a1, 0xa3c(a0) ; [80060A3C]
+80026AF0: 240400A6  addiu   a0, zero, 0xa6 
+80026AF4: A4430002  sh      v1, 2(v0) ; [80060002]
+80026AF8: 2403002E  addiu   v1, zero, 0x2e 
+80026AFC: A4440004  sh      a0, 4(v0) ; [80060004]
+80026B00: 2404000A  addiu   a0, zero, 0xa 
+80026B04: A043000F  sb      v1, 0xf(v0) ; [8006000F]
+80026B08: 2403000B  addiu   v1, zero, 0xb 
+80026B0C: A0440010  sb      a0, 0x10(v0) ; [80060010]
+80026B10: 24040002  addiu   a0, zero, 2 
+80026B14: A4430006  sh      v1, 6(v0) ; [80060006]
+80026B18: A4440008  sh      a0, 8(v0) ; [80060008]
+80026B1C: A045000C  sb      a1, 0xc(v0) ; [8006000C]
+80026B20: 03E00008  jr      ra 
+80026B24: A440000A  sh      zero, 0xa(v0) ; [8006000A]
+80026B28: 27BDFFD0  addiu   sp, sp, -0x30 
+80026B2C: AFB20028  sw      s2, 0x28(sp) 
+80026B30: 309200FF  andi    s2, a0, 0xff 
+80026B34: AFB10024  sw      s1, 0x24(sp) 
+80026B38: 3C118006  lui     s1, 0x8006 
+80026B3C: AFB00020  sw      s0, 0x20(sp) 
+80026B40: 26300A20  addiu   s0, s1, 0xa20 ; =80060A20
+80026B44: 82230A20  lb      v1, 0xa20(s1) ; [80060A20]
+80026B48: 24020001  addiu   v0, zero, 1 
+80026B4C: 10620006  beq     v1, v0, 0x80026b68 
+80026B50: AFBF002C  sw      ra, 0x2c(sp) 
+80026B54: 24020002  addiu   v0, zero, 2 
+80026B58: 1062003E  beq     v1, v0, 0x80026c54 
+80026B5C: 2402FFFF  addiu   v0, zero, -1 
+80026B60: 08009B5F  j       0x80026d7c 
+80026B64: 00000000  nop      
+80026B68: 8202000C  lb      v0, 0xc(s0) 
+80026B6C: 00000000  nop      
+80026B70: 10400009  beqz    v0, 0x80026b98 
+80026B74: 24020080  addiu   v0, zero, 0x80 
+80026B78: 8602000A  lh      v0, 0xa(s0) 
+80026B7C: 00000000  nop      
+80026B80: 0440007E  bltz    v0, 0x80026d7c 
+80026B84: 2402FFFF  addiu   v0, zero, -1 
+80026B88: A200000C  sb      zero, 0xc(s0) 
+80026B8C: A200000D  sb      zero, 0xd(s0) 
+80026B90: 08009B5F  j       0x80026d7c 
+80026B94: A200000E  sb      zero, 0xe(s0) 
+80026B98: AFA20010  sw      v0, 0x10(sp) 
+80026B9C: AFA20014  sw      v0, 0x14(sp) 
+80026BA0: AFA20018  sw      v0, 0x18(sp) 
+80026BA4: AFA0001C  sw      zero, 0x1c(sp) 
+80026BA8: 86040002  lh      a0, 2(s0) 
+80026BAC: 86050004  lh      a1, 4(s0) 
+80026BB0: 9206000D  lbu     a2, 0xd(s0) 
+80026BB4: 9207000E  lbu     a3, 0xe(s0) 
+80026BB8: 0C009C64  jal     0x80027190 
+80026BBC: 00000000  nop      
+80026BC0: 9202000D  lbu     v0, 0xd(s0) 
+80026BC4: 92030006  lbu     v1, 6(s0) 
+80026BC8: 00000000  nop      
+80026BCC: 00431021  addu    v0, v0, v1 
+80026BD0: 9203000F  lbu     v1, 0xf(s0) 
+80026BD4: A202000D  sb      v0, 0xd(s0) 
+80026BD8: 304200FF  andi    v0, v0, 0xff 
+80026BDC: 0043102B  sltu    v0, v0, v1 
+80026BE0: 14400002  bnez    v0, 0x80026bec 
+80026BE4: 00000000  nop      
+80026BE8: A203000D  sb      v1, 0xd(s0) 
+80026BEC: 9202000E  lbu     v0, 0xe(s0) 
+80026BF0: 92030008  lbu     v1, 8(s0) 
+80026BF4: 00000000  nop      
+80026BF8: 00431021  addu    v0, v0, v1 
+80026BFC: 92030010  lbu     v1, 0x10(s0) 
+80026C00: A202000E  sb      v0, 0xe(s0) 
+80026C04: 304200FF  andi    v0, v0, 0xff 
+80026C08: 0043102B  sltu    v0, v0, v1 
+80026C0C: 14400002  bnez    v0, 0x80026c18 
+80026C10: 00000000  nop      
+80026C14: A203000E  sb      v1, 0xe(s0) 
+80026C18: 9203000D  lbu     v1, 0xd(s0) 
+80026C1C: 9202000F  lbu     v0, 0xf(s0) 
+80026C20: 00000000  nop      
+80026C24: 14620055  bne     v1, v0, 0x80026d7c 
+80026C28: 2402FFFF  addiu   v0, zero, -1 
+80026C2C: 9203000E  lbu     v1, 0xe(s0) 
+80026C30: 92020010  lbu     v0, 0x10(s0) 
+80026C34: 00000000  nop      
+80026C38: 14620050  bne     v1, v0, 0x80026d7c 
+80026C3C: 2402FFFF  addiu   v0, zero, -1 
+80026C40: 92220A20  lbu     v0, 0xa20(s1) ; [80060A20]
+80026C44: 00000000  nop      
+80026C48: 24420001  addiu   v0, v0, 1 ; =80060001
+80026C4C: 08009B5E  j       0x80026d78 
+80026C50: A2220A20  sb      v0, 0xa20(s1) ; [80060A20]
+80026C54: 3C038006  lui     v1, 0x8006 
+80026C58: 2465FD60  addiu   a1, v1, -0x2a0 ; =8005FD60
+80026C5C: 94A40002  lhu     a0, 2(a1) 
+80026C60: 00000000  nop      
+80026C64: 30820040  andi    v0, a0, 0x40 
+80026C68: 14400006  bnez    v0, 0x80026c84 
+80026C6C: 00608021  move    s0, v1 
+80026C70: 94A3000A  lhu     v1, 0xa(a1) 
+80026C74: 00000000  nop      
+80026C78: 30620040  andi    v0, v1, 0x40 
+80026C7C: 10400005  beqz    v0, 0x80026c94 
+80026C80: 30821000  andi    v0, a0, 0x1000 
+80026C84: 3C038006  lui     v1, 0x8006 
+80026C88: 80620A3C  lb      v0, 0xa3c(v1) ; [80060A3C]
+80026C8C: 08009B5F  j       0x80026d7c 
+80026C90: 00000000  nop      
+80026C94: 14400003  bnez    v0, 0x80026ca4 
+80026C98: 30621000  andi    v0, v1, 0x1000 
+80026C9C: 10400017  beqz    v0, 0x80026cfc 
+80026CA0: 2603FD60  addiu   v1, s0, -0x2a0 
+80026CA4: 3C038006  lui     v1, 0x8006 
+80026CA8: 80620A3C  lb      v0, 0xa3c(v1) ; [80060A3C]
+80026CAC: 90640A3C  lbu     a0, 0xa3c(v1) ; [80060A3C]
+80026CB0: 14400003  bnez    v0, 0x80026cc0 
+80026CB4: 2482FFFF  addiu   v0, a0, -1 ; =8005FFFF
+80026CB8: 08009B3E  j       0x80026cf8 
+80026CBC: A0600A3C  sb      zero, 0xa3c(v1) ; [80060A3C]
+80026CC0: 12400008  beqz    s2, 0x80026ce4 
+80026CC4: A0620A3C  sb      v0, 0xa3c(v1) ; [80060A3C]
+80026CC8: 24040018  addiu   a0, zero, 0x18 
+80026CCC: 2405FFFF  addiu   a1, zero, -1 
+80026CD0: 2406FFFF  addiu   a2, zero, -1 
+80026CD4: 0C00B48C  jal     0x8002d230 
+80026CD8: 2407FFFF  addiu   a3, zero, -1 
+80026CDC: 08009B3F  j       0x80026cfc 
+80026CE0: 2603FD60  addiu   v1, s0, -0x2a0 
+80026CE4: 24040200  addiu   a0, zero, 0x200 
+80026CE8: 2405FFFF  addiu   a1, zero, -1 
+80026CEC: 2406FFFF  addiu   a2, zero, -1 
+80026CF0: 0C00B48C  jal     0x8002d230 
+80026CF4: 2407FFFF  addiu   a3, zero, -1 
+80026CF8: 2603FD60  addiu   v1, s0, -0x2a0 
+80026CFC: 94620002  lhu     v0, 2(v1) ; [80060002]
+80026D00: 00000000  nop      
+80026D04: 30424000  andi    v0, v0, 0x4000 
+80026D08: 14400006  bnez    v0, 0x80026d24 
+80026D0C: 3C058006  lui     a1, 0x8006 
+80026D10: 9462000A  lhu     v0, 0xa(v1) ; [8006000A]
+80026D14: 00000000  nop      
+80026D18: 30424000  andi    v0, v0, 0x4000 
+80026D1C: 10400017  beqz    v0, 0x80026d7c 
+80026D20: 2402FFFF  addiu   v0, zero, -1 
+80026D24: 24020001  addiu   v0, zero, 1 
+80026D28: 80A30A3C  lb      v1, 0xa3c(a1) ; [80060A3C]
+80026D2C: 90A40A3C  lbu     a0, 0xa3c(a1) ; [80060A3C]
+80026D30: 14620003  bne     v1, v0, 0x80026d40 
+80026D34: 24820001  addiu   v0, a0, 1 ; =80060001
+80026D38: 08009B5E  j       0x80026d78 
+80026D3C: A0A30A3C  sb      v1, 0xa3c(a1) ; [80060A3C]
+80026D40: 12400008  beqz    s2, 0x80026d64 
+80026D44: A0A20A3C  sb      v0, 0xa3c(a1) ; [80060A3C]
+80026D48: 24040018  addiu   a0, zero, 0x18 
+80026D4C: 2405FFFF  addiu   a1, zero, -1 
+80026D50: 2406FFFF  addiu   a2, zero, -1 
+80026D54: 0C00B48C  jal     0x8002d230 
+80026D58: 2407FFFF  addiu   a3, zero, -1 
+80026D5C: 08009B5F  j       0x80026d7c 
+80026D60: 2402FFFF  addiu   v0, zero, -1 
+80026D64: 24040200  addiu   a0, zero, 0x200 
+80026D68: 2405FFFF  addiu   a1, zero, -1 
+80026D6C: 2406FFFF  addiu   a2, zero, -1 
+80026D70: 0C00B48C  jal     0x8002d230 
+80026D74: 2407FFFF  addiu   a3, zero, -1 
+80026D78: 2402FFFF  addiu   v0, zero, -1 
+80026D7C: 8FBF002C  lw      ra, 0x2c(sp) 
+80026D80: 8FB20028  lw      s2, 0x28(sp) 
+80026D84: 8FB10024  lw      s1, 0x24(sp) 
+80026D88: 8FB00020  lw      s0, 0x20(sp) 
+80026D8C: 03E00008  jr      ra 
+80026D90: 27BD0030  addiu   sp, sp, 0x30 

@@ -85,6 +85,13 @@
    "name": "g_KittyClawInhibit",
    "confidence": "Confirmed",
    "evidence": "RETAIL-2026-11-25-JAMMER: No new claw while set (ClawStart 801CDB2C); set on a hit by ClawSyncAttack, cleared after 5 (start) / 7 (counter) beats. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D915C",
+   "component": "Ending host overlay (BUST2.BIN 320/0 and the 11 identical DBI_ children, 801D3B64)",
+   "name": "g_CommonEndingScripts",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: Ten script lists for every winner except 6 (801D915C music, 801D916C, 801D9174 camera, 801D918C display, 801D919C effects, 801D9214 director, 801D929C sound, 801D92A4/AC/B4 unused); byte-identical in all 12 host overlays. Live checks: notes/vanilla_ending_20261125/TRACE.md."
   }
  ],
  "externals": [
@@ -325,6 +332,20 @@
    "name": "Kitty_PostPoseHandler",
    "confidence": "Confirmed",
    "evidence": "RETAIL-2026-11-25-JAMMER: 80052D78 entry; event handler 801CF3E4 / 801D6200, then Kitty_ClawTick (801CFE6C / 801D6C88). P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D52C4",
+   "component": "Ending host overlay (BUST2.BIN 320/0 and the 11 identical DBI_ children, 801D3B64)",
+   "name": "Host_CharSetup",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: g_CharSetup[37] (exe 80054964 + 37*4): P2 slot, character 0x12. First host code to run (Actor_LoadModelPackage during the P2 build). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "801D6958",
+   "component": "Ending host overlay (BUST2.BIN 320/0 and the 11 identical DBI_ children, 801D3B64)",
+   "name": "Host_CharInit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-ENDING: g_CharInit[37] (exe 800549FC + 37*4). Live checks: notes/vanilla_ending_20261125/TRACE.md."
   }
  ]
 }

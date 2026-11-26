@@ -1,0 +1,30 @@
+800903A8: AC460004  sw      a2, 4(v0) 
+800903AC: AC470008  sw      a3, 8(v0) 
+800903B0: AC48000C  sw      t0, 0xc(v0) 
+800903B4: 24630010  addiu   v1, v1, 0x10 
+800903B8: 1464FFF6  bne     v1, a0, 0x80090394 
+800903BC: 24420010  addiu   v0, v0, 0x10 
+800903C0: 8C640000  lw      a0, (v1) 
+800903C4: 00000000  nop      
+800903C8: AC440000  sw      a0, (v0) 
+800903CC: 0C023FEF  jal     0x8008ffbc 
+800903D0: 00000000  nop      
+800903D4: 24020020  addiu   v0, zero, 0x20 
+800903D8: AE02E7B4  sw      v0, -0x184c(s0) 
+800903DC: 24020006  addiu   v0, zero, 6 
+800903E0: AE20E7B8  sw      zero, -0x1848(s1) 
+800903E4: 08024105  j       0x80090414 
+800903E8: AE420A40  sw      v0, 0xa40(s2) 
+800903EC: A4401A86  sh      zero, 0x1a86(v0) 
+800903F0: 2404006B  addiu   a0, zero, 0x6b 
+800903F4: 24050017  addiu   a1, zero, 0x17 
+800903F8: 00003021  move    a2, zero 
+800903FC: 0C0241F6  jal     0x800907d8 
+80090400: 00003821  move    a3, zero 
+80090404: 24040063  addiu   a0, zero, 0x63 
+80090408: 00002821  move    a1, zero 
+8009040C: 0C024310  jal     0x80090c40 
+80090410: 24060001  addiu   a2, zero, 1 
+80090414: 8FBF001C  lw      ra, 0x1c(sp) 
+80090418: 8FB20018  lw      s2, 0x18(sp) 
+8009041C: 8FB10014  lw      s1, 0x14(sp) 
