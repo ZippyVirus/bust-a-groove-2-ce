@@ -10063,7 +10063,8 @@
    ],
    "c_files": [
     "decomp/hamm/hamm_burger.c",
-    "decomp/kelly1/overlay/kelly1_hair.c"
+    "decomp/kelly1/overlay/kelly1_hair.c",
+    "decomp/main_executable/readable/animation_request.c"
    ],
    "tests": [
     "test_kittyn1_overlay.py"
@@ -10440,12 +10441,14 @@
     "Actor_RequestClip"
    ],
    "confidence": [
+    "Confirmed",
     "Likely"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/combat.c",
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/match_frame.c",
+    "decomp/main_executable/readable/animation_request.c",
     "decomp/main_executable/readable/animation_request_excerpt.c",
     "decomp/main_executable/readable/template_branches.c"
    ],
@@ -10453,7 +10456,11 @@
     "test_capoeira1_overlay.py",
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11946,6 +11953,7 @@
     "decomp/kelly1/overlay/kelly1_attack.c",
     "decomp/kelly1/overlay/kelly1_hair.c",
     "decomp/kittyn1/overlay/kittyn1_hair.c",
+    "decomp/main_executable/readable/animation_request.c",
     "decomp/pinky/overlay/pinky_tarot.c",
     "decomp/shorty1/overlay/shorty1_attack.c",
     "decomp/stage_overlays/readable/shorty_panel.c",

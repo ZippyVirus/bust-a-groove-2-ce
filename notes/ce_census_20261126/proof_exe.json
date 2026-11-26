@@ -59,6 +59,13 @@
    "states": 1000,
    "source": "decomp/main_executable/readable/replay_reset.c",
    "detail": null
+  },
+  "80027B10": {
+   "unit": "Actor_RequestClip",
+   "result": "pass",
+   "states": 2000,
+   "source": "decomp/main_executable/readable/animation_request.c",
+   "detail": null
   }
  },
  "ce": {
@@ -116,6 +123,13 @@
    "result": "pass",
    "states": 1000,
    "source": "decomp/main_executable/readable/replay_reset.c",
+   "detail": null
+  },
+  "80027B10": {
+   "unit": "Actor_RequestClip",
+   "result": "pass",
+   "states": 2000,
+   "source": "decomp/main_executable/readable/animation_request.c",
    "detail": null
   }
  }

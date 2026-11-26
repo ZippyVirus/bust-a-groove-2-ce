@@ -499,8 +499,9 @@
    "address": "80027B10",
    "component": "Main Executable",
    "name": "Actor_RequestClip",
-   "confidence": "Likely",
-   "evidence": "Likely overall; confirmed dispatch excerpt animation_request_excerpt.c: 80027C60..80027CAC maps logical 0 through 80052B84 to physical 0; mode 0 advances/falls back, not start Neutral. Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified."
+   "confidence": "Confirmed",
+   "evidence": "Likely overall; confirmed dispatch excerpt animation_request_excerpt.c: 80027C60..80027CAC maps logical 0 through 80052B84 to physical 0; mode 0 advances/falls back, not start Neutral. Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_RequestClip (decomp/main_executable/readable/animation_request.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
   },
   {
    "address": "80029088",

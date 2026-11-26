@@ -102,14 +102,14 @@ State realism fixes found by the proof (both recorded in the runner): MatchSide.
 | Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
 |---|---|---|---|---|---|---|---|---|
 | Game Flow | 97 | 36 | 0 | 2 | 32 | 27 | 0 | 0 |
-| Main Executable | 231 | 6 | 0 | 0 | 78 | 36 | 9 | 102 |
+| Main Executable | 231 | 7 | 0 | 0 | 77 | 36 | 9 | 102 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
 | Character overlays (P1/P2 copies) | 186 | 0 | 0 | 0 | 2 | 29 | 3 | 152 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 18 | 0 | 0 | 0 | 9 | 3 | 0 | 6 |
-| **All** | 614 | 42 | 0 | 2 | 133 | 154 | 13 | 270 |
+| **All** | 614 | 43 | 0 | 2 | 132 | 154 | 13 | 270 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -137,6 +137,7 @@ and decompression can be modelled stubs. Unit modules go in tools/proof_units/ (
 | 8002FF80 | TimTable_LoadCore | readable/tim_table_load.c (new) | pass | pass | none |
 | 800302CC | TimTable_DecompressUpload | readable/tim_table_load.c (new) | pass | pass | none |
 | 8003227C | SharedArchive_LoadEntry8 | readable/tim_table_load.c (new) | pass | pass | none |
+| 80027B10 | Actor_RequestClip | readable/animation_request.c (new, 1,374 instructions; supersedes the excerpt) | pass | pass | none in prelink (see the final-link gap below) |
 | 80031E70 | Match_ReplayReset | readable/replay_reset.c (new) | pass | pass | none (it re-runs every character overlay's Setup, the routine the effect-module stub patches) |
 
 1,000 states each; mutation checks: the Sfx remap constant and the UV mask are both detected.
@@ -146,8 +147,20 @@ frida_hamm_ids.py site 4) compares the packed player byte & 0xDF with 0x40 (Heat
 got her own id 19), not 19 as the notes said. With Frida on id 19 (packed 19 / 0x33) her template sounds 0x1000..0x1007
 are no longer moved to 0x2E00..0x2E07. Not changed here (the proof pins the shipped behaviour); needs a runtime check.
 
-Still open in the combat inventory: Actor_RequestClip 80027B10 (1,374 instructions; in progress, separate agent,
-tools/proof_units/actor_request_clip.py), the character-overlay Setup routines patched by tools/combat/fx_modules.py
+Actor_RequestClip (decompiled by a delegated agent, re-run and mutation-checked here): 2,000 states, retail coverage
+216 of 218 blocks (the two left are divide-by-zero traps), GTE routines stubbed with models, one unreachable combination
+excluded (mode 0 with ids 10/14 on clips 0x84/0x85 reads the caller's s3/fp; only other ids play those clips). Two-part
+reactions 200..299 (the knockdown's clip timing) are covered. Field names Likely (see the file header).
+
+**GAP: final-link CE changes are invisible to the census and to the CE proofs.** Both read `prelink/` (Studio layout).
+The final linked CE executable (`files/SLUS_011.59` of the image) also differs from retail through the relink
+(tools/relayout.py: BSS and table moves, every reference rewritten) and link-time code rewrites such as
+template_branches S3 (80027E04..80027E18) and S4 (800289C0..80028B04, BRANCH table 80028A00) in Actor_RequestClip
+alone: 110 words in that routine. Next step: a census pass over the final image with the relink's address
+translation (relayout.load / Program), separating pure relocations (provable mechanically, the relink equivalence
+check) from code rewrites, which need C diffs like any other CE change.
+
+Still open in the combat inventory: the character-overlay Setup routines patched by tools/combat/fx_modules.py
 stub() (needs the overlay harness: the Character overlays component), Actor_LoadModelPackage 80030A4C (1 CE word), the Stage Play ending event
 handlers, StagePanel_DrawPreview 80093610 / StageCursor_Input 8009105C (select), hud_popups.c / meter_hud.c (waiting
 for the combat session's commit), the boot font-palette upload (g_FontSheets). New executable names for Studio
