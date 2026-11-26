@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from duckstation_http import NativeMCP          # noqa: E402
+from game_flow_diff import entry_kind           # noqa: E402  genuine-entry check (call / jalr / tail)
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--port', type=int, default=2491)
@@ -148,6 +149,10 @@ def on_break():
         return
     if u32(MODE_BASE) != GAME_FLOW_ID:
         return                                           # another overlay's code at this address
+    kind = entry_kind(pc, int(r['ra'], 16), u32)
+    if kind == 'fall-through':                           # stop after the previous routine's jr ra: not an entry
+        log.setdefault('fall_through', []).append(dict(pc=r['pc'], ra=r['ra']))
+        return
     name = FUNCS[pc]
     hits[name] = hits.get(name, 0) + 1
     capture(pc, name)

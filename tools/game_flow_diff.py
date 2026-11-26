@@ -374,13 +374,50 @@ def void_routines():
 VOID = void_routines()
 
 
-def captures(name):
+def entry_kind(pc, ra, word):
+    """How a captured routine was entered, from its pc, ra and a word reader (address -> u32).
+
+    'call': the instruction pair before ra is `jal pc`; 'jalr': an indirect call (state table, handler table);
+    'tail': ra follows a `jal T` and T jumps (`j pc`) to the routine before its own `jr ra`; 'fall-through': none of
+    these. DuckStation stops on an execute breakpoint at the address after a routine's `jr ra` delay slot when the
+    next routine starts there, before control returns to the caller: such a 'capture' has the previous routine's
+    registers (2026-11-26 audit: 87 of 749 retail captures), so its argument registers are not the routine's."""
+    if not 0x80000008 <= ra < 0x80200000:
+        return 'fall-through'
+    w = word(ra - 8)
+    if w >> 26 == 0 and (w & 63) == 9:
+        return 'jalr'
+    if w >> 26 != 3:
+        return 'fall-through'
+    target = 0x80000000 | ((w & 0x3FFFFFF) << 2)
+    if target == pc:
+        return 'call'
+    for i in range(0x800):                                  # the called routine, up to its first `jr ra` + slot
+        x = word(target + 4 * i)
+        if x >> 26 == 2 and 0x80000000 | ((x & 0x3FFFFFF) << 2) == pc:
+            return 'tail'
+        if x == 0x03E00008:
+            break
+    return 'fall-through'
+
+
+def captures(name, entries=('call', 'jalr', 'tail')):
+    """Captured retail states of a routine, in capture order. Only genuine entries by default (entry_kind);
+    GAME_FLOW_ALL_CAPTURES=1 keeps the fall-through stops as well."""
     folder = CAPTURES / name
+    keep_all = os.environ.get('GAME_FLOW_ALL_CAPTURES') == '1'
     for meta in sorted(folder.glob('*.json'), key=lambda p: int(p.stem)):
         n = meta.stem
         ram = zlib.decompress((folder / f'{n}.ram.z').read_bytes())
         spad = (folder / f'{n}.spad').read_bytes()
-        yield json.loads(meta.read_text(encoding='utf-8')), ram, spad
+        data = json.loads(meta.read_text(encoding='utf-8'))
+        if not keep_all:
+            regs = data['regs'].get('gpr', data['regs'])
+            kind = entry_kind(int(data['pc'], 16), int(regs['ra'], 16),
+                              lambda a: struct.unpack_from('<I', ram, a & 0x1FFFFF)[0])
+            if kind not in entries:
+                continue
+        yield data, ram, spad
 
 
 LOAD_WIDTH = {'lb': 1, 'lbu': 1, 'sb': 1, 'lh': 2, 'lhu': 2, 'sh': 2, 'lw': 4, 'sw': 4}
