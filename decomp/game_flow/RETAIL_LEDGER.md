@@ -6,8 +6,8 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 ## Counts
 
 - Rows: 243 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 51, asm: 51); code bytes 61336, of which C 9132.
-- Verification of functions: asm relocated, checked 1: 46, differential 13 captured: 5, differential 26 synthetic: 10, differential 39 captured: 1, differential 52 captured: 35, none: 5.
+- Functions: 102 (C: 53, asm: 49); code bytes 61132, of which C 10072.
+- Verification of functions: asm relocated, checked 1: 45, differential 13 captured: 5, differential 26 synthetic: 11, differential 39 captured: 1, differential 52 captured: 36, none: 4.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -153,35 +153,35 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8008F864` | `8008FA3C` | 472 | function | LampMeter_Init | asm | asm relocated, checked 1 | Likely |  |
 | `8008FA3C` | `800905B8` | 2940 | function | LampMeter_Update | asm | asm relocated, checked 1 | Likely |  |
 | `800905B8` | `80090EA8` | 2288 | function | LampMeter_UpdateMatchFinale | asm | none | Likely |  |
-| `80090EA8` | `80091128` | 640 | function | PolyFT4_DrawRotScaledCentered | asm | asm relocated, checked 1 | Confirmed |  |
-| `80091128` | `800911C8` | 160 | function | HudPopup_ResetSide | C | differential 52 captured | Likely |  |
-| `800911C8` | `80091514` | 844 | function | HudPopup_UpdateSide | asm | asm relocated, checked 1 | Likely |  |
-| `80091514` | `8009157C` | 104 | function | HudPopup_Spawn | C | differential 52 captured | Likely |  |
-| `8009157C` | `800915B0` | 52 | function | HudPopup_StartMissText | C | differential 52 captured | Likely |  |
-| `800915B0` | `800916AC` | 252 | function | HudPopup_LayoutGlyphs | C | differential 52 captured | Likely |  |
-| `800916AC` | `8009175C` | 176 | function | HudPopup_DrawMissText | C | differential 52 captured | Likely |  |
-| `8009175C` | `80091870` | 276 | function | HudPopup_DrawGlyphs | C | differential 52 captured | Likely |  |
-| `80091870` | `8009198C` | 284 | function | HudPopup_DrawGlyph | C | differential 52 captured | Likely |  |
-| `8009198C` | `80091B64` | 472 | function | PolyFT4_DrawScaledCenteredY85 | C | differential 52 captured | Confirmed |  |
-| `80091B64` | `80091B94` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
-| `80091B94` | `80091C00` | 108 | gap | gap_80091B94 | asm-data | none |  | unlabelled bytes |
+| `80090EA8` | `80091094` | 492 | function | PolyFT4_DrawRotScaledCentered | C | differential 52 captured | Confirmed | Captures and harness fuzz only reach angle 0 and scale 0x1000 (stack arguments are not fuzzed): the rotation and scaling paths were checked by an extra scratch stack-argument fuzz (captured states with random cy/u/v/clut/w/h/tpage/scale/angle, 300 trials, 0 differences; the same check catches a sign error in the rotated offsets), not by the recorded harness run. |
+| `80091094` | `80091134` | 160 | function | HudPopup_ResetSide | C | differential 52 captured | Likely |  |
+| `80091134` | `80091480` | 844 | function | HudPopup_UpdateSide | asm | asm relocated, checked 1 | Likely |  |
+| `80091480` | `800914E8` | 104 | function | HudPopup_Spawn | C | differential 52 captured | Likely |  |
+| `800914E8` | `8009151C` | 52 | function | HudPopup_StartMissText | C | differential 52 captured | Likely |  |
+| `8009151C` | `80091618` | 252 | function | HudPopup_LayoutGlyphs | C | differential 52 captured | Likely |  |
+| `80091618` | `800916C8` | 176 | function | HudPopup_DrawMissText | C | differential 52 captured | Likely |  |
+| `800916C8` | `800917DC` | 276 | function | HudPopup_DrawGlyphs | C | differential 52 captured | Likely |  |
+| `800917DC` | `800918F8` | 284 | function | HudPopup_DrawGlyph | C | differential 52 captured | Likely |  |
+| `800918F8` | `80091AD0` | 472 | function | PolyFT4_DrawScaledCenteredY85 | C | differential 52 captured | Confirmed | Captures only have semi 0; the semi-transparent path and random scale/w/h were checked by an extra scratch stack-argument fuzz (300 trials, 0 differences), not by the recorded harness run. |
+| `80091AD0` | `80091B00` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
+| `80091B00` | `80091C00` | 256 | gap | gap_80091B00 | asm-data | none |  | unlabelled bytes |
 | `80091C00` | `80091F38` | 824 | function | HudPopup_JitterGlyph | asm | asm relocated, checked 1 | Likely |  |
 | `80091F38` | `80091F40` | 8 | function | HudPopup_JitterNone | C | differential 26 synthetic | Confirmed |  |
 | `80091F40` | `800920A4` | 356 | function | HudPopup_InitGlyphs | C | differential 52 captured | Likely |  |
 | `800920A4` | `80092530` | 1164 | function | HudPopup_UpdateGlyphs | asm | asm relocated, checked 1 | Likely |  |
 | `80092530` | `80092824` | 756 | function | HudPopup_DrawSpinningGlyph | asm | asm relocated, checked 1 | Likely |  |
-| `80092824` | `80092A1C` | 504 | function | Hud_DrawJitterWord | asm | none | Likely |  |
-| `80092A1C` | `80092B30` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
-| `80092B30` | `80092C48` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
-| `80092C48` | `80092D78` | 304 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
-| `80092D78` | `80092E74` | 252 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
-| `80092E74` | `80092FB8` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
-| `80092FB8` | `800931D4` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
-| `800931D4` | `800933E8` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
-| `800933E8` | `800935F4` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
-| `800935F4` | `80093808` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
-| `80093808` | `80093918` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
-| `80093918` | `80093954` | 60 | gap | gap_80093918 | asm-data | none |  | unlabelled bytes |
+| `80092824` | `800929E4` | 448 | function | Hud_DrawJitterWord | C | differential 26 synthetic | Likely |  |
+| `800929E4` | `80092AF8` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
+| `80092AF8` | `80092C10` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
+| `80092C10` | `80092D40` | 304 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
+| `80092D40` | `80092E3C` | 252 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
+| `80092E3C` | `80092F80` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
+| `80092F80` | `8009319C` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
+| `8009319C` | `800933B0` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
+| `800933B0` | `800935BC` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
+| `800935BC` | `800937D0` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
+| `800937D0` | `800938E0` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
+| `800938E0` | `80093954` | 116 | gap | gap_800938E0 | asm-data | none |  | unlabelled bytes |
 | `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
 | `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
 | `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |

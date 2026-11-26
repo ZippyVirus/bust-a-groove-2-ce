@@ -286,6 +286,15 @@
    "result": "pass"
   }
  },
+ "Hud_DrawJitterWord": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
  "Hud_DrawMatchOverlay": {
   "relocation_check": {
    "cases": 1,
@@ -516,6 +525,14 @@
   }
  },
  "PolyFT4_DrawRotScaledCentered": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures and harness fuzz only reach angle 0 and scale 0x1000 (stack arguments are not fuzzed): the rotation and scaling paths were checked by an extra scratch stack-argument fuzz (captured states with random cy/u/v/clut/w/h/tpage/scale/angle, 300 trials, 0 differences; the same check catches a sign error in the rotated offsets), not by the recorded harness run.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -529,6 +546,7 @@
    "result": "pass",
    "states": "captured"
   },
+  "questions": "Captures only have semi 0; the semi-transparent path and random scale/w/h were checked by an extra scratch stack-argument fuzz (300 trials, 0 differences), not by the recorded harness run.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"

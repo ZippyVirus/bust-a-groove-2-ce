@@ -9,7 +9,50 @@ INCLUDE_ASM(const s32, "game_flow", LampMeter_Update);
 
 INCLUDE_ASM(const s32, "game_flow", LampMeter_UpdateMatchFinale);
 
-INCLUDE_ASM(const s32, "game_flow", PolyFT4_DrawRotScaledCentered);
+/* 80090EA8 (640 B) Retail: a POLY_FT4 of w x h texels centred on (cx, cy), rotated by angle (4096 = full
+ * turn, g_SinTable) and scaled by scale/2^24 per corner offset (32-bit products, sra 24); UV extent w / h
+ * (no -1), linked at *ot. The half sizes are (s16)w >> 1 and (s16)h >> 1. Retail fills the packet after
+ * SetPolyFT4, which only writes the length and code bytes (+3, +7); the fields are stored first here. */
+extern s16 g_SinTable[];
+void SetPolyFT4(void *p);
+void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u, u8 v, u16 clut, s32 w_arg,
+                                   s32 h_arg, u16 tpage, s32 scale, s16 angle, u32 *ot)
+{
+    s16 cx = cx_arg, w = w_arg, h = h_arg;
+    s32 hw = w >> 1, hh = h >> 1;
+    s32 c = g_SinTable[(angle & 0xFFF) + 0x400];
+    s32 s = g_SinTable[angle & 0xFFF];
+    s32 ax = (s32)((u32)(c * hw - s * hh) * (u32)scale) >> 24;
+    s32 ay = (s32)((u32)(s * hw + c * hh) * (u32)scale) >> 24;
+    s32 bx = (s32)((u32)(c * -hw - s * hh) * (u32)scale) >> 24;
+    s32 by = (s32)((u32)(s * -hw + c * hh) * (u32)scale) >> 24;
+    u8 *p = g_PrimNext;
+    g_PrimNext = p + 0x28;
+    p[4] = r;
+    p[5] = g;
+    p[6] = b;
+    p[0xC] = u;
+    p[0xD] = v;
+    p[0x14] = u + w;
+    p[0x15] = v;
+    p[0x1C] = u;
+    p[0x1D] = v + h;
+    p[0x24] = u + w;
+    p[0x25] = v + h;
+    *(u16 *)(p + 0x16) = tpage;
+    *(u16 *)(p + 0xE) = clut;
+    *(s16 *)(p + 0x8) = cx - ax;
+    *(s16 *)(p + 0xA) = cy - ay;
+    *(s16 *)(p + 0x10) = cx - bx;
+    *(s16 *)(p + 0x12) = cy - by;
+    *(s16 *)(p + 0x18) = cx + bx;
+    *(s16 *)(p + 0x1A) = cy + by;
+    *(s16 *)(p + 0x20) = cx + ax;
+    *(s16 *)(p + 0x22) = cy + ay;
+    SetPolyFT4(p);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+}
 
 /* 80091128 (196 B) Retail: clear both pop-up slots (0x112 bytes) of a side and their eight glyphs
  * (0x20 bytes); each glyph's 8 bytes at +8 become a copy of its first 8 (+0..+5 just zeroed, +6/+7 kept). */
@@ -291,7 +334,31 @@ INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateGlyphs);
 
 INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawSpinningGlyph);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawJitterWord);
+/* 80092818 (504 B) Retail: the nine-glyph jitter word (JitterWord_Glyphs, Fever time) from HUD sheet 2:
+ * each glyph at pen + XAdjust[i] + 134 + rand()%5, y 102 + rand()%5, scale (rand()%16)*64 + 0xE00 (rand in
+ * that order), drawn by the executable's scaled-centred POLY_FT4 into slot 1 of the top ordering table; the
+ * pen advances by width + XAdjust[i]. */
+extern u8 JitterWord_Glyphs[];       /* nine 6-byte glyph defs */
+extern s8 JitterWord_XAdjust[];
+void PolyFT4_DrawScaledCentered_Exe(s32 r, s32 g, s32 b, s32 cx, s32 cy, s32 u, s32 v, s32 clut, s32 w,
+                                    s32 h, s32 tpage, s32 scale, s32 semi, u32 *ot);
+void Hud_DrawJitterWord(void)
+{
+    s32 i;
+    s16 pen = 0;
+    HudTimSprite *t = &g_HudSprites[2];
+    for (i = 0; i < 9; i++) {
+        u8 *g = JitterWord_Glyphs + i * 6;
+        s16 x, y, scale;
+        x = JitterWord_XAdjust[i] + pen + 0x86 + rand() % 5;
+        y = rand() % 5 + 0x66;
+        scale = (rand() % 16) * 64 + 0xE00;
+        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, x, y, (u8)(t->u + g[0]), (u8)(t->v + g[1]),
+                                       (u16)(t->clut + (*(u16 *)(g + 4) << 6)), g[2], g[3], t->tpage, scale,
+                                       0, g_OrderingTableTop + 1);
+        pen = pen + (g[2] + JitterWord_XAdjust[i]);
+    }
+}
 
 /* Retail has no such routine: every banner below carries its own inline copy of this sequence. A 7-word
  * packet from g_PrimNext: DR_TPAGE (dfe 1, dtd 1, the record's tpage) then a grey 0x80 SPRT of record t at
