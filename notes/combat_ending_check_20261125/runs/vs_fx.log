@@ -1,0 +1,9 @@
+emulator C:\workspace\ds_module_slot_b_20261125\duckstation-qt-x64-ReleaseLTCG.exe
+SAMPLE {"label": "title", "t": 11.0, "state": 7, "owner": null, "mode_word": "00000008"}
+SAMPLE {"label": "select (SEL0 expected)", "t": 31.6, "state": 13, "owner": null, "mode_word": "00000006", "display_per_video": 0.853}
+SAMPLE {"label": "cycle 0 VS", "t": 53.6, "state": 19, "owner": null, "mode_word": "00000004", "ce_fxmod": ["801D2984", "801D7F38"], "fx_tags": ["CEF10000", "CEF10007"], "ce_fxmodtag": "47584D46", "display_per_video": 0.629}
+SAMPLE {"label": "cycle 0 VS later", "t": 68.8, "state": 19, "owner": null, "mode_word": "00000004", "ce_fxmod": ["801D2984", "801D7F38"], "fx_tags": ["CEF10000", "CEF10007"], "ce_fxmodtag": "47584D46", "display_per_video": 0.491}
+SAMPLE {"label": "cycle 0 left the match", "t": 72.8, "state": 7, "owner": null, "mode_word": "00000008", "display_per_video": 0.589}
+SAMPLE {"label": "cycle 0 back at select", "t": 76.0, "state": 13, "owner": null, "mode_word": "00000006", "display_per_video": 0.283}
+SAMPLE {"label": "title at the end", "t": 78.2, "state": 7, "owner": null, "mode_word": "00000008", "display_per_video": 0.725}
+VERDICT clean []

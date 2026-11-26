@@ -1,0 +1,105 @@
+{
+ "scenario": "vs",
+ "args": {
+  "build": "BAG2_build/tests/combat-tip",
+  "out": "notes/combat_ending_check_20261125/runs/vs_fx",
+  "scenario": "vs",
+  "rest": [
+   "0",
+   "0",
+   "7"
+  ],
+  "port": 2472,
+  "emu_dir": "C:\\workspace\\ds_module_slot_b_20261125",
+  "speed": 3,
+  "cpu": 80,
+  "cpu_vs": true,
+  "rules": null,
+  "cycles": 1,
+  "retry": false,
+  "skip": false,
+  "minutes": 30,
+  "inject": null,
+  "brk": "",
+  "match_seconds": 30.0
+ },
+ "build": "C:\\workspace\\combat-ending-check-20261125\\BAG2_build\\tests\\combat-tip",
+ "samples": [
+  {
+   "label": "title",
+   "t": 11.0,
+   "state": 7,
+   "owner": null,
+   "mode_word": "00000008"
+  },
+  {
+   "label": "select (SEL0 expected)",
+   "t": 31.6,
+   "state": 13,
+   "owner": null,
+   "mode_word": "00000006",
+   "display_per_video": 0.853
+  },
+  {
+   "label": "cycle 0 VS",
+   "t": 53.6,
+   "state": 19,
+   "owner": null,
+   "mode_word": "00000004",
+   "ce_fxmod": [
+    "801D2984",
+    "801D7F38"
+   ],
+   "fx_tags": [
+    "CEF10000",
+    "CEF10007"
+   ],
+   "ce_fxmodtag": "47584D46",
+   "display_per_video": 0.629
+  },
+  {
+   "label": "cycle 0 VS later",
+   "t": 68.8,
+   "state": 19,
+   "owner": null,
+   "mode_word": "00000004",
+   "ce_fxmod": [
+    "801D2984",
+    "801D7F38"
+   ],
+   "fx_tags": [
+    "CEF10000",
+    "CEF10007"
+   ],
+   "ce_fxmodtag": "47584D46",
+   "display_per_video": 0.491
+  },
+  {
+   "label": "cycle 0 left the match",
+   "t": 72.8,
+   "state": 7,
+   "owner": null,
+   "mode_word": "00000008",
+   "display_per_video": 0.589
+  },
+  {
+   "label": "cycle 0 back at select",
+   "t": 76.0,
+   "state": 13,
+   "owner": null,
+   "mode_word": "00000006",
+   "display_per_video": 0.283
+  },
+  {
+   "label": "title at the end",
+   "t": 78.2,
+   "state": 7,
+   "owner": null,
+   "mode_word": "00000008",
+   "display_per_video": 0.725
+  }
+ ],
+ "problems": [],
+ "elapsed": 78.3,
+ "verdict": "clean"
+}
