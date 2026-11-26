@@ -30,7 +30,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 def project_file(relative):
     """Find a file that lives only in the primary project folder (worktrees sit inside it)."""
     base = os.environ.get('BAG2_PROJECT')
-    for folder in ([Path(base)] if base else [ROOT, *ROOT.parents]):
+    folders = [Path(base)] if base else [ROOT, *ROOT.parents]
+    if not base:
+        try:        # a linked worktree outside the project folder: the primary checkout owns the inputs
+            common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, capture_output=True,
+                                    text=True, check=True).stdout.strip()
+            folders.append(Path(common).resolve().parent)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    for folder in folders:
         if (folder / relative).exists():
             return folder / relative
     raise FileNotFoundError(f'{relative} not found; set BAG2_PROJECT to the main project folder')
@@ -71,6 +79,40 @@ PROGRAMS = {
         archive='extracted/USA/BUST2.BIN', sha1='be2da351b8ec1098ff25f66da022da91063eb9a3', symbols=SELECT_SYMBOLS,
         entries=[dict(name='character_select', archive_entry=5, header=12, size=0x75FC, vram=0x8008F6C0, bss=0x28,
                       components=['Character Select'], text=[(0xAC, 0x69FC)])]),
+    # Retail USA Game Flow (mode 0, BUST2.BIN entry 4 at 8008F6C0), the retail-path decompilation (2026-11-25).
+    # The body is 0xF73B bytes (not a word multiple): split with one zero pad byte, compared without it.
+    # Layout (decomp/game_flow/coverage.md): jump tables and strings 0..0x1A4, code 0x1A4..0xF260, data tables to
+    # the end; the overlay's own BSS 8009EDFC..8009F3BC. Dbi_Install clears on to 801CC509 (the match arena and
+    # package windows): those buffers stay fixed-address externals for now.
+    'game_flow_retail': dict(
+        archive='extracted/USA/BUST2.BIN', sha1='f6a3a5aaa7c44f9a0fed342655feb8ec6aa22963',
+        # retail names first (2026-11-26 analysis pass; read before the CE component's symbols.csv)
+        symbols=['decomp/game_flow/retail_symbols.csv', 'decomp/game_flow/symbols.csv'],
+        entries=[dict(name='game_flow', archive_entry=4, header=12, size=0xF73B, vram=0x8008F6C0, bss=0x5C1,
+                      components=['Game Flow'], text=[(0x1A4, 0xF260)])],
+        movable=['game_flow'], function_sections=True,
+        # the data tables and the overlay's BSS are C (2026-11-26): no split bytes are linked into the image
+        data_source='src/game_flow_retail/game_flow_data.c',
+        # the link inputs are committed (splat's script and the external addresses; every `split` refreshes
+        # them): `build` needs only src/ and this folder, never the retail archive (2026-11-26)
+        source_link='decomp/game_flow/link',
+        # closer to the retail compiler's block layout (GCC 2.95 keeps one epilogue): bodies fit their slots
+        cflags=('-fno-reorder-blocks', '-fno-inline-small-functions', '-fno-inline-functions-called-once',
+                '-fno-ipa-ra'),   # retail calls its routines (no cross-routine inlining); ABI-conformant saves
+        # Entries used from outside the overlay keep their retail addresses (2026-11-25 scan of the USA executable
+        # and every retail DBI_: state table 8004F778 states 14/15/18/19/22/23, executable jal sites, and 72
+        # character-overlay copies calling Dancer_StartVibration). Everything else links where it fits.
+        pin_functions=('GameFlow_Init', 'GameFlow_Update', 'VsMatch_Init', 'VsMatch_Update', 'Practice_Init',
+                       'Practice_Update', 'Chart_Load', 'Hud_ResetMatchState', 'LoopSfx_StartPair',
+                       'LoopSfx_UpdateFade', 'Match_ResetState', 'Match_UpdateFrame', 'Dancer_StartVibration',
+                       # the four code pointers in the pinned data (jitter callbacks 8009EA9C, lamp-meter handlers
+                       # 8009EB18) are data words too: the pop-up glyph routines read the tables around them as
+                       # bytes (6-byte defs / delay rows walked by a large count), so they keep their retail values
+                       # (2026-11-26)
+                       'HudPopup_JitterGlyph', 'HudPopup_JitterNone', 'LampMeter_Update',
+                       'LampMeter_UpdateMatchFinale'),
+        # data tables + BSS stay at their retail addresses (own splat segment): raw references to them are fine
+        pinned_sections=('.game_flow_data', '.game_flow_data_bss')),
 }
 
 GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
@@ -86,6 +128,10 @@ def runtime_address(address):
     addresses."""
     import relayout
     return relayout.linked(address)
+
+
+def padded(entry):
+    return entry['size'] + 3 & ~3
 
 
 def entry_range(entry):
@@ -141,7 +187,7 @@ def entry_bytes(program):
         offset, size = table(archive)[entry['archive_entry']]
         data = archive[offset + entry['header']:offset + size]
         assert len(data) == entry['size'], f'{entry["name"]}: entry is {len(data):#x} bytes, config says {entry["size"]:#x}'
-        assert len(data) % 4 == 0
+        data += bytes(padded(entry) - len(data))           # retail Game Flow's body ends mid-word
         result.append((entry, data))
     return result
 
@@ -254,6 +300,21 @@ def data_pointer_targets(program, images, named):
     return sorted(targets)
 
 
+def jump_table_targets(program, images):
+    """Case labels: code addresses held by the words of the read-only data before the first code range
+    (retail programs with jumptable_labels: GCC's switch tables live there). They are labels inside their
+    routine, never routine starts, although a case often follows a `j` and its delay slot."""
+    if not PROGRAMS[program].get('jumptable_labels'):
+        return set()
+    found = set()
+    for entry, data in images:
+        for off in range(0, entry['text'][0][0], 4):
+            word = int.from_bytes(data[off:off + 4], 'little')
+            if in_code(entry, word) if owner(program, word) is entry else False:
+                found.add(word)
+    return found
+
+
 def function_starts(images):
     """Unnamed function entries in code: a stack-frame `addiu $sp, $sp, -N` right after the end of the
     previous routine (`jr $ra` or `j` plus its delay slot) or after zero padding. CE hand-written code
@@ -292,6 +353,9 @@ def write_symbols(program, images):
             attrs += ' type:u32'
         lines.append(f'{name} = 0x{address:08X};' + (f' //{attrs}' if attrs else ''))
     named = {address for address, _kind, _component in rows.values()}
+    for address in sorted(jump_table_targets(program, images) - named):
+        lines.append(f'jtbl_{address:08X} = 0x{address:08X}; // type:jtbl_label')
+        named.add(address)
     for address in function_starts(images):
         if address not in named:
             lines.append(f'func_{address:08X} = 0x{address:08X}; // type:func')
@@ -327,6 +391,28 @@ def split(program, rebase=False):
     print(f'{count} named symbols')
     run_splat(program, config)
     write_external_addresses(program)
+    freeze_link(program)
+
+
+EXTERNAL_FILES = ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt', 'undefined_extra.txt')
+
+
+def freeze_link(program):
+    """Programs with source_link: copy the split's link inputs (splat's linker script, the addresses of every
+    external name) into the committed folder, so that `build` runs from a checkout without the archive."""
+    folder = PROGRAMS[program].get('source_link')
+    if not folder:
+        return
+    out, target = work(program), ROOT / folder
+    target.mkdir(parents=True, exist_ok=True)
+    files = {f'{program}.ld': (out / f'{program}.ld').read_text(encoding='utf-8'),
+             'externals.ld': ''.join(f'/* {n} */\n' + (out / n).read_text(encoding='utf-8') for n in EXTERNAL_FILES)}
+    for name, text in files.items():
+        path = target / name
+        text = text.replace('\r\n', '\n')
+        if not path.exists() or path.read_bytes().decode('utf-8') != text:
+            path.write_bytes(text.encode('utf-8'))
+            print(f'updated {path.relative_to(ROOT).as_posix()} (commit it)')
 
 
 def word_at(program, address):
@@ -336,7 +422,7 @@ def word_at(program, address):
         if entry['vram'] <= address < entry['vram'] + entry['size']:
             off = base + address - entry['vram']
             return int.from_bytes(data[off:off + 4], 'little')
-        base += entry['size']
+        base += padded(entry)
     return None
 
 
@@ -358,12 +444,25 @@ def run_splat(program, config, passes=4):
                   flags=re.M)
     staged = out / 'splat.yaml'
     staged.write_text(text, encoding='utf-8')
+    jump_cases = jump_table_targets(program, entry_bytes(program))
     for _ in range(passes):
         for path in list((out / 'asm').rglob('*.s')) + list(generated.glob('*.c')):
             path.unlink()
         subprocess.run([str(venv_python()), '-m', 'splat', 'split', str(staged)], cwd=ROOT, check=True)
         files = list((out / 'asm').rglob('*.s'))
-        local_funcs = sorted(p.stem[2:] for p in files if p.name.startswith('.L'))
+        local_funcs = sorted(p.stem[2:] for p in files if p.name.startswith('.L') and int(p.stem[2:], 16) not in jump_cases)
+        if PROGRAMS[program].get('jumptable_labels'):
+            # spimdisasm starts a routine at a jump-table target that follows a `j`; when the jump tables in the
+            # rodata file are its only users it is a case label of the switch: declare it so (jtbl_label).
+            data_text = ''.join(p.read_text(encoding='utf-8') for p in files if 'asm/data' in p.as_posix())
+            code_text = ''.join(p.read_text(encoding='utf-8') for p in files if 'asm/data' not in p.as_posix())
+            cases = [a for a in local_funcs if f'.L{a}' in data_text and
+                     not re.search(rf'(?:jal|jalr)\s+\.L{a}\b', code_text)]
+            if cases:
+                with open(out / 'symbol_addrs.txt', 'a', encoding='utf-8') as f:
+                    for a in cases:
+                        f.write(f'jtbl_{a} = 0x{a}; // type:jtbl_label\n')
+                continue
         defined, referenced, present = {}, {}, set()
         for path in files:
             body = path.read_text(encoding='utf-8')
@@ -374,10 +473,10 @@ def run_splat(program, config, passes=4):
             for name in re.findall(r'(?<![\w.])(\.L[0-9A-F]{8}|func_[0-9A-F]{8}|D_[0-9A-F]{8}|L_[0-9A-F]{8})\b', body):
                 referenced.setdefault(name, set()).add(path)
             present |= {int(a, 16) for a in re.findall(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', body)}
-        labels, starts = set(), set()
+        labels, starts, cases = set(), set(), set()
         for name, users in referenced.items():
             address = int(name[-8:], 16)
-            if not inside(program, address) or name[2:] in local_funcs:
+            if not inside(program, address) or name[2:] in local_funcs or address in jump_cases:
                 continue
             homes = defined.get(name, set())
             if not homes or (name.startswith('.L') and users - homes):
@@ -386,12 +485,25 @@ def run_splat(program, config, passes=4):
                 before = word_at(program, address - 8)
                 headless = before == 0x03E00008 or (before is not None and before >> 26 == 2)
                 called = name.startswith('func_')       # spimdisasm names jal targets func_: a routine entry
+                # Reached only from data (a jump table in the rodata file): a case label inside its routine,
+                # however it starts (compiled switch cases follow a `j` + delay slot too). Retail programs.
+                from_data = all('asm/data' in u.as_posix() for u in users)
+                if from_data and PROGRAMS[program].get('jumptable_labels') and not any(
+                        re.search(rf'\bjal\s+{re.escape(name)}\b', u.read_text(encoding='utf-8')) for u in files
+                        if 'asm/data' not in u.as_posix()):
+                    cases.add(address)
+                    continue
                 (starts if headless or called or address not in present else labels).add(address)
-        if not local_funcs and not labels and not starts:
+        if not local_funcs and not labels and not starts and not cases:
             # spimdisasm writes the user labels as plain local labels; other files need them global.
             for path in files:
                 body = path.read_text(encoding='utf-8')
                 fixed = re.sub(r'^(\s*)(L_[0-9A-F]{8}):\s*$', r'\1.global \2\n\1\2:', body, flags=re.M)
+                if 'nonmatchings' in path.as_posix():
+                    # A function with migrated rodata (its jump tables) returns to `.text` after them: keep the
+                    # body in its own .text.<name> section (include_asm.h), or the link moves it to the end.
+                    fixed = re.sub(r'^(\s*)\.section \.text\s*$', rf'\1.section .text.{path.stem},"ax",@progbits',
+                                   fixed, flags=re.M)
                 if fixed != body:
                     path.write_text(fixed, encoding='utf-8')
             sync_sources(program)
@@ -405,6 +517,7 @@ def run_splat(program, config, passes=4):
         with open(out / 'symbol_addrs.txt', 'a', encoding='utf-8') as f:
             for line in ([f'func_{a} = 0x{a}; // type:func\n' for a in local_funcs] +
                          [f'L_{a:08X} = 0x{a:08X}; // type:label\n' for a in sorted(labels)] +
+                         [f'jtbl_{a:08X} = 0x{a:08X}; // type:jtbl_label\n' for a in sorted(cases)] +
                          [f'func_{a:08X} = 0x{a:08X}; // type:func\n' for a in sorted(starts)]):
                 if f'= 0x{line.split("0x")[1].split(";")[0]};' not in known:
                     f.write(line)
@@ -447,6 +560,9 @@ def check_sources(program, compiled_elsewhere=frozenset()):
         text = path.read_text(encoding='utf-8')
         used += re.findall(r'^INCLUDE_(?:ASM|RODATA)\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M)
         defined |= ce_c_functions.defined_functions(text)
+        # data and rodata written in C (a top-level definition with an initializer) cover their split block too
+        defined |= set(re.findall(r'^(?:const\s+)?[A-Za-z_][\w \t]*?[\s\*]+(\w+)\s*(?:\[[^\]]*\]\s*)*'
+                                  r'(?:__attribute__\(\(.*?\)\)\s*)?(?:ALIGNED\s*)?=', text, re.M))
     defined |= set(compiled_elsewhere)
     problems = [f'{n} is included twice' for n in sorted({n for n in used if used.count(n) > 1})]
     problems += [f'{n} is both INCLUDE_ASM and C' for n in sorted(defined & set(used))]
@@ -457,19 +573,72 @@ def check_sources(program, compiled_elsewhere=frozenset()):
         raise SystemExit(f'{program}: source does not cover the program exactly:\n  ' + '\n  '.join(problems))
 
 
+def check_source_only(program):
+    """Coverage without the split (source_link programs): nothing may still include extracted assembly or
+    rodata; that the C covers the whole program is then shown by the image matching the release hash."""
+    for path in sorted((ROOT / 'src' / program).glob('*.c')):
+        left = re.findall(r'^INCLUDE_(?:ASM|RODATA)\([^,]+,\s*"[^"]+",\s*(\w+)\)', path.read_text(encoding='utf-8'),
+                          re.M)
+        if left:
+            raise SystemExit(f'{program}: {path.name} still includes split blocks ({", ".join(left[:5])}): run '
+                             '`split` first (needs the retail archive)')
+
+
+def report_build_hash(program, group):
+    """source_link programs: compare the built group with the committed hash of the last verified build."""
+    link = PROGRAMS[program].get('source_link')
+    if not link:
+        return
+    current = hashlib.sha256(group).hexdigest()
+    path = ROOT / link / 'build.sha256'
+    recorded = path.read_text(encoding='utf-8').split()[0] if path.is_file() else None
+    if recorded == current:
+        print(f'{program}: reproduces the verified build ({link}/build.sha256 {current[:16]}...)')
+    else:
+        print(f'{program}: build sha256 {current} differs from the verified build in {link}/build.sha256 '
+              f'({(recorded or "none")[:16]}...): verify it, then record it with `record-build {program}`')
+
+
 def build(program, require_match=False):
     out = work(program)
+    out.mkdir(parents=True, exist_ok=True)
     tools = toolchain()
-    if not (out / 'asm').is_dir() or not (out / 'undefined_extra.txt').is_file():
-        split(program)                        # fresh checkout: the assembly is generated, never committed
+    link = PROGRAMS[program].get('source_link')
+    split_present = (out / 'asm').is_dir() and (out / 'undefined_extra.txt').is_file()
+    if not split_present and not link:
+        split(program)                        # fresh checkout: the assembly is regenerated by the split
+        split_present = True
     replaced, swallowed = {}, {}
     if PROGRAMS[program].get('ce_c_units'):
         replaced, swallowed = ce_c_replacements(program, compile_ce_c_units(program))
         localize_unused(program, replaced)
         write_bindings(program, replaced)
         write_inner_labels(program, replaced, swallowed)
-    check_sources(program, set(replaced) | set(swallowed))
-    ld = (out / f'{program}.ld').read_text(encoding='utf-8')
+    if split_present:
+        check_sources(program, set(replaced) | set(swallowed))
+    else:
+        check_source_only(program)
+    if link:
+        # the committed link inputs; a present split must agree with them (else `split` was not re-run after a
+        # rename, or its refresh was not committed)
+        ld = (ROOT / link / f'{program}.ld').read_text(encoding='utf-8')
+        externals = [ROOT / link / 'externals.ld']
+        if split_present:
+            fresh = ''.join(f'/* {n} */\n' + (out / n).read_text(encoding='utf-8') for n in EXTERNAL_FILES)
+            if fresh.replace('\r\n', '\n') != externals[0].read_text(encoding='utf-8') or \
+                    (out / f'{program}.ld').read_text(encoding='utf-8') != ld:
+                raise SystemExit(f'{program}: {link} differs from the split: run `split` and commit {link}')
+    else:
+        ld = (out / f'{program}.ld').read_text(encoding='utf-8')
+        externals = [out / n for n in EXTERNAL_FILES]
+    data_source = PROGRAMS[program].get('data_source')
+    if data_source:
+        # the program's data and BSS are written in C: link that object where splat put the split's data objects
+        c_object = f'BAG2_build/decomp/{program}/build/{data_source}.o'
+        ld, n = re.subn(rf'BAG2_build/decomp/{program}/build/BAG2_build/decomp/{program}/asm/data/[^\s()]+\.s\.o',
+                        c_object, ld)
+        if not n:
+            raise SystemExit(f'{program}: data_source set but the linker script has no asm/data objects')
     for obj in sorted(set(re.findall(r'(BAG2_build/decomp/[^\s()]+\.o)', ld))):
         target = ROOT / obj
         source = ROOT / obj[len(f'BAG2_build/decomp/{program}/build/'):-2]
@@ -477,7 +646,13 @@ def build(program, require_match=False):
             source = ROOT / 'src' / program / source.name     # splat's listing names; the real source is src/
         target.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix == '.c':
-            command = [str(tools['gcc']), *GCC_FLAGS, '-I', str(ROOT / 'include'), '-I', str(out),
+            command = [str(tools['gcc']), *GCC_FLAGS,
+                       *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
+                       *PROGRAMS[program].get('cflags', ()),
+                       # data in C keeps its definition order (the retail layout), all-zero tables included
+                       *(['-fno-toplevel-reorder', '-fno-zero-initialized-in-bss']
+                         if obj.endswith(f'{data_source}.o') else []),
+                       '-I', str(ROOT / 'include'), '-I', str(out), '-I', str(ROOT / 'src' / program),
                        '-c', str(source), '-o', str(target)]
         elif source.suffix == '.s':
             command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
@@ -488,9 +663,8 @@ def build(program, require_match=False):
     script = linker_script(program, ld, replaced, swallowed)
     elf = out / f'{program}.elf'
     subprocess.run([str(tools['ld']), '-EL', '-nostdlib', '--no-check-sections', '--emit-relocs', '-T', str(script),
-                    *[a for n in ('undefined_funcs_auto.txt', 'undefined_syms_auto.txt', 'undefined_extra.txt')
-                      + (('ce_c_bindings.ld', 'inner_labels.ld') if replaced else ())
-                      for a in ('-T', str(out / n))],
+                    *[a for p in externals + ([out / 'ce_c_bindings.ld', out / 'inner_labels.ld'] if replaced else [])
+                      for a in ('-T', str(p))],
                     '-Map', str(out / f'{program}.map'), '-o', str(elf)], cwd=ROOT, check=True)
     sections = elf_sections(elf)
     built = entry_images(program, elf, sections)
@@ -499,12 +673,26 @@ def build(program, require_match=False):
         print('  not relocatable:', line)
     if loose:
         print(f'{program}: {len(loose)} address(es) are raw numbers, not symbols: moving code would break them')
-    reference = (out / 'baserom.bin').read_bytes()
     failed = bool(loose)
+    if not (out / 'baserom.bin').is_file():
+        # no split here (source_link build): the release's SHA-1 stands in for its bytes, and the committed hash of
+        # the last verified build (<link>/build.sha256) shows whether this checkout reproduces it
+        group = b''.join(built[e['name']] for e in PROGRAMS[program]['entries'])
+        for entry in PROGRAMS[program]['entries']:
+            (out / f'{entry["name"]}.bin').write_bytes(built[entry['name']])
+        expected_sha1 = PROGRAMS[program]['sha1']
+        if expected_sha1 and hashlib.sha1(group).hexdigest() == expected_sha1:
+            print(f'{program}: OK, byte-identical to the release (SHA-1 {expected_sha1}, {len(group):#x} bytes)')
+            return 1 if failed else 0
+        print(f'{program}: built from source without the split; not byte-identical to the release (expected for a '
+              'functional decompilation; run `split` for a byte comparison)')
+        report_build_hash(program, group)
+        return 1 if failed or require_match else 0
+    reference = (out / 'baserom.bin').read_bytes()
     offset = 0
     for entry in PROGRAMS[program]['entries']:
-        expected = reference[offset:offset + entry['size']]
-        offset += entry['size']
+        expected = reference[offset:offset + padded(entry)]
+        offset += padded(entry)
         image = built[entry['name']]
         (out / f'{entry["name"]}.bin').write_bytes(image)
         if image == expected:
@@ -517,6 +705,7 @@ def build(program, require_match=False):
               'assembly.')
         for i in diffs[:4]:
             print(f'  first differences: {entry["vram"] + i:08X}: built {image[i]:02X} split {expected[i]:02X}')
+    report_build_hash(program, b''.join(built[e['name']] for e in PROGRAMS[program]['entries']))
     return 1 if failed else 0
 
 
@@ -705,6 +894,108 @@ def write_bindings(program, replaced):
     (out / 'ce_c_bindings.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
+def pinned_starts(program):
+    """name -> retail start address of every routine in the split (symbol_addrs type:func plus splat's own
+    function labels in the assembly)."""
+    out = {}
+    if not (work(program) / 'symbol_addrs.txt').is_file():
+        # no split (source_link build): the routines are named in the committed symbol lists
+        out = {n: a for n, (a, kind, _c) in symbol_rows(program).items() if kind == 'func' and inside(program, a)}
+    else:
+        for line in (work(program) / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+            m = re.match(r'^(\w+) = 0x([0-9A-Fa-f]+); // .*type:func', line)
+            if m and inside(program, int(m.group(2), 16)):
+                out[m.group(1)] = int(m.group(2), 16)
+    for path in (work(program) / 'asm/nonmatchings').glob('*/*.s'):
+        m = re.search(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', path.read_text(encoding='utf-8'))
+        if m and path.stem not in out:
+            out[path.stem] = int(m.group(1), 16)
+    wanted = PROGRAMS[program].get('pin_functions')
+    if isinstance(wanted, (tuple, list)):
+        missing = set(wanted) - set(out)
+        if missing:
+            raise SystemExit(f'{program}: pinned routines not in the split: {sorted(missing)}')
+        out = {n: a for n, a in out.items() if n in wanted}
+    return out
+
+
+C_FUNCTION = re.compile(r'^(?:static\s+)?[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{', re.M)
+
+
+def source_order(text):
+    """Names of the INCLUDE_ASM blocks and the C function definitions of a src file, in file order."""
+    found = [(m.start(), m.group(1)) for m in re.finditer(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M)]
+    found += [(m.start(), m.group(1)) for m in C_FUNCTION.finditer(text)
+              if m.group(1) not in ('if', 'for', 'while', 'switch', 'return', 'sizeof') and
+              not text[m.start():m.end()].lstrip().startswith(('static inline', 'inline'))]
+    return [name for _pos, name in sorted(found)]
+
+
+def section_sizes(obj):
+    """section name -> (size, alignment) of an object file."""
+    listing = subprocess.run([str(toolchain()['objdump']), '-h', str(obj)], capture_output=True, text=True,
+                             check=True).stdout
+    out = {}
+    for line in listing.splitlines():
+        p = line.split()
+        if len(p) >= 7 and p[0].isdigit():
+            out[p[1]] = (int(p[2], 16), 2 ** int(p[6].split('**')[1]))
+    return out
+
+
+def pinned_layout(program, obj, names, pins, base, sect):
+    """Linker lines: each pinned routine at its retail address; the others in source order into the gaps
+    between pins (a routine that does not fit moves to the next gap). Fails when the code (plus the C rodata
+    that follows it) no longer fits before the pinned data segment."""
+    sizes = section_sizes(obj)
+    data_start = min(e['vram'] + t[1] for e in PROGRAMS[program]['entries'] for t in e['text'][-1:])
+    text_lo = PROGRAMS[program]['entries'][0]['vram'] + PROGRAMS[program]['entries'][0]['text'][0][0]
+    rodata = sum(-(-s // 4) * 4 for n, (s, _a) in sizes.items() if n.startswith('.rodata.'))
+    order = sorted(pins.items(), key=lambda kv: kv[1])
+    bounds = [text_lo] + [a for _n, a in order] + [data_start - rodata]
+    gaps = []                                    # [start, end, [names]] for each gap; gap k>0 starts with pin k-1
+    for k in range(len(bounds) - 1):
+        start = bounds[k]
+        if k:
+            n = order[k - 1][0]
+            start += -(-sizes[f'.text.{n}'][0] // 4) * 4
+        gaps.append([start, bounds[k + 1], []])
+    size = lambda n: -(-sizes.get(f'.text.{n}', (0, 4))[0] // 4) * 4
+    k = 0
+    for n in names:                          # natural placement: each routine in the gap it has in retail
+        if n in pins:
+            k = [p for p, _a in order].index(n) + 1
+            continue
+        gaps[k][2].append(n)
+        gaps[k][0] += size(n)
+    # An over-full gap gives up routines (its smallest first that cures it, else its last) to any gap with room.
+    for g in gaps:
+        while g[0] > g[1]:
+            over = g[0] - g[1]
+            candidates = sorted(g[2], key=size)
+            pick = next((m for m in candidates if size(m) >= over), candidates[-1] if candidates else None)
+            if pick is None:
+                k = gaps.index(g)
+                who = order[k - 1][0] if k else '(start)'
+                raise SystemExit(f'{program}: pinned routine {who} alone overruns its gap by {over} bytes '
+                                 f'(gap ends {g[1]:08X})')
+            home = next((h for h in gaps if h is not g and h[0] + size(pick) <= h[1]), None)
+            if home is None:
+                raise SystemExit(f'{program}: {pick} does not fit anywhere before the pinned data at '
+                                 f'{data_start:08X} (code + {rodata:#x} bytes of C rodata)')
+            g[2].remove(pick); g[0] -= size(pick)
+            home[2].append(pick); home[0] += size(pick)
+    lines = []
+    for k, (_s, _e, members) in enumerate(gaps):
+        if k:
+            n = order[k - 1][0]
+            off = order[k - 1][1] - base
+            lines += [f'ASSERT(. <= 0x{off:X}, "{n}: the code before it overruns its retail address");',
+                      f'. = 0x{off:X};', sect(n)]
+        lines += [sect(m) for m in members]
+    return lines
+
+
 def linker_script(program, ld, replaced=None, swallowed=()):
     """splat's script links only the sections each file had in the split. New C code may also add its own
     .data/.bss (and GCC's .rodata.* / .text.* names): keep those, at the end of the file's output section.
@@ -717,14 +1008,27 @@ def linker_script(program, ld, replaced=None, swallowed=()):
     def expand_text(match):
         obj = match.group(1)
         listing = out / 'generated_src' / Path(obj).name[:-2]
-        names = re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', listing.read_text(encoding='utf-8'), re.M) \
-            if listing.exists() else []
-        lines = [f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced else f'{obj}(.text.{n});'
-                 for n in names if n not in swallowed]
-        return '\n        '.join(lines + [f'{obj}(.text .text.*);'])
+        if PROGRAMS[program].get('function_sections'):
+            # Retail programs: the src file's order of INCLUDE_ASM blocks and C functions (each its own
+            # .text.<name> section with -ffunction-sections) is the link order.
+            listing = ROOT / 'src' / program / Path(obj).name[:-2]
+        names = source_order(listing.read_text(encoding='utf-8')) if listing.exists() else []
+        pins = pinned_starts(program) if PROGRAMS[program].get('pin_functions') else {}
+        base = PROGRAMS[program]['entries'][0]['vram']
+        names = [n for n in names if n not in swallowed]
+        sect = lambda n: (f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced
+                          else f'{obj}(.text.{n});')
+        if not pins:
+            return '\n        '.join([sect(n) for n in names] + [f'{obj}(.text .text.*);'])
+        return '\n        '.join(pinned_layout(program, ROOT / obj, names, pins, base, sect) +
+                                 [f'{obj}(.text .text.*);',
+                                  f'{obj}(.rodata.* .rodata.str*);   /* C jump tables and strings: after the code */'])
 
     ld = re.sub(r'(\S+?\.c\.o)\(\.text\);', expand_text, ld)
-    ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
+    if PROGRAMS[program].get('pin_functions'):
+        pass                                   # retail rodata (.rodata) stays first; C's .rodata.* follows the code
+    else:
+        ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
     late = PROGRAMS[program].get('text_after_data', [])
 
     def fix_block(match):
@@ -733,6 +1037,9 @@ def linker_script(program, ld, replaced=None, swallowed=()):
         moved = [l for l in lines if any(re.search(rf'/{n}\.c\.o\(\.text', l) for n in late)]
         lines = [l for l in lines if l not in moved]
         objects = sorted(set(re.findall(r'(BAG2_build/decomp/\S+?\.c\.o)\(', body)))
+        data_source = PROGRAMS[program].get('data_source')
+        # a program's C data object already has its .data and .bss placed (the latter in the NOLOAD section)
+        objects = [o for o in objects if not (data_source and o.endswith(f'{data_source}.o'))]
         extra = [f'        {o}(.data .data.* .bss .bss.* COMMON);' for o in objects]
         # insert before the block's closing bookkeeping (the last DATA_END/size lines are fine to precede)
         anchor = max((i for i, l in enumerate(lines) if '.o(' in l), default=len(lines) - 1)
@@ -740,6 +1047,17 @@ def linker_script(program, ld, replaced=None, swallowed=()):
         return match.group(1) + '\n'.join(lines) + match.group(3)
 
     ld = re.sub(r'(\n    \.\w+ 0x[0-9A-Fa-f]+ : AT\([^)]*\)[^\n]*\n    \{)(.*?)(\n    \})', fix_block, ld, flags=re.S)
+    data_source = PROGRAMS[program].get('data_source')
+    if data_source:
+        # The BSS of the C data object starts right after its data, where retail's does (8009EDFC for Game Flow):
+        # an output section without an address would start on its first record's 16-byte alignment instead.
+        def bss_at_data_end(match):
+            if f'{data_source}.o(.bss)' not in match.group(0):
+                return match.group(0)
+            return match.group(0).replace(f'.{match.group(1)}_bss (NOLOAD) :',
+                                          f'.{match.group(1)}_bss ADDR(.{match.group(1)}) + SIZEOF(.{match.group(1)}) '
+                                          '(NOLOAD) :', 1)
+        ld = re.sub(r'\.(\w+)_bss \(NOLOAD\) :\n    \{.*?\n    \}', bss_at_data_end, ld, flags=re.S)
     path = out / f'{program}.build.ld'
     path.write_text(ld, encoding='utf-8')
     return path
@@ -777,8 +1095,9 @@ def relocation_audit(program, elf, sections):
     # Only targets that can move need relocations: sections of the movable entries. Pinned regions
     # (entries 40/43 for now) stay at their addresses, so raw references to them remain valid.
     movable = PROGRAMS[program].get('movable')
+    pinned = PROGRAMS[program].get('pinned_sections', ())
     built_ranges = [(start, start + size) for _n, start, size in sections
-                    if movable is None or owner(program, start)['name'] in movable]
+                    if (movable is None or owner(program, start)['name'] in movable) and _n not in pinned]
 
     def in_group(address):
         return any(lo <= address < hi for lo, hi in built_ranges)
@@ -1008,7 +1327,7 @@ def replay(files, receipt):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument('command', choices=['split', 'build', 'status'])
+    parser.add_argument('command', choices=['split', 'build', 'record-build', 'status'])
     parser.add_argument('program', nargs='?', default='select', choices=sorted(PROGRAMS))
     parser.add_argument('--match', action='store_true', help='build: fail unless byte-identical to the split bytes')
     parser.add_argument('--rebase', action='store_true', help='split: accept a newer CE snapshot')
@@ -1017,6 +1336,14 @@ def main():
         split(args.program, args.rebase)
     elif args.command == 'build':
         sys.exit(build(args.program, args.match))
+    elif args.command == 'record-build':
+        # after a verified build (harness + cold boot): its hash becomes the one later checkouts must reproduce
+        link = PROGRAMS[args.program].get('source_link')
+        if not link:
+            sys.exit(f'{args.program} has no source_link folder')
+        group = b''.join((work(args.program) / f'{e["name"]}.bin').read_bytes() for e in PROGRAMS[args.program]['entries'])
+        (ROOT / link / 'build.sha256').write_bytes(f'{hashlib.sha256(group).hexdigest()}\n'.encode())
+        print(f'recorded {hashlib.sha256(group).hexdigest()} in {link}/build.sha256')
     else:
         import bag2_decomp_status
         bag2_decomp_status.main([args.program])
