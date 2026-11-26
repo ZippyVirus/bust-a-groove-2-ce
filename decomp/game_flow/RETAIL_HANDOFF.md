@@ -86,10 +86,20 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
    the two handler tables) and the rodata word at 8008F6C0 are still extracted from the retail archive at build time
    (asm/data, never committed). The project rule forbids committing extracted game bytes; converting them to C arrays
    means committing that data as source. Needs a decision.
-2. **Paths covered only by scratch scripts.** The agents' path-forcing and stack-argument fuzz scripts (session scratchpad,
-   not in the repository) reached branches the suite does not (stage 11, continue countdown, Fever, mid-flight glyphs,
-   challenger, stage skip, route branching, lamp states, controller removed). Their results are recorded as
-   `path_forcing` / `questions` in retail_evidence.json; the scripts should become a committed tool.
+2. **Paths covered only by directed runs.** The agents' path-forcing and stack-argument fuzz scripts reached branches the
+   suite does not (stage 11, continue countdown, Fever, mid-flight glyphs, challenger, stage skip, route branching, lamp
+   states, controller removed). Their results are recorded as `path_forcing` / `questions` in retail_evidence.json.
+   Since 2026-11-26 those scenarios are one committed tool, `tools/game_flow_directed.py` (forced globals by retail
+   address per routine, stack/register argument presets, retail block coverage; the debug-only scripts were dropped).
+   Reproduce after `split`/`build game_flow_retail` with `GAME_FLOW_CAPTURES` set:
+   `python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.json` (about 28 minutes). Result:
+   47 routines, 34,732 trials, 0 differences; Match_UpdateFrame 632/640 retail blocks (suite alone 99), missing
+   8009A6C0, 8009A7A0, 8009A7A8, 8009C940 and the four division traps. 340 Match_UpdateFrame trials are set aside
+   because only the u/v of a command row's leading unknown buttons differ (retail takes them from the caller's s5/s6).
+   Match_Prepare forces g_ActiveSide on every trial: a fuzzed side such as -40 indexes past g_PlayerCommandMode into
+   g_PlayerCharacter, and GCC orders that load differently (undefined in C; the game only uses 0/1). Mutation check:
+   changing the route-branch store in GameFlow_FinishMatch (`row[5]` to `row[4]`) passed the suite (52 cases) and
+   failed 189 of 1,080 directed trials. Results are in decomp/game_flow/directed_results.json.
 3. **Harness limits.** A call argument pointing into the routine's own stack frame counts as equal when both point into
    their frames (buffers filled by stubbed calls); stack arguments that some retail call site sets from a saved
    register are not compared (e.g. Font_DrawText's y/font/text); Hud_DrawBothSides' frame is 8 bytes smaller than
