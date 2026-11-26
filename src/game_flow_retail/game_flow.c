@@ -429,7 +429,7 @@ void LampMeter_UpdateMatchFinale(void)
  * (no -1), linked at *ot. The half sizes are (s16)w >> 1 and (s16)h >> 1. Retail fills the packet after
  * SetPolyFT4, which only writes the length and code bytes (+3, +7); the fields are stored first here. */
 extern s16 g_SinTable[];
-void SetPolyFT4(void *p);
+void SetPolyFT4(POLY_FT4 *p);
 void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, s32 u_arg, s32 v_arg,
                                    s32 clut_arg, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 scale, s32 angle_arg,
                                    u32 *ot)
@@ -445,32 +445,31 @@ void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, 
     s32 ay = (s32)((u32)(s * hw + c * hh) * (u32)scale) >> 24;
     s32 bx = (s32)((u32)(c * -hw - s * hh) * (u32)scale) >> 24;
     s32 by = (s32)((u32)(s * -hw + c * hh) * (u32)scale) >> 24;
-    u8 *p = g_PrimNext;
-    g_PrimNext = p + 0x28;
-    p[4] = r;
-    p[5] = g;
-    p[6] = b;
-    p[0xC] = u;
-    p[0xD] = v;
-    p[0x14] = u + w;
-    p[0x15] = v;
-    p[0x1C] = u;
-    p[0x1D] = v + h;
-    p[0x24] = u + w;
-    p[0x25] = v + h;
-    *(u16 *)(p + 0x16) = tpage;
-    *(u16 *)(p + 0xE) = clut;
-    *(s16 *)(p + 0x8) = cx - ax;
-    *(s16 *)(p + 0xA) = cy - ay;
-    *(s16 *)(p + 0x10) = cx - bx;
-    *(s16 *)(p + 0x12) = cy - by;
-    *(s16 *)(p + 0x18) = cx + bx;
-    *(s16 *)(p + 0x1A) = cy + by;
-    *(s16 *)(p + 0x20) = cx + ax;
-    *(s16 *)(p + 0x22) = cy + ay;
+    POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = u;
+    p->v0 = v;
+    p->u1 = u + w;
+    p->v1 = v;
+    p->u2 = u;
+    p->v2 = v + h;
+    p->u3 = u + w;
+    p->v3 = v + h;
+    p->tpage = tpage;
+    p->clut = clut;
+    p->x0 = cx - ax;
+    p->y0 = cy - ay;
+    p->x1 = cx - bx;
+    p->y1 = cy - by;
+    p->x2 = cx + bx;
+    p->y2 = cy + by;
+    p->x3 = cx + ax;
+    p->y3 = cy + ay;
     SetPolyFT4(p);
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot, p);
 }
 
 /* 80091128 (196 B) Retail: clear both pop-up slots of a side and their eight glyphs; each glyph's spin becomes
@@ -726,46 +725,45 @@ void HudPopup_DrawGlyph(PopupGlyphDef *def, s32 type_arg, PopupGlyph *g, s32 mis
  * semi-transparent with blend mode semi-1 in the tpage. Retail fills the packet after SetPolyFT4 /
  * SetSemiTrans; those only write the length and code bytes (+3, +7), so the fields are stored first here
  * (fewer values live across the calls), with the same final packet. */
-void SetPolyFT4(void *p);
+void SetPolyFT4(POLY_FT4 *p);
 void SetSemiTrans(void *p, s32 abe);
 void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
                                    u16 tpage, s32 scale, s32 semi, u32 *ot)
 {
     s16 cx = cx_arg;
-    u8 *p = g_PrimNext;
+    POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
     s32 sw = (s32)((u32)scale * w) >> 12;
     s32 sh = (s32)((u32)scale * h * 85u) / 100 >> 12;
     s32 x0 = cx - sw / 2, y0 = cy - sh / 2;
     s32 x1 = x0 + sw, y1 = y0 + sh;
-    g_PrimNext = p + 0x28;
+    g_PrimNext = (u8 *)(p + 1);
     if (semi != 0)
         tpage = tpage | ((semi - 1) << 5);
-    p[4] = r;
-    p[5] = g;
-    p[6] = b;
-    p[0xC] = u;
-    p[0xD] = v;
-    p[0x14] = u + w - 1;
-    p[0x15] = v;
-    p[0x1C] = u;
-    p[0x1D] = v + h - 1;
-    p[0x24] = u + w - 1;
-    p[0x25] = v + h - 1;
-    *(u16 *)(p + 0x16) = tpage;
-    *(u16 *)(p + 0xE) = clut;
-    *(s16 *)(p + 0x8) = x0;
-    *(s16 *)(p + 0xA) = y0;
-    *(s16 *)(p + 0x10) = x1;
-    *(s16 *)(p + 0x12) = y0;
-    *(s16 *)(p + 0x18) = x0;
-    *(s16 *)(p + 0x1A) = y1;
-    *(s16 *)(p + 0x20) = x1;
-    *(s16 *)(p + 0x22) = y1;
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = u;
+    p->v0 = v;
+    p->u1 = u + w - 1;
+    p->v1 = v;
+    p->u2 = u;
+    p->v2 = v + h - 1;
+    p->u3 = u + w - 1;
+    p->v3 = v + h - 1;
+    p->tpage = tpage;
+    p->clut = clut;
+    p->x0 = x0;
+    p->y0 = y0;
+    p->x1 = x1;
+    p->y1 = y0;
+    p->x2 = x0;
+    p->y2 = y1;
+    p->x3 = x1;
+    p->y3 = y1;
     SetPolyFT4(p);
     if (semi != 0)
         SetSemiTrans(p, 1);
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot, p);
 }
 
 /* 80091C00 (824 B) Retail: entry 0 of PopupJitterFns: re-randomise a still glyph by word type (rand order as
@@ -955,7 +953,7 @@ void HudPopup_DrawSpinningGlyph(PopupGlyph *glyph, PopupGlyphDef *def, u32 *ot, 
         s32 c[4][4];
     } f;
     u8 alt = alt_arg;
-    u8 *p;
+    POLY_FT4 *p;
     s32 k;
     for (k = 0; k < 8; k++)
         f.m[k] = g_IdentityMatrix[k];
@@ -977,35 +975,34 @@ void HudPopup_DrawSpinningGlyph(PopupGlyph *glyph, PopupGlyphDef *def, u32 *ot, 
     ApplyRotMatrixLV(f.c[1], f.c[1]);
     ApplyRotMatrixLV(f.c[2], f.c[2]);
     ApplyRotMatrixLV(f.c[3], f.c[3]);
-    p = g_PrimNext;
+    p = (POLY_FT4 *)g_PrimNext;
     SetPolyFT4(p);
-    p[6] = 0x80;
-    p[5] = 0x80;
-    p[4] = 0x80;
+    p->b0 = 0x80;
+    p->g0 = 0x80;
+    p->r0 = 0x80;
     if (alt == 0)
-        *(u16 *)(p + 0xE) = g_HudSprites[2].clut + ((u16)def->clut_row << 6);
+        p->clut = g_HudSprites[2].clut + ((u16)def->clut_row << 6);
     else
-        *(u16 *)(p + 0xE) = g_HudSprites[2].clut + 0x140;
-    *(u16 *)(p + 0x16) = g_HudSprites[2].tpage;
-    p[0x1C] = def->u;
-    p[0xC] = def->u;
-    p[0x15] = def->v;
-    p[0xD] = def->v;
-    p[0x24] = def->u + def->w;
-    p[0x14] = def->u + def->w;
-    p[0x25] = def->v + def->h;
-    p[0x1D] = def->v + def->h;
-    *(u16 *)(p + 0x8) = (u16)glyph->x + (u16)f.c[0][0];
-    *(u16 *)(p + 0x10) = (u16)glyph->x + (u16)f.c[1][0];
-    *(u16 *)(p + 0x18) = (u16)glyph->x + (u16)f.c[2][0];
-    *(u16 *)(p + 0x20) = (u16)glyph->x + (u16)f.c[3][0];
-    *(u16 *)(p + 0xA) = (u16)glyph->y + (u16)f.c[0][1];
-    *(u16 *)(p + 0x12) = (u16)glyph->y + (u16)f.c[1][1];
-    *(u16 *)(p + 0x1A) = (u16)glyph->y + (u16)f.c[2][1];
-    *(u16 *)(p + 0x22) = (u16)glyph->y + (u16)f.c[3][1];
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-    g_PrimNext = g_PrimNext + 0x28;
+        p->clut = g_HudSprites[2].clut + 0x140;
+    p->tpage = g_HudSprites[2].tpage;
+    p->u2 = def->u;
+    p->u0 = def->u;
+    p->v1 = def->v;
+    p->v0 = def->v;
+    p->u3 = def->u + def->w;
+    p->u1 = def->u + def->w;
+    p->v3 = def->v + def->h;
+    p->v2 = def->v + def->h;
+    p->x0 = (u16)glyph->x + (u16)f.c[0][0];
+    p->x1 = (u16)glyph->x + (u16)f.c[1][0];
+    p->x2 = (u16)glyph->x + (u16)f.c[2][0];
+    p->x3 = (u16)glyph->x + (u16)f.c[3][0];
+    p->y0 = (u16)glyph->y + (u16)f.c[0][1];
+    p->y1 = (u16)glyph->y + (u16)f.c[1][1];
+    p->y2 = (u16)glyph->y + (u16)f.c[2][1];
+    p->y3 = (u16)glyph->y + (u16)f.c[3][1];
+    GF_ADD_PRIM(ot, p);
+    g_PrimNext = g_PrimNext + sizeof(POLY_FT4);
 }
 
 /* 80092818 (504 B) Retail: the nine-glyph jitter word (JitterWord_Glyphs, Fever time) from HUD sheet 2:
@@ -1612,52 +1609,52 @@ void Hud_DrawAttackStockP1(void)
     hud_link_prim(g_OrderingTableTop, mode);
 }
 
-void SetPolyFT4(void *p);
+void SetPolyFT4(POLY_FT4 *p);
 
 /* 800951F0 (484 B) Retail: P2 attack-stock icon, mirrored (POLY_FT4 with u running right to left) at
  * (465, 205) plus the shake offset, ordering-table slot 0. */
 void Hud_DrawAttackStockP2(void)
 {
     s32 dx = 0, dy = 0;
-    u8 *p;
+    POLY_FT4 *p;
     AttackStockAnim *anim = &g_AttackStockAnim[1];
     u8 uv;
     s16 xy;
     if (g_ScorePanelFx[1].effect == 2)
         hud_shake(&g_ScorePanelFx[1], &dx, &dy);
     Hud_AnimateAttackStock(g_MatchSide[1].attack_stock, anim);
-    p = g_PrimNext;
-    g_PrimNext = p + 0x28;
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyFT4(p);
-    p[4] = 0x80;
-    p[5] = 0x80;
-    p[6] = 0x80;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
     uv = g_HudSprites[0].u + anim->u + 1;
-    p[0x24] = uv;
-    p[0x14] = uv;
+    p->u3 = uv;
+    p->u1 = uv;
     uv = g_HudSprites[0].v + 0xAC;
-    p[0x15] = uv;
-    p[0x0D] = uv;
+    p->v1 = uv;
+    p->v0 = uv;
     uv = g_HudSprites[0].u + anim->u + 0x19;
-    p[0x1C] = uv;
-    p[0x0C] = uv;
+    p->u2 = uv;
+    p->u0 = uv;
     xy = dx + 0x1D1;
-    *(s16 *)(p + 0x18) = xy;
-    *(s16 *)(p + 0x08) = xy;
+    p->x2 = xy;
+    p->x0 = xy;
     xy = dy + 0xCD;
-    *(s16 *)(p + 0x12) = xy;
-    *(s16 *)(p + 0x0A) = xy;
+    p->y1 = xy;
+    p->y0 = xy;
     xy = dx + 0x1E9;
-    *(s16 *)(p + 0x20) = xy;
-    *(s16 *)(p + 0x10) = xy;
+    p->x3 = xy;
+    p->x1 = xy;
     xy = dy + 0xDB;
-    *(s16 *)(p + 0x22) = xy;
-    *(s16 *)(p + 0x1A) = xy;
-    *(u16 *)(p + 0x16) = g_HudSprites[0].tpage;
+    p->y3 = xy;
+    p->y2 = xy;
+    p->tpage = g_HudSprites[0].tpage;
     uv = g_HudSprites[0].v + 0xBA;
-    p[0x25] = uv;
-    p[0x1D] = uv;
-    *(u16 *)(p + 0xE) = g_HudSprites[6].clut + (anim->palette << 6);
+    p->v3 = uv;
+    p->v2 = uv;
+    p->clut = g_HudSprites[6].clut + (anim->palette << 6);
     hud_link_prim(g_OrderingTableTop, p);
 }
 
