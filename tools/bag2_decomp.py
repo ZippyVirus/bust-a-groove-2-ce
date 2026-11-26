@@ -91,7 +91,8 @@ PROGRAMS = {
                       components=['Game Flow'], text=[(0x1A4, 0xF260)])],
         movable=['game_flow'], function_sections=True,
         # closer to the retail compiler's block layout (GCC 2.95 keeps one epilogue): bodies fit their slots
-        cflags=('-fno-reorder-blocks',),
+        cflags=('-fno-reorder-blocks', '-fno-inline-small-functions', '-fno-inline-functions-called-once',
+                '-fno-ipa-ra'),   # retail calls its routines (no cross-routine inlining); ABI-conformant saves
         # Entries used from outside the overlay keep their retail addresses (2026-11-25 scan of the USA executable
         # and every retail DBI_: state table 8004F778 states 14/15/18/19/22/23, executable jal sites, and 72
         # character-overlay copies calling Dancer_StartVibration). Everything else links where it fits.
@@ -869,7 +870,10 @@ def pinned_layout(program, obj, names, pins, base, sect):
             candidates = sorted(g[2], key=size)
             pick = next((m for m in candidates if size(m) >= over), candidates[-1] if candidates else None)
             if pick is None:
-                raise SystemExit(f'{program}: a pinned routine alone overruns its gap')
+                k = gaps.index(g)
+                who = order[k - 1][0] if k else '(start)'
+                raise SystemExit(f'{program}: pinned routine {who} alone overruns its gap by {over} bytes '
+                                 f'(gap ends {g[1]:08X})')
             home = next((h for h in gaps if h is not g and h[0] + size(pick) <= h[1]), None)
             if home is None:
                 raise SystemExit(f'{program}: {pick} does not fit anywhere before the pinned data at '

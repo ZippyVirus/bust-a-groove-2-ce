@@ -86,8 +86,8 @@ def load_retail():
     exe = project('extracted/USA/SLUS_011.59').read_bytes()
     out = D.work('game_flow_retail')
     retail = (out / 'baserom.bin').read_bytes()[:BODY]
-    # The same load extent as retail: the built file's last byte (8009EDFB) is alignment padding past the retail
-    # image; loading it would overwrite a fuzzed RAM byte in B only.
+    # Both sides load the retail image size: the built file carries one more (padding) byte, 8009EDFB, which
+    # would otherwise overwrite a fuzzed RAM byte past the loaded image in B only.
     built = (out / 'game_flow.bin').read_bytes()[:BODY]
     elf = D.work('game_flow_retail') / 'game_flow_retail.elf'
     bsyms = elf_symbols(elf)
@@ -127,10 +127,13 @@ class Machine:
         ram[BASE & 0x1FFFFF:(BASE & 0x1FFFFF) + len(img.body)] = img.body
         exe = img.exe
         load, size = struct.unpack_from('<I', exe, 0x18)[0], struct.unpack_from('<I', exe, 0x1C)[0]
-        # text + data only: the file's zero padding past EXE_HI would overwrite the captured BSS (8005E2E0..
-        # 8005E800: g_GameType, g_FlowPhase/Step/SubStep, ...), hiding the captured and fuzzed values there
-        size = min(size, EXE_HI - load)
-        ram[load & 0x1FFFFF:(load & 0x1FFFFF) + size] = exe[0x800:0x800 + size]
+        # A capture already holds the running retail executable: its code is byte-identical to the file, and its
+        # data/BSS (save block, prim pointer, sprite table, g_FlowPhase, g_GameType, ...) is the captured state.
+        # Reloading the file would reset that state (and its fuzz) to the file's initial values, so the file is
+        # loaded only into a RAM image that does not hold the executable yet.
+        lo = load & 0x1FFFFF
+        if not any(ram[lo:lo + 0x1000]):
+            ram[lo:lo + size] = exe[0x800:0x800 + size]
         mu.mem_write(0, bytes(ram))
         mu.mem_write(0x1F800000 & 0x1FFFFFFF, spad)
         for i, n in enumerate(REGS):
@@ -141,6 +144,8 @@ class Machine:
         mu.reg_write(R.UC_MIPS_REG_RA, RET)
         self.sp0 = int(regs['sp'], 16)
         self.calls, self.io, self.rng, self.prev = [], [], random.Random(seed), None
+        self.callers = []                       # routine containing each call site (for indirect-call arity)
+        self.argmem = []          # per call: argument registers that point into the routine's own frame -> 8 bytes
         self.fault = None
         # Only blocks outside the overlay's code need Python: every one of them is a call out (NATIVE is empty,
         # so the executable never runs). Overlay code runs at full Unicorn speed.
@@ -163,6 +168,9 @@ class Machine:
             sp = mu.reg_read(R.UC_MIPS_REG_SP)
             stack = struct.unpack('<4I', mu.mem_read((sp + 0x10) & 0x1FFFFF, 16))
             self.calls.append((addr, *r, *stack))
+            site = self.img.name_of((mu.reg_read(R.UC_MIPS_REG_RA) - 8) & 0xFFFFFFFF)
+            self.callers.append(site[0] if site else None)
+            self.argmem.append({j: bytes(mu.mem_read(v & 0x1FFFFF, 8)) for j, v in enumerate(r) if sp <= v < self.sp0})
             ret = self.rng.getrandbits(16)
             mu.reg_write(R.UC_MIPS_REG_V0, ret)
             mu.reg_write(R.UC_MIPS_REG_V1, 0)
@@ -184,6 +192,39 @@ CALLEE_ARGS = {}
 # SetPolyGT4 (8004AEAC) only stores into a0+3/a0+7; both retail callers (PolyGT4_DrawGradientRect and its
 # mirror) save their clut argument to 0x10($sp) in the jal delay slot, which is not an argument.
 KNOWN_ARGS = {0x8004AEAC: (1, ())}
+
+
+INDIRECT_ARGS = {}
+
+
+def indirect_args(img):
+    """routine name -> (argument registers, ()) for routines with jalr sites: the a0..a3 every retail jalr site of
+    that routine sets in its block (the targets are handler tables, e.g. the 3-argument jitter handlers)."""
+    body, out = img.body, {}
+    words = [int.from_bytes(body[i:i + 4], 'little') for i in range(0, len(body) & ~3, 4)]
+    for k, w in enumerate(words):
+        if not (w >> 26 == 0 and w & 0x3F == 9):
+            continue
+        name = img.name_of(BASE + 4 * k)
+        if not name:
+            continue
+        regs = set()
+        for j in [k + 1] + list(range(k - 1, max(-1, k - 24), -1)):
+            x = words[j] if j < len(words) else 0
+            op, rt, rd = x >> 26, x >> 16 & 31, x >> 11 & 31
+            if j < k and (op in (1, 2, 3, 4, 5, 6, 7) or (op == 0 and (x & 63) in (8, 9))):
+                break
+            dest = rd if op == 0 else rt if (op < 0x28 and op not in (1, 2, 3, 4, 5, 6, 7)) else None
+            if dest is not None and 4 <= dest <= 7 and x:
+                regs.add(dest - 4)
+        out.setdefault(name[0], []).append(regs)
+    result = {}
+    for n, sites in out.items():
+        common, count = set.intersection(*sites), 0
+        while count in common:
+            count += 1
+        result[n] = (count, ())
+    return result
 
 
 def callee_args(body):
@@ -233,9 +274,13 @@ def compare(a, b, fault_ok=False, returns=True):
             problems.append(f'return {va:08X} vs {vb:08X}')
     if len(a.calls) != len(b.calls) or any(x != y for x, y in zip(a.calls, b.calls)):
         for i, (x, y) in enumerate(zip(a.calls, b.calls)):
-            nreg, slots = CALLEE_ARGS.get(x[0], (4, ()))
+            nreg, slots = CALLEE_ARGS.get(x[0]) or INDIRECT_ARGS.get(a.callers[i] if i < len(a.callers) else None,
+                                                                     (4, ()))
             used = [0] + [1 + r for r in range(nreg)] + [5 + s for s in slots]     # target, a0.., stack words
-            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) for k in used):
+            # a pointer to a local of the routine's own frame (a RECT, say) may sit at another stack offset in
+            # the built code: the same when the 8 bytes it points to at the call are the same
+            frame = lambda k: k <= 4 and a.argmem[i].get(k - 1) is not None and a.argmem[i].get(k - 1) == b.argmem[i].get(k - 1)
+            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) or frame(k) for k in used):
                 problems.append(f'call {i}: {x[0]:08X}({", ".join(f"{v:X}" for v in x[1:])}) vs '
                                 f'{y[0]:08X}({", ".join(f"{v:X}" for v in y[1:])})')
                 break
@@ -466,6 +511,9 @@ def main():
     a = ap.parse_args()
     A, B = load_retail()
     CALLEE_ARGS.update(callee_args(A.body))
+    INDIRECT_ARGS.update(indirect_args(A))
+    # the jitter handler table 8009EA9C holds (glyph, type, index) routines: HudPopup_JitterGlyph, HudPopup_JitterNone
+    INDIRECT_ARGS['HudPopup_DrawGlyph'] = (3, ())
     CALLEE_ARGS.update(KNOWN_ARGS)
     names = a.names or sorted({p.name for p in CAPTURES.iterdir() if p.is_dir()} | c_routines())
     bad = void_callers(A)
