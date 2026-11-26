@@ -60,7 +60,9 @@ void LampMeter_Init(void)
     }
 }
 
-INCLUDE_RODATA(const s32, "game_flow", D_8008F6C0);
+/* 8008F6C0: the overlay id word. Every mode overlay starts with its id (Title 8, Stage Play 7, Select 6, Dance View 5,
+ * Game Flow 4); it must stay the first word of the image (first object in this file's .rodata). */
+const s32 GameFlow_OverlayId = 4;
 
 extern u8 LampFinaleDelay[2][3][3]; /* 8009E928: two tables of fly-out delays [column][lamp] */
 extern s16 g_SinTable[];             /* 4096 entries, 4096 = 1.0 */
@@ -1075,7 +1077,7 @@ void Hud_DrawBanner_80092B28(void)
 
 /* 80092C44 (324 B) Retail: "STAGE " then the stage number, centred in the width of "10". Font_DrawText's
  * return value (the drawn width) is used here; the shared prototype is void, hence the cast. */
-extern char Str_10[];                /* 8008F764 "10" */
+extern const char Str_10[];          /* 8008F764 "10" */
 s32 Font_TextWidth(const char *text, s32 font);
 s32 Font_DrawNumber(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, s32 value);
 typedef s32 (*FontDrawTextWidthFn)(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7,
@@ -1101,7 +1103,7 @@ void Hud_DrawStageNumber(s32 stage_arg)
     Font_DrawNumber(0x80, 0x80, 0x80, x, 0x18, 8, 0, 1, stage);
 }
 
-INCLUDE_RODATA(const s32, "game_flow", Str_10);
+const char Str_10[] = "10";
 
 /* 80092D88 (240 B) Retail: "CONTINUE?" and the countdown digit, both centred on the 512-wide screen. */
 const char Str_CONTINUE[] = "CONTINUE?";   /* 8008F768 */
@@ -5103,9 +5105,9 @@ void PracticeResult_ResetChoice(void)
     g_PauseChoice = 0;
 }
 
-INCLUDE_RODATA(const s32, "game_flow", Str_POINTS);
+const char Str_POINTS[] = "POINTS";
 
-INCLUDE_RODATA(const s32, "game_flow", Str_REST_TIMES);
+const char Str_REST_TIMES[] = "REST TIMES";
 
 const char Str_RESULT[8] = "RESULT";                       /* 8008F818 */
 const char Str_FINISH_COMBO[16] = "FINISH COMBO";           /* 8008F820 */

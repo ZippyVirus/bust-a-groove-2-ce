@@ -105,15 +105,40 @@ def main():
     others = sorted({(a, s, n, sec) for a, s, n, f, sec in syms if not f and not n.endswith(('_START', '_END', '_VRAM',
                      '_SIZE', '_ROM_START', '_ROM_END')) and not n.startswith(('game_flow_', '.L'))})
     starts = sorted({a for a, _s, _n, _sec in others} | {a for a, _s, _n in funcs} | {BASE + BODY, BSS_END, TEXT[0], TEXT[1]})
+    # data, rodata and BSS written in C (2026-11-26: game_flow_data.c holds the data tables and the overlay's BSS)
+    c_defs = {}
+    for path in sorted((ROOT / 'src' / PROGRAM).glob('*.c')):
+        for name in re.findall(r'^(?!extern\b|typedef\b|return\b)(?:const\s+)?[A-Za-z_][\w \t]*?[\s\*(]+(\w+)\s*(?:\[[^\]]*\]\s*)*'
+                               r'(?:\([^)]*\)\s*)?(?:__attribute__\(\(.*?\)\)\s*)?(?:ALIGNED|RECORD)?\s*[=;]',
+                               path.read_text(encoding='utf-8'), re.M):
+            c_defs.setdefault(name, f'src/{PROGRAM}/{path.name}')
+        for name in re.findall(r'^(?!extern\b|typedef\b)[A-Za-z_][\w \t]*\(\*(\w+)\[[^\]]*\]\)\s*\([^)]*\)[^;]*=',
+                               path.read_text(encoding='utf-8'), re.M):       # function-pointer tables
+            c_defs.setdefault(name, f'src/{PROGRAM}/{path.name}')
+    data_c = f'src/{PROGRAM}/game_flow_data.c'
+    built_image = (D.work(PROGRAM) / 'game_flow.bin').read_bytes() if (D.work(PROGRAM) / 'game_flow.bin').exists() else b''
+
+    def data_status(a, end, n, region):
+        if region == 'rodata':
+            if n in c_defs:
+                return c_defs[n], 'C', 'differential (users)'
+            return f'src/{PROGRAM}/game_flow.c', 'C (compiler-generated)', 'differential (users)'
+        source = c_defs.get(n, data_c)
+        build = 'C' if n in c_defs else 'C (padding / interior label)'
+        if region == 'bss':
+            return source, build, 'zero-initialized (NOLOAD)'
+        same = built_image[a - BASE:end - BASE] == body[a - BASE:end - BASE]
+        return source, build, 'byte-identical to retail' if same else 'differs from retail'
+
     for a, s, n, sec in others:
         if any(lo <= a < hi for lo, hi in covered):
             continue                                   # a label inside a routine (jump-table case, jlabel)
         nxt = min(x for x in starts if x > a)
         end = a + s if s else nxt
         region = 'rodata' if a < TEXT[0] else 'bss' if a >= BASE + BODY else 'data'
-        rows.append(dict(start=a, end=min(end, nxt), kind=region, name=n, source=f'src/{PROGRAM} (asm/data split)',
-                         build='asm-data', verification=evidence.get(n, {}).get('verification', 'byte-identical'
-                                                                                if identical and region != 'bss' else 'none'),
+        source, build, verification = data_status(a, min(end, nxt), n, region)
+        rows.append(dict(start=a, end=min(end, nxt), kind=region, name=n, source=source,
+                         build=build, verification=evidence.get(n, {}).get('verification', verification),
                          readable='', questions=evidence.get(n, {}).get('questions', ''),
                          confidence=retail_syms.get(n, {}).get('confidence', '')))
     rows.sort(key=lambda r: (r['start'], r['end']))
@@ -131,14 +156,14 @@ def main():
         if r['start'] > cur:
             gap = body[cur - BASE:r['start'] - BASE] if r['start'] <= BASE + BODY else b''
             full.append(dict(start=cur, end=r['start'], kind='gap', name=f'gap_{cur:08X}', source='',
-                             build='asm-data', verification='byte-identical' if identical else 'none', readable='',
+                             build='C (padding)', verification='zero padding' if gap and not any(gap) else 'none', readable='',
                              questions='zero padding' if gap and not any(gap) else 'unlabelled bytes', confidence=''))
         if r['start'] < cur:
             raise SystemExit(f'overlap at {r["name"]} {r["start"]:08X} < {cur:08X}')
         full.append(r)
         cur = r['end']
     if cur < BSS_END:
-        full.append(dict(start=cur, end=BSS_END, kind='bss', name=f'bss_{cur:08X}', source='', build='asm-data',
+        full.append(dict(start=cur, end=BSS_END, kind='bss', name=f'bss_{cur:08X}', source='', build='C (padding)',
                          verification='none', readable='', questions='', confidence=''))
     # ---- interfaces
     exe = (ROOT / 'extracted/USA/SLUS_011.59') if (ROOT / 'extracted/USA/SLUS_011.59').exists() else \

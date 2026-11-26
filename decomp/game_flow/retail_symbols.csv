@@ -29,3 +29,4 @@ Game Flow,800976D4,Dancer_VibrationEventB,function,Likely,"Empty (jr ra). Called
 Game Flow,800976DC,Dancer_VibrationEventC,function,Likely,"Empty (jr ra). The third of the three adjacent character-overlay event cases (800976AC, 800976D4, 800976DC), same guard and argument."
 
 
+Game Flow,8008F6C0,GameFlow_OverlayId,data int,Confirmed,"First word of the overlay image (4). Every mode overlay starts with its id at 8008F6C0: Title 8, Stage Play 7, Select 6, Dance View 5 (tools/game_flow_capture.py tells them apart by it)."

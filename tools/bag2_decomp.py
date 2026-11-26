@@ -91,6 +91,8 @@ PROGRAMS = {
         entries=[dict(name='game_flow', archive_entry=4, header=12, size=0xF73B, vram=0x8008F6C0, bss=0x5C1,
                       components=['Game Flow'], text=[(0x1A4, 0xF260)])],
         movable=['game_flow'], function_sections=True,
+        # the data tables and the overlay's BSS are C (2026-11-26): no split bytes are linked into the image
+        data_source='src/game_flow_retail/game_flow_data.c',
         # closer to the retail compiler's block layout (GCC 2.95 keeps one epilogue): bodies fit their slots
         cflags=('-fno-reorder-blocks', '-fno-inline-small-functions', '-fno-inline-functions-called-once',
                 '-fno-ipa-ra'),   # retail calls its routines (no cross-routine inlining); ABI-conformant saves
@@ -533,6 +535,9 @@ def check_sources(program, compiled_elsewhere=frozenset()):
         text = path.read_text(encoding='utf-8')
         used += re.findall(r'^INCLUDE_(?:ASM|RODATA)\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M)
         defined |= ce_c_functions.defined_functions(text)
+        # data and rodata written in C (a top-level definition with an initializer) cover their split block too
+        defined |= set(re.findall(r'^(?:const\s+)?[A-Za-z_][\w \t]*?[\s\*]+(\w+)\s*(?:\[[^\]]*\]\s*)*'
+                                  r'(?:__attribute__\(\(.*?\)\)\s*)?(?:ALIGNED\s*)?=', text, re.M))
     defined |= set(compiled_elsewhere)
     problems = [f'{n} is included twice' for n in sorted({n for n in used if used.count(n) > 1})]
     problems += [f'{n} is both INCLUDE_ASM and C' for n in sorted(defined & set(used))]
@@ -556,6 +561,14 @@ def build(program, require_match=False):
         write_inner_labels(program, replaced, swallowed)
     check_sources(program, set(replaced) | set(swallowed))
     ld = (out / f'{program}.ld').read_text(encoding='utf-8')
+    data_source = PROGRAMS[program].get('data_source')
+    if data_source:
+        # the program's data and BSS are written in C: link that object where splat put the split's data objects
+        c_object = f'BAG2_build/decomp/{program}/build/{data_source}.o'
+        ld, n = re.subn(rf'BAG2_build/decomp/{program}/build/BAG2_build/decomp/{program}/asm/data/[^\s()]+\.s\.o',
+                        c_object, ld)
+        if not n:
+            raise SystemExit(f'{program}: data_source set but the linker script has no asm/data objects')
     for obj in sorted(set(re.findall(r'(BAG2_build/decomp/[^\s()]+\.o)', ld))):
         target = ROOT / obj
         source = ROOT / obj[len(f'BAG2_build/decomp/{program}/build/'):-2]
@@ -566,7 +579,10 @@ def build(program, require_match=False):
             command = [str(tools['gcc']), *GCC_FLAGS,
                        *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
                        *PROGRAMS[program].get('cflags', ()),
-                       '-I', str(ROOT / 'include'), '-I', str(out),
+                       # data in C keeps its definition order (the retail layout), all-zero tables included
+                       *(['-fno-toplevel-reorder', '-fno-zero-initialized-in-bss']
+                         if obj.endswith(f'{data_source}.o') else []),
+                       '-I', str(ROOT / 'include'), '-I', str(out), '-I', str(ROOT / 'src' / program),
                        '-c', str(source), '-o', str(target)]
         elif source.suffix == '.s':
             command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
@@ -933,6 +949,9 @@ def linker_script(program, ld, replaced=None, swallowed=()):
         moved = [l for l in lines if any(re.search(rf'/{n}\.c\.o\(\.text', l) for n in late)]
         lines = [l for l in lines if l not in moved]
         objects = sorted(set(re.findall(r'(BAG2_build/decomp/\S+?\.c\.o)\(', body)))
+        data_source = PROGRAMS[program].get('data_source')
+        # a program's C data object already has its .data and .bss placed (the latter in the NOLOAD section)
+        objects = [o for o in objects if not (data_source and o.endswith(f'{data_source}.o'))]
         extra = [f'        {o}(.data .data.* .bss .bss.* COMMON);' for o in objects]
         # insert before the block's closing bookkeeping (the last DATA_END/size lines are fine to precede)
         anchor = max((i for i, l in enumerate(lines) if '.o(' in l), default=len(lines) - 1)
