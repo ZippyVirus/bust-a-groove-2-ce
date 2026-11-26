@@ -86,7 +86,9 @@ def load_retail():
     exe = project('extracted/USA/SLUS_011.59').read_bytes()
     out = D.work('game_flow_retail')
     retail = (out / 'baserom.bin').read_bytes()[:BODY]
-    built = (out / 'game_flow.bin').read_bytes()
+    # The same load extent as retail: the built file's last byte (8009EDFB) is alignment padding past the retail
+    # image; loading it would overwrite a fuzzed RAM byte in B only.
+    built = (out / 'game_flow.bin').read_bytes()[:BODY]
     elf = D.work('game_flow_retail') / 'game_flow_retail.elf'
     bsyms = elf_symbols(elf)
     # Retail symbol table: the split's names at their retail addresses (symbol_addrs) plus function sizes from
@@ -125,6 +127,9 @@ class Machine:
         ram[BASE & 0x1FFFFF:(BASE & 0x1FFFFF) + len(img.body)] = img.body
         exe = img.exe
         load, size = struct.unpack_from('<I', exe, 0x18)[0], struct.unpack_from('<I', exe, 0x1C)[0]
+        # text + data only: the file's zero padding past EXE_HI would overwrite the captured BSS (8005E2E0..
+        # 8005E800: g_GameType, g_FlowPhase/Step/SubStep, ...), hiding the captured and fuzzed values there
+        size = min(size, EXE_HI - load)
         ram[load & 0x1FFFFF:(load & 0x1FFFFF) + size] = exe[0x800:0x800 + size]
         mu.mem_write(0, bytes(ram))
         mu.mem_write(0x1F800000 & 0x1FFFFFFF, spad)
@@ -435,7 +440,15 @@ def test(name, A, B, cases, nfuzz, seed=1):
                     regs[r] = f'{rng.choice([SYNTH, SYNTH + 0x100, rng.choice(INTERESTING) & 0xFFFFFFFF, rng.getrandbits(16)]):08X}'
             ma, mb = Machine(A, image, spad, regs, seed + v), Machine(B, image, spad, regs, seed + v)
             ok_a, ok_b = ma.run(entry_a), mb.run(entry_b)
-            problems = compare(ma, mb, fault_ok=v > 0, returns=name not in VOID)
+            if not ok_a and not ok_b and not ma.fault and not mb.fault:
+                # both still running at the time limit (a fuzzed loop count such as g_FrameStep ~ 2^31): the
+                # machines stopped at different points, so only the calls both made are comparable
+                n = min(len(ma.calls), len(mb.calls))
+                ma.calls, mb.calls = ma.calls[:n], mb.calls[:n]
+                problems = [p for p in compare(ma, mb, returns=False) if p.startswith('call')]
+                problems += [] if n else ['timed out before any call']
+            else:
+                problems = compare(ma, mb, fault_ok=v > 0, returns=name not in VOID)
             ran += 1
             if problems:
                 results.append(dict(capture=meta.get('hit'), variant=v, problems=problems))

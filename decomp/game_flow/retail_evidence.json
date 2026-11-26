@@ -1,11 +1,54 @@
 {
  "Chart_Load": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [],
+   "result": "pass",
+   "retail_blocks": "3/3",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Command_SelectNext": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_CommandsStarted",
+    "g_GameType",
+    "g_MatchSide",
+    "g_SectionBeatsLeft",
+    "g_SectionTurn"
+   ],
+   "result": "pass",
+   "retail_blocks": "41/43",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 400
+  },
+  "path_forcing_targeted": {
+   "forced": "beats left 14..17, turn 1/2, history bytes, no generic fuzz",
+   "result": "pass",
+   "retail_blocks": "43/43",
+   "trials": 600
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -38,6 +81,28 @@
   }
  },
  "Cpu_AdvanceCommandInput": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "$s2",
+    "g_BeatPosition",
+    "g_CpuLevel",
+    "g_FrameStep",
+    "g_MatchSide",
+    "g_SideAnim"
+   ],
+   "result": "pass",
+   "retail_blocks": "18/19",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -53,9 +118,52 @@
   }
  },
  "FeverTime_Begin": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowSubStep",
+    "g_MatchWinner",
+    "g_XaCurPos",
+    "g_XaStartSnapshot",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "6/6",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "FeverTime_Update": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ChartFirstBeatFrame",
+    "g_FlowSubStep",
+    "g_XaClock",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "7/7",
+   "states": "synthetic",
+   "stubbed": [],
+   "trials": 300
   }
  },
  "GameFlow_FinishMatch": {
@@ -88,9 +196,24 @@
  "HudPopup_DrawGlyph": {
   "differential": {
    "cases": 52,
-   "failures": [],
+   "failures": [
+    {
+     "capture": 41,
+     "problems": [
+      "call 0: 00000000(8009EFF0, 0, 4, 4, A6, CC, 80, 3D3A) vs 00000000(8009EFF0, 0, 4, 0, A6, CC, 80, 3D3A)"
+     ],
+     "variant": 11
+    },
+    {
+     "capture": 81,
+     "problems": [
+      "call 0: 00000000(8009F1D6, 0, 2, 2, A5, A8, 80, 3D3A) vs 00000000(8009F1D6, 0, 2, 0, A5, A8, 80, 3D3A)"
+     ],
+     "variant": 11
+    }
+   ],
    "fuzz": 12,
-   "result": "pass",
+   "result": "FAIL",
    "states": "captured"
   },
   "relocation_check": {
@@ -101,9 +224,31 @@
  "HudPopup_DrawGlyphs": {
   "differential": {
    "cases": 52,
-   "failures": [],
+   "failures": [
+    {
+     "capture": 41,
+     "problems": [
+      "call 2: 00007F00(8009EF90, 0, 1, 1, A5, B0, 66, 100) vs 00007F00(8009EF90, 0, 1, 0, A5, B0, 66, 100)"
+     ],
+     "variant": 2
+    },
+    {
+     "capture": 81,
+     "problems": [
+      "call 2: 00007F00(8009EF90, 0, 1, 1, A6, B0, 66, 100) vs 00007F00(8009EF90, 0, 1, 0, A6, B0, 66, 100)"
+     ],
+     "variant": 2
+    },
+    {
+     "capture": 121,
+     "problems": [
+      "call 2: 00007F00(8009F0A2, 1, 1, 1, A6, CA, 66, 100) vs 00007F00(8009F0A2, 1, 1, 0, A6, CA, 66, 100)"
+     ],
+     "variant": 2
+    }
+   ],
    "fuzz": 12,
-   "result": "pass",
+   "result": "FAIL",
    "states": "captured"
   },
   "relocation_check": {
@@ -211,9 +356,31 @@
  "HudPopup_UpdateGlyphs": {
   "differential": {
    "cases": 52,
-   "failures": [],
+   "failures": [
+    {
+     "capture": 1,
+     "problems": [
+      "call 7: 00000000(8009F0A2, 3, 1, 1, 0, B, C, C) vs 00000000(8009F0A2, 3, 1, 0, 0, B, C, C)"
+     ],
+     "variant": 4
+    },
+    {
+     "capture": 1,
+     "problems": [
+      "call 7: 0000080A(8009F0A2, 3, 1, 1, 0, B, C, C) vs 0000080A(8009F0A2, 3, 1, 0, 0, B, C, C)"
+     ],
+     "variant": 6
+    },
+    {
+     "capture": 1,
+     "problems": [
+      "call 7: 00000000(8009F0A2, 3, 1, 1, 0, B, C, C) vs 00000000(8009F0A2, 3, 1, 0, 0, B, C, C)"
+     ],
+     "variant": 7
+    }
+   ],
    "fuzz": 12,
-   "result": "pass",
+   "result": "FAIL",
    "states": "captured"
   },
   "questions": "Compiled at -O1 (function attribute) for the retail 0x48-byte frame; see HudPopup_UpdateSide. Also checked by the scratch pop-up-state fuzz (300 trials, 0 differences).",
@@ -526,24 +693,125 @@
   }
  },
  "MatchEnd_DecideWinner": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "D_8006EF58",
+    "MatchEnd_WinnerPoseFlags",
+    "g_ActiveSide",
+    "g_ChartScoringBeats",
+    "g_FlowSubStep",
+    "g_GameType",
+    "g_MatchEndReady",
+    "g_MatchWinner",
+    "g_PlayerCharacter",
+    "g_Score",
+    "g_Stage11Side"
+   ],
+   "result": "pass",
+   "retail_blocks": "36/38",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 500
+  },
+  "path_forcing_targeted": {
+   "forced": "sub-step 1, stage object byte 11/3 via a pointer to 801F7700, ready flags, game types 1/2, no generic fuzz",
+   "result": "pass",
+   "retail_blocks": "36/38 (adds 80098C94; 8008F7A4 is the jump table)",
+   "trials": 600
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "MatchEnd_WaitIdleAndBranch": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FeverMode",
+    "g_GameType",
+    "g_MatchWinner",
+    "g_SoundSlots",
+    "g_WaitCondE520",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "5/5",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Match_Prepare": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_PlayerCharacter",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_RouteIndex",
+    "g_RouteNode",
+    "g_RouteNodeState"
+   ],
+   "result": "pass",
+   "retail_blocks": "15/15",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 400
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Match_ResetState": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [],
+   "result": "pass",
+   "retail_blocks": "5/5",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -577,6 +845,35 @@
   }
  },
  "Match_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_ContinueCount",
+    "g_ContinueTimer",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_FrameStep",
+    "g_MatchMusicStarted",
+    "g_Pad"
+   ],
+   "result": "pass",
+   "retail_blocks": "15/15",
+   "states": "captured",
+   "stubbed": [
+    "Match_UpdateFrame",
+    "Continue_DrawCountdown",
+    "Continue_DrawGameOver",
+    "Hiro_PlayVoice"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -696,6 +993,29 @@
   }
  },
  "PracticeResult_DrawAndInput": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_DanceRateTotal",
+    "g_GoodCount",
+    "g_JustCommandTotal",
+    "g_Pad",
+    "g_PauseChoice",
+    "g_PerfectCount"
+   ],
+   "result": "pass",
+   "retail_blocks": "10/10",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 500
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -720,6 +1040,31 @@
   }
  },
  "PracticeResult_Update": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_FrameStep",
+    "g_PracticeResultFade",
+    "g_XaClock"
+   ],
+   "result": "pass",
+   "retail_blocks": "8/8",
+   "states": "captured",
+   "stubbed": [
+    "PracticeResult_StartReplayMusic",
+    "PracticeResult_WaitReplayEnd",
+    "PracticeResult_DrawAndInput"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -735,6 +1080,25 @@
   }
  },
  "Practice_DrawHud": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_BeatAheadIndex",
+    "g_ChartTotalBeats"
+   ],
+   "result": "pass",
+   "retail_blocks": "2/2",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -759,12 +1123,74 @@
   }
  },
  "Practice_LoadScene": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_StageId"
+   ],
+   "result": "pass",
+   "retail_blocks": "13/13",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Practice_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_ChartScoringBeats",
+    "g_FlowPhase",
+    "g_FlowStep",
+    "g_MatchFinished",
+    "g_MatchMusicStarted",
+    "g_PauseActive",
+    "g_PracticeCommentPlayed",
+    "g_Score",
+    "g_SideAnim",
+    "g_XaWaitStart"
+   ],
+   "result": "pass",
+   "retail_blocks": "14/14",
+   "states": "captured",
+   "stubbed": [
+    "Practice_LoadScene",
+    "Match_UpdateFrame",
+    "Practice_DrawHud",
+    "Pause_CheckOpen",
+    "PracticeResult_ResetChoice",
+    "PracticeResult_Update",
+    "Practice_ExitToMenu",
+    "LoopSfx_UpdateFade"
+   ],
+   "trials": 400
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -899,9 +1325,64 @@
   }
  },
  "VsMatch_LoadScene": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowStep",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_StageId"
+   ],
+   "result": "pass",
+   "retail_blocks": "10/10",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "VsMatch_Update": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowPhase",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_MatchMusicStarted",
+    "g_MatchWinner",
+    "g_Pad"
+   ],
+   "result": "pass",
+   "retail_blocks": "11/11",
+   "states": "synthetic",
+   "stubbed": [
+    "VsMatch_LoadScene",
+    "Match_UpdateFrame",
+    "Pause_CheckOpen",
+    "VsMatch_Exit",
+    "LoopSfx_UpdateFade"
+   ],
+   "trials": 300
   }
  },
  "func_800962EC": {
