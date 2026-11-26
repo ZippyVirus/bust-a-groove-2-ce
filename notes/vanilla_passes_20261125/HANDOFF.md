@@ -103,3 +103,8 @@ Matrix_ScaleByVector, Stage_ResetNodes) under the Ghidra OS lock, saved; context
 program has only 2 functions, so its names stay in decomp/stage_overlays/annotations.json for ApplyAnnotations.
 Evidence is functional only; no exact byte match is claimed. The baseline commit for the CE widescreen change is the
 commit that adds this section (see git log).
+
+## CE widescreen fix built on this baseline (2026-11-26)
+
+Shorty's tunnel with WIDESCREEN: near and guard-band clipping for the stage's GT3/GT4 renderers, based on retail
+baseline commit 3c5e69f3. Handoff, runtime results and follow-ups: `notes/ws_tunnel_20261126/HANDOFF.md`.

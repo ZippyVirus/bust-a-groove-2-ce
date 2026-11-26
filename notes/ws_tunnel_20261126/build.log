@@ -1,0 +1,36 @@
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\workspace\vanilla-render-20261125\BAG2_build\tests\ws-tunnel-20261126\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 63 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+  stage_overlay_limit: Hamm stage (row 49) cut at 801E95F0: 10924 dead bytes dropped, no references into them
+  stage_overlay_limit: 27 stage overlays end at or below 801EA000 (retail stage-11 layout kept)
+archive compacted: 14164 unreferenced sectors removed, 44806 left
+relinked: 20373 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+WARNING: System duration > 71 minutes
+
+built C:\workspace\vanilla-render-20261125\BAG2_build\tests\ws-tunnel-20261126\BAG2CE_USA.bin
+manifest: C:\workspace\vanilla-render-20261125\BAG2_build\tests\ws-tunnel-20261126\MANIFEST.txt
+archive compacted: 14164 unreferenced sectors removed, 44806 left
+relinked: 20373 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5264 bytes of character tables); directory cache 8 slots
+Timing code/data plus entry veneers: 16336 bytes, capacity 16348
+Timing code/data plus entry veneers: 16336 bytes, capacity 16348
+BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1), Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1), Columbo (BAG1)
+Test build: OneDrive ROM copy skipped. Output: C:\workspace\vanilla-render-20261125\BAG2_build\tests\ws-tunnel-20261126

@@ -165,6 +165,9 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_stage_speed.py')], check=True)
             # Hamm's stage floor (tools/hamm_floor.py, Hamm - Stage edits): near tiles clipped, none from below.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_hamm_floor.py')], check=True)
+            # Shorty's tunnel with WIDESCREEN (tools/shorty_tunnel_clip.py, Shorty + Main Executable edits): the
+            # assembly against its C reference and the retail renderers, the hooks, and Studio holding the receipt.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_shorty_tunnel_clip.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []

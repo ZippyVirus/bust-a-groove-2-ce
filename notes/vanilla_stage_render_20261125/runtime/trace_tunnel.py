@@ -22,7 +22,10 @@ import json, sys, time, hashlib
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vdrv import *
+import stage_ram
 from stage_ram import Ram, stage_objects, mesh_info, walk_ot, polys_in_packet, gpu_drops
+stage_ram.SO_ADDR = A(0x8008A2C8)
+WS = next((a.split('=', 1)[1] for a in sys.argv if a.startswith('--ws=')), None)   # CE: on / off
 
 HERE = Path(__file__).resolve().parent
 tag = sys.argv[1]
@@ -79,25 +82,39 @@ def setup():
     for r in range(4):
         wr(ROUTE + 17 * r, bytes([5]))
     log = dict(route_before=before.hex(), route_after=mem(ROUTE, 68).hex())
+    if WS is not None:
+        log.update(set_ws(WS == 'on'))
     tap('Cross', 1.5); tap('Cross', .5)                 # Heat, NORMAL
     for _ in range(300):
-        st = rd(0x8008A2C8)
-        if state() == 15 and st and rd(st, 1) == 5 and rd(0x8005E7B8) == 1:
+        st = rd(A(0x8008A2C8))
+        if state() == 15 and st and rd(st, 1) == 5 and rd(A(0x8005E7B8)) == 1:
             break
         time.sleep(.2)
     else:
         raise RuntimeError('stage 5 not loaded')
-    log['opponent_FB56'] = rd(0x8005FB56, 2)
+    log['opponent_FB56'] = rd(A(0x8005FB56), 2)
     ovl = mem(0x801DB1B8, len(PAYLOAD))
     diff = [i for i in range(len(PAYLOAD)) if ovl[i] != PAYLOAD[i]]
     log['overlay_bytes'] = len(PAYLOAD)
     log['overlay_diff_count'] = len(diff)
     log['overlay_diff_ranges'] = ranges(diff, 0x801DB1B8)
-    ok, _ = exe_check()
-    exe = Path('C:/Bust a Groove 2 CE/extracted/USA/SLUS_011.59').read_bytes()[0x800:]
-    for lo, hi in ((0x80013000, 0x80038100), (0x80045000, 0x80047000)):
-        log[f'exe_{lo:08X}_{hi:08X}_equal'] = mem(lo, hi - lo) == exe[lo - 0x80010000:hi - 0x80010000]
+    if not CE:
+        ok, _ = exe_check()
+        exe = Path('C:/Bust a Groove 2 CE/extracted/USA/SLUS_011.59').read_bytes()[0x800:]
+        for lo, hi in ((0x80013000, 0x80038100), (0x80045000, 0x80047000)):
+            log[f'exe_{lo:08X}_{hi:08X}_equal'] = mem(lo, hi - lo) == exe[lo - 0x80010000:hi - 0x80010000]
+    if WS is not None:
+        log['after_load'] = dict(ws_byte=rd(WS_BYTE, 1), view_aspect_800527D4=f'{rd(0x800527D4, 2):04X}')
     return log
+
+
+WS_BYTE = 0x8005495D          # CE: g_Save + 0x91 after the save-block relink, bit 7 = WIDESCREEN (memory note)
+
+
+def set_ws(on):
+    v = rd(WS_BYTE, 1)
+    wr(WS_BYTE, bytes([(v | 0x80) if on else (v & 0x7F)]))
+    return dict(ws_requested=on, ws_byte_before=v, ws_byte_after=rd(WS_BYTE, 1), view_aspect_800527D4=f'{rd(0x800527D4, 2):04X}')
 
 
 def ranges(idx, base):
@@ -119,9 +136,9 @@ def capture(n, force=False):
     run_to(0x8002F278)
     row['gte'] = call('get_gte_registers')
     row['step'] = rd(0x801E4365, 1); row['flag_67D8'] = rd(0x801E67D8, 1, signed=True)
-    row['cam_quarter'] = rd(0x8005E4C4, 1)
+    row['cam_quarter'] = rd(A(0x8005E4C4), 1)
     ramA = dump(f'f{n:04d}{"F" if force else ""}_A')
-    st = ramA.u32(0x8008A2C8)
+    st = ramA.u32(A(0x8008A2C8))
     count = ramA.u8(st + 1)
     row['count'] = count
     call('breakpoint', action='add', type='execute', address='0x8002F2FC')
@@ -149,12 +166,12 @@ def capture(n, force=False):
     row['result'] = list(ramD.d[ramD.u32(st + 0x0C) & 0x1FFFFF:][:0x60])
     row['node_flags'] = list(ramD.d[ramD.u32(st + 0x14) & 0x1FFFFF:][:ramD.u8(st + 2)])
     row['ot_bias'] = [ramD.s16(ramD.u32(st + 0x10) + 2 * k) for k in range(ramD.u8(st + 2))]
-    row['buffer'] = ramD.u32(0x8006EE90)
+    row['buffer'] = ramD.u32(A(0x8006EE90))
     run_to(0x8001EB0C)
     head = regs()['a0']
     ramE = dump(f'f{n:04d}{"F" if force else ""}_E')
     row['ot_head'] = head
-    row['ot_top_8006EE74'] = ramE.u32(0x8006EE74)
+    row['ot_top_8006EE74'] = ramE.u32(A(0x8006EE74))
     row['shot'] = str(OUT / f'f{n:04d}{"F" if force else ""}.png')
     call('take_screenshot', path=row['shot'])
     return row
@@ -188,7 +205,7 @@ def replay_main():
     (must be identical: exact reproducibility), C with every rejected object admitted at the same frames (A/B
     against C shows what the cull removed at the same moment)."""
     pid = ensure_emulator()
-    log = dict(tag=tag, disc=str(CUE), bin_md5=BIN_MD5, emulator=str(DS), port=PORT, pid=pid, frames=FRAMES, mode='replay')
+    log = dict(tag=tag, disc=str(CUE), ce=CE, ws=WS, bin_md5=None if CE else BIN_MD5, emulator=str(DS), port=PORT, pid=pid, frames=FRAMES, mode='replay')
     log.update(setup())
     call('set_speed', speed=1)
     run_to(0x801DB5B8, t=600)
@@ -196,7 +213,8 @@ def replay_main():
     call('save_state', slot=1)
     log['anchor_state'] = 'slot 1 of ' + str(DS / 'savestates')
     rows = []
-    for label, forced in (('A', set()), ('B', set()), ('C', set(FRAMES))):
+    want = next((a.split('=', 1)[1].split(',') for a in sys.argv if a.startswith('--series=')), ['A', 'B', 'C'])
+    for label, forced in [x for x in (('A', set()), ('B', set()), ('C', set(FRAMES))) if x[0] in want]:
         call('load_state', slot=1)
         time.sleep(1)
         if call('wait_for_pause').get('status') != 'paused':
@@ -213,7 +231,7 @@ if __name__ == '__main__' and '--replay' in sys.argv:
 
 if __name__ == '__main__':
     pid = ensure_emulator()
-    log = dict(tag=tag, disc=str(CUE), bin_md5=BIN_MD5, emulator=str(DS), port=PORT, pid=pid, frames=FRAMES)
+    log = dict(tag=tag, disc=str(CUE), ce=CE, ws=WS, bin_md5=None if CE else BIN_MD5, emulator=str(DS), port=PORT, pid=pid, frames=FRAMES)
     log.update(setup())
     print({k: v for k, v in log.items() if 'route' not in k}, flush=True)
     call('set_speed', speed=1)

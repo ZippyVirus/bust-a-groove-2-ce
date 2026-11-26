@@ -2,6 +2,7 @@
 import struct
 
 S16 = lambda v: ((v & 0xFFFF) ^ 0x8000) - 0x8000
+SO_ADDR = 0x8008A2C8                 # g_StageObject; trace scripts set the CE address (8008B768) on CE images
 
 
 class Ram:
@@ -20,7 +21,7 @@ class Ram:
 
 def stage_objects(ram):
     """Root objects of *g_StageObject in list order: index, root address, node list (preorder), origin."""
-    st = ram.u32(0x8008A2C8)
+    st = ram.u32(SO_ADDR)
     out = []
     obj, i, base = ram.u32(st + 0x20), 0, 0
     mats = ram.u32(st + 0x28)

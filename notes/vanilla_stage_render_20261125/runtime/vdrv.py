@@ -8,12 +8,22 @@ import hashlib, json, os, socket, subprocess, struct, sys, time
 from pathlib import Path
 PORT = int(os.environ.get('VANILLA_DS_PORT', '2525'))
 DS = Path('C:/workspace/ds_vanilla_render_20261125')
-CUE = Path('C:/Bust a Groove 2 CE/roms/Bust A Groove 2 (USA).cue')
+CUE = Path(os.environ.get('VANILLA_CUE', 'C:/Bust a Groove 2 CE/roms/Bust A Groove 2 (USA).cue'))
+# CE images (2026-11-26): VANILLA_CE=1 translates retail BSS addresses through the CE relink (+0x14A0, save block)
+CE = os.environ.get('VANILLA_CE') == '1'
 BIN_MD5 = 'a91343a99ddc96854a556df6461a1587'
 URL = f'http://127.0.0.1:{PORT}/mcp'
 sys.path.insert(0, 'C:/workspace/vanilla-render-20261125/tools')
 from duckstation_http import NativeMCP
 _s = []
+
+
+def A(a):
+    """Runtime address of a retail global on the mounted image (identity on retail)."""
+    if not CE:
+        return a
+    import relayout
+    return relayout.linked(a)
 
 
 def call(tool, **args):
@@ -59,7 +69,7 @@ def tap(button, wait=.5, slot=0, frames=3):
 
 
 def state():
-    return rd(0x8005E7B4)
+    return rd(A(0x8005E7B4))
 
 
 def wait_state(v, seconds=60):

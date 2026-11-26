@@ -16,8 +16,13 @@ import json, struct, sys
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE), 'C:/workspace/vanilla-render-20261125/tools']
+import stage_ram
 from stage_ram import Ram, stage_objects, mesh_info, walk_ot, polys_in_packet, gpu_drops
+import os
+if os.environ.get('VANILLA_CE') == '1':
+    stage_ram.SO_ADDR = 0x8008B768                      # CE relink of g_StageObject
 
+PRIM_BUF = 0x80080BA8 + (0x14A0 if os.environ.get('VANILLA_CE') == '1' else 0)    # the primitive buffer (CE relink)
 FLAG_BITS = {30: 'MAC1+', 29: 'MAC2+', 28: 'MAC3+', 27: 'MAC1-', 26: 'MAC2-', 25: 'MAC3-', 24: 'IR1', 23: 'IR2',
              22: 'IR3', 18: 'SZ3', 17: 'DIV', 16: 'MAC0+', 15: 'MAC0-', 14: 'SX2', 13: 'SY2', 12: 'IR0'}
 
@@ -44,7 +49,7 @@ def rerun_retail(ramA, ctrl):
             g.ctc2(r, v)
     m = T.Machine(g)
     m.w(0x80000000, ramA.d)          # whole RAM image (code included: the executable in RAM is retail)
-    st = ramA.u32(0x8008A2C8)
+    st = ramA.u32(stage_ram.SO_ADDR)
     kind = ramA.u8(st)
     m.w32(0x80052F44 + kind * 4, T.STUB_PRE)
     m.w32(0x80052F78 + kind * 4, T.STUB_POST)
@@ -154,7 +159,7 @@ def analyse_row(out, row):
         k = bisect.bisect_right(starts, a) - 1
         if k >= 0 and blocks[k][0] <= a < blocks[k][1]:
             _, _, oi, gi, b = blocks[k]
-            d = per.setdefault(oi, dict(linked=0, polys=0, dropped=0, clamped=0, on_screen=0, visible=0, buffers=set(), nodes=set()))
+            d = per.setdefault(oi, dict(linked=0, polys=0, dropped=0, clamped=0, on_screen=0, visible=0, band_drop=0, band_vis=0, band_drop_clamped=0, buffers=set(), nodes=set()))
             d['linked'] += 1; d['buffers'].add(b); d['nodes'].add(gi)
             for code, vs in polys_in_packet(ramE, a):
                 d['polys'] += 1
@@ -167,8 +172,24 @@ def analyse_row(out, row):
                     d['on_screen'] += 1
                     if not all(gpu_drops(vs)):           # at least one triangle the GPU draws
                         d['visible'] += 1
+                    # the widescreen edge bands: buffer x 0..63 and 448..511
+                    if min(xs) < 64 or max(xs) >= 448:
+                        if any(gpu_drops(vs)):
+                            d['band_drop'] += 1
+                            if any(abs(x) >= 1023 or abs(y) >= 1023 for x, y in vs):
+                                d['band_drop_clamped'] += 1
+                        else:
+                            d['band_vis'] += 1
         else:
             other += 1
+            # CE shorty_tunnel_clip (2026-11-26): GT3 fans it queued in the primitive buffer (tag 9, code 0x34..0x37)
+            if PRIM_BUF <= a < PRIM_BUF + 2 * 0x4B80 and ramE.u32(a) >> 24 == 9 and ramE.u32(a + 4) >> 26 == 0x34 >> 2:
+                vs = polys_in_packet(ramE, a)[0][1]
+                c = res.setdefault('clip_gt3', dict(linked=0, dropped=0, outside_guard=0, in_bands=0))
+                c['linked'] += 1
+                c['dropped'] += any(gpu_drops(vs))
+                c['outside_guard'] += any(abs(x - res['OFX']) > 488 or abs(y - res['OFY']) > 240 for x, y in vs)
+                c['in_bands'] += min(x for x, _ in vs) < 64 or max(x for x, _ in vs) >= 448
     for d in per.values():
         d['buffers'] = sorted(d['buffers']); d['nodes'] = sorted(d['nodes'])
     res['linked_packets_total'] = len(linked)
@@ -188,7 +209,9 @@ if __name__ == '__main__':
     for r in rows:
         print(f"{r.get('series') or ''} frame {r['frame']}{' FORCED' if r['forced'] is not None else ''} step {r['step']} flag {r['flag_67D8']} "
               f"H {r['H']} OF ({r['OFX']},{r['OFY']}) K {r['K']:#x} rerun passes={r['rerun_passes_equal']} "
-              f"result={r.get('rerun_result_equal')} linked {r['linked_packets_total']} (other {r['linked_outside_stage_blocks']})")
+              f"result={r.get('rerun_result_equal')} linked {r['linked_packets_total']} (other {r['linked_outside_stage_blocks']})"
+              f" band drops {sum((e['submitted'] or {}).get('band_drop', 0) for e in r['objects'])}"
+              f" clip GT3 {r.get('clip_gt3')}")
         for e in r['objects']:
             s = e['submitted'] or {}
             print(f"  obj {e['obj']:2d} nodes {e['nodes']:2d} origin {str(e['origin']):22s} otz {str(e['otz']):5s} "
