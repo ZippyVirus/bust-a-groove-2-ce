@@ -26,7 +26,14 @@ def object_file():
     found = sorted(D.work('game_flow_retail').rglob(OBJ_NAME), key=lambda p: p.stat().st_mtime)
     if not found:
         raise SystemExit('no compiled object: run python tools/bag2_decomp.py build game_flow_retail')
-    return found[-1]
+    obj = found[-1]
+    # A failed build leaves the previous object (and ELF) behind: comparing it would report an old state.
+    inputs = [*(ROOT / 'src/game_flow_retail').glob('*.[ch]'), ROOT / 'decomp/game_flow/retail_symbols.csv']
+    newest = max(p.stat().st_mtime for p in inputs if p.exists())
+    elf = D.work('game_flow_retail') / 'game_flow_retail.elf'
+    if obj.stat().st_mtime < newest or not elf.exists() or elf.stat().st_mtime < obj.stat().st_mtime:
+        raise SystemExit('stale build: the object or ELF is older than the sources (did the last split/build fail?)')
+    return obj
 
 
 CODE_LO, CODE_HI = 0x8008F6C0, 0x8009E920      # overlay code: routines here may move between builds
