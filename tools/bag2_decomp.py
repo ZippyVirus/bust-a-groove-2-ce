@@ -86,7 +86,8 @@ PROGRAMS = {
     # package windows): those buffers stay fixed-address externals for now.
     'game_flow_retail': dict(
         archive='extracted/USA/BUST2.BIN', sha1='f6a3a5aaa7c44f9a0fed342655feb8ec6aa22963',
-        symbols=['decomp/game_flow/symbols.csv'],
+        # retail names first (2026-11-26 analysis pass; read before the CE component's symbols.csv)
+        symbols=['decomp/game_flow/retail_symbols.csv', 'decomp/game_flow/symbols.csv'],
         entries=[dict(name='game_flow', archive_entry=4, header=12, size=0xF73B, vram=0x8008F6C0, bss=0x5C1,
                       components=['Game Flow'], text=[(0x1A4, 0xF260)])],
         movable=['game_flow'], function_sections=True,

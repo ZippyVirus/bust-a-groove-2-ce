@@ -1,0 +1,11 @@
+component,address,name,kind,confidence,evidence
+Game Flow,00000001,section_popup_and_lamp_meter,marker,,"batch A rows below (skipped: address < 80000000)"
+
+
+Game Flow,00000002,section_hud_panels,marker,,"batch B rows below"
+Game Flow,8009EE00,g_ResultBannerTimer,global s16,Confirmed,"Hud_ResetMatchState clears it; the result banner counts it in match step 5 (retail C, differential-verified)."
+
+
+Game Flow,00000003,section_match_and_flow,marker,,"batch C rows below"
+
+

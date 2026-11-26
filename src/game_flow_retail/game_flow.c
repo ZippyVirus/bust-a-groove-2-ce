@@ -1176,7 +1176,7 @@ void Result_DrawDraw(void)
     HudSprite_Add(t, 0xAE, 0x68, 0, 0x70, 0, 0xA4, 0x1F);
 }
 
-extern s16 D_8009EE00;                /* result banner timer (frames of match step 5) */
+extern s16 g_ResultBannerTimer;                /* result banner timer (frames of match step 5) */
 extern u8 D_8009EE10[] __attribute__((aligned(16)));  /* two 0x14-byte score panel records: +0 left rgb, +4 right rgb,
                                        * +8 / +0xC current right / left rgb, +0x10 s16 timer, +0x12 s16 effect */
 extern u8 D_8009EE40[];               /* attack-stock animator of side 0 (7 bytes; side 1 at 8009EE47) */
@@ -1191,7 +1191,7 @@ void LampMeter_Init(void);
 void Hud_ResetMatchState(void)
 {
     s32 side;
-    D_8009EE00 = 0;
+    g_ResultBannerTimer = 0;
     for (side = 0; side < 2; side++) {
         u8 *fx = D_8009EE10 + side * 0x14;
         u8 *st = D_8009EE40 + side * 7;
@@ -1252,10 +1252,10 @@ void Hud_DrawMatchOverlay(void)
     if ((u32)(step - 4) >= 2)
         return;
     if (step == 5) {
-        s16 t = (u16)D_8009EE00 + (u16)g_FrameStep;
-        D_8009EE00 = t;
+        s16 t = (u16)g_ResultBannerTimer + (u16)g_FrameStep;
+        g_ResultBannerTimer = t;
         if (!(t < 0x8C)) {
-            D_8009EE00 = 0x8C;
+            g_ResultBannerTimer = 0x8C;
             return;
         }
     }
