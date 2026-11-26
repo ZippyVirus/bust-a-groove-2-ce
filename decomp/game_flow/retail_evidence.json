@@ -1,4 +1,14 @@
 {
+ "Campaign_RecordClearUnlocks": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  },
+  "questions": "No capture (runs at a 1P campaign clear): tested on synthetic states only; whether the fuzz reached character 5/10, D_8005FB81 >= 2 and the 6/11 dance-view thresholds was not measured."
+ },
  "Chart_Load": {
   "relocation_check": {
    "cases": 1,
@@ -66,6 +76,13 @@
   }
  },
  "Hiro_PlayVoice": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -219,6 +236,13 @@
   }
  },
  "Hud_DrawCommandFrame": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -285,6 +309,13 @@
   }
  },
  "LampMeter_Init": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -447,6 +478,13 @@
   }
  },
  "Pause_UpdateMenu": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -597,6 +635,13 @@
   }
  },
  "TimingGauge_Draw": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"

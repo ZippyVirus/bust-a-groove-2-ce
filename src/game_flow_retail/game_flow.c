@@ -1,7 +1,60 @@
 #include "common.h"
 #include "game_flow.h"
 
-INCLUDE_ASM(const s32, "game_flow", LampMeter_Init);
+extern u8 D_8009EE80[];              /* lamp meter: three 0x4C-byte lanes, then state bytes +0xE4..+0xEC */
+extern u8 g_LampMatchPlayers;
+extern u8 g_LampMatchLatched;
+void *memset(void *p, s32 c, u32 n);
+s32 rand(void);
+
+/* 8008F864 (472 B) Retail: reset the lamp meter (0xEE bytes). Practice: only +0xE8/+0xE9 = 1, +0xEA = 0.
+ * Otherwise each of the three lanes gets 1..3 lamps (rand() % 3 + 1, current and target count +0x49/+0x48);
+ * when lanes 1 and 2 match, lane 1 or 2 (rand) moves to its count % 3 + 1. Every lamp's state (+0x2E,
+ * 12-byte stride) starts at 6. */
+void LampMeter_Init(void)
+{
+    u8 *m = D_8009EE80;
+    s32 i, j;
+    memset(m, 0, 0xEE);
+    g_LampMatchPlayers = 0;
+    g_LampMatchLatched = 0;
+    if (g_GameType == 3) {
+        m[0xE8] = 1;
+        m[0xE9] = 1;
+        m[0xEA] = 0;
+        return;
+    }
+    for (i = 0; i < 3; i++) {
+        u8 n = rand() % 3 + 1;
+        m[i * 0x4C + 0x49] = n;
+        m[i * 0x4C + 0x48] = n;
+    }
+    {
+        u8 a = m[0x94], b = m[0xE0];
+        m[0xEA] = 1;
+        m[0xE5] = 0;
+        m[0xE4] = 0;
+        m[0xE7] = 0;
+        m[0xE6] = 0;
+        m[0xE8] = 0;
+        m[0xE9] = 0;
+        m[0xEB] = 0;
+        m[0xEC] = 5;
+        if (a == b) {
+            u8 *lane = m + (rand() % 2 + 1) * 0x4C;
+            u8 n = lane[0x48] % 3 + 1;
+            lane[0x49] = n;
+            lane[0x48] = n;
+        }
+    }
+    for (i = 0; i < 3; i++) {
+        u8 *lane = m + i * 0x4C;
+        lane[0x4A] = 0;
+        lane[0x4B] = 0;
+        for (j = 0; j < lane[0x49]; j++)
+            lane[0x2E + j * 12] = 6;
+    }
+}
 
 INCLUDE_RODATA(const s32, "game_flow", D_8008F6C0);
 
@@ -197,7 +250,59 @@ INCLUDE_ASM(const s32, "game_flow", Match_Prepare);
 
 INCLUDE_ASM(const s32, "game_flow", Match_Update);
 
-INCLUDE_ASM(const s32, "game_flow", Campaign_RecordClearUnlocks);
+extern s32 g_PlayerCharacter[];      /* per side */
+extern s8 g_RouteIndex;
+extern s8 D_8005FB81;
+extern u8 Route_SecretCharacterByRoute[];
+extern u8 g_SaveDanceViewFlags[12];  /* 8004F66F = save block +0x1F */
+
+/* 800968CC (396 B) Retail: record a cleared 1P campaign in the save block: the character's flag
+ * (+0x1F + character), the route's flag (+0x31 + route), character 5 -> +0x19, character 10 -> +0x1B, a
+ * D_8005FB81 of 2 or more -> the route's secret character (+0xD + id); six or more of the twelve flags at
+ * 8004F66F -> +0x18, eleven or more -> +0x17. Returns 1 when anything was newly set (the secret character
+ * counts as new whenever it is written). */
+s32 Campaign_RecordClearUnlocks(void)
+{
+    s32 changed = 0;
+    s32 ch = g_PlayerCharacter[(s8)g_ActiveSide];
+    s32 i, n;
+    if (D_8004F650[0x1F + ch] == 0) {
+        D_8004F650[0x1F + ch] = 1;
+        changed = 1;
+    }
+    if (D_8004F650[0x31 + g_RouteIndex] == 0) {
+        D_8004F650[0x31 + g_RouteIndex] = 1;
+        changed = 1;
+    }
+    if (ch == 5) {
+        if (D_8004F650[0x19] == 0) {
+            D_8004F650[0x19] = 1;
+            changed = 1;
+        }
+    } else if (ch == 10) {
+        if (D_8004F650[0x1B] == 0) {
+            D_8004F650[0x1B] = 1;
+            changed = 1;
+        }
+    }
+    if (D_8005FB81 >= 2) {
+        changed = 1;
+        D_8004F650[Route_SecretCharacterByRoute[g_RouteIndex] + 0xD] = 1;
+    }
+    n = 0;
+    for (i = 0; i < 12; i++)
+        if (g_SaveDanceViewFlags[i] != 0)
+            n++;
+    if (n >= 6 && D_8004F650[0x18] == 0) {
+        D_8004F650[0x18] = 1;
+        changed = 1;
+    }
+    if (n >= 11 && D_8004F650[0x17] == 0) {
+        D_8004F650[0x17] = 1;
+        changed = 1;
+    }
+    return changed;
+}
 
 /* 80096A58 (60 B) Retail: stop all SFX, mix level 0, close the sound banks from 2, mark the stop. */
 void Match_StopAudio(void)
@@ -286,7 +391,51 @@ void Pause_CheckOpen(void)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", Pause_UpdateMenu);
+void RetryMenu_Draw(s32 choice);
+void Match_ReplayReset(void);
+
+/* 8009752C (384 B) Retail: the pause menu. Up (0x1000) picks RETRY (0), down (0x4000) QUIT (1), both
+ * together nothing; a change plays sound 0x18 and restarts the sub-step counter. Circle/Start (0x840):
+ * RETRY replays the match (retry flag), QUIT leaves for the title menu (state 33 -> mode 4, state 6). */
+void Pause_UpdateMenu(void)
+{
+    u32 pressed;
+    s8 prev;
+    g_FlowSubStep += g_FrameStep;
+    Pad_ReadPressedCheckConnected(&pressed);
+    prev = (s8)g_PauseChoice;
+    if ((pressed & 0x5000) != 0x5000) {
+        if (pressed & 0x1000)
+            g_PauseChoice = 0;
+        else if (pressed & 0x4000)
+            g_PauseChoice = 1;
+    }
+    if (prev != (s8)g_PauseChoice) {
+        Sfx_Play(0x18, -1, -1, -1);
+        g_FlowSubStep = 0;
+    }
+    RetryMenu_Draw(g_PauseChoice);
+    if (pressed & 0x840) {
+        Frame_EndCleanup();
+        if ((s8)g_PauseChoice == 0) {
+            Sfx_StopAll();
+            Sfx_Play(0x17, -1, -1, -1);
+            g_RetryRequested = 1;
+            Match_ReplayReset();
+        } else {
+            Sound_CloseBanksFrom(2);
+            Sfx_Play(0x17, -1, -1, -1);
+            g_UnknownE6B4 = 1;
+            Sound_SetMixLevel(0, 0);
+            g_GlobalState = 0x21;
+            g_NextOverlayMode = 4;
+            g_NextState = 6;
+        }
+        g_FlowPhase = 0;
+        g_FlowStep = 0;
+        g_FlowSubStep = 0;
+    }
+}
 
 /* 800976AC (40 B) Retail: vibrate the pad of the dancer's port (actor byte +5) for 8 frames. */
 void Dancer_StartVibration(u8 *actor)
@@ -359,7 +508,29 @@ void Sfx_PlayQueuedOnBeat(void)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", Hiro_PlayVoice);
+extern u8 *g_Actors[];               /* 8-byte record per side: +0 actor pointer */
+extern u8 *g_StageObject;
+extern u8 D_801E53C7;
+extern s8 g_HypeVoiceDone;
+extern u8 g_TurnOwner;
+s32 rand(void);
+
+/* 80097B14 (300 B) Retail: Hiro's (actor byte +4 == 8) voice line for a side. On stage object 6 with
+ * D_801E53C7 set and the hype voice not yet done, and elsewhere: the side's own turn (turn owner = other
+ * side + 1) plays 0x180C/0x180D, otherwise one of 0x1806..0x180B; else 0x180E/0x180F. Signed rand() %. */
+void Hiro_PlayVoice(s32 side)
+{
+    s32 id;
+    if (g_Actors[side * 2][4] != 8)
+        return;
+    if (g_StageObject[0] == 6 && (D_801E53C7 == 0 || g_HypeVoiceDone != 0))
+        id = rand() % 2 + 0x180E;
+    else if (g_TurnOwner == (side ^ 1) + 1)
+        id = rand() % 2 + 0x180C;
+    else
+        id = rand() % 6 + 0x1806;
+    Sfx_Play(id & 0xFFFF, -1, -1, -1);
+}
 
 /* 80097C40 (88 B) Retail: the gauge marks in bar ticks around the judged beat. The offset and the bar
  * length are read as bytes (lbu), as retail does. */
@@ -402,9 +573,129 @@ s32 TimingGauge_TimeToX(s32 t)
     return g_GaugeX[6];
 }
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawCommandFrame);
+extern u16 D_80055FE2;               /* HUD texture page */
+extern u8 g_HudSprites[];            /* +0xE/+0xF u/v base, +0xA4 clut */
+extern s16 g_FramesSinceAheadBeat;
+extern u8 g_CommandsStarted;
+void SetSprt(void *p);
+void SetSemiTrans(void *p, s32 abe);
 
-INCLUDE_ASM(const s32, "game_flow", TimingGauge_Draw);
+/* 80097DA0 (608 B) Retail: the command frame, seven semi-transparent 28x17 sprites from x (a 1-pixel gap
+ * before the last). Pieces 1..4 and 5 use other texture cells than 0 and 6. Within 5 frames of a
+ * look-ahead beat (once commands run), the cluts shift one row up: the last piece's on beat 0 of 4, the
+ * others' on the other beats. Each sprite and its DR_TPAGE go into ordering table slot 3. */
+void Hud_DrawCommandFrame(s32 x, s32 y)
+{
+    s32 shiftLast = 0, shiftOther = 0;
+    u32 phase = g_BeatAheadIndex & 3;
+    u16 tpage = D_80055FE2;
+    s32 px = x;
+    s32 clutLast, clutOther;
+    s32 i;
+    if (g_CommandsStarted != 0 && g_FramesSinceAheadBeat < 5) {
+        if (phase == 0)
+            shiftLast = -1;
+        else
+            shiftOther = -1;
+    }
+    clutLast = (shiftLast + 5) << 6;
+    clutOther = (shiftOther + 3) << 6;
+    for (i = 0; i < 7; i++) {
+        u16 clut;
+        u8 u, v, u0, v0;
+        u32 *base, *sprt, *ot;
+        if (i == 6) {
+            clut = *(u16 *)(g_HudSprites + 0xA4) + clutLast;
+            px++;
+        } else {
+            clut = *(u16 *)(g_HudSprites + 0xA4) + clutOther;
+        }
+        u0 = g_HudSprites[0xE];
+        v0 = g_HudSprites[0xF];
+        u = u0 + 0x96;
+        v = v0 + 0x4D;
+        if ((u32)(i - 1) < 4) {
+            u = u0 + 0x88;
+            v = v0 + 0x70;
+        } else if (i == 5) {
+            u = u0 + 0xA8;
+            v = v0 + 0x70;
+        }
+        base = (u32 *)g_PrimNext;
+        sprt = base + 2;
+        g_PrimNext = (u8 *)(sprt + 5);
+        SetSprt(sprt);
+        SetSemiTrans(sprt, 1);
+        ((u8 *)sprt)[4] = 0x7F;
+        ((u8 *)sprt)[5] = 0x7F;
+        ((u8 *)sprt)[6] = 0x7F;
+        *(s16 *)((u8 *)sprt + 8) = px;
+        ((u8 *)sprt)[0xC] = u;
+        ((u8 *)sprt)[0xD] = v;
+        *(u16 *)((u8 *)sprt + 0xE) = clut;
+        *(s16 *)((u8 *)sprt + 0x12) = 0x11;
+        *(s16 *)((u8 *)sprt + 0xA) = *(volatile s32 *)&y;   /* retail spills y to its argument home slot */
+        *(s16 *)((u8 *)sprt + 0x10) = 0x1C;
+        SetDrawTPage(base, 1, 1, tpage);
+        px += 0x1C;
+        ot = g_OrderingTableTop;
+        sprt[0] = (sprt[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
+        ot[3] = (ot[3] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
+        base[0] = (base[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
+        ot[3] = (ot[3] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+    }
+}
+
+extern u8 g_SectionTurn;
+extern s16 g_FramesSinceBar;
+extern u8 g_SideAnim[];              /* 0x24-byte record per side: +8 input tick (s16), +0xA its gauge x */
+extern u8 TimingGauge_ColorTimeMarker[], TimingGauge_ColorInputMarker[];
+extern u8 TimingGauge_ColorWindow[], TimingGauge_ColorWindowFlash[];
+void Tile_AddRect(s16 *rect, u8 *color, u32 *ot);
+
+/* 80098000 (468 B) Retail: the practice timing gauge at (x, y). In Practice past beat 0 on a section turn:
+ * the time marker (2x3) at the bar tick's x. Once commands run: the side's input marker (2x3); a fresh
+ * input tick (>= 0) is converted and cached at +0xA, else the cached x is used (unsigned < 197). Then the
+ * judge window from mark 1 to mark 5 (3 high), flashing when flash > 0. All into ordering table slot 3. */
+void TimingGauge_Draw(s32 x, s32 y, s32 side, s32 flash)
+{
+    s16 rect[4];
+    if (g_GameType == 3 && g_BeatIndex > 0 && g_SectionTurn != 0) {
+        s32 px = TimingGauge_TimeToX(g_FramesSinceBar);
+        if (px < 0xC5) {
+            rect[0] = x + px;
+            rect[1] = y;
+            rect[2] = 2;
+            rect[3] = 3;
+            Tile_AddRect(rect, TimingGauge_ColorTimeMarker, g_OrderingTableTop + 3);
+        }
+    }
+    if (g_CommandsStarted != 0) {
+        u8 *sa = g_SideAnim + side * 0x24;
+        s32 px;
+        if (*(s16 *)(sa + 8) >= 0) {
+            px = TimingGauge_TimeToX(*(s16 *)(sa + 8));
+            *(s16 *)(sa + 0xA) = px;
+        } else {
+            px = *(s16 *)(sa + 0xA);
+        }
+        if ((u32)px < 0xC5) {
+            rect[0] = x + px;
+            rect[1] = y;
+            rect[2] = 2;
+            rect[3] = 3;
+            Tile_AddRect(rect, TimingGauge_ColorInputMarker, g_OrderingTableTop + 3);
+        }
+    }
+    rect[1] = y;
+    rect[3] = 3;
+    rect[0] = g_GaugeX[1] + x;
+    rect[2] = g_GaugeX[5] - g_GaugeX[1] + 1;
+    if (flash > 0)
+        Tile_AddRect(rect, TimingGauge_ColorWindowFlash, g_OrderingTableTop + 3);
+    else
+        Tile_AddRect(rect, TimingGauge_ColorWindow, g_OrderingTableTop + 3);
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawCommandRow);
 
