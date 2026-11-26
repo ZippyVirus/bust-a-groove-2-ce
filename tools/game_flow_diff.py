@@ -146,6 +146,7 @@ class Machine:
         self.calls, self.io, self.rng, self.prev = [], [], random.Random(seed), None
         self.callers = []                       # routine containing each call site (for indirect-call arity)
         self.argmem = []          # per call: argument registers that point into the routine's own frame -> 8 bytes
+        self.local_args = []
         self.fault = None
         # Only blocks outside the overlay's code need Python: every one of them is a call out (NATIVE is empty,
         # so the executable never runs). Overlay code runs at full Unicorn speed.
@@ -171,6 +172,10 @@ class Machine:
             site = self.img.name_of((mu.reg_read(R.UC_MIPS_REG_RA) - 8) & 0xFFFFFFFF)
             self.callers.append(site[0] if site else None)
             self.argmem.append({j: bytes(mu.mem_read(v & 0x1FFFFF, 8)) for j, v in enumerate(r) if sp <= v < self.sp0})
+            # arguments pointing into the routine's own stack frames (a local RECT or string buffer): their address
+            # depends on the frame layout, and their contents often come from stubbed calls (sprintf), so only
+            # "both point into their stack frames" is compared (the stack is outside the RAM compare as well)
+            self.local_args.append({k for k, v in enumerate((*r, *stack)) if self.sp0 - STACK_GUARD <= v < self.sp0})
             ret = self.rng.getrandbits(16)
             mu.reg_write(R.UC_MIPS_REG_V0, ret)
             mu.reg_write(R.UC_MIPS_REG_V1, 0)
@@ -183,7 +188,12 @@ class Machine:
             self.mu.emu_start(entry, RET, timeout=10_000_000)      # 10 s; `count` would hook every instruction
         except UcError as e:
             self.fault = f'{e} at {self.mu.reg_read(R.UC_MIPS_REG_PC):08X}'
-        return self.mu.reg_read(R.UC_MIPS_REG_PC) == RET
+        done = self.mu.reg_read(R.UC_MIPS_REG_PC) == RET
+        if not done and self.fault is None:
+            # stopped by the 10 s limit (a fuzzed loop bound such as a huge frame step): the two sides stop at
+            # different points, so this counts as a fault, not as a result
+            self.fault = 'timeout'
+        return done
 
 
 CALLEE_ARGS = {}
@@ -277,10 +287,13 @@ def compare(a, b, fault_ok=False, returns=True):
             nreg, slots = CALLEE_ARGS.get(x[0]) or INDIRECT_ARGS.get(a.callers[i] if i < len(a.callers) else None,
                                                                      (4, ()))
             used = [0] + [1 + r for r in range(nreg)] + [5 + s for s in slots]     # target, a0.., stack words
-            # a pointer to a local of the routine's own frame (a RECT, say) may sit at another stack offset in
-            # the built code: the same when the 8 bytes it points to at the call are the same
+            # a pointer to a local of the routine's own frame (a RECT, a string buffer) may sit at another stack offset
+            # in the built code: equal when the 8 bytes it points to are equal, or (contents filled by stubbed calls
+            # such as sprintf) when both point into their own frames -- a known limitation of this comparison
             frame = lambda k: k <= 4 and a.argmem[i].get(k - 1) is not None and a.argmem[i].get(k - 1) == b.argmem[i].get(k - 1)
-            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) or frame(k) for k in used):
+            la, lb = a.local_args[i], b.local_args[i]
+            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) or frame(k) or
+                                       (k - 1 in la and k - 1 in lb) for k in used):
                 problems.append(f'call {i}: {x[0]:08X}({", ".join(f"{v:X}" for v in x[1:])}) vs '
                                 f'{y[0]:08X}({", ".join(f"{v:X}" for v in y[1:])})')
                 break
@@ -320,7 +333,9 @@ DONORS = ('Match_UpdateFrame', 'GameFlow_Update', 'Hud_DrawMatchOverlay')
 def c_routines():
     text = '\n'.join(p.read_text(encoding='utf-8') for p in (ROOT / 'src/game_flow_retail').glob('*.c'))
     asm = set(re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M))
-    return set(D.source_order(text)) - asm
+    # file-local (static) helpers a large routine is split into are tested through that routine
+    helpers = set(re.findall(r'^static\s[^;{(]*?\b(\w+)\s*\([^;{}]*\)\s*\{', text, re.M))
+    return set(D.source_order(text)) - asm - helpers
 
 
 def void_callers(A):

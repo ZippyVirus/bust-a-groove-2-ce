@@ -901,6 +901,14 @@
   }
  },
  "Match_UpdateFrame": {
+  "differential": {
+   "cases": 396,
+   "failures": [],
+   "fuzz": 32,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Harness: 12 captures x 33 variants pass. A directed differential run (scratch tool: captured match states with the steering globals forced: steps 2/3/4/7, bar judgement, section changes, Fever/shared dance; ~17,500 cases, 0 differences) covered all but 7 of the 640 retail blocks. Never exercised: 8009A6C0 and 8009C940 (unreachable: a byte section turn / ReadyGo step cannot be negative there); the four division-by-zero traps 8009AB1C, 8009B0DC, 8009BD60, 8009BF50 (beat length 0, end-pose count 0); 8009BBE4 (an attack launch rejected because the side's own attack was counter-returned in the same bar), checked by reading only. Directed cases whose only difference was Hud_DrawCommandRow (unchanged assembly) drawing a NULL/garbage command row with identical arguments were set aside: fuzzed character/command pairs with no row make it read the overlay code area. The C is split into static MatchFrame_* helpers (13,440 B in all, slot 13,628 B).",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
