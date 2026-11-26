@@ -119,27 +119,151 @@ INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawSpinningGlyph);
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawJitterWord);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawBanner_80092A10);
+/* The HUD TIM records at 80055FCC (0x30 bytes each; only the fields these routines read). */
+typedef struct {
+    u8 pad00[0xE];
+    u8 u, v;                         /* +0E texture position in the page */
+    u16 w, h;                        /* +10 */
+    u16 clut;                        /* +14 */
+    u16 tpage;                       /* +16 */
+    u8 pad18[0x18];
+} HudTimSprite;
+extern HudTimSprite g_HudSprites[];
+void SetSprt(void *p);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawBanner_80092B28);
+/* Retail has no such routine: every banner below carries its own inline copy of this sequence. A 7-word
+ * packet from g_PrimNext: DR_TPAGE (dfe 1, dtd 1, the record's tpage) then a grey 0x80 SPRT of record t at
+ * (u + du, v + dv) with CLUT t->clut + dclut; the SPRT is linked into slot 1 of the top ordering table first
+ * and the mode packet after it, so the mode packet runs first. */
+static inline __attribute__((always_inline)) void HudSprite_Add(HudTimSprite *t, s16 x, s16 y, u8 du, u8 dv,
+                                                                 u16 dclut, s16 w, s16 h)
+{
+    u8 *mode = g_PrimNext;
+    u8 *s = mode + 8;
+    u32 *ot;
+    g_PrimNext = s + 0x14;
+    SetSprt(s);
+    s[4] = 0x80;
+    s[5] = 0x80;
+    s[6] = 0x80;
+    *(s16 *)(s + 8) = x;
+    *(s16 *)(s + 0xA) = y;
+    s[0xC] = t->u + du;
+    s[0xD] = t->v + dv;
+    *(u16 *)(s + 0xE) = t->clut + dclut;
+    *(s16 *)(s + 0x10) = w;
+    *(s16 *)(s + 0x12) = h;
+    SetDrawTPage(mode, 1, 1, t->tpage);
+    ot = g_OrderingTableTop;
+    *(u32 *)s = (*(u32 *)s & 0xFF000000) | (ot[1] & 0xFFFFFF);
+    ot[1] = (ot[1] & 0xFF000000) | ((u32)s & 0xFFFFFF);
+    *(u32 *)mode = (*(u32 *)mode & 0xFF000000) | (ot[1] & 0xFFFFFF);
+    ot[1] = (ot[1] & 0xFF000000) | ((u32)mode & 0xFFFFFF);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawStageNumber);
+/* 80092A10 (280 B) Retail: the "Ready" banner (HUD sheet 2, CLUT row 13) at (157, 103). */
+void Hud_DrawBanner_80092A10(void)
+{
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t, 0x9D, 0x67, 0, -0x43, 0x340, 0xC5, 0x22);
+}
+
+/* 80092B28 (284 B) Retail: the "Go!" banner (HUD sheet 2, CLUT row 13) at (203, 104). */
+void Hud_DrawBanner_80092B28(void)
+{
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t, 0xCB, 0x68, 0x5C, -0x68, 0x340, 0x69, 0x20);
+}
+
+/* 80092C44 (324 B) Retail: "STAGE " then the stage number, centred in the width of "10". Font_DrawText's
+ * return value (the drawn width) is used here; the shared prototype is void, hence the cast. */
+extern char Str_10[];                /* 8008F764 "10" */
+s32 Font_TextWidth(const char *text, s32 font);
+void Font_DrawNumber(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, s32 value);
+typedef s32 (*FontDrawTextWidthFn)(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7,
+                                   const char *text);
+const char Str_STAGE[] = "STAGE ";   /* 8008F75C */
+void Hud_DrawStageNumber(u8 stage)
+{
+    char num[3];
+    s16 x;
+    s32 w10;
+    x = ((FontDrawTextWidthFn)Font_DrawText)(0x80, 0x80, 0x80, 0x38, 0x18, 8, 0, 1, Str_STAGE) + 0x38;
+    if (stage < 10) {
+        num[0] = stage + '0';
+        num[1] = 0;
+    } else {
+        num[2] = 0;
+        num[0] = stage / 10 + '0';
+        num[1] = stage % 10 + '0';
+    }
+    w10 = Font_TextWidth(Str_10, 1);
+    x = x + (w10 - Font_TextWidth(num, 1)) / 2;
+    Font_DrawNumber(0x80, 0x80, 0x80, x, 0x18, 8, 0, 1, stage);
+}
 
 INCLUDE_RODATA(const s32, "game_flow", Str_10);
 
-INCLUDE_ASM(const s32, "game_flow", Continue_DrawCountdown);
+/* 80092D88 (240 B) Retail: "CONTINUE?" and the countdown digit, both centred on the 512-wide screen. */
+const char Str_CONTINUE[] = "CONTINUE?";   /* 8008F768 */
+void Continue_DrawCountdown(u8 count)
+{
+    char digit[2];
+    s32 w = Font_TextWidth(Str_CONTINUE, 1);
+    Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x6C, 9, 0, 1, Str_CONTINUE);
+    digit[0] = count + '0';
+    digit[1] = 0;
+    w = Font_TextWidth(digit, 1);
+    Font_DrawNumber(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x7A, 9, 0, 1, count);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Continue_DrawGameOver);
+/* 80092E78 (320 B) Retail: the whole GAME OVER image (HUD record 7) centred on the 512x240 screen. */
+void Continue_DrawGameOver(void)
+{
+    HudTimSprite *t = &g_HudSprites[7];
+    HudSprite_Add(t, (0x200 - (s32)t->w) / 2, (0xF0 - (s32)t->h) / 2, 0, 0, 0, t->w, t->h);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Result_DrawLose1P);
+/* 80092FB8 (552 B) Retail: 1P lose banner: two words of HUD sheet 2 in CLUT row 11. */
+void Result_DrawLose1P(void)
+{
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t, 0x83, 0x67, 0, -0x21, 0x2C0, 0x6B, 0x21);
+    HudSprite_Add(t, 0xF5, 0x6B, 0x74, -0x1C, 0x2C0, 0x87, 0x1A);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Result_DrawWin1P);
+/* 800931E0 (548 B) Retail: 1P win banner: two words of HUD sheet 2 in CLUT row 10. */
+void Result_DrawWin1P(void)
+{
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t, 0x99, 0x67, 0, -0x21, 0x280, 0x6B, 0x21);
+    HudSprite_Add(t, 0x10B, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Result_DrawP1Wins);
+/* 80093404 (540 B) Retail: "1P" (HUD record 8, top half) and the win word of sheet 2 (CLUT row 10). */
+void Result_DrawP1Wins(void)
+{
+    HudTimSprite *t8 = &g_HudSprites[8];
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t8, 0x59, 0x66, 0, 0, 0, 0xEB, 0x24);
+    HudSprite_Add(t, 0x14B, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Result_DrawP2Wins);
+/* 80093620 (544 B) Retail: "2P" (HUD record 8, 36 rows lower) and the win word of sheet 2 (CLUT row 10). */
+void Result_DrawP2Wins(void)
+{
+    HudTimSprite *t8 = &g_HudSprites[8];
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t8, 0x5C, 0x67, 0, 0x24, 0, 0xE5, 0x21);
+    HudSprite_Add(t, 0x148, 0x6A, 0, -0x68, 0x280, 0x5C, 0x1B);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Result_DrawDraw);
+/* 80093840 (276 B) Retail: the draw banner (HUD sheet 2, CLUT row 0). */
+void Result_DrawDraw(void)
+{
+    HudTimSprite *t = &g_HudSprites[2];
+    HudSprite_Add(t, 0xAE, 0x68, 0, 0x70, 0, 0xA4, 0x1F);
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hud_ResetMatchState);
 

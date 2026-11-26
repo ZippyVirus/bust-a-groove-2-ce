@@ -12,12 +12,26 @@
   }
  },
  "Continue_DrawCountdown": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Continue_DrawGameOver": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -192,12 +206,26 @@
   }
  },
  "Hud_DrawBanner_80092A10": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_DrawBanner_80092B28": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -261,6 +289,13 @@
   }
  },
  "Hud_DrawStageNumber": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -552,15 +587,56 @@
   }
  },
  "Result_DrawDraw": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Result_DrawLose1P": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "Result_DrawP1Wins": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Result_DrawP2Wins": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Result_DrawWin1P": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
   }
  },
  "RetryMenu_Draw": {

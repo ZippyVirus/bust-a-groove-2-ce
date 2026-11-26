@@ -6,8 +6,8 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 ## Counts
 
 - Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 36, asm: 66); code bytes 61500, of which C 3656.
-- Verification of functions: asm relocated, checked 1: 58, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 24, none: 8.
+- Functions: 102 (C: 46, asm: 56); code bytes 61416, of which C 7480.
+- Verification of functions: asm relocated, checked 1: 51, differential 13 captured: 5, differential 26 synthetic: 10, differential 39 captured: 1, differential 52 captured: 30, none: 5.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -169,18 +169,18 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `80092064` | `800924F0` | 1164 | function | HudPopup_UpdateGlyphs | asm | asm relocated, checked 1 | Likely |  |
 | `800924F0` | `800927E4` | 756 | function | HudPopup_DrawSpinningGlyph | asm | asm relocated, checked 1 | Likely |  |
 | `800927E4` | `800929DC` | 504 | function | Hud_DrawJitterWord | asm | none | Likely |  |
-| `800929DC` | `80092AF4` | 280 | function | Hud_DrawBanner_80092A10 | asm | asm relocated, checked 1 | Unknown |  |
-| `80092AF4` | `80092C10` | 284 | function | Hud_DrawBanner_80092B28 | asm | asm relocated, checked 1 | Unknown |  |
-| `80092C10` | `80092D54` | 324 | function | Hud_DrawStageNumber | asm | asm relocated, checked 1 | Confirmed |  |
-| `80092D54` | `80092E44` | 240 | function | Continue_DrawCountdown | asm | asm relocated, checked 1 | Confirmed |  |
-| `80092E44` | `80092F84` | 320 | function | Continue_DrawGameOver | asm | asm relocated, checked 1 | Likely |  |
-| `80092F84` | `800931AC` | 552 | function | Result_DrawLose1P | asm | asm relocated, checked 1 | Likely |  |
-| `800931AC` | `800933D0` | 548 | function | Result_DrawWin1P | asm | none | Likely |  |
-| `800933D0` | `800935EC` | 540 | function | Result_DrawP1Wins | asm | none | Likely |  |
-| `800935EC` | `8009380C` | 544 | function | Result_DrawP2Wins | asm | none | Likely |  |
-| `8009380C` | `80093920` | 276 | function | Result_DrawDraw | asm | asm relocated, checked 1 | Likely |  |
-| `80093920` | `80093950` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
-| `80093950` | `80093954` | 4 | gap | gap_80093950 | asm-data | none |  | unlabelled bytes |
+| `800929DC` | `80092AF0` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
+| `80092AF0` | `80092C08` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
+| `80092C08` | `80092D30` | 296 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
+| `80092D30` | `80092E28` | 248 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
+| `80092E28` | `80092F6C` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
+| `80092F6C` | `80093188` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
+| `80093188` | `8009339C` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
+| `8009339C` | `800935A8` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
+| `800935A8` | `800937BC` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
+| `800937BC` | `800938CC` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
+| `800938CC` | `800938FC` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
+| `800938FC` | `80093954` | 88 | gap | gap_800938FC | asm-data | none |  | unlabelled bytes |
 | `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
 | `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
 | `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |
