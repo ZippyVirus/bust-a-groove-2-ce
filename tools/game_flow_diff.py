@@ -86,7 +86,9 @@ def load_retail():
     exe = project('extracted/USA/SLUS_011.59').read_bytes()
     out = D.work('game_flow_retail')
     retail = (out / 'baserom.bin').read_bytes()[:BODY]
-    built = (out / 'game_flow.bin').read_bytes()
+    # The same load extent as retail: the built file's last byte (8009EDFB) is alignment padding past the retail
+    # image; loading it would overwrite a fuzzed RAM byte in B only.
+    built = (out / 'game_flow.bin').read_bytes()[:BODY]
     elf = D.work('game_flow_retail') / 'game_flow_retail.elf'
     bsyms = elf_symbols(elf)
     # Retail symbol table: the split's names at their retail addresses (symbol_addrs) plus function sizes from
