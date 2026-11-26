@@ -1,0 +1,749 @@
+{
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
+ "states": 300,
+ "module": "character overlays",
+ "copies": {
+  "Frida - Green - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Frida - Green - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Frida - Blue - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Frida - Blue - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Bi-O - Costume 1 - P1": {
+   "setup": "801CF5C4",
+   "header": "801D2708",
+   "stub": "801D26D4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Bi-O - Costume 1 - P2": {
+   "setup": "801D6090",
+   "header": "801D7450",
+   "stub": "801D741C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Capoeira - Costume 1 - P1": {
+   "setup": "801CF0CC",
+   "header": "801D03F0",
+   "stub": "801D03BC",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Capoeira - Costume 1 - P2": {
+   "setup": "801D6720",
+   "header": "801D7A44",
+   "stub": "801D7A10",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Comet - Costume 1 - P1": {
+   "setup": "801D1078",
+   "header": "801D2F2C",
+   "stub": "801D2EF8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Comet - Costume 1 - P2": {
+   "setup": "801D86CC",
+   "header": "801DA580",
+   "stub": "801DA54C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat - Costume 1 - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat - Costume 1 - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro - Costume 1 - P1": {
+   "setup": "801D05D0",
+   "header": "801D17D8",
+   "stub": "801D17A4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro - Costume 1 - P2": {
+   "setup": "801D7C24",
+   "header": "801D8E2C",
+   "stub": "801D8DF8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly - Costume 1 - P1": {
+   "setup": "801D132C",
+   "header": "801D2DF4",
+   "stub": "801D2DC0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly - Costume 1 - P2": {
+   "setup": "801D8980",
+   "header": "801DA448",
+   "stub": "801DA414",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N - Costume 1 - P1": {
+   "setup": "801CFE94",
+   "header": "801D2CE4",
+   "stub": "801D2CB0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N - Costume 1 - P2": {
+   "setup": "801D6CB0",
+   "header": "801D7F38",
+   "stub": "801D7F04",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pander - Costume 1 - P1": {
+   "setup": "801CFB14",
+   "header": "801D0B90",
+   "stub": "801D0B5C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pander - Costume 1 - P2": {
+   "setup": "801D7168",
+   "header": "801D81E4",
+   "stub": "801D81B0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty - Costume 1 - P1": {
+   "setup": "801D0A94",
+   "header": "801D1AB0",
+   "stub": "801D1A7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty - Costume 1 - P2": {
+   "setup": "801D80E8",
+   "header": "801D9104",
+   "stub": "801D90D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike - Costume 1 - P1": {
+   "setup": "801CEE68",
+   "header": "801D0FB0",
+   "stub": "801D0F7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike - Costume 1 - P2": {
+   "setup": "801D64BC",
+   "header": "801D8604",
+   "stub": "801D85D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Tsutomu - Costume 1 - P1": {
+   "setup": "801CF7CC",
+   "header": "801D2690",
+   "stub": "801D265C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Tsutomu - Costume 1 - P2": {
+   "setup": "801D6A18",
+   "header": "801D800C",
+   "stub": "801D7FD8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Chichi and Sally - Costume 1 - P1": {
+   "setup": "801CF73C",
+   "header": "801D0CEC",
+   "stub": "801D0CB8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Chichi and Sally - Costume 1 - P2": {
+   "setup": "801D6D90",
+   "header": "801D8340",
+   "stub": "801D830C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Columbo - Costume 1 - P1": {
+   "setup": "801CDC58",
+   "header": "801CEA3C",
+   "stub": "801CEA08",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Columbo - Costume 1 - P2": {
+   "setup": "801D52AC",
+   "header": "801D6090",
+   "stub": "801D605C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "McLoad - Costume 1 - P1": {
+   "setup": "801CF2D8",
+   "header": "801D05F0",
+   "stub": "801D05BC",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "McLoad - Costume 1 - P2": {
+   "setup": "801D692C",
+   "header": "801D7C44",
+   "stub": "801D7C10",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Michael Doi - Costume 1 - P1": {
+   "setup": "801CE664",
+   "header": "801CF80C",
+   "stub": "801CF7D8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Michael Doi - Costume 1 - P2": {
+   "setup": "801D5CB8",
+   "header": "801D6E60",
+   "stub": "801D6E2C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Sushi Boy - Costume 1 - P1": {
+   "setup": "801D0A3C",
+   "header": "801D22D8",
+   "stub": "801D22A4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Sushi Boy - Costume 1 - P2": {
+   "setup": "801D8090",
+   "header": "801D992C",
+   "stub": "801D98F8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Bi-O - Costume 2 - P1": {
+   "setup": "801CF5C4",
+   "header": "801D2708",
+   "stub": "801D26D4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Bi-O - Costume 2 - P2": {
+   "setup": "801D6090",
+   "header": "801D7450",
+   "stub": "801D741C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Comet - Costume 2 - P1": {
+   "setup": "801D1078",
+   "header": "801D2F2C",
+   "stub": "801D2EF8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Comet - Costume 2 - P2": {
+   "setup": "801D86CC",
+   "header": "801DA580",
+   "stub": "801DA54C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat - Costume 2 - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat - Costume 2 - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro - Costume 2 - P1": {
+   "setup": "801D05D0",
+   "header": "801D17D8",
+   "stub": "801D17A4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro - Costume 2 - P2": {
+   "setup": "801D7C24",
+   "header": "801D8E2C",
+   "stub": "801D8DF8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly - Costume 2 - P1": {
+   "setup": "801D132C",
+   "header": "801D2DF4",
+   "stub": "801D2DC0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly - Costume 2 - P2": {
+   "setup": "801D8980",
+   "header": "801DA448",
+   "stub": "801DA414",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N - Costume 2 - P1": {
+   "setup": "801CFE94",
+   "header": "801D2CE4",
+   "stub": "801D2CB0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N - Costume 2 - P2": {
+   "setup": "801D6CB0",
+   "header": "801D7F38",
+   "stub": "801D7F04",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pander - Costume 2 - P1": {
+   "setup": "801CFB14",
+   "header": "801D0B90",
+   "stub": "801D0B5C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pander - Costume 2 - P2": {
+   "setup": "801D7168",
+   "header": "801D81E4",
+   "stub": "801D81B0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty - Costume 2 - P1": {
+   "setup": "801D0A94",
+   "header": "801D1AB0",
+   "stub": "801D1A7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty - Costume 2 - P2": {
+   "setup": "801D80E8",
+   "header": "801D9104",
+   "stub": "801D90D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike - Costume 2 - P1": {
+   "setup": "801CEE68",
+   "header": "801D0FB0",
+   "stub": "801D0F7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike - Costume 2 - P2": {
+   "setup": "801D64BC",
+   "header": "801D8604",
+   "stub": "801D85D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Tsutomu - Costume 2 - P1": {
+   "setup": "801CF7CC",
+   "header": "801D2690",
+   "stub": "801D265C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Tsutomu - Costume 2 - P2": {
+   "setup": "801D6A18",
+   "header": "801D800C",
+   "stub": "801D7FD8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Chichi and Sally - Costume 2 - P1": {
+   "setup": "801CF73C",
+   "header": "801D0CEC",
+   "stub": "801D0CB8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Chichi and Sally - Costume 2 - P2": {
+   "setup": "801D6D90",
+   "header": "801D8340",
+   "stub": "801D830C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Columbo - Costume 2 - P1": {
+   "setup": "801CDC58",
+   "header": "801CEA3C",
+   "stub": "801CEA08",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Columbo - Costume 2 - P2": {
+   "setup": "801D52AC",
+   "header": "801D6090",
+   "stub": "801D605C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "McLoad - Costume 2 - P1": {
+   "setup": "801CF2D8",
+   "header": "801D05F0",
+   "stub": "801D05BC",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "McLoad - Costume 2 - P2": {
+   "setup": "801D692C",
+   "header": "801D7C44",
+   "stub": "801D7C10",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Michael Doi - Costume 2 - P1": {
+   "setup": "801CE664",
+   "header": "801CF80C",
+   "stub": "801CF7D8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Michael Doi - Costume 2 - P2": {
+   "setup": "801D5CB8",
+   "header": "801D6E60",
+   "stub": "801D6E2C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Sushi Boy - Costume 2 - P1": {
+   "setup": "801D0A3C",
+   "header": "801D22D8",
+   "stub": "801D22A4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Sushi Boy - Costume 2 - P2": {
+   "setup": "801D8090",
+   "header": "801D992C",
+   "stub": "801D98F8",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pinky - P1": {
+   "setup": "801D132C",
+   "header": "801D2DF4",
+   "stub": "801D2DC0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pinky - P2": {
+   "setup": "801D8980",
+   "header": "801DA448",
+   "stub": "801DA414",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pinky - Alt - P1": {
+   "setup": "801D132C",
+   "header": "801D2DF4",
+   "stub": "801D2DC0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Pinky - Alt - P2": {
+   "setup": "801D8980",
+   "header": "801DA448",
+   "stub": "801DA414",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Gas-O - P1": {
+   "setup": "801CF5C4",
+   "header": "801D2CF8",
+   "stub": "801D2CC4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Gas-O - P2": {
+   "setup": "801D6090",
+   "header": "801D7A3C",
+   "stub": "801D7A08",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Gas-O - Alt - P1": {
+   "setup": "801CF5C4",
+   "header": "801D2CF8",
+   "stub": "801D2CC4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Gas-O - Alt - P2": {
+   "setup": "801D6090",
+   "header": "801D7A3C",
+   "stub": "801D7A08",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat (BAG1) - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat (BAG1) - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat (BAG1) - Alt - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Heat (BAG1) - Alt - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike (BAG1) - P1": {
+   "setup": "801CF0CC",
+   "header": "801D0FB0",
+   "stub": "801D0F7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike (BAG1) - P2": {
+   "setup": "801D6720",
+   "header": "801D8604",
+   "stub": "801D85D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike (BAG1) - Alt - P1": {
+   "setup": "801CEE68",
+   "header": "801D0FB0",
+   "stub": "801D0F7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Strike (BAG1) - Alt - P2": {
+   "setup": "801D64BC",
+   "header": "801D8604",
+   "stub": "801D85D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Burger Dog - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Burger Dog - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Burger Dog - Alt - P1": {
+   "setup": "801D0190",
+   "header": "801D2984",
+   "stub": "801D2950",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Burger Dog - Alt - P2": {
+   "setup": "801D77E4",
+   "header": "801D9FD8",
+   "stub": "801D9FA4",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly (BAG1) - P1": {
+   "setup": "801D132C",
+   "header": "801D2DF4",
+   "stub": "801D2DC0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly (BAG1) - P2": {
+   "setup": "801D8980",
+   "header": "801DA448",
+   "stub": "801DA414",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly (BAG1) - Alt - P1": {
+   "setup": "801D132C",
+   "header": "801D2DF4",
+   "stub": "801D2DC0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kelly (BAG1) - Alt - P2": {
+   "setup": "801D8980",
+   "header": "801DA448",
+   "stub": "801DA414",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty (BAG1) - P1": {
+   "setup": "801D0A94",
+   "header": "801D1AB0",
+   "stub": "801D1A7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty (BAG1) - P2": {
+   "setup": "801D80E8",
+   "header": "801D9104",
+   "stub": "801D90D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty (BAG1) - Alt - P1": {
+   "setup": "801D0A94",
+   "header": "801D1AB0",
+   "stub": "801D1A7C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Shorty (BAG1) - Alt - P2": {
+   "setup": "801D80E8",
+   "header": "801D9104",
+   "stub": "801D90D0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro (BAG1) - P1": {
+   "setup": "801D05D0",
+   "header": "801D1780",
+   "stub": "801D174C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro (BAG1) - P2": {
+   "setup": "801D7C24",
+   "header": "801D8DD4",
+   "stub": "801D8DA0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro (BAG1) - Alt - P1": {
+   "setup": "801D05D0",
+   "header": "801D1780",
+   "stub": "801D174C",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Hiro (BAG1) - Alt - P2": {
+   "setup": "801D7C24",
+   "header": "801D8DD4",
+   "stub": "801D8DA0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N (BAG1) - P1": {
+   "setup": "801CFE94",
+   "header": "801D2CE4",
+   "stub": "801D2CB0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N (BAG1) - P2": {
+   "setup": "801D6CB0",
+   "header": "801D7F38",
+   "stub": "801D7F04",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N (BAG1) - Alt - P1": {
+   "setup": "801CFE94",
+   "header": "801D2CE4",
+   "stub": "801D2CB0",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Kitty-N (BAG1) - Alt - P2": {
+   "setup": "801D6CB0",
+   "header": "801D7F38",
+   "stub": "801D7F04",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Capoeira (BAG1) - P1": {
+   "setup": "801CF0CC",
+   "header": "801D03F0",
+   "stub": "801D03BC",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Capoeira (BAG1) - P2": {
+   "setup": "801D6720",
+   "header": "801D7A44",
+   "stub": "801D7A10",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Capoeira (BAG1) - Alt - P1": {
+   "setup": "801CF0CC",
+   "header": "801D03F0",
+   "stub": "801D03BC",
+   "ce": "pass",
+   "final": "pass"
+  },
+  "Capoeira (BAG1) - Alt - P2": {
+   "setup": "801D6720",
+   "header": "801D7A44",
+   "stub": "801D7A10",
+   "ce": "pass",
+   "final": "pass"
+  }
+ }
+}

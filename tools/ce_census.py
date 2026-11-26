@@ -118,8 +118,19 @@ def evidence():
 def proof_results():
     """{(module id, entry): {'retail': 'pass'|'fail', 'ce': ...}} from the proof runners' JSON outputs."""
     out = {}
+    inv = json.loads(INV.read_text(encoding='utf-8-sig'))
+    alias = {al['name']: m['id'] for m in inv['module_inventory'] for al in (m.get('aliases') or [dict(name=m['name'])])}
     for p in sorted(OUT.glob('proof_*.json')):
         d = json.loads(p.read_text(encoding='utf-8'))
+        if 'copies' in d:                    # per overlay copy (tools/prove_fx_setup.py): module name -> entry, modes
+            for name, row in d['copies'].items():
+                mid = alias.get(name)
+                if mid:
+                    for mode in ('retail', 'ce', 'final'):
+                        if mode in row:
+                            prev = out.setdefault((mid, row['setup']), {}).get(mode)
+                            out[(mid, row['setup'])][mode] = 'fail' if 'fail' in (prev, row[mode]) else 'pass'
+            continue
         mid = d.get('module_id', 'dbi_4')
         for mode in ('retail', 'ce', 'final'):
             for e, row in d.get(mode, {}).items():

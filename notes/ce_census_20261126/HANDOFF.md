@@ -105,11 +105,11 @@ State realism fixes found by the proof (both recorded in the runner): MatchSide.
 | Main Executable | 245 | 7 | 0 | 0 | 81 | 42 | 9 | 106 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
-| Character overlays (P1/P2 copies) | 240 | 0 | 0 | 0 | 2 | 33 | 6 | 199 |
+| Character overlays (P1/P2 copies) | 240 | 0 | 0 | 32 | 2 | 27 | 6 | 173 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 19 | 0 | 0 | 0 | 9 | 3 | 0 | 7 |
-| **All** | 683 | 43 | 0 | 2 | 136 | 164 | 16 | 322 |
+| **All** | 683 | 43 | 0 | 34 | 136 | 158 | 16 | 296 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -216,6 +216,20 @@ for the combat session's commit), the boot font-palette upload (g_FontSheets). N
 80031E50 (Confirmed), Actor_ResetPoseB 80019D18, Stage_ResetObjects 80031C1C, Stage_ResetObject 8002F0E8 (Speculative,
 from their call sites). Regenerate the
 context packs (`python tools/context_pack.py`) after it.
+
+## Batch 3 (2026-11-27): the combat effect-module registration on every overlay copy
+
+`python tools/prove_fx_setup.py [--modes ce,final] [--out notes/ce_census_20261126/proof_fx_setup.json]`. The CE change
+tools/combat/fx_modules.py makes in a character's overlay is a prologue: Setup's entry jumps to a 13-word stub that,
+while Game Flow is loaded (CE_FxModTag == FXMOD_MAGIC), stores the module header in CE_FxMod[side], runs Setup's two
+moved instructions and jumps to Setup + 8. decomp/combat_fx/fx_setup_prologue.c states it as `#if BAG2CE` C followed by
+a tail call to the vanilla Setup. The runner finds every patched copy by the stub's magic pair (106: 62 retail BAG2
+overlay copies, 44 BAG1 port copies) and runs both from Setup's entry to Setup + 8 (or a moved `j`'s target): same RAM,
+a0..a3, s0..s8, sp, ra; actor pointers as Setup's arguments (some moved words load through a0). All 106 pass in prelink
+and on the disc (300 states each); a guard-less prologue and a wrong side slot both fail on every copy.
+
+Census: those Setup rows are "CE proven" (the CE diff), not "proven": the Setup bodies are vanilla but not yet in C.
+The 44 port copies are BAG1 code outside the retail inventory (the port census is still to do).
 
 ## Fixed oracle
 
