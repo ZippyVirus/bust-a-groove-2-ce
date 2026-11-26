@@ -840,6 +840,28 @@ class HudPopupsDifferential(LampMeterDifferential):
                 finally:
                     path.unlink(missing_ok=True)
 
+    def test_long_streak_shows_freeze(self):
+        """NEW CE 2026-11-25: a streak above 8 spawns FREEZE (type 5); retail's streak - 3 read past the six-word
+        tables (VERSUS CPU streak 11: the mid-song hangs of discs ac/ad)."""
+        import random
+        b = self.pairs[0][1]
+        for streak in (8, 9, 11, 40):
+            with self.subTest(streak):
+                state, rv = popups_state(random.Random(streak))
+                mem = state['mem']
+                add = lambda a, v, n: mem.append((a, v, n))
+                add(0x8005E6A4, 0, 2)                    # not Practice
+                add(0x8005E7BC, 3, 4)                    # dancing: both sides drawn
+                add(0x8005FBC8, 1, 1)                    # g_JudgeTick
+                side = POPUPS + 0x226
+                add(MS + 0x32 + 0x16, streak, 2)
+                add(MS + 0x32 + 0x29, 0, 1)              # no miss
+                add(side + 0x224, 0, 1)                  # a new streak value
+                for k in range(2):
+                    add(side + k * 0x112 + 0x104, 0, 1)  # both slots free
+                b.run(dict(mem=mem), rv)
+                self.assertEqual(b.r(b.L(side + 0x105), 1, True), min(streak, 8) - 3)
+
 
 def flow_state(rng):
     """Random state for the match flow (match_flow.c): flow phase/step/sub-step, scores, pads, the

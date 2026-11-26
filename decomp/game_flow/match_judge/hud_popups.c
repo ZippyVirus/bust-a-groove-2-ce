@@ -261,7 +261,13 @@ static void UpdateSide(u8 side, u8 streak)
         for (p = s->popup; p < s->popup + 2; p++)  /* HudPopup_Spawn: first free slot, else dropped */
             if (p->state == 0) {
                 p->state = 1;
-                p->type = streak - 3;
+                /* NEW CE 2026-11-25: retail spawns type = streak - 3 unbounded and indexes the six-word tables
+                 * (PopupGlyphCount, PopupGlyphTables, PopupSpacing, PopupNextState: streaks 3..8) with it; retail
+                 * chains never pass 8. CE chains can (a VERSUS CPU 100 reached 11 after a groove draw: type 8 read
+                 * past the tables, the letter layout faulted at 800914F8 or wrote glyphs past g_HudPopups into the
+                 * stage arena, and Mesh_Draw later ran on that garbage: the mid-song hangs of discs ac/ad,
+                 * notes/combat_rebalance_20261117/HANDOFF.md). Longer streaks show FREEZE, the last word. */
+                p->type = (streak > 8 ? 8 : streak) - 3;
                 p->jitter_tick = 0;
                 p->miss = ms->miss;
                 break;

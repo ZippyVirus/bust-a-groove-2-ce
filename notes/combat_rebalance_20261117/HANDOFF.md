@@ -1406,6 +1406,35 @@ with two full attacks; PIERCED text; later SHOW STEALER! graphic and Shorty's BA
   (`hang_probe.py 0 7 --force-draw --winner 1`, Groove_OddsP1 patched in RAM) the song ran to its end
   (`hang_probe_ad_p1wins.json`). So far 2 hangs in 6 runs of this pairing (ac, ad). OPEN, blocks the candidate merge.
 
+## The mid-song hang: cause and fix (2026-11-25, evening)
+
+- Soak on disc ad (`runtime/hang_probe.py`, new switches `--watch`, `--bp ADDR`, `--winner 1|2`, register / stack /
+  caller capture on a hang; `hang_ram.py`, `gfx_damage.py`, `fault_dump.py` read a halted game): 4 hangs in 5 runs.
+  - `--watch`: the extension code, its zero tail and the guard band stayed intact; the stage-arena words from
+    8009F804 (a relocated mesh record when dancing began) were overwritten at beat 148 with sprite-like words
+    (uv/CLUT 0x00A5, tpage 0x00A6), and Mesh_Draw then ran on that record (count 0x00A6385F; its screen-xy output
+    from 801EB740 upward wiped high RAM, so post-mortem RAM is useless).
+  - With a write breakpoint armed (`--bp 8009F808`, never hit), the same moment faulted instead: DBE at 800914F8 in
+    hud_popups.c UpdateSide, the letter layout's `PopupSpacing[p->type][i]` load. The popup records
+    (`fault_dump.json`): P2's new word has type 8, `last_streak` 11.
+- Cause (Confirmed): HudPopup_Spawn sets `type = streak - 3` with no bound and indexes the six-word tables
+  (PopupGlyphCount, PopupGlyphTables, PopupSpacing, PopupNextState; streaks 3..8). Retail chains never pass 8; the
+  CPU 100's chain here ran past it (commands 17, 18, 19 ... 22, streak 11) in the sections after a groove draw. A type
+  past the tables either faults in the layout or lays out / animates a garbage glyph count and writes glyphs past
+  g_HudPopups (8009EF70, 2 x 0x226, ends 8009F3BC) into the stage arena (8009F3C0): the corrupt mesh record.
+- Fix: hud_popups.c spawns `(streak > 8 ? 8 : streak) - 3`: a streak above 8 shows FREEZE. Identical to retail for
+  every streak retail reaches. Actor_StartEffect(streak + 0x0F) for specials stays as retail (it bounds its own id:
+  jump table over id - 1 < 21, other ids only store). Pool 58,816 of 58,924 bytes.
+- Test: `test_match_judge_decomp.HudPopupsDifferential.test_long_streak_shows_freeze` (streaks 8, 9, 11, 40).
+  HudPopupsDifferential.test_equal_on_random_states fails with and without this change (checked on the committed
+  hud_popups.c): the native Studio image predates the CE HUD edits; pre-existing, not touched here.
+- Why only after a P1 draw win was not settled; the clamp removes the out-of-range read whatever lengthens the chain.
+- Disc `BAG2_build/tests/combat-rebalance-ae` (the fix on eb7dd1c): gate 966 OK, BAG1 compatibility 12 ports, crc
+  2B61ED04, sha256 02b381492c43752e8fe5963538295e0788a78b9448c87d0670da1ecc8f13fa4c; port suites 50 OK on it.
+  Soak, same pairing (Heat idle v Kitty-N CPU 100), cold boots: 4 of 4 full songs (`runtime/soak_ae_1..4.json`):
+  draws won by P1 (run 1) and P2 (runs 2, 3), none in run 4; P2's streak reached 9 in run 2 (a crash before the fix).
+  Disc ad had hung in 4 of 5 runs.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
