@@ -675,8 +675,15 @@ def studio(log=print):
     """Import (or replace a stale copy of) the component program into this checkout's BAG2CE_Studio project
     (BAG2_ghidra/), then apply the generated names. Ghidra must not have that project open."""
     import ce_ghidra as g
+    import os
     registered()
-    project = ROOT / 'BAG2_ghidra'
+    # Ghidra refuses a project location with a path element starting with '.' (.claude/worktrees/...): point
+    # BAG2CE_STUDIO_PROJECT at a dot-free junction to this checkout's BAG2_ghidra (2026-11-25).
+    project = Path(os.environ.get('BAG2CE_STUDIO_PROJECT', ROOT / 'BAG2_ghidra'))
+    if any(part.startswith('.') for part in project.parts):
+        raise SystemExit(f'game_flow_extension: Ghidra cannot open a project under {project} (a folder name starts '
+                         'with "."); make a junction without one (mklink /J C:\\workspace\\<name> <that folder>) '
+                         'and set BAG2CE_STUDIO_PROJECT to it')
     if (project / 'BAG2CE_Studio.lock').exists() and (project / 'BAG2CE_Studio.lock~').exists():
         log('  note: BAG2CE_Studio.lock present; close Ghidra on this project first if it is open')
     primary = Path(json.loads(g.MANIFEST.read_text())['root'])       # worktrees use the primary's Ghidra

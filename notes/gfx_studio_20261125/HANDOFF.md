@@ -100,3 +100,5 @@ permission mode), so nothing here touches that worktree.
   baseline build failed in `burger_select.py` without `select_name.tim`), plus mkpsxiso/dumpsxiso and the CRLF mirror.
 - analyzeHeadless returns 0 after a script error. `studio()` checks for `SCRIPT ERROR` and the script's own report.
 - PowerShell 5.1 `Set-Content -Encoding utf8` writes a BOM; strip it from DuckStation's settings.ini.
+- Ghidra refuses a project folder whose path contains a dot-folder (`.claude/worktrees/...`): `studio` reads
+  `BAG2CE_STUDIO_PROJECT`; point it at a junction such as `C:/workspace/combat-studio-20261125`.
