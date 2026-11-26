@@ -469,7 +469,7 @@
      "name": "Dancer_StartVibration",
      "prototype": "void Dancer_StartVibration(u8 *dancer)",
      "confidence": "Likely",
-     "evidence": "Calls exe 80022BE4(1, dancer[5], 8); 80022BE4 with mode > 0 stores the frame count in 0x8005FD38/3C per port and its update path drives exe 80022AB4 (pad actuator, port 0/0x10, 0xFF). Only caller 8009B968 passes the dancer object of 0x80060E30 when its byte +7 is 0.",
+     "evidence": "Calls exe 80022BE4(1, dancer[5], 8); 80022BE4 with mode > 0 stores the frame count in 0x8005FD38/3C per port and its update path drives exe 80022AB4 (pad actuator, port 0/0x10, 0xFF). Only caller 8009B968 passes the dancer object of 0x80060E30 when its byte +7 is 0. RETAIL-2026-11-25-JAMMER: Evidence correction: callers are D6c 8009B968 AND the character event handlers on clip event 0x385 (hit-reaction clips 85/87/89/93): Heat P1 801CFCD8 / P2 801D732C, Kitty-N P1 801CF9F4 / P2 801D6810. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md.",
      "comment": "Requests an 8-frame controller vibration on the dancer's pad port (byte +5). Meaning of the triggering event in Match_UpdateFrame not analysed here."
     },
     {
@@ -815,6 +815,18 @@
      "confidence": "Likely",
      "evidence": "State table entry 22 -> 8009E8AC (brief). Stores g_GameType = 3 and g_GlobalState = 0x17 (8009E8AC-8009E91C).",
      "comment": "State 22 entry: sets game type 3 (Practice; also used by the CE Debug Practice route), clears 0x8005E6CC, reverb (3, 0x7F, 0x7F), clears the XA wait, match-started, retry and announcer-played (0x801CC508) flags and the phases, and switches to state 23 (Practice_Update)."
+    },
+    {
+     "entry": "800976D4",
+     "name": "Dancer_VibrationStub386",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-JAMMER: Empty jr ra in retail; reached from character event 0x386 (clip 76, imperfect dodge) via e.g. Heat handler 801CFD10. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+    },
+    {
+     "entry": "800976DC",
+     "name": "Dancer_VibrationStub387",
+     "confidence": "Confirmed",
+     "evidence": "RETAIL-2026-11-25-JAMMER: Empty jr ra in retail; reached from character event 0x387 (clip 77, counter) via e.g. Heat handler 801CFD48. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
     }
    ],
    "flow_overrides": [],

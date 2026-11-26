@@ -1590,6 +1590,55 @@
    "name": "Xa_PollPosition",
    "confidence": "Confirmed",
    "evidence": "RETAIL-2026-11-25-BEATCLOCK: Only from Xa_Update(1) 80035ABC. Idle: 8008A34C = -1 80035A20. Else CdControlB(CdlGetlocL 0x10, 0, 8008A328) 80035A34; if result[1] >= 0 (signed byte): 8008A34C = r0<<16 | r1<<8 | r2 80035A4C..80035A68. Live checks: notes/vanilla_beatclock_20261125/TRACE.md."
+  },
+  {
+   "address": "8002ABA8",
+   "component": "Main Executable",
+   "name": "Anim_StepClip",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Per-frame clip step for one anim controller (a0 = ctrl, *ctrl = actor): frame += (ctrl+0x10 += ctrl+0x14)>>28 per tick (8002AC20..8002AC78), ctrl+0x20 -= g_FrameStep (8002AC80..8002AC90); clip event loop 8002ACB8..8002AF80 (types 1 Actor_SendEvent, 2 Sfx_Play, 3 Sfx_PlayInSlot side+0x11, 0x10 Actor_SendAttackEvent with ctrl+0x20); loop/hold at clip end by record byte +5 (8002AF88..8002AFF0); new clip: actor+0x154C = phys (8002B004), ctrl+0x1C = ctrl+0x20 = clip_param (8002B008/8002B00C); ends in 8002BEB4 (8002B3D4). Called by Actor_RequestClip (800288C4 and paired calls). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "800306B4",
+   "component": "Main Executable",
+   "name": "Actor_SendAttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Calls 80056674[actor[5]*18 + actor[4]](actor, a1, a2) (800306B8..800306EC). Only caller Anim_StepClip 8002AF60 for clip event type 0x10, a2 = anim ctrl +0x20 (clip ticks left); skipped in game types 3/4 (8002AF40..8002AF50). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "8002BEB4",
+   "component": "Main Executable",
+   "name": "Actor_PoseAndCallbacks",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Unless paused (8005E7C4): pre-pose table 80052CE0[side*19+char] (8002C07C..8002C0A8), pose/draw, post-pose table 80052D78[side*19+char] (8002C738..8002C768), then Actor_UpdateEffect 80019BA4 (8002C7B8). Called at the end of Anim_StepClip (8002B3D4). Draw part not decompiled. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80019BA4",
+   "component": "Main Executable",
+   "name": "Actor_UpdateEffect",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: If actor+0x1724 != 0, jump table 800101F0[id-1] (80019BBC..80019C2C): id 1 -> 8001A8AC, 0x15 -> 80018DD8; called from Actor_PoseAndCallbacks 8002C7B8 unless paused. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "8001A8AC",
+   "component": "Main Executable",
+   "name": "Effect_UpdateHitA",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Steps/draws the 8 particles at actor+0x15A0 (stride 0x30); plays sfx 0x0E once (8001B164..8001B180, handle +0x1720, flag +0x1723); clears actor+0x1724 when byte actor+0x171F is 0 (8001B2DC..8001B2EC). Effect id 1 = hit reaction of most attackers (800527D1). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80019D18",
+   "component": "Main Executable",
+   "name": "Actor_ClearEffect",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: sh zero, 0x1724(a0) (80019D18..80019D1C); called by Match_ReplayReset on Retry. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80018DD8",
+   "component": "Main Executable",
+   "name": "Effect_UpdateCounterRing",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Actor_UpdateEffect target for id 0x15 (800101F0[20]); updates actor+0x1726 (80018DF0..80018E18); 80019470 (called at 80018FAC) clears +0x1724 at 80019660. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
   }
  ],
  "globals": [
@@ -1798,7 +1847,7 @@
    "name": "g_HitReactionClip",
    "type": "u8[18][2]",
    "confidence": "Confirmed",
-   "evidence": "[attacker character] {clip played by the hit side, Actor_StartEffect id (0 none)}: clip 0xCA most, 0xC8 Capoeira/Chichi and Sally, 0xC9 Hiro/Hustle Kong, 0xCB Kitty-N/Michael Doi, 0xCC Pander. Read at 800527D0/800527D1 + ch*2 by Match_UpdateFrame D6c.",
+   "evidence": "[attacker character] {clip played by the hit side, Actor_StartEffect id (0 none)}: clip 0xCA most, 0xC8 Capoeira/Chichi and Sally, 0xC9 Hiro/Hustle Kong, 0xCB Kitty-N/Michael Doi, 0xCC Pander. Read at 800527D0/800527D1 + ch*2 by Match_UpdateFrame D6c. RETAIL-2026-11-25-JAMMER: [char] {clip, effect} for the victim of that attacker, read by Game Flow D6c 8009B878..8009B8B0: Heat {0xCA, 1}, Kitty-N {0xCB, 0}. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md. (this pass names it g_HitReaction; existing name kept)",
    "comment": "Match_UpdateFrame: clip/reaction played when hit (pairs with 0x800527D1)."
   },
   {
@@ -1998,7 +2047,7 @@
    "name": "g_PadCandidateIds",
    "type": "u8[4]",
    "confidence": "Confirmed",
-   "evidence": "{0x6E Jammer, 0xAA Dodge, offered command id, 0}; slot 2 rewritten by PadJudge_RecognizeCommand.",
+   "evidence": "{0x6E Jammer, 0xAA Dodge, offered command id, 0}; slot 2 rewritten by PadJudge_RecognizeCommand. RETAIL-2026-11-25-JAMMER: Bytes {0x6E, 0xAA} used by PadJudge_RecognizeCommand (80011A70); button masks via 8004F24C (modes 0/1: 8004EDBC R1, 8004EDC0 R2) and 8004F25C (Easy: 8004EDC4 Circle, 8004EDC8 Cross), selected at 80011A4C..80011A68. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md. (this pass names it g_PadSpecialCommandIds; existing name kept)",
    "comment": "Main executable global."
   },
   {
@@ -2424,6 +2473,55 @@
    "name": "g_PracticeStageRemap",
    "confidence": "Confirmed",
    "evidence": "RETAIL-2026-11-25-BEATCLOCK: Practice_LoadScene 8009D96C..8009D980 reads byte [stage-12] for stages >= 12: 5, 2, 10, 7 -> 8008A308 (scene stage and XA track). Live checks: notes/vanilla_beatclock_20261125/TRACE.md."
+  },
+  {
+   "address": "80056674",
+   "component": "Main Executable",
+   "name": "g_CharAttackEventTable",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: [side 2][char 18] words (stride 0x48), read only by Actor_SendAttackEvent 800306BC. Heat P1 801CFDE4 / P2 801D7438, Kitty-N P1 801CFAF0 / P2 801D690C (static/char_tables.log). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80052CE0",
+   "component": "Main Executable",
+   "name": "g_CharPrePoseTable",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: [side][19] per-character pre-pose callbacks, called from 8002C07C..8002C0A8. Heat P1 801D0090 (jr ra), Kitty-N P1 801CFD9C. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80052D78",
+   "component": "Main Executable",
+   "name": "g_CharPostPoseTable",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: [side][19] per-character per-frame callbacks after the pose, called from 8002C738..8002C768. Heat 801D0098 / 801D76EC (-> Heat_UpdateAttacks), Kitty-N 801CFDA4 / 801D6BC0 (-> Kitty_ClawTick). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80052B94",
+   "component": "Main Executable",
+   "name": "g_ClipMap100",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Byte table indexed by logical clip 100..199 (80028090..80028098): 0x6E -> 74, 0xAA -> 75, 0xAB -> 76, 0xAC -> 77, 0x7B -> 78, 0x6A -> 71. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80052C5C",
+   "component": "Main Executable",
+   "name": "g_ReactHeadClip",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: [logical-200] physical head of a hit reaction (80028168/80028190): 0xC8 85, 0xC9 87, 0xCA 89, 0xCB 91, 0xCC 71. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80052C64",
+   "component": "Main Executable",
+   "name": "g_ReactTailClip",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: [logical-200] physical tail clip started when ctrl+0x44 runs out (80028174, 80028820..80028834): 0xCA -> 90, 0xCB -> 93. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "80060CC8",
+   "component": "Main Executable",
+   "name": "g_SideAnimCtrl",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Anim controllers 80060CC8 + side*0x98 (Match_UpdateFrame 8009D3AC, +0x98 at 8009D4F8), companion at +0x4C (Actor_RequestClip 80027B84: 80060D14 + side*0x98). +0 actor, +0x10 fraction, +0x14 step, +0x18 frames left, +0x1C/+0x20 clip_param and ticks left, +0x40/+0x44 reaction follow-up. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
   }
  ]
 }

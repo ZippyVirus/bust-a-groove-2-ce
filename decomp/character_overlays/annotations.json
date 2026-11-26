@@ -1,0 +1,330 @@
+{
+ "schema": 1,
+ "about": "Retail character-overlay routines and data (USA), decompiled 2026-11-25 in the vanilla passes; component per entry.",
+ "globals": [
+  {
+   "address": "801D1380",
+   "component": "Heat - Costume 1 - P1",
+   "name": "g_HeatAttackSlot",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 3 x 0x14 {active, stage, result, elapsed, duration, wait, .., sfx_fly +0x10, sfx_hit +0x11}. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D26D0",
+   "component": "Heat - Costume 1 - P1",
+   "name": "g_HeatSpark",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 3 x 0x7A, busy +0x78, phase +0x76 (801CC904..801CC940, 801CE0B4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D2840",
+   "component": "Heat - Costume 1 - P1",
+   "name": "g_HeatRing",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 3 x 0x52, busy +0x50 (801CC948..801CC978, 801CCDF0..801CCE1C). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D89D4",
+   "component": "Heat - Costume 1 - P2",
+   "name": "g_HeatAttackSlot",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 3 x 0x14 {active, stage, result, elapsed, duration, wait, .., sfx_fly +0x10, sfx_hit +0x11}. P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D9D24",
+   "component": "Heat - Costume 1 - P2",
+   "name": "g_HeatSpark",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 3 x 0x7A, busy +0x78, phase +0x76 (801CC904..801CC940, 801CE0B4). P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D9E94",
+   "component": "Heat - Costume 1 - P2",
+   "name": "g_HeatRing",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 3 x 0x52, busy +0x50 (801CC948..801CC978, 801CCDF0..801CCE1C). P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D2974",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "g_KittyClaw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 0x48 claw state; phase +0x40, active +0x44, rebound +0x45. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D7BC8",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "g_KittyClaw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 0x48 claw state; phase +0x40, active +0x44, rebound +0x45. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D29C4",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "g_KittyClawOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 0x14 owner record; generation +0x10, duration +0x12. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D7C18",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "g_KittyClawOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 0x14 owner record; generation +0x10, duration +0x12. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D2CA8",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "g_KittyClawInhibit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: No new claw while set (ClawStart 801CDB2C); set on a hit by ClawSyncAttack, cleared after 5 (start) / 7 (counter) beats. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D7EFC",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "g_KittyClawInhibit",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: No new claw while set (ClawStart 801CDB2C); set on a hit by ClawSyncAttack, cleared after 5 (start) / 7 (counter) beats. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  }
+ ],
+ "externals": [
+  {
+   "address": "801CFDE4",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_AttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80056674 entry; (actor, value, ticks) -> Heat_LaunchAttack(actor, ticks, value) (801CFDE8..801CFDF8). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CC69C",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_LaunchAttack",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: First free of 3 slots 801D1380 (0x14): active 1, result 0, stage 1, elapsed 0, duration ticks, wait 0; ProjectileSetup(i, ticks/3*2) (801CC6C4..801CC754); 801D2938 = 800548CC[side*19]. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CCE3C",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_ProjectileSetup",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Projectile 801D13C0 + i*0x55: x/z from pair.src +0x810/+0x818 (midpoint with active src2), +0x4E = 0x800/frames, +0x52 = 1500, +0x54 = 0, 8 ring points (801CCE3C..801CD004). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CD008",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_FlyProjectile",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: +0x4C += +0x4E * g_FrameStep; at 0x800: +0x54 = 0, 801CD4AC, slot stage++ -> 3 (801CD044..801CD0A8). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CE0B4",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_UpdateSpark",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Spark 801D26D0 + n*0x7A; when phase +0x76 reaches 0x400: busy +0x78 = 0, slot[i].active = 0 (801CE110), 801D2936 = 0. This frees the slot after a hit. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CC860",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_CheckArrival",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: On g_JudgeTick: target hit_flag_a -> stage 4 + spark/ring + sfx 0x1009; own attack_state 2 -> swap + Heat_Relaunch; else slot freed (801CCB0C..801CCB18). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CCB34",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_UpdateAttacks",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Called by the post-pose handler (801D0160); per active slot CheckArrival, StepAttack unless paused, draw 801CEB74. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D0098",
+   "component": "Heat - Costume 1 - P1",
+   "name": "Heat_PostPoseHandler",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80052D78 entry; event handler with 0xC9/0xCA, 801CFE0C per tick, Heat_UpdateAttacks (801D0160), 801CECFC. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D7438",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_AttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80056674 entry; (actor, value, ticks) -> Heat_LaunchAttack(actor, ticks, value) (801CFDE8..801CFDF8). P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D3CF0",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_LaunchAttack",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: First free of 3 slots 801D1380 (0x14): active 1, result 0, stage 1, elapsed 0, duration ticks, wait 0; ProjectileSetup(i, ticks/3*2) (801CC6C4..801CC754); 801D2938 = 800548CC[side*19]. P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D4490",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_ProjectileSetup",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Projectile 801D13C0 + i*0x55: x/z from pair.src +0x810/+0x818 (midpoint with active src2), +0x4E = 0x800/frames, +0x52 = 1500, +0x54 = 0, 8 ring points (801CCE3C..801CD004). P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D465C",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_FlyProjectile",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: +0x4C += +0x4E * g_FrameStep; at 0x800: +0x54 = 0, 801CD4AC, slot stage++ -> 3 (801CD044..801CD0A8). P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D5708",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_UpdateSpark",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Spark 801D26D0 + n*0x7A; when phase +0x76 reaches 0x400: busy +0x78 = 0, slot[i].active = 0 (801CE110), 801D2936 = 0. This frees the slot after a hit. P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D3EB4",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_CheckArrival",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: On g_JudgeTick: target hit_flag_a -> stage 4 + spark/ring + sfx 0x1009; own attack_state 2 -> swap + Heat_Relaunch; else slot freed (801CCB0C..801CCB18). P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D4188",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_UpdateAttacks",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Called by the post-pose handler (801D0160); per active slot CheckArrival, StepAttack unless paused, draw 801CEB74. P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D76EC",
+   "component": "Heat - Costume 1 - P2",
+   "name": "Heat_PostPoseHandler",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80052D78 entry; event handler with 0xC9/0xCA, 801CFE0C per tick, Heat_UpdateAttacks (801D0160), 801CECFC. P2 copy = P1 + 0x7654 (verified 801D7438 -> 801D3CF0, slots 801D89D4, 801D76EC -> 801D4188). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CFAF0",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_AttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80056674 entry; -> Kitty_ClawStart(actor, ticks) (801CFAF4..801CFB04 / 801D6910..801D6920). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D690C",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_AttackEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80056674 entry; -> Kitty_ClawStart(actor, ticks) (801CFAF4..801CFB04 / 801D6910..801D6920). P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CDAD8",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawStart",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Inhibit check, owner record, claw 1500 above the target, wait 3/4 ticks, active = 1 (801CDD08 / 801D4B24), sfx 0x170A. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D48F4",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawStart",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Inhibit check, owner record, claw 1500 above the target, wait 3/4 ticks, active = 1 (801CDD08 / 801D4B24), sfx 0x170A. P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CD988",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawInitOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: owner/companion/target/target companion from 80060E30 by attacker side. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D47A4",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawInitOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: owner/companion/target/target companion from 80060E30 by attacker side. P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CDA04",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawSwapOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Swaps words +0/+4 with +8/+C of the owner record; called by ClawSyncAttack on a counter (801CE938 / 801D5754). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D4820",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawSwapOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Swaps words +0/+4 with +8/+C of the owner record; called by ClawSyncAttack on a counter (801CE938 / 801D5754). P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CDA28",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawReset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Zeroes claw, phase, generation, counter, active, inhibit, last beat; target Y offset 0x235 (0x4EA stage 11, 0x15A stage 5). From g_CharInit 801CFE94 (801D0014) / 801D6CB0 (801D6E30). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D4844",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawReset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Zeroes claw, phase, generation, counter, active, inhibit, last beat; target Y offset 0x235 (0x4EA stage 11, 0x15A stage 5). From g_CharInit 801CFE94 (801D0014) / 801D6CB0 (801D6E30). P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CE014",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawTick",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: If active: on g_JudgeTick ClawSyncAttack, then ClawAdvance(owner). From the post-pose handler 801CFE6C / 801D6C88. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D4E30",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawTick",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: If active: on g_JudgeTick ClawSyncAttack, then ClawAdvance(owner). From the post-pose handler 801CFE6C / 801D6C88. P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CE848",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawSyncAttack",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Target hit_flag_a == 1 -> rebound 0, inhibit 1, else rebound 1, inhibit 0; power > generation and attack_state 2 -> swap owner, rebound 2, phase -1, duration = timer_0x24, wait = (t>>2)*3; generation = power only when it rose. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D5664",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawSyncAttack",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Target hit_flag_a == 1 -> rebound 0, inhibit 1, else rebound 1, inhibit 0; power > generation and attack_state 2 -> swap owner, rebound 2, phase -1, duration = timer_0x24, wait = (t>>2)*3; generation = power only when it rose. P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CE068",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_ClawAdvance",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Switch on phase+1 < 9 via 801CC6C8 / 801D3CF8; active cleared at 801CE5D0 / 801D53EC (phase 5), 801CE750 / 801D556C (phase 6), 801CE824 / 801D5640 (stage 11). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D4E84",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_ClawAdvance",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-JAMMER: Switch on phase+1 < 9 via 801CC6C8 / 801D3CF8; active cleared at 801CE5D0 / 801D53EC (phase 5), 801CE750 / 801D556C (phase 6), 801CE824 / 801D5640 (stage 11). P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801CFDA4",
+   "component": "Kitty-N - Costume 1 - P1",
+   "name": "Kitty_PostPoseHandler",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80052D78 entry; event handler 801CF3E4 / 801D6200, then Kitty_ClawTick (801CFE6C / 801D6C88). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "801D6BC0",
+   "component": "Kitty-N - Costume 1 - P2",
+   "name": "Kitty_PostPoseHandler",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-JAMMER: 80052D78 entry; event handler 801CF3E4 / 801D6200, then Kitty_ClawTick (801CFE6C / 801D6C88). P2 overlay layout differs from P1 (body 0x3FD4 vs 0x63D4). Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  }
+ ]
+}

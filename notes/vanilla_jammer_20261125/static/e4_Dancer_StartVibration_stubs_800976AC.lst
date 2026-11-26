@@ -1,0 +1,14 @@
+800976AC: 27BDFFE8  addiu   sp, sp, -0x18 
+800976B0: AFBF0010  sw      ra, 0x10(sp) 
+800976B4: 90850005  lbu     a1, 5(a0) 
+800976B8: 24040001  addiu   a0, zero, 1 
+800976BC: 0C008AF9  jal     0x80022be4 
+800976C0: 24060008  addiu   a2, zero, 8 
+800976C4: 8FBF0010  lw      ra, 0x10(sp) 
+800976C8: 00000000  nop      
+800976CC: 03E00008  jr      ra 
+800976D0: 27BD0018  addiu   sp, sp, 0x18 
+800976D4: 03E00008  jr      ra 
+800976D8: 00000000  nop      
+800976DC: 03E00008  jr      ra 
+800976E0: 00000000  nop      
