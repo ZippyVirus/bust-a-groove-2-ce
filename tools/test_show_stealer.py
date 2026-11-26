@@ -25,17 +25,31 @@ class Art(unittest.TestCase):
         self.assertEqual(hashlib.sha256(S.ART.with_name('show_stealer_studio.tim').read_bytes()).hexdigest()[:8],
                          'f55ab6ae', 'the Lettering Studio export the user saw')
 
-    def test_twelve_letters_cover_the_art_exactly(self):
+    def test_twelve_letters_keep_the_art_fill_exactly(self):
+        """Every fill / blend texel of the art is in exactly one letter, with its index (2026-11-26: letters are
+        separate glyphs now; only their outlines are regenerated)."""
         px, _ = S.art()
         self.assertEqual(len(S.letters()), 12)
-        canvas = np.zeros_like(px)
-        for L in S.letters():
-            h, w = L['bitmap'].shape
-            region = canvas[L['y0']:L['y0'] + h, L['x0']:L['x0'] + w]
-            ink = L['bitmap'] > 0
-            self.assertTrue((L['bitmap'][ink] == px[L['y0']:L['y0'] + h, L['x0']:L['x0'] + w][ink]).all())
-            region[ink] = L['bitmap'][ink]
-        self.assertTrue((canvas == px).all())
+        got = np.concatenate([L['bitmap'][L['bitmap'] >= 7] for L in S.letters()])
+        self.assertEqual(sorted(got.tolist()), sorted(px[px >= 7].tolist()))
+
+    def test_each_letter_has_a_complete_outline(self):
+        for k, L in enumerate(S.letters()):
+            bm = L['bitmap']
+            fill = bm >= 7
+            near = S._dilate(fill, 1)
+            self.assertFalse((near & (bm == 0)).any(), f'letter {k}: a fill texel touches a clear one')
+            self.assertTrue(set(np.unique(bm[(bm > 0) & ~fill]).tolist()) <= {S.OUTLINE_INDEX})
+
+    def test_letters_use_the_retail_spacing(self):
+        """HudPopup_LayoutGlyphs places glyph rectangles one after another, PopupSpacing apart; CHILLIN' / FREEZE use
+        -1..-4 between letters (median -3)."""
+        self.assertEqual(S.spacing(), -3)
+        for line in (0, 1):
+            row = [L for L in S.letters() if L['line'] == line]
+            self.assertEqual(len(row), (4, 8)[line])
+            for a, b in zip(row, row[1:]):
+                self.assertEqual(b['x0'] - (a['x0'] + a['bitmap'].shape[1]), S.spacing())
 
     def test_slices_rebuild_each_letter(self):
         for k, L in enumerate(S.letters()):
@@ -102,6 +116,50 @@ class Sheet(unittest.TestCase):
         px, _, _, _ = S.read_tim4(S._kids(S._kids(new)[S.HUD_ENTRY])[S.SHEET_CHILD])
         self.assertTrue((px == self.sheet).all())
         self.assertEqual(len(receipt['letters']), len(S.pieces()))
+
+
+class Cheer(unittest.TestCase):
+    """The crowd cheer (tools/show_stealer_cheer.py): SFX 0x19 in the boot-resident common bank."""
+    @classmethod
+    def setUpClass(cls):
+        import show_stealer_cheer as C
+        cls.C = C
+        cls.bust2 = (S.ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+        cls.vag = C.cheer_sample()
+        cls.new, cls.receipt = C.install(cls.bust2)
+
+    def bank(self, archive):
+        from build_frida_model import _sedt_bank, _vab_tones, _vab_vags
+        sedt = S._kids(S._kids(archive)[1])[0]
+        return sedt, _sedt_bank(sedt), _vab_tones, _vab_vags
+
+    def test_the_bank_gains_only_the_cheer(self):
+        old_sedt, (oh, ob, ot, oids), _, ovags = self.bank(self.bust2)
+        new_sedt, (nh, nb, nt, nids), tones, nvags = self.bank(self.new)
+        self.assertEqual(sorted(nids), sorted(oids) + [0x19])
+        self.assertEqual(nids[0x19], 25)
+        self.assertEqual(struct.unpack_from('<3H', nh, 0x12), (26, 26, 15))
+        self.assertEqual(len(nh), len(oh) + 512, 'one more program: the header heap grows by 512 bytes')
+        self.assertEqual(nvags(nh, nb)[:14], ovags(oh, ob), 'the 14 retail samples unchanged')
+        for prog in range(25):                     # every retail tone unchanged
+            self.assertEqual(nh[0x820 + 512 * prog:0x820 + 512 * prog + 512], oh[0x820 + 512 * prog:0x820 + 512 * prog + 512])
+        t = tones(nh, 25)[0][0]
+        self.assertEqual((nh[t + 4], struct.unpack_from('<hh', nh, t + 0x14)), (84, (25, 15)))
+        self.assertEqual(nvags(nh, nb)[14], self.vag)
+        self.assertEqual(S._kids(S._kids(self.new)[1])[1], S._kids(S._kids(self.bust2)[1])[1], 'announcer bank untouched')
+
+    def test_plays_at_its_rate_and_fades_out(self):
+        pcm = self.C.decode_vag(self.vag).astype(float)
+        self.assertEqual(round(44100 * 2 ** ((60 - self.C.CENTER) / 12)), self.C.RATE)
+        self.assertAlmostEqual(len(pcm) / self.C.RATE, self.C.CUT, delta=0.02)
+        tail = pcm[-int(0.05 * self.C.RATE):]
+        self.assertLess(abs(tail).max(), 0.02 * abs(pcm).max(), 'ends faded to silence')
+        self.assertEqual((self.vag[1], self.vag[-15]), (0, 7))
+
+    def test_other_entries_unchanged(self):
+        a, b = S._kids(self.bust2), S._kids(self.new)
+        self.assertEqual(len(a), len(b))
+        self.assertTrue(all(x == y for i, (x, y) in enumerate(zip(a, b)) if i != 1))
 
 
 if __name__ == '__main__':

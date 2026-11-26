@@ -9,7 +9,7 @@ recorded; drv.write translates Studio addresses through the relink, as drv.read 
     python stealer_probe.py [--force] [--p1 0] [--p2 8] [--minutes 6]
 Writes stealer_<natural|forced>.gif / .json beside this file.
 """
-import json, sys, time
+import json, struct, sys, time
 from pathlib import Path
 from PIL import Image, ImageDraw
 HERE = Path(__file__).resolve().parent
@@ -56,6 +56,15 @@ try:
         time.sleep(.05)
     else:
         raise SystemExit('no stolen solo in time')
+    # NEW 2026-11-26: the crowd cheer (SFX 0x19, tools/show_stealer_cheer.py) in the SFX voice slots
+    # (g_SfxSlots 8006EEE8: 24 x {vab | 0x8000, program, pitch, id}) and the VAB header heap's fill
+    # (cursor 80080670 from base 8006EFB0, limit 0x116C0; Sound_RegisterBankSfx 8002CBE0)
+    slots = lambda: [struct.unpack_from('<4H', drv.raw(0x8006EEE8, 192), 8 * i) for i in range(24)]
+    heap = lambda: drv.read(0x80080670, 4) - drv.R.linked(0x8006EFB0, drv.EXE)
+    cheer = [i for i, s in enumerate(slots()) if s[3] == 0x19 and s[0] != 0xFFFF]
+    out['cheer_slots_at_steal'] = cheer
+    out['vab_header_heap'] = dict(used=heap(), limit=0x116C0)
+    say('cheer 0x19 in slots', cheer, '| VAB header heap', heap(), 'of', 0x116C0)
     frames = []
     for k in range(66):
         if k % 3 == 0:
