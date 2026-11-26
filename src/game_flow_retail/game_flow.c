@@ -1308,7 +1308,7 @@ static inline __attribute__((always_inline)) void hud_shake(const ScorePanelFx *
     *dy = (s32)((u32)((left >> 4) * g_SinTable[a + 0x400]) << 4) >> 16;
 }
 
-extern u8 *g_Actors[];                /* 8 bytes per side: +0 the dancer (+4 character, +6 costume) */
+extern Actor *g_Actors[];             /* 80060E30: per side the dancer and its companion (Actor) */
 extern HudTimSprite *g_CharTexSlots[]; /* 19 label-sheet record tables per side, indexed by character */
 extern NameLabelRecord NameLabel_Records[2][18] __attribute__((aligned(4)));  /* 8009EB20 [costume][character] */
 extern u16 NameLabel_AnchorX[2];
@@ -1321,11 +1321,11 @@ void SetSprt(SPRT *p);
 void Hud_DrawNameLabel(s32 side_arg)
 {
     u32 side = side_arg & 0xFF;
-    u8 *actor = g_Actors[side * 2];
+    Actor *actor = g_Actors[side * 2];
     DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
     SPRT *sp = (SPRT *)(mode + 1);
-    u8 chr = actor[4];
-    u8 costume = actor[6];
+    u8 chr = actor->character;
+    u8 costume = actor->costume;
     NameLabelRecord *rec = &NameLabel_Records[costume][chr];
     HudTimSprite *tex;
     s16 x;
@@ -1964,7 +1964,7 @@ extern s8 g_RouteNodeState[];        /* 8005FB78 */
 extern u8 g_PlayerCommandMode[2];    /* 8005FBBC */
 extern s8 Retail_SecretOf[];         /* 8009EC74: secret rival of a character */
 extern u8 g_SideAnimCtrl[];
-extern u8 *g_Actors[];
+extern Actor *g_Actors[];
 extern s32 g_MatchTimer;
 extern s32 g_PlayerCharacter[2];
 extern u8 g_PlayerCostume[2];
@@ -2547,19 +2547,19 @@ void Pause_UpdateMenu(void)
 }
 
 /* 800976AC (40 B) Retail: vibrate the pad of the dancer's port (actor byte +5) for 8 frames. */
-void Dancer_StartVibration(u8 *actor)
+void Dancer_StartVibration(Actor *actor)
 {
-    Pad_SetVibration(1, actor[5], 8);
+    Pad_SetVibration(1, actor->side, 8);
 }
 
 /* 800976D4 / 800976DC (8 B each) Retail: empty. The character overlays (BUST2.BIN entries 87..122 and
  * 159..194) call them, with the actor in a0, from the two animation-event cases next to the one calling
  * Dancer_StartVibration, under the same guard (actor +7 == 0, game type 1 or 2): two more pad vibration
  * events whose retail bodies are empty. Nothing else references them. */
-void Dancer_VibrationEventB(u8 *actor) {
+void Dancer_VibrationEventB(Actor *actor) {
 }
 
-void Dancer_VibrationEventC(u8 *actor) {
+void Dancer_VibrationEventC(Actor *actor) {
 }
 
 /* 800976E4 (148 B) Retail: reset the loop-sound envelope (mode -1) and start the two loop sounds
@@ -2676,7 +2676,7 @@ void Sfx_PlayQueuedOnBeat(void)
     }
 }
 
-extern u8 *g_Actors[];               /* 8-byte record per side: +0 actor pointer */
+extern Actor *g_Actors[];             /* 8-byte record per side: +0 actor pointer */
 extern u8 *g_StageObject;
 extern u8 g_PanderStageEvent;        /* 801E53C7: Pander's stage (object 6) overlay byte, 1 during its stage event */
 extern s8 g_HypeVoiceDone;
@@ -2690,7 +2690,7 @@ s32 rand(void);
 void Hiro_PlayVoice(s32 side)
 {
     s32 id;
-    if (g_Actors[side * 2][4] != 8)
+    if (g_Actors[side * 2]->character != 8)
         return;
     if (g_StageObject[0] == 6 && (g_PanderStageEvent == 0 || g_HypeVoiceDone != 0))
         id = rand() % 2 + 0x180E;
@@ -3086,7 +3086,7 @@ void MatchEnd_DecideWinner(void)
             u8 w = g_MatchWinner;
             if (MatchEnd_WinnerPoseFlags[(w - 1) * 2 + i] != 0) {
                 s32 r = rand();
-                g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2][4]] + 0x8C;
+                g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2]->character] + 0x8C;
             } else if (w == 3 && i != 0) {
                 s32 r = rand() & 1;
                 if (!(r < g_ResultClip[0] - 0x96))
@@ -3216,8 +3216,8 @@ void MatchEnd_WaitIdleAndBranch(void)
         g_FlowStep = MATCH_STEP_EXIT;
 }
 
-extern u8 *g_Actors[];               /* 80060E30: 8-byte records, +0 the actor */
-extern u8 *g_FeverDancer;            /* 8008A31C */
+extern Actor *g_Actors[];             /* 80060E30: 8-byte records, +0 the actor */
+extern Actor *g_FeverDancer;          /* 8008A31C */
 extern s32 g_FeverParam;             /* 8008A30C */
 extern u8 g_FeverStarted;            /* 8005FC81 */
 s32 Fever_LoadStep(s32 step);        /* 800313EC: 0 when the load step has finished */
@@ -3232,11 +3232,11 @@ void FeverTime_Begin(void)
     switch (g_FlowSubStep) {
     case 0:
         if (g_XaTrackPlaying == -1) {
-            u8 *loser = g_Actors[(g_MatchWinner & 1) * 2];
-            u8 *winner = g_Actors[((g_MatchWinner - 1) & 1) * 2];
-            u8 *rec = *(u8 **)(loser + 0x824);
+            Actor *loser = g_Actors[(g_MatchWinner & 1) * 2];
+            Actor *winner = g_Actors[((g_MatchWinner - 1) & 1) * 2];
+            u8 *rec = loser->clip_tables[1];
             g_FeverDancer = winner;
-            g_FeverParam = *(s32 *)(rec + 8);
+            g_FeverParam = *(s32 *)(rec + 8);   /* the clip-table record's layout is not established */
             Fever_LoadStep(0);
             g_FlowSubStep = 1;
         }
@@ -3383,7 +3383,7 @@ void Command_SelectNext(void)
         id = m->command_id;
         m->prev_first_mask = m->first_mask;
         tbl = id < 0x32 ? g_CommandTableShort : g_CommandTableLong;
-        tbl += s + g_PlayerCommandMode[s] * 2 + g_Actors[s * 2][4] * 8;
+        tbl += s + g_PlayerCommandMode[s] * 2 + g_Actors[s * 2]->character * 8;
         cmd = (*tbl)[id < 0x32 ? id : id - 0x32];
         m->first_mask = cmd[0];
         for (n = 0; cmd[n] != 0; n++)
@@ -3660,10 +3660,10 @@ void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu)
 
 /* ---- Match_UpdateFrame: globals (retail access widths); the side records are MatchSide / SideAnim
  * (game_flow_types.h) ---- */
-extern u8 *g_Actors[];               /* two words per side: [side * 2] = dancer actor */
+extern Actor *g_Actors[];             /* two words per side: [side * 2] = dancer actor */
 extern u8 g_SideAnimCtrl[] __attribute__((aligned(4)));  /* two 0x98-byte animation controllers */
 extern u8 *g_StageObject;            /* byte 0 = stage kind */
-extern u8 *g_FeverDancer;
+extern Actor *g_FeverDancer;
 extern u16 *g_ChartCursor;
 extern u16 *g_ChartSections;         /* [-1] intro beats, [-2] total beats */
 extern u8 g_BonusLatched, g_LampMatchLatched, g_BonusBars[2];
@@ -3708,8 +3708,8 @@ void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu);
 void Hiro_PlayVoice(s32 side);
 void PadJudge_ReadBar(s32 side, u32 cmd, s32 judge_time);
 void PadJudge_FinishBar(s32 side, u32 cmd);
-void Actor_SendEvent(u8 *actor, s32 event);
-void Actor_StartEffect(u8 *actor, s32 effect);
+void Actor_SendEvent(Actor *actor, s32 event);
+void Actor_StartEffect(Actor *actor, s32 effect);
 s32 Actor_GetAnimStatus(void *ctrl);
 void Actor_RequestClip(void *ctrl, s32 mode, s32 clip, s32 speed, s32 param);
 void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side);
@@ -3729,11 +3729,14 @@ void TimingGauge_BuildTimes(void) __attribute__((noinline));
 void LoopSfx_FadeUp(s16 duration, u8 target) __attribute__((noinline));
 void LoopSfx_FadeDown(s16 duration, u8 target) __attribute__((noinline));
 void Score_UpdateTier(s32 side) __attribute__((noinline));
-void Dancer_StartVibration(u8 *actor) __attribute__((noinline));
+void Dancer_StartVibration(Actor *actor) __attribute__((noinline));
 void Hud_AddResetDrawMode(void) __attribute__((noinline));
 void Sfx_PlayQueuedOnBeat(void) __attribute__((noinline));
 
 #define MF_ACTOR(s) (g_Actors[(s) * 2])
+/* The per-side animation controllers (g_SideAnimCtrl 80060CC8: per side the dancer's and the companion's, 0x4C
+ * apart, bound by Actor_BindData). Their layout is not established (decomp/game_flow/annotations.json: Unknown),
+ * so the flag +0x0D and the words +0x38 / +0x84 written below stay raw byte offsets. */
 #define MF_CTRL(s) (g_SideAnimCtrl + (s) * 0x98)
 
 static void MatchFrame_DecayTimers(void) __attribute__((noinline));
@@ -4004,8 +4007,8 @@ static inline void MatchFrame_NextSection(void)
     Command_SelectNext();
     if (g_MatchFinished == 0) {
         for (s = 0; s < 2; s++) {
-            u8 *a = MF_ACTOR(s);
-            if (a[4] == 0x0B) {             /* character 11: section-change events */
+            Actor *a = MF_ACTOR(s);
+            if (a->character == 0x0B) {             /* character 11: section-change events */
                 if (g_SectionTurn == 3 && old != 3)
                     Actor_SendEvent(a, 0x848);
                 else if ((u32)(g_SectionTurn - 1) < 2 && (old == 3 || old == 0))
@@ -4222,7 +4225,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
 {
     MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
-    u8 *a = MF_ACTOR(s);
+    Actor *a = MF_ACTOR(s);
     if (m->recover_bars == 0)
         m->hit_flag_b = 0;
     if (m->recover_bars < 2)
@@ -4237,11 +4240,11 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
         s32 fail;
         j->input_time = 0;
         fail = j->steps_entered < m->command_len - 1;
-        if (a[4] == 6 && a[0] == 0 && g_BeatAheadIndex >= 0x38)
+        if (a->character == 6 && a->active == 0 && g_BeatAheadIndex >= 0x38)
             fail = 1;                   /* character 6, late in the song: no move */
         if (fail) {
             j->entered_cmd = 0;
-            if (a[4] == 6 && a[0] == 0 && g_BeatAheadIndex >= 0x38)
+            if (a->character == 6 && a->active == 0 && g_BeatAheadIndex >= 0x38)
                 Actor_SendEvent(a, 0x640);
         } else {
             j->entered_cmd = m->command_id;
@@ -4258,7 +4261,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
                 j->entered_cmd = (g_CpuLevel + 0x32 < rand() % 0x118) ? 0xAA : 0x6E;
                 m->result_kind = 2;
             } else if (g_SectionTurn == 3 && m->attack_stock != 0 && (rand() & 0x1F) == 0 &&
-                       rand() % 0x5A < g_CpuLevel + 0x1E && !(a[4] == 6 && a[0] == 0)) {
+                       rand() % 0x5A < g_CpuLevel + 0x1E && !(a->character == 6 && a->active == 0)) {
                 j->entered_cmd = 0x6E;  /* start an attack in a "both" section */
                 m->result_kind = 2;
             }
@@ -4303,7 +4306,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
                 /* miss: clip chain 0x7C, 0x7D .. 0x81, then 0x7C again */
                 u16 lr = m->last_result;
                 j->judged_cmd = ((u32)(lr - 0x7C) < 5) ? lr + 1 : 0x7C;
-                if (a[7] == 0 && (rand() & 7) == 0)
+                if (a->unk_0007 == 0 && (rand() & 7) == 0)
                     g_QueuedBeatSound = 0x108;
             } else {
                 g_GoodCount[s]++;
@@ -4375,36 +4378,36 @@ static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
             j->next_clip = 0xAC;
             bj->result[s] = 0xAC;
             t->attack_timer = g_BeatTimes[bb + 11] - b3;
-            *(s16 *)(MF_ACTOR(s) + 0x1726) = g_BeatTimes[bb + 7] - b3;
+            MF_ACTOR(s)->effect_duration = g_BeatTimes[bb + 7] - b3;
             Actor_StartEffect(MF_ACTOR(s), 0x15);
         }
         return;
     }
     t->attack_state = 0;
     if (bj->dodge[s] >= 2) {                /* no defence: hit */
-        u8 *ta = MF_ACTOR(tgt);
+        Actor *ta = MF_ACTOR(tgt);
         m->hit_flag_a = 1;
         m->hit_flag_b = 1;
         bj->result[s] = 0;
-        m->last_attacker = ta[4];
-        j->next_clip = g_HitReactionClip[ta[4] * 2];
-        eff = g_HitReactionClip[MF_ACTOR(tgt)[4] * 2 + 1];
+        m->last_attacker = ta->character;
+        j->next_clip = g_HitReactionClip[ta->character * 2];
+        eff = g_HitReactionClip[MF_ACTOR(tgt)->character * 2 + 1];
         if (eff != 0)
             Actor_StartEffect(MF_ACTOR(s), eff);
         bj->bars[s] = 3;
         m->recover_bars = 3;
         goto hit;
     } else if (bj->autohit[s] >= 2) {       /* attacker 6/7/15: hit without a defence test */
-        u8 *ta = MF_ACTOR(tgt);
-        u8 ch = ta[4];
+        Actor *ta = MF_ACTOR(tgt);
+        u8 ch = ta->character;
         if (ch != 7 && ch != 0x0F && ch != 6) {
             m->hit_flag_a = 1;
             m->hit_flag_b = 1;
-            eff = g_HitReactionClip[ta[4] * 2 + 1];
+            eff = g_HitReactionClip[ta->character * 2 + 1];
             if (eff != 0)
                 Actor_StartEffect(MF_ACTOR(s), eff);
         }
-        if (MF_ACTOR(s)[7] == 0)
+        if (MF_ACTOR(s)->unk_0007 == 0)
             Dancer_StartVibration(MF_ACTOR(s));
     hit:
         m->sitout_bars = 3;
@@ -4460,14 +4463,14 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
     MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
     s32 nbars = bj->bars[s];
-    u8 *a = MF_ACTOR(s);
+    Actor *a = MF_ACTOR(s);
     s32 cmd = bj->result[s], k;
     if (cmd == 0x2A || cmd == 0x28 || cmd == 0x24 || cmd == 0x1E || cmd == 0x16 ||
         cmd == 0x10 || cmd == 0x0A || cmd == 0x04 || cmd == 0x81) {
         if (g_SectionBeatsLeft < 4) {
             /* the section ends: an end pose instead */
             j->judged_cmd = 0;
-            j->next_clip = rand() % g_EndPoseCount[a[4]] + 0x65;
+            j->next_clip = rand() % g_EndPoseCount[a->character] + 0x65;
         } else {
             /* two-bar big move */
             nbars = 2;
@@ -4480,7 +4483,7 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
             if (cmd == 0x2A)
                 g_QueuedBeatSound = 0x110;
             else if (cmd == 0x28 || cmd == 0x24 || cmd == 0x1E)
-                g_QueuedBeatSound = (g_VoiceGroup[a[4]] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
+                g_QueuedBeatSound = (g_VoiceGroup[a->character] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
                                                                : Voice_BigMoveA_Other[(u32)rand() % 3];
             else if (cmd == 0x16 || cmd == 0x10 || cmd == 0x0A)
                 g_QueuedBeatSound = Voice_BigMoveB_MF[(u32)rand() % 3];
@@ -4488,10 +4491,10 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
     } else if ((u32)(cmd - 1) < 0x2A && g_SectionBeatsLeft < 4 && m->perfect && g_NextSectionType == 0) {
         /* perfect move in the section's last bar before a type-0 section: end pose (judged_cmd is kept
          * here, unlike above) */
-        j->next_clip = rand() % g_EndPoseCount[a[4]] + 0x65;
+        j->next_clip = rand() % g_EndPoseCount[a->character] + 0x65;
     } else if ((rand() & 7) == 0) {
         /* character voice 0x106 for some moves */
-        u8 ch = a[4];
+        u8 ch = a->character;
         if ((ch == 4 && (cmd == 0x0C || cmd == 0x1A)) || (ch == 2 && (cmd == 0x14 || cmd == 0x20)) ||
             (ch == 7 && (cmd == 0x0C || cmd == 0x22)))
             g_QueuedBeatSound = 0x106;
@@ -4538,11 +4541,11 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
             m->special_used_b[(cmd - 0x41) >> 2] = 1;
         }
         if (m->streak == 4)
-            g_QueuedBeatSound = (g_VoiceGroup[a[4]] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
+            g_QueuedBeatSound = (g_VoiceGroup[a->character] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
                                                            : Voice_BigMoveA_Other[(u32)rand() % 3];
     } else if ((u32)(cmd - 0x7C) < 6) {         /* miss chain 0x7C..0x81 */
         m->streak = cmd - 0x7B;
-        if (a[7] == 0) {
+        if (a->unk_0007 == 0) {
             if ((s16)(cmd - 0x7B) == 2)
                 g_QueuedBeatSound = 0x109;
             else if ((s16)(cmd - 0x7B) == 6)
@@ -4589,14 +4592,14 @@ static inline void MatchFrame_CommandRows(void)
     s32 s;
     for (s = 0; s < 2; s++) {
         if (g_CommandsStarted == 0 || (g_SectionTurn & (s + 1))) {
-            u8 *a = MF_ACTOR(s);
-            if (a[4] != 0xFF) {
+            Actor *a = MF_ACTOR(s);
+            if (a->character != 0xFF) {
                 u16 id = ms[s].command_id;
                 u16 *seq;
                 if (id < 0x32)
-                    seq = g_CommandTableShort[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id];
+                    seq = g_CommandTableShort[a->character * 8 + g_PlayerCommandMode[s] * 2 + s][id];
                 else
-                    seq = g_CommandTableLong[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id - 50];
+                    seq = g_CommandTableLong[a->character * 8 + g_PlayerCommandMode[s] * 2 + s][id - 50];
                 Hud_DrawCommandRow(s ? 0x11D : 0x1E, 0x71, seq, s);
             }
         } else {
@@ -4622,20 +4625,20 @@ static inline void MatchFrame_ReadyGo(void)
     case 0:
         for (s = 0; s < 2; s++)
             g_IntroPose[s] = rand() & 1;
-        if ((u16)g_GameType < 3 && g_BaseCharacter[MF_ACTOR(0)[4]] == g_BaseCharacter[MF_ACTOR(1)[4]] &&
+        if ((u16)g_GameType < 3 && g_BaseCharacter[MF_ACTOR(0)->character] == g_BaseCharacter[MF_ACTOR(1)->character] &&
             g_IntroPose[0] == g_IntroPose[1])
             g_IntroPose[1] ^= 1;
         for (s = 0; s < 2; s++) {
-            u8 *a = MF_ACTOR(s);
+            Actor *a = MF_ACTOR(s);
             u8 pose = g_IntroPose[s] + 0x67;        /* clip 0x67 or 0x68 */
             g_IntroPose[s] = pose;
-            if ((a[4] == 1 && pose == 0x68) || ((a[4] == 8 || a[4] == 0x11) && pose == 0x67) ||
-                ((a[4] == 2 || a[4] == 0x0D) && g_IntroPose[s] == 0x68)) {
+            if ((a->character == 1 && pose == 0x68) || ((a->character == 8 || a->character == 0x11) && pose == 0x67) ||
+                ((a->character == 2 || a->character == 0x0D) && g_IntroPose[s] == 0x68)) {
                 sa[s].clip_param = -1;
                 sa[s].next_clip = g_IntroPose[s];
-                if (a[4] == 2)
+                if (a->character == 2)
                     sa[s].pending_event = 0x4B0;
-                else if (a[4] == 0x0D)
+                else if (a->character == 0x0D)
                     sa[s].pending_event = 0x8FD;
                 MF_CTRL(0)[0x0D] = 1;
                 MF_CTRL(1)[0x0D] = 1;
@@ -4748,39 +4751,40 @@ static inline void MatchFrame_Fever(void)
         if (g_FeverMode == 1) {
             s32 r = rand();
             s32 w = g_MatchWinner - 1;
-            u8 *wa = MF_ACTOR(w), *la;
-            sa[w].next_clip = r % g_FeverClipCount[wa[4]] + 0xA0;
+            Actor *wa = MF_ACTOR(w), *la;
+            sa[w].next_clip = r % g_FeverClipCount[wa->character] + 0xA0;
             sa[g_MatchWinner - 1].clip_param = g_BeatTimes[32] - g_BeatTimes[0];
             wa = MF_ACTOR(g_MatchWinner - 1);
-            if (wa[4] == 0x0B)
+            if (wa->character == 0x0B)
                 Actor_SendEvent(wa, 0x848);
             if (g_StageObject[0] == 0x0B) {
                 s32 ls = (g_MatchWinner - 1) ^ 1;
                 la = MF_ACTOR(ls);
-                if (la[4] == 0x0B && g_Stage11Side == ls) {
+                if (la->character == 0x0B && g_Stage11Side == ls) {
                     sa[ls].next_clip = 0;
                     sa[ls].clip_param = g_BeatTimes[4] - g_BeatTimes[0];
-                    la[3] = 0;
+                    la->unk_0003 = 0;
                     Actor_SendEvent(MF_ACTOR(ls), 0x852);
                 }
             }
             next = 3;
         } else {
-            /* shared dance: both words of the other side's actor entry get the dancer's placement */
-            u8 *d = g_FeverDancer;
+            /* shared dance: both actors of the other side (dancer, companion) take the Fever dancer's clip tables
+             * (+0x820..+0x82C) */
+            Actor *d = g_FeverDancer;
             s32 i, base, r, len;
             for (i = 0; i < 2; i++) {
-                u8 *o = g_Actors[(d[5] ^ 1) * 2 + i];
+                Actor *o = g_Actors[(d->side ^ 1) * 2 + i];
                 if (o != 0) {
-                    *(u32 *)(o + 0x824) = *(u32 *)(d + 0x824);
-                    *(u32 *)(o + 0x828) = *(u32 *)(d + 0x828);
-                    *(u32 *)(o + 0x82C) = *(u32 *)(d + 0x82C);
-                    *(u32 *)(o + 0x820) = *(u32 *)(d + 0x820);
+                    o->clip_tables[1] = d->clip_tables[1];
+                    o->clip_tables[2] = d->clip_tables[2];
+                    o->clip_tables[3] = d->clip_tables[3];
+                    o->clip_tables[0] = d->clip_tables[0];
                 }
             }
             base = 0;
-            if ((MF_ACTOR(0)[4] == 0x0A || MF_ACTOR(0)[4] == 0x0E) &&
-                (MF_ACTOR(1)[4] == 0x0A || MF_ACTOR(1)[4] == 0x0E))
+            if ((MF_ACTOR(0)->character == 0x0A || MF_ACTOR(0)->character == 0x0E) &&
+                (MF_ACTOR(1)->character == 0x0A || MF_ACTOR(1)->character == 0x0E))
                 base = 10;
             r = rand();
             g_FeverWaitFrames = 0;
@@ -4839,7 +4843,7 @@ static void MatchFrame_Flush(void)
     for (s = 0; s < 2; s++) {
         MatchSide *m = &ms[s];
         SideAnim *j = &sa[s];
-        u8 *a = MF_ACTOR(s);
+        Actor *a = MF_ACTOR(s);
         if (g_GameType == 3 && s != (s8)g_ActiveSide)
             continue;
         if (!(g_StageObject[0] == 0x0B || g_FeverMode == 2 || g_FlowStep != MATCH_STEP_FEVER_PLAY || g_FlowSubStep < 2 ||
