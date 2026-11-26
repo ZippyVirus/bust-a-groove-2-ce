@@ -5,9 +5,9 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 36, asm: 66); code bytes 61500, of which C 3656.
-- Verification of functions: asm relocated, checked 1: 58, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 24, none: 8.
+- Rows: 250 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 109 (C: 44, asm: 65); code bytes 61312, of which C 17096.
+- Verification of functions: asm relocated, checked 1: 57, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 396 captured: 1, differential 52 captured: 24, none: 15.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -130,7 +130,7 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8008F79C` | `8008F7A4` | 8 | rodata | Str_REMOVED | asm-data | none | Confirmed |  |
 | `8008F7A4` | `8008F7BC` | 24 | rodata | MatchEnd_DecideWinner_JumpTable | asm-data | none | Confirmed |  |
 | `8008F7BC` | `8008F7D4` | 24 | rodata | jtbl_8008F7BC | asm-data | none |  |  |
-| `8008F7D4` | `8008F7FC` | 40 | rodata | MatchStep_JumpTable | asm-data | none | Confirmed |  |
+| `8008F7D4` | `8008F7FC` | 40 | gap | gap_8008F7D4 | asm-data | none |  | unlabelled bytes |
 | `8008F7FC` | `8008F802` | 6 | rodata | Str_LEVEL | asm-data | none | Confirmed |  |
 | `8008F802` | `8008F804` | 2 | gap | gap_8008F802 | asm-data | none |  | zero padding |
 | `8008F804` | `8008F80C` | 8 | rodata | Str_POINTS | asm-data | none | Confirmed |  |
@@ -244,8 +244,16 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8009999C` | `80099B5C` | 448 | function | Chart_Load | asm | asm relocated, checked 1 | Likely |  |
 | `80099B5C` | `80099DC0` | 612 | function | VsMatch_LoadScene | asm | asm relocated, checked 1 | Likely |  |
 | `80099DC0` | `8009A058` | 664 | function | Cpu_AdvanceCommandInput | asm | asm relocated, checked 1 | Likely |  |
-| `8009A058` | `8009D594` | 13628 | function | Match_UpdateFrame | asm | asm relocated, checked 1 | Likely |  |
-| `8009D594` | `8009D65C` | 200 | function | VsMatch_Exit | C | differential 52 captured | Likely |  |
+| `8009A058` | `8009B738` | 5856 | function | Match_UpdateFrame | C | differential 396 captured | Likely | Harness: 12 captures x 33 variants pass. A directed differential run (scratch tool: captured match states with the steering globals forced: steps 2/3/4/7, bar judgement, section changes, Fever/shared dance; ~17,500 cases, 0 differences) covered all but 7 of the 640 retail blocks. Never exercised: 8009A6C0 and 8009C940 (unreachable: a byte section turn / ReadyGo step cannot be negative there); the four division-by-zero traps 8009AB1C, 8009B0DC, 8009BD60, 8009BF50 (beat length 0, end-pose count 0); 8009BBE4 (an attack launch rejected because the side's own attack was counter-returned in the same bar), checked by reading only. Directed cases whose only difference was Hud_DrawCommandRow (unchanged assembly) drawing a NULL/garbage command row with identical arguments were set aside: fuzzed character/command pairs with no row make it read the overlay code area. The C is split into static MatchFrame_* helpers (13,440 B in all, slot 13,628 B). |
+| `8009B738` | `8009B7FC` | 196 | function | MatchFrame_DecayTimers | C | none |  |  |
+| `8009B7FC` | `8009B974` | 376 | function | MatchFrame_Hype | C | none |  |  |
+| `8009B974` | `8009C544` | 3024 | function | MatchFrame_JudgeBar | C | none |  |  |
+| `8009C544` | `8009CD10` | 1996 | function | MatchFrame_JudgeSide | C | none |  |  |
+| `8009CD10` | `8009D158` | 1096 | function | MatchFrame_ResolveAttack | C | none |  |  |
+| `8009D158` | `8009D2C8` | 368 | function | MatchFrame_AddPoints | C | none |  |  |
+| `8009D2C8` | `8009D4D8` | 528 | function | MatchFrame_Flush | C | none |  |  |
+| `8009D4D8` | `8009D5A0` | 200 | function | VsMatch_Exit | C | differential 52 captured | Likely |  |
+| `8009D5A0` | `8009D65C` | 188 | gap | gap_8009D5A0 | asm-data | none |  | unlabelled bytes |
 | `8009D65C` | `8009D7B8` | 348 | function | VsMatch_Update | asm | none | Likely |  |
 | `8009D7B8` | `8009D824` | 108 | function | VsMatch_Init | C | differential 13 captured | Likely |  |
 | `8009D824` | `8009DB04` | 736 | function | Practice_LoadScene | asm | asm relocated, checked 1 | Likely |  |

@@ -26,7 +26,7 @@ start,end,bytes,kind,name,source,build,verification,confidence,questions
 8008F79C,8008F7A4,8,rodata,Str_REMOVED,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F7A4,8008F7BC,24,rodata,MatchEnd_DecideWinner_JumpTable,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F7BC,8008F7D4,24,rodata,jtbl_8008F7BC,src/game_flow_retail (asm/data split),asm-data,none,,
-8008F7D4,8008F7FC,40,rodata,MatchStep_JumpTable,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F7D4,8008F7FC,40,gap,gap_8008F7D4,,asm-data,none,,unlabelled bytes
 8008F7FC,8008F802,6,rodata,Str_LEVEL,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F802,8008F804,2,gap,gap_8008F802,,asm-data,none,,zero padding
 8008F804,8008F80C,8,rodata,Str_POINTS,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
@@ -140,8 +140,16 @@ start,end,bytes,kind,name,source,build,verification,confidence,questions
 8009999C,80099B5C,448,function,Chart_Load,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
 80099B5C,80099DC0,612,function,VsMatch_LoadScene,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
 80099DC0,8009A058,664,function,Cpu_AdvanceCommandInput,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
-8009A058,8009D594,13628,function,Match_UpdateFrame,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
-8009D594,8009D65C,200,function,VsMatch_Exit,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
+8009A058,8009B738,5856,function,Match_UpdateFrame,src/game_flow_retail/game_flow.c,C,differential 396 captured,Likely,"Harness: 12 captures x 33 variants pass. A directed differential run (scratch tool: captured match states with the steering globals forced: steps 2/3/4/7, bar judgement, section changes, Fever/shared dance; ~17,500 cases, 0 differences) covered all but 7 of the 640 retail blocks. Never exercised: 8009A6C0 and 8009C940 (unreachable: a byte section turn / ReadyGo step cannot be negative there); the four division-by-zero traps 8009AB1C, 8009B0DC, 8009BD60, 8009BF50 (beat length 0, end-pose count 0); 8009BBE4 (an attack launch rejected because the side's own attack was counter-returned in the same bar), checked by reading only. Directed cases whose only difference was Hud_DrawCommandRow (unchanged assembly) drawing a NULL/garbage command row with identical arguments were set aside: fuzzed character/command pairs with no row make it read the overlay code area. The C is split into static MatchFrame_* helpers (13,440 B in all, slot 13,628 B)."
+8009B738,8009B7FC,196,function,MatchFrame_DecayTimers,src/game_flow_retail/game_flow.c,C,none,,
+8009B7FC,8009B974,376,function,MatchFrame_Hype,src/game_flow_retail/game_flow.c,C,none,,
+8009B974,8009C544,3024,function,MatchFrame_JudgeBar,src/game_flow_retail/game_flow.c,C,none,,
+8009C544,8009CD10,1996,function,MatchFrame_JudgeSide,src/game_flow_retail/game_flow.c,C,none,,
+8009CD10,8009D158,1096,function,MatchFrame_ResolveAttack,src/game_flow_retail/game_flow.c,C,none,,
+8009D158,8009D2C8,368,function,MatchFrame_AddPoints,src/game_flow_retail/game_flow.c,C,none,,
+8009D2C8,8009D4D8,528,function,MatchFrame_Flush,src/game_flow_retail/game_flow.c,C,none,,
+8009D4D8,8009D5A0,200,function,VsMatch_Exit,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
+8009D5A0,8009D65C,188,gap,gap_8009D5A0,,asm-data,none,,unlabelled bytes
 8009D65C,8009D7B8,348,function,VsMatch_Update,src/game_flow_retail/game_flow.c,asm,none,Likely,
 8009D7B8,8009D824,108,function,VsMatch_Init,src/game_flow_retail/game_flow.c,C,differential 13 captured,Likely,
 8009D824,8009DB04,736,function,Practice_LoadScene,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
