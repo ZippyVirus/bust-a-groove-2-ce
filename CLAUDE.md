@@ -30,15 +30,18 @@ Current Options (TWEAKS/DEBUG/Soundtrack/ending viewer/boot skips) implementatio
 `notes/OPTIONS_TWEAKS_IMPLEMENTATION.md`. Older debug-menu history:
 `notes/DEBUG_MENU_IMPLEMENTATION.md` and `notes/DEBUG_MENU_CLAUDE_HANDOFF.md`.
 
-Decompile while adding features (user rule, 2026-11-01): decompile, do not merely
-recompile. Decompile the original BAG2 logic a feature touches (readable C checked
-against current bytes, annotations with evidence, Ghidra renames) in the same task;
-mark new CE code as new. Details in AGENTS.md.
+Before changing or extending a BAG2 component, follow
+[Verify the vanilla component before changing it](AGENTS.md#verify-the-vanilla-component-before-changing-it).
+Finish and verify the declared component against untouched USA retail MIPS.
+Checkpoint that baseline in a separate commit before starting the CE change.
+If the component is unverified, continue the retail decompilation first.
 
 Branch naming (user rule, 2026-11-14): desktop worktrees start on generated
 names such as `claude/cranky-goldwasser-ad65ef` or `claude/project-thread-y54bvn`.
 Rename before the first commit: `git branch -m claude/<topic>-<YYYYMMDD>`.
 The pre-commit hook in `tools/git-hooks` refuses commits on generated names; see AGENTS.md.
+Use a single commit author. Disable automatic co-author credit and omit
+`Co-authored-by` trailers from every commit.
 
 # Primary CE editing and release workflow
 

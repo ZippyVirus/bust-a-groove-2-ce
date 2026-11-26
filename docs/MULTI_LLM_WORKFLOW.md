@@ -16,6 +16,10 @@ or automatically commit it. This migration is required before using auto-merge.
 Record task ID, worktree, branch, owned files/functions, dependencies, emulator
 endpoint/PID/image/card, Studio programs/ranges, tests and limitations in the
 task's committed handoff. Agree overlapping source ownership before editing.
+For any changed BAG2 component, record the verified vanilla baseline commit in
+its task handoff before CE implementation begins. Follow the shared
+[vanilla decompilation rule](../AGENTS.md#verify-the-vanilla-component-before-changing-it).
+Use a single author for each commit and omit all `Co-authored-by` trailers.
 Dependencies are completed in separate batches or explicitly reconciled by the
 integration owner. No client publishes or pushes merely because its task ends.
 
