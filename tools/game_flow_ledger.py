@@ -91,6 +91,9 @@ def main():
             if d['result'] == 'pass':
                 ev['verification'] = (f"differential {d['cases']} {d.get('states', 'captured')}" if status == 'C'
                                       else f"asm relocated, differential {d['cases']}")
+            elif ev.get('known_divergence'):         # documented in retail_evidence.json (cause traced)
+                ev['verification'] = (f"differential {d['cases']} {d.get('states', 'captured')}, "
+                                      f"{len(d['failures'])} known divergence")
             else:
                 ev['verification'] = 'differential FAIL'
         rows.append(dict(start=a, end=a + s, kind='function', name=n, source=f'src/{PROGRAM}/game_flow.c',
