@@ -84,14 +84,37 @@ a clamp artifact; worth a human look on a TV-aspect screen.
 
 ## Open / follow-ups
 
-- **Pre-existing CE bug found here:** Shorty's sky WIDESCREEN code (`tools/stage_speed/shorty_sky_sprite.S`,
-  CE_ShortySky_Window 801E192C and the sprite squeeze at 801E17D8) reads 8004F6E1, which the relink leaves alone, so in
-  the built candidate it always reads 0: the panorama window and the 3/4 squeeze never switch on. Fix either there
-  (final address as in this change) or once in `tools/save_block.py` / `relayout.linked` (map Studio g_Save+0x84..0x93
-  to the new struct; 8004F6D4's u16 table has one reader, 80018D88, indexed by side, so nothing names 8004F6E1
-  directly). That changes the sky's look with WIDESCREEN on, so it needs its own runtime check.
+- Shorty's sky WIDESCREEN read: fixed in the follow-up commit, see the next section.
 - Canonical Studio: apply with `python tools/shorty_tunnel_clip.py --apply` under the Studio lock at integration
   (also pick up the tail claims in `stage_speed.py` / `mesh_draw_skip.py` / `draw_speed_studio.py`).
 - Hamm's floor clipper (`decomp/hamm/hamm_floor.c`) solves the same problem with its own clipper; a shared
   implementation is a candidate follow-up (one-implementation rule).
 - Ghidra names for the new Shorty symbols are in the receipt; ApplyAnnotations at integration.
+
+## Follow-up: Shorty's sky read the wrong WIDESCREEN byte (fixed 2026-11-26)
+
+Pre-existing CE bug found by this change. Shorty's sky WIDESCREEN code (`tools/stage_speed/shorty_sky_sprite.S`, the
+2026-11-16 panorama fix: CE_ShortySky_Window 801E192C widens the window to +-342, CE_ShortySky_AddSprite 801E17D8 maps
+x' = 256 + (x - 342) * 3/4) read Studio 8004F6E1, which the relink leaves alone, so in every built image it read 0 and
+neither part ever switched on. Retail baseline: `decomp/stage_overlays/readable/shorty_sky.c`, differential-tested in
+`tools/test_stage_speed.py` (ShortySky, unchanged). NEW CE CODE only in the two reads.
+
+Fix: both reads build 8005495D from lui 0x4002 like the tunnel clipper (2 extra words each; the sprite routine is 388 of
+396 bytes, the window still at 801E192C). `test_stage_speed.ShortySkyWidescreen` now writes the byte at 8005495D,
+writes the opposite bit at the 8004F6E1 alias (must not matter), gates the address against `save_block` and checks the
+receipt has no read of the alias. `stage_speed.previous_edits()` lets `draw_speed_studio.py` replace an earlier
+committed build of a routine (Studio holds the old sky code); offline edits rewritten for the sky routine only.
+Fixing it once in `save_block` / `relayout.linked` instead was rejected: Studio 8004F6D4.. is a retail u16 table
+(reader 80018D88), so remapping g_Save + 0x84..0x93 would retarget it.
+
+Runtime (`runtime/sky_check.py`, task DuckStation, cold boots, Heat vs Shorty, WIDESCREEN set at select, then cleared
+mid-match; breakpoints at the window's `jr` and at 801E1880 / 801E18B0 in the sprite):
+
+| Image | WIDESCREEN on (aspect 1334): window D | off (aspect 199A): D | sprite corners vs formula |
+|---|---|---|---|
+| candidate `BAG2_build/candidate` (before, `runtime/sky_candidate_before.json`) | **256** (bug) | 256 | - |
+| test image `BAG2_build/tests/ws-sky-20261126` (BIN sha256 `d99198cb980cbf00…`, 1,157 gate tests OK, port gate passed; `runtime/sky_fix.json`) | **342** | 256 | 6 / 6 match on, 6 / 6 equal retail off |
+
+Screenshots (git-ignored, `runtime/out/fix_ws_on.png`): the squeezed panorama reaches both picture edges, no gap.
+Not checked: whether the panorama now keeps pace with the 3D scenery while the camera turns (the purpose of the
+2026-11-16 fix) needs a human look in motion on a 16:9 screen; it has never run before this fix.

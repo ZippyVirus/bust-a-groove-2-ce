@@ -206,6 +206,33 @@ def edits():
     return out
 
 
+def previous_edits():
+    """{(component, address): {padded bytes}} of every committed receipt version (git history of RECEIPT): the
+    replacements an earlier build may have installed, which a guarded rewrite may replace (2026-11-26: the Shorty sky's
+    WIDESCREEN read moved to the final g_Save address, so Studio holds the earlier sky code)."""
+    out = {}
+    try:
+        revs = subprocess.check_output(['git', 'log', '--format=%H', '--', str(RECEIPT.relative_to(ROOT))],
+                                       cwd=ROOT, text=True).split()
+    except (OSError, subprocess.CalledProcessError):
+        return out
+    for rev in revs:
+        try:
+            data = json.loads(subprocess.check_output(['git', 'show', f'{rev}:{RECEIPT.relative_to(ROOT).as_posix()}'],
+                                                      cwd=ROOT))
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+        for name, r in data.get('routines', {}).items():
+            if name not in ROUTINES:
+                continue
+            comp, lo, hi = ROUTINES[name][0], ROUTINES[name][4], ROUTINES[name][5]
+            end = TAILS.get(name, (hi,))[0]
+            code = bytes.fromhex(r['code'])
+            if lo + len(code) <= end:
+                out.setdefault((comp, lo), set()).add(code + bytes(end - lo - len(code)))
+    return out
+
+
 def edits_checked():
     """edits() with the retail bytes filled in from the extracted disc (slow: walks BUST2.BIN)."""
     cache = {}
