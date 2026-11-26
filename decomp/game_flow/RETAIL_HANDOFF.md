@@ -18,8 +18,8 @@ commit, no co-author trailers). Scope: the retail Game Flow overlay only; no CE 
 ## Build commands
 
 ```
-python tools/bag2_decomp.py build game_flow_retail            # overlay from src/game_flow_retail (C + remaining INCLUDE_ASM)
-python tools/bag2_decomp.py build game_flow_retail --match    # byte identity (holds only while every routine is assembly)
+python tools/bag2_decomp.py build game_flow_retail            # overlay from src/game_flow_retail + decomp/game_flow/link only
+python tools/bag2_decomp.py record-build game_flow_retail     # after a verified build: its hash becomes link/build.sha256
 python tools/game_flow_diff.py [NAMES] --cases 4 --fuzz 12 [--record]   # differential test vs the retail bytes
 python tools/game_flow_ledger.py                              # decomp/game_flow/RETAIL_LEDGER.md + retail_ledger.csv
 python tools/game_flow_retail_disc.py                         # BAG2_build/tests/gameflow-retail/GAMEFLOW_USA.cue
@@ -30,8 +30,18 @@ python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.
 python tools/game_flow_ghidra.py                              # private retail Ghidra program (never the shared Studio)
 ```
 
+Build inputs (2026-11-26): `build` needs no retail archive and runs no split. It compiles src/game_flow_retail and links
+with the committed `decomp/game_flow/link/` (splat's linker script and `externals.ld`, the addresses of every name outside
+the overlay); pinned addresses come from the symbol lists. Every `split` refreshes that folder (commit what it changes),
+and a build with a split present refuses a folder that disagrees with it. Without a split the build reports whether it
+reproduces `link/build.sha256`, the image (0xF73C bytes, zero pad included) of the last verified build: `e09024ee…`,
+whose body is the cold-booted `1bd63d9b…`. The image is a functional decompilation, not a matching one: pinned entries,
+data and BSS sit at retail addresses, the other routines link where they fit. The verification tools (`game_flow_diff`,
+`game_flow_directed`, `game_flow_ledger`, `game_flow_fn_compare`, the disc builder) still need `split` and the retail
+archive, since they compare with retail.
+
 Retail names: `decomp/game_flow/retail_symbols.csv` is read before the CE component's `symbols.csv` for this program
-only; a renamed overlay label needs `split` before `build`. Record layouts: `src/game_flow_retail/game_flow_types.h`
+only; a renamed overlay label needs `split` before `build` (and the refreshed link folder committed). Record layouts: `src/game_flow_retail/game_flow_types.h`
 (sizes and offsets asserted at compile time).
 
 ## Interfaces (ledger section "Entries kept at their retail addresses")
@@ -161,8 +171,9 @@ only; a renamed overlay label needs `split` before `build`. Record layouts: `src
    -fno-zero-initialized-in-bss so definition order and all-zero tables keep the retail layout. Proof: the built body is
    byte-identical to the previous build (sha256 `1bd63d9b…`, all 71 objects at their retail addresses), so the typed
    disc and its cold-boot runs stand unchanged (rebuilt disc sha256 `685fac14…` again); the data region is
-   byte-identical to retail (ledger). The overlay's BSS output section now starts at 8009EE00 (the first record's
-   16-byte alignment) instead of 8009EDFC; it is NOLOAD and Dbi_Install clears the range by the header word either way.
+   byte-identical to retail (ledger). The BSS output section starts at retail 8009EDFC, 0x5C0 bytes to 8009F3BC (the
+   linker script places it at the end of the data section; without that it took its first record's 16-byte alignment,
+   8009EE00); the records themselves are at their retail addresses (g_ResultBannerTimer 8009EE00 .. g_HudPopups 8009EF70).
 2. **Paths covered only by directed runs.** The agents' path-forcing and stack-argument fuzz scripts reached branches the
    suite does not (stage 11, continue countdown, Fever, mid-flight glyphs, challenger, stage skip, route branching, lamp
    states, controller removed). Their results are recorded as `path_forcing` / `questions` in retail_evidence.json.
@@ -190,8 +201,9 @@ only; a renamed overlay label needs `split` before `build`. Record layouts: `src
    result screens, Campaign_RecordClearUnlocks, VsMatch_Update, LampMeter_UpdateMatchFinale and a few others run only
    on synthetic or forced states (19 routines; ledger). Fever needs good play to trigger.
 5. **Not done:** real hardware; a full campaign won by play (the ending was reached by a RAM poke of the route node and
-   scores); names in the shared Studio project (only the private retail Ghidra program has them); a fresh-checkout
-   build (inputs come from the primary checkout's extracted/ and tools through bag2_decomp.project_file).
+   scores); names in the shared Studio project (only the private retail Ghidra program has them). A fresh-checkout
+   build works since 2026-11-26 (detached checkout of 2c133565, BAG2_build deleted, BAG2_PROJECT pointing at an empty
+   folder, only BAG2_MIPS_BIN set: reproduced `e09024ee…`); the toolchain is still not in the repository.
 6. **CE symbol rows found wrong (not changed: shared CE file):** decomp/game_flow/symbols.csv has `g_StageAliasTable`
    80052E08, `Cmd_OwnTurnForcedTable` 8009ECBE and `CpuTiming_VariantCount` 8009ED8E at the table address minus its first
    index (overlapping other data), and types `NameLabel_Records` as PopupGlyphDef[2][18] (6-byte NameLabelRecord).
