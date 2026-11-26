@@ -3338,7 +3338,7 @@ extern u8 g_SpecialStartIds[];       /* +0 / +8 / +0x10: start ids for the three
 extern u8 g_CmdByLevel[];            /* command id by level */
 extern u8 Cmd_OwnTurnNextSpecial[31];   /* 8009ECF0: [last special - 0x32] the special that continues it, 0 none */
 extern u8 g_PlayerCommandMode[2];
-extern u8 g_CommandTableShort[], g_CommandTableLong[];   /* u16 *[side][mode][kind] command lists */
+extern u16 **g_CommandTableShort[], **g_CommandTableLong[];   /* [char * 8 + mode * 2 + side][id] button lists */
 void PadJudge_OpenWindow(s32 delay);
 
 /* the start id of a section-length class: the highest k <= start whose history byte hist[base - k] is 0
@@ -3369,7 +3369,7 @@ void Command_SelectNext(void)
     s32 s;
     for (s = 0; s < 2; s++) {
         MatchSide *m;
-        u8 *tbl;
+        u16 ***tbl;
         u16 *cmd;
         u16 id;
         s32 n;
@@ -3417,8 +3417,8 @@ void Command_SelectNext(void)
         id = m->command_id;
         m->prev_first_mask = m->first_mask;
         tbl = id < 0x32 ? g_CommandTableShort : g_CommandTableLong;
-        tbl += s * 4 + g_PlayerCommandMode[s] * 8 + g_Actors[s * 2][4] * 32;
-        cmd = (*(u16 ***)tbl)[id < 0x32 ? id : id - 0x32];
+        tbl += s + g_PlayerCommandMode[s] * 2 + g_Actors[s * 2][4] * 8;
+        cmd = (*tbl)[id < 0x32 ? id : id - 0x32];
         m->first_mask = cmd[0];
         for (n = 0; cmd[n] != 0; n++)
             ;
@@ -3428,7 +3428,8 @@ void Command_SelectNext(void)
     PadJudge_OpenWindow((s8)g_InputWindowDelay);
 }
 
-extern u8 g_ReadyGoStep, g_ReadyStarted, g_ResultPosesStarted, g_BonusLatched;
+extern s8 g_ReadyGoStep;             /* -1 once the commands started */
+extern u8 g_ReadyStarted, g_ResultPosesStarted, g_BonusLatched;
 extern u8 g_BonusBars[2], g_ScorePanelPulse[2], g_ScoreFlashRequest[2], g_ScoreShakeRequest[2];
 extern s32 g_BigMoveCount[2], g_GoodCount[2], g_DanceRateTotal[2], g_PerfectCount[2], g_JustCommandTotal[2];
 void PadJudge_ResetSides(void);      /* 80012084 */
@@ -3501,10 +3502,11 @@ void Match_ResetState(void)
 }
 
 extern u16 *g_ChartTable[];          /* 8004F280: chart headers */
-extern u16 g_BeatTimes[0x1B0];       /* 8005F7E0: frame of each beat */
+extern s16 g_BeatTimes[0x1B0];       /* 8005F7E0: frame of each beat (read signed by Match_UpdateFrame) */
 extern u16 *g_ChartCursor, *g_ChartSections;
 extern s16 g_ChartDuration;
-extern s16 g_BarStartFrame, g_BarBeat, g_FramesSinceBar, g_SectionBeatsLeft;
+extern u16 g_BarStartFrame;
+extern s16 g_BarBeat, g_FramesSinceBar, g_SectionBeatsLeft;
 extern s32 g_BeatPosition;
 extern u8 g_SoloSectionCount, g_BarJudged, g_SectionTurn, g_NextSectionType, g_NextSectionBeats;
 extern u8 g_TurnOwner, g_TurnOwner2, g_InputWindowDelay, g_CommandsStarted;
@@ -3692,22 +3694,17 @@ void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu)
 
 /* ---- Match_UpdateFrame: globals (retail access widths); the side records are MatchSide / SideAnim
  * (game_flow_types.h) ---- */
-extern s16 g_BeatTimes_MF[] __asm__("g_BeatTimes");  /* Match_UpdateFrame's view of g_BeatTimes */
 extern u8 *g_Actors[];               /* two words per side: [side * 2] = dancer actor */
 extern u8 g_SideAnimCtrl[] __attribute__((aligned(4)));  /* two 0x98-byte animation controllers */
 extern u8 *g_StageObject;            /* byte 0 = stage kind */
 extern u8 *g_FeverDancer;
 extern u16 *g_ChartCursor;
 extern u16 *g_ChartSections;         /* [-1] intro beats, [-2] total beats */
-extern u16 **g_CommandTableShort_MF[] __asm__("g_CommandTableShort");  /* Match_UpdateFrame's view: [char * 8 + mode * 2 + side][id] */
-extern u16 **g_CommandTableLong_MF[] __asm__("g_CommandTableLong");  /* Match_UpdateFrame's view: ids 50.. ([id - 50]) */
 extern u8 g_BonusLatched, g_LampMatchLatched, g_BonusBars[2];
-extern s8 g_LampMatchPlayers_MF __asm__("g_LampMatchPlayers");  /* Match_UpdateFrame's view of g_LampMatchPlayers */
 extern u8 g_HypeLevelUpTick, g_HypeVoiceTick;
 extern s8 g_HypeVoiceDone, g_HypeLevel;
 extern u32 Hype_Threshold[2];
 extern s16 g_BarBeat, g_FramesSinceBeat, g_FramesSinceAheadBeat, g_FramesSinceBar;
-extern u16 g_BarStartFrame_MF __asm__("g_BarStartFrame");  /* Match_UpdateFrame's view of g_BarStartFrame */
 extern u8 g_BarJudged;
 extern s32 g_BeatPosition;
 extern s16 g_SectionBeatsLeft;
@@ -3720,16 +3717,15 @@ extern u8 g_HitReactionClip[];       /* [char * 2] clip, [char * 2 + 1] effect *
 extern u8 g_ScoreFlashRequest[2], g_ScoreShakeRequest[2], g_ScorePanelPulse[2];
 extern u8 g_EndPoseCount[], g_VoiceGroup[], g_SpecialStartIds[], g_BaseCharacter[], g_FeverClipCount[];
 extern u16 Voice_BigMoveA_Group1[], Voice_BigMoveA_Other[];
-extern u16 Voice_BigMoveB_MF[] __asm__("Voice_BigMoveB");  /* Match_UpdateFrame's view of Voice_BigMoveB */
+extern u16 Voice_BigMoveB_MF[] __asm__("Voice_BigMoveB");  /* 8009ED98 u16[3]: kept as an alias while
+                                     * HudPopup_UpdateGlyphs (batch A) declares it u8[] to read 8009EDE4 from it */
 extern s16 g_SfxSide;
 extern u16 g_CommandPoints[];
 extern SpecialClipEntry SpecialClipMap[];   /* 8009EDB8: bars 0 ends */
 extern u8 g_PlayerCommandMode[2];
-extern s8 g_ReadyGoStep_MF __asm__("g_ReadyGoStep");  /* Match_UpdateFrame's view of g_ReadyGoStep */
 extern u8 g_IntroPose[2], g_ReadyStarted, g_ReadyGoSfxIndex, g_StagesCleared;
 extern u32 g_ReadyGoFrames;
 extern u16 ReadyGo_SfxTime[], ReadyGo_SfxId[];
-extern u16 g_ResultClip_MF[2] __asm__("g_ResultClip");  /* Match_UpdateFrame's view of g_ResultClip */
 extern u8 g_ResultPosesStarted, g_FeverMode;
 extern u32 g_FeverWaitFrames;
 extern s8 g_Stage11Side;
@@ -3827,7 +3823,7 @@ void Match_UpdateFrame(void)
     g_SideAnim[0].cur_clip = -1;
     g_SideAnim[1].cur_clip = -1;
     /* one-time latch of the x2 bonus bars set by the lamp-meter finale */
-    if (g_BonusLatched == 0 && g_LampMatchPlayers_MF < 0) {
+    if (g_BonusLatched == 0 && (s8)g_LampMatchPlayers < 0) {
         g_BonusLatched = 1;
         if (g_LampMatchLatched & 1)
             g_BonusBars[0] = 8;
@@ -3848,7 +3844,7 @@ void Match_UpdateFrame(void)
     } else {
         s16 bi = g_BeatIndex, ahead;
         /* beat advance; every 4th beat starts a bar */
-        if (!(g_XaClock < g_BeatTimes_MF[bi]) && g_XaWaitStart == 0) {
+        if (!(g_XaClock < g_BeatTimes[bi]) && g_XaWaitStart == 0) {
             s16 nb = bi + 1;
             g_BeatIndex = nb;
             g_BeatTick = 1;
@@ -3857,16 +3853,16 @@ void Match_UpdateFrame(void)
                 g_BarTick = 1;
                 g_BarBeat = bi;
                 g_BarJudged = 0;
-                start = g_BeatTimes_MF[nb - 1];
-                g_BarStartFrame_MF = start;
-                g_BarFrames = g_BeatTimes_MF[nb + 3] - start;
-                g_BarJudgeOffset = g_BeatTimes_MF[nb + 2] - start;
+                start = g_BeatTimes[nb - 1];
+                g_BarStartFrame = start;
+                g_BarFrames = g_BeatTimes[nb + 3] - start;
+                g_BarJudgeOffset = g_BeatTimes[nb + 2] - start;
                 TimingGauge_BuildTimes();
             }
         }
         /* look-ahead beat (4 frames early) and the chart section countdown */
         ahead = g_BeatAheadIndex;
-        if (!(g_XaClock + 4 < g_BeatTimes_MF[ahead])) {
+        if (!(g_XaClock + 4 < g_BeatTimes[ahead])) {
             s16 left;
             g_BeatAheadIndex = ahead + 1;
             g_BeatAheadTick = 1;
@@ -3880,16 +3876,16 @@ void Match_UpdateFrame(void)
         /* positions inside the beat/bar */
         bi = g_BeatIndex;
         if (bi > 0) {
-            g_FramesSinceBeat = g_XaClock - (u16)g_BeatTimes_MF[bi - 1];
-            g_FramesSinceBar = g_XaClock - g_BarStartFrame_MF;
-            g_FramesSinceAheadBeat = g_XaClock - ((u16)g_BeatTimes_MF[g_BeatAheadIndex - 1] - 4);
+            g_FramesSinceBeat = g_XaClock - (u16)g_BeatTimes[bi - 1];
+            g_FramesSinceBar = g_XaClock - g_BarStartFrame;
+            g_FramesSinceAheadBeat = g_XaClock - ((u16)g_BeatTimes[g_BeatAheadIndex - 1] - 4);
         } else {
             g_FramesSinceBeat = g_XaClock;
             g_FramesSinceAheadBeat = g_XaClock + 4;
         }
         ahead = g_BeatAheadIndex;
         g_BeatPosition = (ahead << 8) +
-            ((s32)g_FramesSinceAheadBeat << 8) / (g_BeatTimes_MF[ahead] - g_BeatTimes_MF[ahead - 1]);
+            ((s32)g_FramesSinceAheadBeat << 8) / (g_BeatTimes[ahead] - g_BeatTimes[ahead - 1]);
 
         if (g_FlowStep != MATCH_STEP_FEVER_PLAY)
             MatchFrame_Input();
@@ -3897,7 +3893,7 @@ void Match_UpdateFrame(void)
 
     if (g_MatchFinished == 0)
         MatchFrame_CommandRows();
-    if (g_ReadyGoStep_MF >= 0)
+    if (g_ReadyGoStep >= 0)
         MatchFrame_ReadyGo();
     if (g_FlowStep == MATCH_STEP_SONG_END)
         MatchFrame_SongEnd();
@@ -4070,7 +4066,7 @@ static void MatchFrame_Hype(void)
 {
     if (g_GameType == 3)
         return;
-    if (g_FlowStep < MATCH_STEP_SONG_END && g_LampMatchPlayers_MF > 0 && g_SectionTurn == 3 &&
+    if (g_FlowStep < MATCH_STEP_SONG_END && (s8)g_LampMatchPlayers > 0 && g_SectionTurn == 3 &&
         (g_SectionBeatsLeft & 3) == 0 && g_SectionBeatsLeft >= 8 && g_HypeVoiceDone <= 0) {
         g_HypeVoiceDone = 1;
         g_HypeVoiceTick = 1;
@@ -4115,10 +4111,10 @@ static inline void MatchFrame_Input(void)
     /* judgement frame: the bar's 4th beat (the next bar's when input already started past it) minus the
      * good window */
     bb = g_BarBeat;
-    if (g_BeatTimes_MF[bb + 3] < sa[0].window_open)
-        judge_time = g_BeatTimes_MF[bb + 7] - (s8)g_JudgeWindowGood;
+    if (g_BeatTimes[bb + 3] < sa[0].window_open)
+        judge_time = g_BeatTimes[bb + 7] - (s8)g_JudgeWindowGood;
     else
-        judge_time = g_BeatTimes_MF[bb + 3] - (s8)g_JudgeWindowGood;
+        judge_time = g_BeatTimes[bb + 3] - (s8)g_JudgeWindowGood;
     /* QUIRK (retail): the side index 1 when P2 is human picks whose +0x04 is tested */
     if (sa[human1].last_read_clock < judge_time && !(g_XaClock < judge_time)) {
         sa[0].steps_latched = sa[0].steps_entered;
@@ -4136,7 +4132,7 @@ static inline void MatchFrame_Input(void)
 
     /* once per bar, at the 4th beat + the good window: judge the bar */
     if (g_FlowStep < MATCH_STEP_SONG_END && g_BarJudged == 0 &&
-        !(g_XaClock < g_BeatTimes_MF[g_BarBeat + 3] + (s8)g_JudgeWindowGood))
+        !(g_XaClock < g_BeatTimes[g_BarBeat + 3] + (s8)g_JudgeWindowGood))
         MatchFrame_JudgeBar(human0, human1);
 }
 
@@ -4225,7 +4221,7 @@ static void MatchFrame_JudgeBar(s32 human0, s32 human1)
                 m->attack_stock--;
                 m->attack_state = 1;
                 m->attack_power = 1;
-                m->attack_timer = (u16)g_BeatTimes_MF[bb + 11] - (u16)g_BeatTimes_MF[bb + 3];
+                m->attack_timer = (u16)g_BeatTimes[bb + 11] - (u16)g_BeatTimes[bb + 3];
             }
             continue;
         }
@@ -4244,7 +4240,7 @@ static void MatchFrame_JudgeBar(s32 human0, s32 human1)
     for (s = 0; s < 2; s++) {
         if (ms[s].attack_state != 0) {
             s16 bb = g_BarBeat;
-            ms[s].attack_bar_timer = (u16)g_BeatTimes_MF[bb + 7] - (u16)g_BeatTimes_MF[bb + 3];
+            ms[s].attack_bar_timer = (u16)g_BeatTimes[bb + 7] - (u16)g_BeatTimes[bb + 3];
         }
     }
     if (g_BonusBars[0] != 0)
@@ -4407,13 +4403,13 @@ static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
             j->next_clip = 0x7B;
         } else {
             s16 bb = g_BarBeat;
-            u16 b3 = g_BeatTimes_MF[bb + 3];
+            u16 b3 = g_BeatTimes[bb + 3];
             t->attack_state = 2;
             t->attack_power++;
             j->next_clip = 0xAC;
             bj->result[s] = 0xAC;
-            t->attack_timer = g_BeatTimes_MF[bb + 11] - b3;
-            *(s16 *)(MF_ACTOR(s) + 0x1726) = g_BeatTimes_MF[bb + 7] - b3;
+            t->attack_timer = g_BeatTimes[bb + 11] - b3;
+            *(s16 *)(MF_ACTOR(s) + 0x1726) = g_BeatTimes[bb + 7] - b3;
             Actor_StartEffect(MF_ACTOR(s), 0x15);
         }
         return;
@@ -4614,7 +4610,7 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
     /* clip length: nbars bars from the bar's 4th beat */
     {
         s16 bb = g_BarBeat;
-        j->clip_param = g_BeatTimes_MF[bb + nbars * 4 + 3] - g_BeatTimes_MF[bb + 3];
+        j->clip_param = g_BeatTimes[bb + nbars * 4 + 3] - g_BeatTimes[bb + 3];
     }
 }
 
@@ -4632,9 +4628,9 @@ static inline void MatchFrame_CommandRows(void)
                 u16 id = ms[s].command_id;
                 u16 *seq;
                 if (id < 0x32)
-                    seq = g_CommandTableShort_MF[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id];
+                    seq = g_CommandTableShort[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id];
                 else
-                    seq = g_CommandTableLong_MF[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id - 50];
+                    seq = g_CommandTableLong[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id - 50];
                 Hud_DrawCommandRow(s ? 0x11D : 0x1E, 0x71, seq, s);
             }
         } else {
@@ -4655,8 +4651,8 @@ static inline void MatchFrame_ReadyGo(void)
 {
     SideAnim *sa = g_SideAnim;
     s32 s;
-    s32 t = g_BeatTimes_MF[(s16)g_ChartSections[-1]] - g_XaClock;     /* frames to the intro's end */
-    switch (g_ReadyGoStep_MF) {
+    s32 t = g_BeatTimes[(s16)g_ChartSections[-1]] - g_XaClock;     /* frames to the intro's end */
+    switch (g_ReadyGoStep) {
     case 0:
         for (s = 0; s < 2; s++)
             g_IntroPose[s] = rand() & 1;
@@ -4684,7 +4680,7 @@ static inline void MatchFrame_ReadyGo(void)
             if (st != 9 && st != 5 && st != 0x0A && st != 1)
                 LoopSfx_FadeUp(6, 0x2D);
         }
-        g_ReadyGoStep_MF = 1;
+        g_ReadyGoStep = 1;
         /* fall through */
     case 1:
         if (t < 0x1E4) {
@@ -4697,7 +4693,7 @@ static inline void MatchFrame_ReadyGo(void)
             g_ReadyGoFrames = 0;
             Sfx_Play(0x4000, -1, -1, -1);
             LoopSfx_FadeDown(0x32, 0x0F);
-            g_ReadyGoStep_MF = 2;
+            g_ReadyGoStep = 2;
         }
         break;
     case 2: {
@@ -4714,13 +4710,13 @@ static inline void MatchFrame_ReadyGo(void)
             }
         }
         if (g_CommandsStarted != 0)
-            g_ReadyGoStep_MF = -1;
+            g_ReadyGoStep = -1;
         break;
     }
     default:
         break;
     }
-    if (g_ReadyGoStep_MF >= 0) {
+    if (g_ReadyGoStep >= 0) {
         /* idle clip 0x6A once a side's clip has ended */
         for (s = 0; s < 2; s++) {
             if ((Actor_GetAnimStatus(MF_CTRL(s)) & 1) && sa[s].next_clip < 0) {
@@ -4740,7 +4736,7 @@ static inline void MatchFrame_ReadyGo(void)
 }
 
 /* (part of 8009A058) step 4, the song end: idle clips while the result is decided (Practice: the active
- * side's clip end -> step 5), then from sub-step 6 the result poses (g_ResultClip_MF) -> step 5. */
+ * side's clip end -> step 5), then from sub-step 6 the result poses (g_ResultClip) -> step 5. */
 static inline void MatchFrame_SongEnd(void)
 {
     SideAnim *sa = g_SideAnim;
@@ -4768,7 +4764,7 @@ static inline void MatchFrame_SongEnd(void)
                 *(s32 *)(MF_CTRL(s) + 0x84) = 0x7FFFFFFF;
             }
             sa[s].clip_param = 0xF8000000;
-            sa[s].next_clip = g_ResultClip_MF[s];
+            sa[s].next_clip = (u16)g_ResultClip[s];
         }
         g_FlowStep = MATCH_STEP_WAIT_IDLE;
         g_ResultPosesStarted = 1;
@@ -4788,7 +4784,7 @@ static inline void MatchFrame_Fever(void)
             s32 w = g_MatchWinner - 1;
             u8 *wa = MF_ACTOR(w), *la;
             sa[w].next_clip = r % g_FeverClipCount[wa[4]] + 0xA0;
-            sa[g_MatchWinner - 1].clip_param = g_BeatTimes_MF[32] - g_BeatTimes_MF[0];
+            sa[g_MatchWinner - 1].clip_param = g_BeatTimes[32] - g_BeatTimes[0];
             wa = MF_ACTOR(g_MatchWinner - 1);
             if (wa[4] == 0x0B)
                 Actor_SendEvent(wa, 0x848);
@@ -4797,7 +4793,7 @@ static inline void MatchFrame_Fever(void)
                 la = MF_ACTOR(ls);
                 if (la[4] == 0x0B && g_Stage11Side == ls) {
                     sa[ls].next_clip = 0;
-                    sa[ls].clip_param = g_BeatTimes_MF[4] - g_BeatTimes_MF[0];
+                    sa[ls].clip_param = g_BeatTimes[4] - g_BeatTimes[0];
                     la[3] = 0;
                     Actor_SendEvent(MF_ACTOR(ls), 0x852);
                 }
@@ -4823,7 +4819,7 @@ static inline void MatchFrame_Fever(void)
             r = rand();
             g_FeverWaitFrames = 0;
             g_FlowSubStep = 2;
-            len = g_BeatTimes_MF[32] - g_BeatTimes_MF[0];
+            len = g_BeatTimes[32] - g_BeatTimes[0];
             sa[0].clip_param = len;
             sa[1].clip_param = len;
             sa[0].next_clip = base + (r % 3) * 2 + 0xB4;
