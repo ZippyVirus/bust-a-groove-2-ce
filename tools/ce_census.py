@@ -203,6 +203,18 @@ def main(image):
             mid = 'main' if (('main', e) in all_entries) else m['id']
             rows.append(dict(module='Main Executable' if mid == 'main' else m['name'], module_id=mid,
                              entry=f'{e:08X}', ghidra=all_entries.get((mid, e)), how=f'called by CE code in {m["name"]}'))
+    # Final-link rewrites (tools/final_link_census.py, notes/ce_census_20261126/final_link.json, same image): CE code
+    # changes the relink's installers and table moves make after prelink/, which the comparison above cannot see.
+    fl = OUT / 'final_link.json'
+    if fl.exists():
+        fd = json.loads(fl.read_text(encoding='utf-8'))
+        if Path(fd.get('image', '')).name == image.name:
+            for r in fd['routines']:
+                if r['rewrite'] and r['module_id']:
+                    rows.append(dict(module=r['module'], module_id=r['module_id'], entry=r['entry'], ghidra=r['ghidra'],
+                                     how='final-link rewrite: ' + ', '.join(f'{k} ({v} words)'
+                                                                        for k, v in sorted(r['rewrite'].items())),
+                                     words=sum(r['rewrite'].values())))
     # merge duplicate (module, entry) rows; join evidence
     merged = {}
     for r in rows:
@@ -235,6 +247,10 @@ def main(image):
                 r['status'] = 'vanilla proven'
             elif 'ce' in ok:
                 r['status'] = 'CE proven'
+        # the CE proofs run against prelink/: a routine the final link rewrites is not CE-proven by them
+        if r['status'] == 'proven' and any(h.startswith('final-link rewrite') for h in r['how']):
+            r['status'] = 'vanilla proven'
+            r['open'] = 'CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check'
     out = sorted(merged.values(), key=lambda r: (r['status'] != 'nothing', r['module'], r['entry']))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'census.json').write_text(json.dumps(dict(image=str(image), modules=modules, routines=out), indent=1),

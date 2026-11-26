@@ -1307,6 +1307,21 @@
    "status": "nothing"
   },
   {
+   "module": "Bi-O Ending Host",
+   "module_id": "dbi_252_0",
+   "entry": "801D5370",
+   "ghidra": "FUN_801d5370",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (85 words)"
+   ],
+   "words": 85,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
    "module": "Capoeira - Costume 1 - P1",
    "module_id": "dbi_89_1",
    "entry": "801CC574",
@@ -1627,7 +1642,8 @@
    "entry": "801CEAE8",
    "ghidra": "FUN_801ceae8",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
    "words": 73,
    "names": [],
@@ -1642,7 +1658,8 @@
    "entry": "801CEC18",
    "ghidra": "FUN_801cec18",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
    "words": 74,
    "names": [],
@@ -2029,6 +2046,21 @@
   {
    "module": "Chichi and Sally - Costume 1 - P1",
    "module_id": "dbi_111_1",
+   "entry": "801CEF68",
+   "ghidra": "FUN_801cef68",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Chichi and Sally - Costume 1 - P1",
+   "module_id": "dbi_111_1",
    "entry": "801CF73C",
    "ghidra": "FUN_801cf73c",
    "how": [
@@ -2065,6 +2097,21 @@
     "changed"
    ],
    "words": 6,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Chichi and Sally - Costume 1 - P2",
+   "module_id": "dbi_112_0",
+   "entry": "801D65BC",
+   "ghidra": "FUN_801d65bc",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2134,6 +2181,21 @@
   {
    "module": "Columbo - Costume 1 - P1",
    "module_id": "dbi_113_1",
+   "entry": "801CD700",
+   "ghidra": "FUN_801cd700",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (15 words)"
+   ],
+   "words": 15,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Columbo - Costume 1 - P1",
+   "module_id": "dbi_113_1",
    "entry": "801CDC58",
    "ghidra": "FUN_801cdc58",
    "how": [
@@ -2192,6 +2254,21 @@
    "status": "nothing"
   },
   {
+   "module": "Columbo - Costume 1 - P2",
+   "module_id": "dbi_114_0",
+   "entry": "801D4D54",
+   "ghidra": "FUN_801d4d54",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (15 words)"
+   ],
+   "words": 15,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
    "module": "Comet",
    "module_id": "dbi_233_0",
    "entry": "801E3510",
@@ -2224,6 +2301,21 @@
   {
    "module": "Comet - Costume 1 - P1",
    "module_id": "dbi_91_1",
+   "entry": "801D0260",
+   "ghidra": "FUN_801d0260",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Comet - Costume 1 - P1",
+   "module_id": "dbi_91_1",
    "entry": "801D1078",
    "ghidra": "FUN_801d1078",
    "how": [
@@ -2245,6 +2337,21 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Comet - Costume 1 - P2",
+   "module_id": "dbi_92_0",
+   "entry": "801D78B4",
+   "ghidra": "FUN_801d78b4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2287,9 +2394,25 @@
    "entry": "801CED28",
    "ghidra": "FUN_801ced28",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
-   "words": 2,
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Heat - Costume 1 - P1",
+   "module_id": "dbi_93_1",
+   "entry": "801CF4EC",
+   "ghidra": "FUN_801cf4ec",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2305,6 +2428,21 @@
     "changed"
    ],
    "words": 4,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Heat - Costume 1 - P2",
+   "module_id": "dbi_94_0",
+   "entry": "801D3CF0",
+   "ghidra": "FUN_801d3cf0",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2374,12 +2512,42 @@
   {
    "module": "Heat - Costume 1 - P2",
    "module_id": "dbi_94_0",
+   "entry": "801D6B40",
+   "ghidra": "FUN_801d6b40",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Heat - Costume 1 - P2",
+   "module_id": "dbi_94_0",
    "entry": "801D77E4",
    "ghidra": "FUN_801d77e4",
    "how": [
     "changed"
    ],
    "words": 4,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Hiro - Costume 1 - P1",
+   "module_id": "dbi_95_1",
+   "entry": "801CC634",
+   "ghidra": "FUN_801cc634",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2410,6 +2578,36 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Hiro - Costume 1 - P1",
+   "module_id": "dbi_95_1",
+   "entry": "801CFB64",
+   "ghidra": "FUN_801cfb64",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (30 words)"
+   ],
+   "words": 30,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Hiro - Costume 1 - P2",
+   "module_id": "dbi_96_0",
+   "entry": "801D3C88",
+   "ghidra": "FUN_801d3c88",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2452,8 +2650,10 @@
    "entry": "801D4484",
    "ghidra": "FUN_801d4484",
    "how": [
-    "called by CE code in Hiro - Costume 1 - P2"
+    "called by CE code in Hiro - Costume 1 - P2",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2466,8 +2666,10 @@
    "entry": "801D4A94",
    "ghidra": "FUN_801d4a94",
    "how": [
-    "called by CE code in Hiro - Costume 1 - P2"
+    "called by CE code in Hiro - Costume 1 - P2",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2483,6 +2685,21 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Hiro - Costume 1 - P2",
+   "module_id": "dbi_96_0",
+   "entry": "801D71B8",
+   "ghidra": "FUN_801d71b8",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (30 words)"
+   ],
+   "words": 30,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2520,6 +2737,21 @@
    "status": "nothing"
   },
   {
+   "module": "Hustle Kong - Costume 1 - P1",
+   "module_id": "dbi_115_1",
+   "entry": "801CEB48",
+   "ghidra": "FUN_801ceb48",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (15 words)"
+   ],
+   "words": 15,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
    "module": "Hustle Kong - Costume 1 - P2",
    "module_id": "dbi_116_0",
    "entry": "801D4244",
@@ -2535,6 +2767,21 @@
    "status": "nothing"
   },
   {
+   "module": "Hustle Kong - Costume 1 - P2",
+   "module_id": "dbi_116_0",
+   "entry": "801D619C",
+   "ghidra": "FUN_801d619c",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (15 words)"
+   ],
+   "words": 15,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
    "module": "Kelly - Costume 1 - P1",
    "module_id": "dbi_97_1",
    "entry": "801CE3B8",
@@ -2543,6 +2790,21 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Kelly - Costume 1 - P1",
+   "module_id": "dbi_97_1",
+   "entry": "801D04F4",
+   "ghidra": "FUN_801d04f4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2573,6 +2835,21 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Kelly - Costume 1 - P2",
+   "module_id": "dbi_98_0",
+   "entry": "801D7B48",
+   "ghidra": "FUN_801d7b48",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2678,6 +2955,21 @@
     "changed"
    ],
    "words": 8,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Kitty-N - Costume 1 - P2",
+   "module_id": "dbi_100_0",
+   "entry": "801D6200",
+   "ghidra": "FUN_801d6200",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2792,6 +3084,38 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8001F7A8",
+   "ghidra": "FUN_8001f7a8",
+   "how": [
+    "final-link rewrite: xa_track_map.install (13 words)"
+   ],
+   "words": 13,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800229FC",
+   "ghidra": "FUN_800229fc",
+   "how": [
+    "final-link rewrite: controller_remapping.install (28 words)"
+   ],
+   "words": 28,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [
+    "test_controller_remapping.py"
+   ],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80023E3C",
    "ghidra": "FUN_80023e3c",
    "how": [
@@ -2811,9 +3135,10 @@
    "entry": "8002414C",
    "ghidra": "FUN_8002414c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (1 words), soundtrack_pick.install (1 words)"
    ],
-   "words": 1,
+   "words": 2,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2826,9 +3151,10 @@
    "entry": "80024EA0",
    "ghidra": "FUN_80024ea0",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (1 words), soundtrack_pick.install (1 words)"
    ],
-   "words": 1,
+   "words": 2,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2858,7 +3184,8 @@
    "ghidra": "FUN_8002ec64",
    "how": [
     "called by CE code in Stage Play",
-    "changed"
+    "changed",
+    "final-link rewrite: soundtrack_pick.install (39 words)"
    ],
    "words": 220,
    "names": [],
@@ -2876,6 +3203,21 @@
     "changed"
    ],
    "words": 1,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800306B4",
+   "ghidra": "FUN_800306b4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (3 words)"
+   ],
+   "words": 3,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3393,6 +3735,21 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80038270",
+   "ghidra": "FUN_80038270",
+   "how": [
+    "final-link rewrite: archive_dir.install_code (1 words)"
+   ],
+   "words": 1,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80038990",
    "ghidra": "FUN_80038990",
    "how": [
@@ -3468,7 +3825,8 @@
    "entry": "8003ACF4",
    "ghidra": "FUN_8003acf4",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (11 words)"
    ],
    "words": 11,
    "names": [],
@@ -3512,7 +3870,8 @@
    "entry": "8003FA50",
    "ghidra": "FUN_8003fa50",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (3 words)"
    ],
    "words": 5,
    "names": [],
@@ -3555,7 +3914,8 @@
    "entry": "800403E8",
    "ghidra": "FUN_800403e8",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: bag1_soft_clamp.install (10 words)"
    ],
    "words": 10,
    "names": [],
@@ -3570,7 +3930,8 @@
    "entry": "80040410",
    "ghidra": "FUN_80040410",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: bag1_soft_clamp.install (1 words)"
    ],
    "words": 2,
    "names": [],
@@ -3585,7 +3946,8 @@
    "entry": "80040418",
    "ghidra": "FUN_80040418",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: bag1_soft_clamp.install (10 words)"
    ],
    "words": 10,
    "names": [],
@@ -3600,7 +3962,8 @@
    "entry": "80040440",
    "ghidra": "FUN_80040440",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: bag1_soft_clamp.install (2 words)"
    ],
    "words": 2,
    "names": [],
@@ -3615,9 +3978,10 @@
    "entry": "80040448",
    "ghidra": "FUN_80040448",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: bag1_soft_clamp.install (9 words)"
    ],
-   "words": 8,
+   "words": 9,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3645,7 +4009,8 @@
    "entry": "80041AE0",
    "ghidra": "FUN_80041ae0",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
    "words": 19,
    "names": [],
@@ -3702,7 +4067,8 @@
    "entry": "800448CC",
    "ghidra": "FUN_800448cc",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: widescreen.install (2 words)"
    ],
    "words": 2,
    "names": [],
@@ -3717,7 +4083,8 @@
    "entry": "800448D4",
    "ghidra": "FUN_800448d4",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (22 words), widescreen.install (69 words)"
    ],
    "words": 94,
    "names": [],
@@ -3760,9 +4127,10 @@
    "entry": "80047DDC",
    "ghidra": "FUN_80047ddc",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (41 words)"
    ],
-   "words": 27,
+   "words": 41,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3806,7 +4174,8 @@
    "entry": "800483B4",
    "ghidra": "FUN_800483b4",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (23 words)"
    ],
    "words": 43,
    "names": [],
@@ -3911,7 +4280,8 @@
    "entry": "80048DD4",
    "ghidra": "FUN_80048dd4",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: song_charts.install+xa_track_map.install (24 words), xa_track_map.install (4 words)"
    ],
    "words": 123,
    "names": [],
@@ -4025,7 +4395,8 @@
    "entry": "8004A87C",
    "ghidra": "FUN_8004a87c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (32 words)"
    ],
    "words": 81,
    "names": [],
@@ -4040,7 +4411,8 @@
    "entry": "8004A9C8",
    "ghidra": "FUN_8004a9c8",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (11 words)"
    ],
    "words": 50,
    "names": [],
@@ -4097,7 +4469,8 @@
    "entry": "8004BC58",
    "ghidra": "FUN_8004bc58",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: song_charts.install+xa_track_map.install (16 words), xa_track_map.install (20 words)"
    ],
    "words": 36,
    "names": [],
@@ -4112,7 +4485,8 @@
    "entry": "8004BCE8",
    "ghidra": "FUN_8004bce8",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: song_charts.install+xa_track_map.install (7 words), xa_track_map.install (2 words)"
    ],
    "words": 9,
    "names": [],
@@ -4197,8 +4571,10 @@
    "entry": "8004BEB4",
    "ghidra": "FUN_8004beb4",
    "how": [
+    "final-link rewrite: soundtrack_pick.install (28 words)",
     "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 28,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4213,8 +4589,10 @@
    "entry": "8004BF2C",
    "ghidra": "FUN_8004bf2c",
    "how": [
+    "final-link rewrite: soundtrack_pick.install (24 words)",
     "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 24,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4230,6 +4608,21 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "McLoad - Costume 1 - P1",
+   "module_id": "dbi_117_1",
+   "entry": "801CEE0C",
+   "ghidra": "FUN_801cee0c",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (15 words)"
+   ],
+   "words": 15,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4260,6 +4653,21 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "McLoad - Costume 1 - P2",
+   "module_id": "dbi_118_0",
+   "entry": "801D6460",
+   "ghidra": "FUN_801d6460",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (15 words)"
+   ],
+   "words": 15,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4361,6 +4769,21 @@
   {
    "module": "Michael Doi - Costume 1 - P1",
    "module_id": "dbi_119_1",
+   "entry": "801CDF9C",
+   "ghidra": "FUN_801cdf9c",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (25 words)"
+   ],
+   "words": 25,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Michael Doi - Costume 1 - P1",
+   "module_id": "dbi_119_1",
    "entry": "801CE664",
    "ghidra": "FUN_801ce664",
    "how": [
@@ -4449,6 +4872,21 @@
    "status": "nothing"
   },
   {
+   "module": "Michael Doi - Costume 1 - P2",
+   "module_id": "dbi_120_0",
+   "entry": "801D55F0",
+   "ghidra": "FUN_801d55f0",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (25 words)"
+   ],
+   "words": 25,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
    "module": "Mode 1",
    "module_id": "dbi_6",
    "entry": "80091C30",
@@ -4481,6 +4919,51 @@
   {
    "module": "Pander - Costume 1 - P1",
    "module_id": "dbi_101_1",
+   "entry": "801CE74C",
+   "ghidra": "FUN_801ce74c",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Pander - Costume 1 - P1",
+   "module_id": "dbi_101_1",
+   "entry": "801CEB80",
+   "ghidra": "FUN_801ceb80",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Pander - Costume 1 - P1",
+   "module_id": "dbi_101_1",
+   "entry": "801CECC4",
+   "ghidra": "FUN_801cecc4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Pander - Costume 1 - P1",
+   "module_id": "dbi_101_1",
    "entry": "801CFB14",
    "ghidra": "FUN_801cfb14",
    "how": [
@@ -4502,6 +4985,51 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Pander - Costume 1 - P2",
+   "module_id": "dbi_102_0",
+   "entry": "801D5DA0",
+   "ghidra": "FUN_801d5da0",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Pander - Costume 1 - P2",
+   "module_id": "dbi_102_0",
+   "entry": "801D61D4",
+   "ghidra": "FUN_801d61d4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Pander - Costume 1 - P2",
+   "module_id": "dbi_102_0",
+   "entry": "801D6318",
+   "ghidra": "FUN_801d6318",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4634,6 +5162,21 @@
   {
    "module": "Robo-Z Gold - Costume 1 - P1",
    "module_id": "dbi_103_1",
+   "entry": "801CF754",
+   "ghidra": "FUN_801cf754",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Robo-Z Gold - Costume 1 - P1",
+   "module_id": "dbi_103_1",
    "entry": "801CF8F8",
    "ghidra": "FUN_801cf8f8",
    "how": [
@@ -4700,6 +5243,21 @@
     "changed"
    ],
    "words": 4,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Robo-Z Gold - Costume 1 - P2",
+   "module_id": "dbi_104_0",
+   "entry": "801D6DA8",
+   "ghidra": "FUN_801d6da8",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4784,12 +5342,42 @@
   {
    "module": "Shorty - Costume 1 - P1",
    "module_id": "dbi_105_1",
+   "entry": "801CDC50",
+   "ghidra": "FUN_801cdc50",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Shorty - Costume 1 - P1",
+   "module_id": "dbi_105_1",
    "entry": "801CE0A4",
    "ghidra": "FUN_801ce0a4",
    "how": [
     "changed"
    ],
    "words": 4,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Shorty - Costume 1 - P1",
+   "module_id": "dbi_105_1",
+   "entry": "801CEDF0",
+   "ghidra": "FUN_801cedf0",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (55 words)"
+   ],
+   "words": 55,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4844,6 +5432,21 @@
   {
    "module": "Shorty - Costume 1 - P2",
    "module_id": "dbi_106_0",
+   "entry": "801D52A4",
+   "ghidra": "FUN_801d52a4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Shorty - Costume 1 - P2",
+   "module_id": "dbi_106_0",
    "entry": "801D56F8",
    "ghidra": "FUN_801d56f8",
    "how": [
@@ -4865,6 +5468,21 @@
     "changed"
    ],
    "words": 8,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Shorty - Costume 1 - P2",
+   "module_id": "dbi_106_0",
+   "entry": "801D6444",
+   "ghidra": "FUN_801d6444",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (55 words)"
+   ],
+   "words": 55,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4917,6 +5535,36 @@
    "status": "nothing"
   },
   {
+   "module": "Strike - Costume 1 - P1",
+   "module_id": "dbi_107_1",
+   "entry": "801CE300",
+   "ghidra": "FUN_801ce300",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Strike - Costume 1 - P1",
+   "module_id": "dbi_107_1",
+   "entry": "801CE3B0",
+   "ghidra": "FUN_801ce3b0",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (10 words)"
+   ],
+   "words": 10,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
    "module": "Strike - Costume 1 - P2",
    "module_id": "dbi_108_0",
    "entry": "801D4058",
@@ -4925,6 +5573,51 @@
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Strike - Costume 1 - P2",
+   "module_id": "dbi_108_0",
+   "entry": "801D58A4",
+   "ghidra": "FUN_801d58a4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Strike - Costume 1 - P2",
+   "module_id": "dbi_108_0",
+   "entry": "801D5954",
+   "ghidra": "FUN_801d5954",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Strike - Costume 1 - P2",
+   "module_id": "dbi_108_0",
+   "entry": "801D5A04",
+   "ghidra": "FUN_801d5a04",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (10 words)"
+   ],
+   "words": 10,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4949,12 +5642,57 @@
   {
    "module": "Sushi Boy - Costume 1 - P1",
    "module_id": "dbi_121_1",
+   "entry": "801CC654",
+   "ghidra": "FUN_801cc654",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "module_id": "dbi_121_1",
    "entry": "801CD2A4",
    "ghidra": "FUN_801cd2a4",
    "how": [
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "module_id": "dbi_121_1",
+   "entry": "801D02C8",
+   "ghidra": "FUN_801d02c8",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "module_id": "dbi_121_1",
+   "entry": "801D0374",
+   "ghidra": "FUN_801d0374",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (25 words)"
+   ],
+   "words": 25,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4979,12 +5717,57 @@
   {
    "module": "Sushi Boy - Costume 1 - P2",
    "module_id": "dbi_122_0",
+   "entry": "801D3CA8",
+   "ghidra": "FUN_801d3ca8",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "module_id": "dbi_122_0",
    "entry": "801D48F8",
    "ghidra": "FUN_801d48f8",
    "how": [
     "changed"
    ],
    "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "module_id": "dbi_122_0",
+   "entry": "801D791C",
+   "ghidra": "FUN_801d791c",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "module_id": "dbi_122_0",
+   "entry": "801D79C8",
+   "ghidra": "FUN_801d79c8",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (25 words)"
+   ],
+   "words": 25,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -5189,6 +5972,21 @@
   {
    "module": "Tsutomu - Costume 1 - P1",
    "module_id": "dbi_109_1",
+   "entry": "801CF054",
+   "ghidra": "FUN_801cf054",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (25 words)"
+   ],
+   "words": 25,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Tsutomu - Costume 1 - P1",
+   "module_id": "dbi_109_1",
    "entry": "801CF7CC",
    "ghidra": "FUN_801cf7cc",
    "how": [
@@ -5255,6 +6053,21 @@
     "changed"
    ],
    "words": 8,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Tsutomu - Costume 1 - P2",
+   "module_id": "dbi_110_0",
+   "entry": "801D62A0",
+   "ghidra": "FUN_801d62a0",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (25 words)"
+   ],
+   "words": 25,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -5352,7 +6165,8 @@
    "entry": "801D613C",
    "ghidra": "FUN_801d613c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
    "words": 73,
    "names": [],
@@ -5369,7 +6183,8 @@
    "entry": "801D626C",
    "ghidra": "FUN_801d626c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
    "words": 74,
    "names": [],
@@ -5819,7 +6634,8 @@
    "entry": "8009105C",
    "ghidra": "FUN_8009105c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: stage_ring.install (19 words)"
    ],
    "words": 20,
    "names": [
@@ -5840,7 +6656,8 @@
    "entry": "80091700",
    "ghidra": "FUN_80091700",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: stage_ring.install (2 words)"
    ],
    "words": 4,
    "names": [
@@ -6254,7 +7071,8 @@
    "entry": "80093AD0",
    "ghidra": "FUN_80093ad0",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: stage_ring.install (2 words)"
    ],
    "words": 14,
    "names": [
@@ -7536,7 +8354,8 @@
    "entry": "80093D88",
    "ghidra": "FUN_80093d88",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (4 words)"
    ],
    "words": 5,
    "names": [
@@ -9274,6 +10093,27 @@
   {
    "module": "Heat - Costume 1 - P1",
    "module_id": "dbi_93_1",
+   "entry": "801CC69C",
+   "ghidra": "FUN_801cc69c",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [
+    "Heat_LaunchAttack"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/heat/readable/heat_attack_result.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Heat - Costume 1 - P1",
+   "module_id": "dbi_93_1",
    "entry": "801CC860",
    "ghidra": "FUN_801cc860",
    "how": [
@@ -9381,9 +10221,10 @@
    "entry": "801D637C",
    "ghidra": "FUN_801d637c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
-   "words": 2,
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -9415,8 +10256,10 @@
    "entry": "801CCE30",
    "ghidra": "FUN_801cce30",
    "how": [
-    "called by CE code in Hiro - Costume 1 - P1"
+    "called by CE code in Hiro - Costume 1 - P1",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -9431,8 +10274,10 @@
    "entry": "801CD440",
    "ghidra": "FUN_801cd440",
    "how": [
-    "called by CE code in Hiro - Costume 1 - P1"
+    "called by CE code in Hiro - Costume 1 - P1",
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
    ],
+   "words": 5,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -9539,6 +10384,25 @@
    ],
    "tests": [],
    "status": "C, no test"
+  },
+  {
+   "module": "Kitty-N - Costume 1 - P1",
+   "module_id": "dbi_99_1",
+   "entry": "801CF3E4",
+   "ghidra": "FUN_801cf3e4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (40 words)"
+   ],
+   "words": 40,
+   "names": [
+    "Kitty_DispatchEvent"
+   ],
+   "confidence": [
+    "Likely"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
   },
   {
    "module": "Kitty-N - Costume 1 - P2",
@@ -9884,8 +10748,10 @@
    "entry": "80017A50",
    "ghidra": "FUN_80017a50",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "final-link rewrite: widescreen.install (9 words)"
    ],
+   "words": 9,
    "names": [
     "Camera_BuildView"
    ],
@@ -9909,7 +10775,8 @@
    "entry": "800187B0",
    "ghidra": "FUN_800187b0",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (5 words)"
    ],
    "words": 118,
    "names": [
@@ -10022,6 +10889,25 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8001E840",
+   "ghidra": "FUN_8001e840",
+   "how": [
+    "final-link rewrite: widescreen.install (1 words)"
+   ],
+   "words": 1,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/frame_display.c"
+   ],
+   "tests": [
+    "test_context_pack.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8001EEF8",
    "ghidra": "FUN_8001eef8",
    "how": [
@@ -10104,13 +10990,36 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8001F454",
+   "ghidra": "FUN_8001f454",
+   "how": [
+    "final-link rewrite: archive_dir.install_code (101 words)"
+   ],
+   "words": 101,
+   "names": [
+    "Archive_OpenToc"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/c_build/archive_dir.c",
+    "decomp/main_executable/readable/archive_load.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8001F5E8",
    "ghidra": "FUN_8001f5e8",
    "how": [
     "called by CE code in Main Executable",
+    "final-link rewrite: archive_dir.install_code (45 words)",
     "original call target of a CE-changed site in Main Executable"
    ],
-   "words": 0,
+   "words": 45,
    "names": [
     "Archive_StartRead"
    ],
@@ -10163,9 +11072,10 @@
    "entry": "8001F720",
    "ghidra": "FUN_8001f720",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: soundtrack_pick.install+xa_track_map.install (32 words)"
    ],
-   "words": 27,
+   "words": 32,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -10363,6 +11273,52 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "800239CC",
+   "ghidra": "FUN_800239cc",
+   "how": [
+    "final-link rewrite: soundtrack_pick.install (1 words)"
+   ],
+   "words": 1,
+   "names": [
+    "MemCard_Save"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/c_build/soundtrack_pick.c",
+    "decomp/main_executable/readable/memcard_save.c"
+   ],
+   "tests": [
+    "test_rival_pool.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80023C90",
+   "ghidra": "FUN_80023c90",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (2 words), soundtrack_pick.install (12 words)"
+   ],
+   "words": 14,
+   "names": [
+    "MemCard_Load"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/c_build/soundtrack_pick.c",
+    "decomp/main_executable/readable/memcard_save.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80023D90",
    "ghidra": "FUN_80023d90",
    "how": [
@@ -10386,7 +11342,8 @@
    "entry": "800240AC",
    "ghidra": "FUN_800240ac",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (8 words)"
    ],
    "words": 33,
    "names": [
@@ -10434,9 +11391,10 @@
    "ghidra": "FUN_80027b10",
    "how": [
     "called by CE code in Game Flow",
+    "final-link rewrite: roster.install (61 words)",
     "original call target of a CE-changed site in Game Flow"
    ],
-   "words": 0,
+   "words": 61,
    "names": [
     "Actor_RequestClip"
    ],
@@ -10456,11 +11414,12 @@
     "test_capoeira1_overlay.py",
     "test_match_judge_decomp.py"
    ],
-   "status": "proven",
+   "status": "vanilla proven",
    "proof": {
     "retail": "pass",
     "ce": "pass"
-   }
+   },
+   "open": "CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check"
   },
   {
    "module": "Main Executable",
@@ -10470,9 +11429,10 @@
    "how": [
     "called by CE code in Game Flow",
     "changed",
+    "final-link rewrite: roster.install (6 words)",
     "original call target of a CE-changed site in Game Flow"
    ],
-   "words": 2,
+   "words": 6,
    "names": [
     "Actor_BindData"
    ],
@@ -10493,7 +11453,8 @@
    "entry": "80029588",
    "ghidra": "FUN_80029588",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: added_stages.install (22 words)"
    ],
    "words": 390,
    "names": [
@@ -10630,6 +11591,24 @@
     "test_ported_stage_guards.py"
    ],
    "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002BEB4",
+   "ghidra": "FUN_8002beb4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (8 words), roster.install (14 words)"
+   ],
+   "words": 22,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/capoeira1/overlay/capoeira1_pair.c",
+    "decomp/shorty1/overlay/shorty1_attack.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
   },
   {
    "module": "Main Executable",
@@ -11047,7 +12026,8 @@
    "entry": "8002D868",
    "ghidra": "FUN_8002d868",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (13 words)"
    ],
    "words": 176,
    "names": [],
@@ -11062,13 +12042,39 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8002DB48",
+   "ghidra": "FUN_8002db48",
+   "how": [
+    "final-link rewrite: widescreen.install (2 words)"
+   ],
+   "words": 2,
+   "names": [
+    "Sprite3D_DrawFT4Cam"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/character_select/readable/external/ce_external_hooks.c",
+    "decomp/gaso/overlay/gaso_attack.c",
+    "decomp/main_executable/readable/frame_display.c"
+   ],
+   "tests": [
+    "test_gaso_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8002DDE4",
    "ghidra": "FUN_8002dde4",
    "how": [
     "called by CE code in Capoeira - Costume 1 - P1",
-    "called by CE code in Capoeira - Costume 1 - P2"
+    "called by CE code in Capoeira - Costume 1 - P2",
+    "final-link rewrite: widescreen.install (2 words)"
    ],
-   "words": 0,
+   "words": 2,
    "names": [
     "Sprite3D_DrawFT4"
    ],
@@ -11085,6 +12091,69 @@
     "test_strike1_overlay.py"
    ],
    "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002E064",
+   "ghidra": "FUN_8002e064",
+   "how": [
+    "final-link rewrite: widescreen.install (2 words)"
+   ],
+   "words": 2,
+   "names": [
+    "Sprite3D_DrawFT4Mirror"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/readable/frame_display.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002E2E4",
+   "ghidra": "FUN_8002e2e4",
+   "how": [
+    "final-link rewrite: widescreen.install (2 words)"
+   ],
+   "words": 2,
+   "names": [
+    "Sprite3D_DrawFT4Base"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/readable/frame_display.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002E580",
+   "ghidra": "FUN_8002e580",
+   "how": [
+    "final-link rewrite: widescreen.install (2 words)"
+   ],
+   "words": 2,
+   "names": [
+    "Sprite3D_DrawFT4Rotated"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/readable/frame_display.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
   },
   {
    "module": "Main Executable",
@@ -11203,9 +12272,10 @@
    "how": [
     "called by CE code in Game Flow",
     "called by CE code in Stage Play",
+    "final-link rewrite: native_tables/save_block index edit (9 words)",
     "original call target of a CE-changed site in Game Flow"
    ],
-   "words": 0,
+   "words": 9,
    "names": [
     "Actor_SendEvent"
    ],
@@ -11226,12 +12296,39 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80030704",
+   "ghidra": "FUN_80030704",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (4 words)"
+   ],
+   "words": 4,
+   "names": [
+    "Actor_LoadCompanion"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/capoeira1/overlay/capoeira1_overlay.c",
+    "decomp/main_executable/readable/template_branches.c",
+    "decomp/shorty1/overlay/shorty1_overlay.c"
+   ],
+   "tests": [
+    "test_capoeira1_overlay.py",
+    "test_shorty1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80030A4C",
    "ghidra": "FUN_80030a4c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (15 words), roster.install (16 words)"
    ],
-   "words": 1,
+   "words": 31,
    "names": [
     "Actor_LoadModelPackage"
    ],
@@ -11281,9 +12378,10 @@
    "ghidra": "FUN_80031e70",
    "how": [
     "called by CE code in Game Flow",
+    "final-link rewrite: native_tables/save_block index edit (4 words)",
     "original call target of a CE-changed site in Game Flow"
    ],
-   "words": 0,
+   "words": 4,
    "names": [
     "Match_ReplayReset"
    ],
@@ -11299,11 +12397,12 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "proven",
+   "status": "vanilla proven",
    "proof": {
     "retail": "pass",
     "ce": "pass"
-   }
+   },
+   "open": "CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check"
   },
   {
    "module": "Main Executable",
@@ -11313,6 +12412,7 @@
    "how": [
     "called by CE code in Game Flow",
     "changed",
+    "final-link rewrite: added_stages.install (1 words), native_tables/save_block index edit (12 words), roster.install (36 words), roster.install+soundtrack_pick.install (1 words)",
     "original call target of a CE-changed site in Game Flow"
    ],
    "words": 56,
@@ -11359,9 +12459,10 @@
    "entry": "8003564C",
    "ghidra": "FUN_8003564c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: xa_track_map.install (19 words)"
    ],
-   "words": 4,
+   "words": 19,
    "names": [
     "Xa_Init"
    ],
@@ -11411,6 +12512,7 @@
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
     "changed",
+    "final-link rewrite: bag1_fever.install (1 words), xa_track_map.install (2 words)",
     "original call target of a CE-changed site in Character Select",
     "original call target of a CE-changed site in Game Flow"
    ],
@@ -11443,6 +12545,7 @@
    "how": [
     "called by CE code in Character Select",
     "changed",
+    "final-link rewrite: xa_track_map.install (1 words)",
     "original call target of a CE-changed site in Character Select"
    ],
    "words": 2,
@@ -11757,7 +12860,8 @@
    "entry": "8003ACCC",
    "ghidra": "FUN_8003accc",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (10 words)"
    ],
    "words": 10,
    "names": [],
@@ -11774,7 +12878,8 @@
    "entry": "8003FA1C",
    "ghidra": "FUN_8003fa1c",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (10 words)"
    ],
    "words": 13,
    "names": [],
@@ -11817,7 +12922,8 @@
    "entry": "800403E0",
    "ghidra": "FUN_800403e0",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: bag1_soft_clamp.install (2 words)"
    ],
    "words": 2,
    "names": [],
@@ -12360,7 +13466,8 @@
    "entry": "80048520",
    "ghidra": "FUN_80048520",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: roster.install (2 words)"
    ],
    "words": 22,
    "names": [],
@@ -12946,7 +14053,8 @@
    "entry": "8004BBC8",
    "ghidra": "FUN_8004bbc8",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: xa_track_map.install (36 words)"
    ],
    "words": 36,
    "names": [],
@@ -13220,6 +14328,23 @@
    "c_files": [
     "decomp/endings/readable/ending_identity.c",
     "decomp/endings/readable/ending_music.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Strike - Costume 1 - P1",
+   "module_id": "dbi_107_1",
+   "entry": "801CE250",
+   "ghidra": "FUN_801ce250",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (5 words)"
+   ],
+   "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/strike1/overlay/strike1_attack.c"
    ],
    "tests": [],
    "status": "C, no test"
@@ -13590,12 +14715,55 @@
   {
    "module": "Tsutomu - Costume 1 - P1",
    "module_id": "dbi_109_1",
+   "entry": "801CC92C",
+   "ghidra": "FUN_801cc92c",
+   "how": [
+    "final-link rewrite: victim_framing.patch_readers (28 words)"
+   ],
+   "words": 28,
+   "names": [
+    "Tsutomu_GetActors"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/tsutomu/readable/tsutomu_attack_camera.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Tsutomu - Costume 1 - P1",
+   "module_id": "dbi_109_1",
+   "entry": "801CCA74",
+   "ghidra": "FUN_801cca74",
+   "how": [
+    "final-link rewrite: victim_framing.patch_readers (32 words)"
+   ],
+   "words": 32,
+   "names": [
+    "Tsutomu_AttackCamera_Start"
+   ],
+   "confidence": [
+    "Likely"
+   ],
+   "c_files": [
+    "decomp/tsutomu/readable/tsutomu_attack_camera.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Tsutomu - Costume 1 - P1",
+   "module_id": "dbi_109_1",
    "entry": "801CCF44",
    "ghidra": "FUN_801ccf44",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: victim_framing.patch_readers (56 words)"
    ],
-   "words": 4,
+   "words": 56,
    "names": [
     "Tsutomu_AttackCamera_Reframe"
    ],
@@ -13611,12 +14779,51 @@
   {
    "module": "Tsutomu - Costume 1 - P2",
    "module_id": "dbi_110_0",
+   "entry": "801D3B78",
+   "ghidra": "FUN_801d3b78",
+   "how": [
+    "final-link rewrite: victim_framing.patch_readers (28 words)"
+   ],
+   "words": 28,
+   "names": [
+    "Tsutomu_GetActors"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Tsutomu - Costume 1 - P2",
+   "module_id": "dbi_110_0",
+   "entry": "801D3CC0",
+   "ghidra": "FUN_801d3cc0",
+   "how": [
+    "final-link rewrite: victim_framing.patch_readers (32 words)"
+   ],
+   "words": 32,
+   "names": [
+    "Tsutomu_AttackCamera_Start"
+   ],
+   "confidence": [
+    "Likely"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Tsutomu - Costume 1 - P2",
+   "module_id": "dbi_110_0",
    "entry": "801D4190",
    "ghidra": "FUN_801d4190",
    "how": [
-    "changed"
+    "changed",
+    "final-link rewrite: victim_framing.patch_readers (56 words)"
    ],
-   "words": 4,
+   "words": 56,
    "names": [
     "Tsutomu_AttackCamera_Reframe"
    ],
