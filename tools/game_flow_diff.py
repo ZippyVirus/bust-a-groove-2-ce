@@ -18,6 +18,7 @@ randomized bytes in the overlay's data/BSS and the match globals the routine rea
 case agrees).
 """
 import argparse
+import os
 import json
 import random
 import re
@@ -42,7 +43,7 @@ STACK_GUARD = 0x1000                              # bytes below the entry sp exc
 REGS = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 's0', 's1',
         's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
 UREG = [getattr(R, f'UC_MIPS_REG_{i}') for i in range(32)]
-CAPTURES = ROOT / 'BAG2_build/decomp/game_flow_retail/captures'
+CAPTURES = Path(os.environ['GAME_FLOW_CAPTURES']) if os.environ.get('GAME_FLOW_CAPTURES') else \n    ROOT / 'BAG2_build/decomp/game_flow_retail/captures'          # read-only input; a worktree may share another's
 EVIDENCE = ROOT / 'decomp/game_flow/retail_evidence.json'
 # Executable routines run natively in both machines (pure: no hardware, deterministic from RAM).
 NATIVE = {}                                       # rand() is a BIOS A0 call: stubbed like the rest
