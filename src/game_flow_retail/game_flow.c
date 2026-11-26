@@ -669,7 +669,7 @@ void HudPopup_DrawMissText(HudPopup *p)
     }
 }
 
-void SetSprt(void *p);
+void SetSprt(SPRT *p);
 
 /* 800917B0 (292 B) Retail: draw the word's glyphs (jitter tick advanced by the frame step, reset past 2);
  * after its display time (timer reaches duration) the timers clear and the state becomes
@@ -1038,27 +1038,25 @@ void Hud_DrawJitterWord(void)
 static inline __attribute__((always_inline)) void HudSprite_Add(HudTimSprite *t, s16 x, s16 y, u8 du, u8 dv,
                                                                  u16 dclut, s16 w, s16 h)
 {
-    u8 *mode = g_PrimNext;
-    u8 *s = mode + 8;
+    DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+    SPRT *s = (SPRT *)(mode + 1);
     u32 *ot;
-    g_PrimNext = s + 0x14;
+    g_PrimNext = (u8 *)(s + 1);
     SetSprt(s);
-    s[4] = 0x80;
-    s[5] = 0x80;
-    s[6] = 0x80;
-    *(s16 *)(s + 8) = x;
-    *(s16 *)(s + 0xA) = y;
-    s[0xC] = t->u + du;
-    s[0xD] = t->v + dv;
-    *(u16 *)(s + 0xE) = t->clut + dclut;
-    *(s16 *)(s + 0x10) = w;
-    *(s16 *)(s + 0x12) = h;
+    s->r0 = 0x80;
+    s->g0 = 0x80;
+    s->b0 = 0x80;
+    s->x0 = x;
+    s->y0 = y;
+    s->u0 = t->u + du;
+    s->v0 = t->v + dv;
+    s->clut = t->clut + dclut;
+    s->w = w;
+    s->h = h;
     SetDrawTPage(mode, 1, 1, t->tpage);
     ot = g_OrderingTableTop;
-    *(u32 *)s = (*(u32 *)s & 0xFF000000) | (ot[1] & 0xFFFFFF);
-    ot[1] = (ot[1] & 0xFF000000) | ((u32)s & 0xFFFFFF);
-    *(u32 *)mode = (*(u32 *)mode & 0xFF000000) | (ot[1] & 0xFFFFFF);
-    ot[1] = (ot[1] & 0xFF000000) | ((u32)mode & 0xFFFFFF);
+    GF_ADD_PRIM(ot + 1, s);
+    GF_ADD_PRIM(ot + 1, mode);
 }
 
 /* 80092A10 (280 B) Retail: the "Ready" banner (HUD sheet 2, CLUT row 13) at (157, 103). */
@@ -1316,7 +1314,7 @@ extern NameLabelRecord NameLabel_Records[2][18] __attribute__((aligned(4)));  /*
 extern u16 NameLabel_AnchorX[2];
 extern u8 NameLabel_ClutRowByMode[];
 extern u8 g_PlayerCommandMode[];
-void SetSprt(void *p);
+void SetSprt(SPRT *p);
 
 /* 80093D88 (540 B) Retail: the dancer's name label (DR_TPAGE + SPRT, ordering-table slot 0) at y 198; the
  * right side's label ends at its anchor (x = anchor - width * side), the clut row follows the command mode. */
@@ -1324,27 +1322,27 @@ void Hud_DrawNameLabel(s32 side_arg)
 {
     u32 side = side_arg & 0xFF;
     u8 *actor = g_Actors[side * 2];
-    u8 *mode = g_PrimNext;
-    u8 *sp = mode + 8;
+    DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+    SPRT *sp = (SPRT *)(mode + 1);
     u8 chr = actor[4];
     u8 costume = actor[6];
     NameLabelRecord *rec = &NameLabel_Records[costume][chr];
     HudTimSprite *tex;
     s16 x;
-    g_PrimNext = sp + 0x14;
+    g_PrimNext = (u8 *)(sp + 1);
     tex = &g_CharTexSlots[side * 19 + chr][rec->sprite];
     x = NameLabel_AnchorX[side] - rec->w * side;
     SetSprt(sp);
-    sp[4] = 0x80;
-    sp[5] = 0x80;
-    sp[6] = 0x80;
-    *(s16 *)(sp + 0x8) = x;
-    *(s16 *)(sp + 0xA) = 0xC6;
-    sp[0xC] = tex->u + rec->u;
-    sp[0xD] = tex->v + rec->v;
-    *(u16 *)(sp + 0xE) = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
-    *(s16 *)(sp + 0x10) = rec->w;
-    *(s16 *)(sp + 0x12) = rec->h;
+    sp->r0 = 0x80;
+    sp->g0 = 0x80;
+    sp->b0 = 0x80;
+    sp->x0 = x;
+    sp->y0 = 0xC6;
+    sp->u0 = tex->u + rec->u;
+    sp->v0 = tex->v + rec->v;
+    sp->clut = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
+    sp->w = rec->w;
+    sp->h = rec->h;
     SetDrawTPage(mode, 1, 1, tex->tpage);
     hud_link_prim(g_OrderingTableTop, sp);
     hud_link_prim(g_OrderingTableTop, mode);
@@ -1550,10 +1548,10 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
     c->last_target = target;
     n = 0;
     do {
-        u8 *mode = g_PrimNext;
-        u8 *sp = mode + 8;
+        DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+        SPRT *sp = (SPRT *)(mode + 1);
         s32 digit;
-        g_PrimNext = sp + 0x14;
+        g_PrimNext = (u8 *)(sp + 1);
         last = value < 10;
         if (last)
             digit = value;              /* the most significant digit, as is */
@@ -1562,16 +1560,16 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
             value = value / 10;
         }
         SetSprt(sp);
-        sp[4] = 0x80;
-        sp[5] = 0x80;
-        sp[6] = 0x80;
-        *(s16 *)(sp + 0x8) = x + dx - n * 15;
-        *(s16 *)(sp + 0xA) = y;
-        sp[0xC] = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
-        sp[0xD] = g_HudSprites[0].v + 0x90;
-        *(s16 *)(sp + 0x10) = 0x10;
-        *(s16 *)(sp + 0x12) = 5;
-        *(u16 *)(sp + 0xE) = g_HudSprites[4].clut;
+        sp->r0 = 0x80;
+        sp->g0 = 0x80;
+        sp->b0 = 0x80;
+        sp->x0 = x + dx - n * 15;
+        sp->y0 = y;
+        sp->u0 = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
+        sp->v0 = g_HudSprites[0].v + 0x90;
+        sp->w = 0x10;
+        sp->h = 5;
+        sp->clut = g_HudSprites[4].clut;
         SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
         hud_link_prim(g_OrderingTableTop, sp);
         hud_link_prim(g_OrderingTableTop, mode);
@@ -1586,24 +1584,25 @@ void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *anim);
 void Hud_DrawAttackStockP1(void)
 {
     s32 dx = 0, dy = 0;
-    u8 *mode, *sp;
+    DR_TPAGE *mode;
+    SPRT *sp;
     if (g_ScorePanelFx[0].effect == 2)
         hud_shake(&g_ScorePanelFx[0], &dx, &dy);
     Hud_AnimateAttackStock(g_MatchSide[0].attack_stock, &g_AttackStockAnim[0]);
-    mode = g_PrimNext;
-    sp = mode + 8;
-    g_PrimNext = sp + 0x14;
+    mode = (DR_TPAGE *)g_PrimNext;
+    sp = (SPRT *)(mode + 1);
+    g_PrimNext = (u8 *)(sp + 1);
     SetSprt(sp);
-    sp[4] = 0x80;
-    sp[5] = 0x80;
-    sp[6] = 0x80;
-    *(s16 *)(sp + 0x8) = 0x18 - dx;
-    *(s16 *)(sp + 0xA) = 0xCD - dy;
-    sp[0xC] = g_HudSprites[0].u + (g_AttackStockAnim[0].u + 2);
-    sp[0xD] = g_HudSprites[0].v + 0xAC;
-    *(s16 *)(sp + 0x10) = 0x17;
-    *(s16 *)(sp + 0x12) = 0xE;
-    *(u16 *)(sp + 0xE) = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
+    sp->r0 = 0x80;
+    sp->g0 = 0x80;
+    sp->b0 = 0x80;
+    sp->x0 = 0x18 - dx;
+    sp->y0 = 0xCD - dy;
+    sp->u0 = g_HudSprites[0].u + (g_AttackStockAnim[0].u + 2);
+    sp->v0 = g_HudSprites[0].v + 0xAC;
+    sp->w = 0x17;
+    sp->h = 0xE;
+    sp->clut = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
     SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
     hud_link_prim(g_OrderingTableTop, sp);
     hud_link_prim(g_OrderingTableTop, mode);
@@ -1700,7 +1699,7 @@ void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *a)
     }
 }
 
-void SetPolyGT4(void *p);
+void SetPolyGT4(POLY_GT4 *p);
 void SetSemiTrans(void *p, s32 abe);
 
 /* 80095520 (484 B) Retail: a Gouraud-shaded textured rectangle (POLY_GT4): colours by value
@@ -1709,11 +1708,11 @@ void SetSemiTrans(void *p, s32 abe);
 void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32 y_arg, s32 u_arg, s32 v_arg,
                               s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
 {
-    u8 *p = g_PrimNext;
+    POLY_GT4 *p = (POLY_GT4 *)g_PrimNext;
     s16 x, y, w, h;
     u8 u, v;
     u16 tpage;
-    g_PrimNext = p + 0x34;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyGT4(p);
     if (abr != 0)
         SetSemiTrans(p, 1);
@@ -1727,36 +1726,36 @@ void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32
     h = h_arg;
     u = u_arg;
     v = v_arg;
-    p[0x04] = c0.r;
-    p[0x05] = c0.g;
-    p[0x06] = c0.b;
-    p[0x10] = c1.r;
-    p[0x11] = c1.g;
-    p[0x12] = c1.b;
-    p[0x1C] = c2.r;
-    p[0x1D] = c2.g;
-    p[0x1E] = c2.b;
-    p[0x28] = c3.r;
-    p[0x29] = c3.g;
-    p[0x2A] = c3.b;
-    p[0x0C] = u;
-    p[0x24] = u;
-    p[0x18] = u + w;
-    p[0x30] = u + w;
-    p[0x0D] = v;
-    p[0x19] = v;
-    p[0x25] = v + h;
-    p[0x31] = v + h;
-    *(u16 *)(p + 0x0E) = clut;
-    *(u16 *)(p + 0x1A) = tpage;
-    *(s16 *)(p + 0x08) = x;
-    *(s16 *)(p + 0x20) = x;
-    *(s16 *)(p + 0x14) = x + w;
-    *(s16 *)(p + 0x2C) = x + w;
-    *(s16 *)(p + 0x0A) = y;
-    *(s16 *)(p + 0x16) = y;
-    *(s16 *)(p + 0x22) = y + h;
-    *(s16 *)(p + 0x2E) = y + h;
+    p->r0 = c0.r;
+    p->g0 = c0.g;
+    p->b0 = c0.b;
+    p->r1 = c1.r;
+    p->g1 = c1.g;
+    p->b1 = c1.b;
+    p->r2 = c2.r;
+    p->g2 = c2.g;
+    p->b2 = c2.b;
+    p->r3 = c3.r;
+    p->g3 = c3.g;
+    p->b3 = c3.b;
+    p->u0 = u;
+    p->u2 = u;
+    p->u1 = u + w;
+    p->u3 = u + w;
+    p->v0 = v;
+    p->v1 = v;
+    p->v2 = v + h;
+    p->v3 = v + h;
+    p->clut = clut;
+    p->tpage = tpage;
+    p->x0 = x;
+    p->x2 = x;
+    p->x1 = x + w;
+    p->x3 = x + w;
+    p->y0 = y;
+    p->y1 = y;
+    p->y2 = y + h;
+    p->y3 = y + h;
     hud_link_prim(ot, p);
 }
 
@@ -1765,11 +1764,11 @@ void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32
 void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32 y_arg, s32 u_arg,
                                       s32 v_arg, s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
 {
-    u8 *p = g_PrimNext;
+    POLY_GT4 *p = (POLY_GT4 *)g_PrimNext;
     s16 x, y, w, h;
     u8 u, v;
     u16 tpage;
-    g_PrimNext = p + 0x34;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyGT4(p);
     if (abr != 0)
         SetSemiTrans(p, 1);
@@ -1783,36 +1782,36 @@ void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_
     h = h_arg;
     u = u_arg;
     v = v_arg;
-    p[0x04] = c1.r;
-    p[0x05] = c1.g;
-    p[0x06] = c1.b;
-    p[0x10] = c0.r;
-    p[0x11] = c0.g;
-    p[0x12] = c0.b;
-    p[0x1C] = c3.r;
-    p[0x1D] = c3.g;
-    p[0x1E] = c3.b;
-    p[0x28] = c2.r;
-    p[0x29] = c2.g;
-    p[0x2A] = c2.b;
-    p[0x0C] = u + w - 1;
-    p[0x24] = u + w - 1;
-    p[0x18] = u;
-    p[0x30] = u;
-    p[0x0D] = v;
-    p[0x19] = v;
-    p[0x25] = v + h;
-    p[0x31] = v + h;
-    *(u16 *)(p + 0x0E) = clut;
-    *(u16 *)(p + 0x1A) = tpage;
-    *(s16 *)(p + 0x08) = x;
-    *(s16 *)(p + 0x20) = x;
-    *(s16 *)(p + 0x14) = x + w;
-    *(s16 *)(p + 0x2C) = x + w;
-    *(s16 *)(p + 0x0A) = y;
-    *(s16 *)(p + 0x16) = y;
-    *(s16 *)(p + 0x22) = y + h;
-    *(s16 *)(p + 0x2E) = y + h;
+    p->r0 = c1.r;
+    p->g0 = c1.g;
+    p->b0 = c1.b;
+    p->r1 = c0.r;
+    p->g1 = c0.g;
+    p->b1 = c0.b;
+    p->r2 = c3.r;
+    p->g2 = c3.g;
+    p->b2 = c3.b;
+    p->r3 = c2.r;
+    p->g3 = c2.g;
+    p->b3 = c2.b;
+    p->u0 = u + w - 1;
+    p->u2 = u + w - 1;
+    p->u1 = u;
+    p->u3 = u;
+    p->v0 = v;
+    p->v1 = v;
+    p->v2 = v + h;
+    p->v3 = v + h;
+    p->clut = clut;
+    p->tpage = tpage;
+    p->x0 = x;
+    p->x2 = x;
+    p->x1 = x + w;
+    p->x3 = x + w;
+    p->y0 = y;
+    p->y1 = y;
+    p->y2 = y + h;
+    p->y3 = y + h;
     hud_link_prim(ot, p);
 }
 
@@ -1900,7 +1899,7 @@ const char Str_CONTOROLLER[] = "CONTOROLLER";
 const char Str_CONTROLLER[] = "CONTROLLER";
 const char Str_REMOVED[] = "REMOVED";
 extern u8 RetryMenu_Palette[2];
-void SetSprt(void *p);
+void SetSprt(SPRT *p);
 void SetSemiTrans(void *p, s32 abe);
 s32 Font_TextWidth(const char *text, s32 font);
 void PolyFT4_DrawScaledCentered_Exe(s32 a0, s32 a1, s32 a2, s32 a3, s32 h, s32 u, s32 v, s32 clut, s32 tw,
@@ -1928,32 +1927,28 @@ void RetryMenu_Draw(u8 choice)
                                        (u16)(g_HudSprites[4].clut + 0x80), 0x58, 0x20,
                                        g_HudSprites[0].tpage, 0x1F80, 1, g_OrderingTableTop + 1);
     } else {
-        u32 *base = (u32 *)g_PrimNext;
-        u32 *sprt = base + 2;
+        DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+        SPRT *sprt = (SPRT *)(mode + 1);
         u32 *ot;
         u16 tpage;
-        u8 *b;
-        g_PrimNext = (u8 *)(sprt + 5);
+        g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         tpage = g_HudSprites[0].tpage;
         SetSemiTrans(sprt, 1);
-        b = (u8 *)sprt;
-        b[5] = 0xA8;
-        b[6] = 0xAF;
-        b[4] = 0;
-        *(s16 *)(b + 8) = 0xD4;
-        *(s16 *)(b + 0xA) = 0x68;
-        b[0xC] = g_HudSprites[0].u;
-        b[0xD] = g_HudSprites[0].v + 0xC0;
-        *(s16 *)(b + 0x10) = 0x58;
-        *(s16 *)(b + 0x12) = 0x20;
-        *(u16 *)(b + 0xE) = g_HudSprites[4].clut + 0x80;
-        SetDrawTPage(base, 1, 1, tpage);
+        sprt->g0 = 0xA8;
+        sprt->b0 = 0xAF;
+        sprt->r0 = 0;
+        sprt->x0 = 0xD4;
+        sprt->y0 = 0x68;
+        sprt->u0 = g_HudSprites[0].u;
+        sprt->v0 = g_HudSprites[0].v + 0xC0;
+        sprt->w = 0x58;
+        sprt->h = 0x20;
+        sprt->clut = g_HudSprites[4].clut + 0x80;
+        SetDrawTPage(mode, 1, 1, tpage);
         ot = g_OrderingTableTop;
-        sprt[0] = (sprt[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 1, sprt);
+        GF_ADD_PRIM(ot + 1, mode);
     }
 }
 
@@ -2334,7 +2329,7 @@ void Match_Prepare(void);
 void Match_Update(void);
 void LoopSfx_UpdateFade(void);
 void Pause_CheckOpen(void);
-void SetTile(void *p);
+void SetTile(TILE *p);
 /* no sibling calls: one shared epilogue keeps the C inside the retail 1208 bytes (pinned) */
 void GameFlow_Update(void) __attribute__((optimize("no-optimize-sibling-calls")));
 
@@ -2383,30 +2378,28 @@ void GameFlow_Update(void)
 challenger: {
         s32 bright = (g_ChallengerFlag * 255) / 90;
         s32 text;
-        u32 *base, *tile, *ot;
-        u8 *b;
+        DR_TPAGE *mode;
+        TILE *tile;
+        u32 *ot;
         const char *str;
         if (bright >= 0x100)
             bright = 0xFF;
-        base = (u32 *)g_PrimNext;
-        tile = base + 2;
-        g_PrimNext = (u8 *)(tile + 4);
-        SetDrawTPage(base, 1, 1, 0x40);
+        mode = (DR_TPAGE *)g_PrimNext;
+        tile = (TILE *)(mode + 1);
+        g_PrimNext = (u8 *)(tile + 1);
+        SetDrawTPage(mode, 1, 1, 0x40);
         SetTile(tile);
         SetSemiTrans(tile, 1);
-        b = (u8 *)tile;
-        *(s16 *)(b + 0xC) = 0x200;
-        b[6] = bright;
-        b[5] = bright;
-        b[4] = bright;
-        *(s16 *)(b + 0xE) = 0xF0;
-        *(s16 *)(b + 8) = 0;
-        *(s16 *)(b + 0xA) = 0;
+        tile->w = 0x200;
+        tile->b0 = bright;
+        tile->g0 = bright;
+        tile->r0 = bright;
+        tile->h = 0xF0;
+        tile->x0 = 0;
+        tile->y0 = 0;
         ot = g_OrderingTableTop;
-        tile[0] = (tile[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)tile & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 1, tile);
+        GF_ADD_PRIM(ot + 1, mode);
         text = (g_SinTable[((g_ChallengerFlag << 11) / 90) & 0xFFF] * 192) / 4096;
         if (text > 0x80)
             text = 0x80;
@@ -2776,7 +2769,9 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
     for (i = 0; i < 7; i++) {
         u16 clut;
         u8 u, v, u0, v0;
-        u32 *base, *sprt, *ot;
+        DR_TPAGE *mode;
+        SPRT *sprt;
+        u32 *ot;
         if (i == 6) {
             clut = g_HudSprites[3].clut + clutLast;
             px++;
@@ -2794,28 +2789,26 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
             u = u0 + 0xA8;
             v = v0 + 0x70;
         }
-        base = (u32 *)g_PrimNext;
-        sprt = base + 2;
-        g_PrimNext = (u8 *)(sprt + 5);
+        mode = (DR_TPAGE *)g_PrimNext;
+        sprt = (SPRT *)(mode + 1);
+        g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         SetSemiTrans(sprt, 1);
-        ((u8 *)sprt)[4] = 0x7F;
-        ((u8 *)sprt)[5] = 0x7F;
-        ((u8 *)sprt)[6] = 0x7F;
-        *(s16 *)((u8 *)sprt + 8) = px;
-        ((u8 *)sprt)[0xC] = u;
-        ((u8 *)sprt)[0xD] = v;
-        *(u16 *)((u8 *)sprt + 0xE) = clut;
-        *(s16 *)((u8 *)sprt + 0x12) = 0x11;
-        *(s16 *)((u8 *)sprt + 0xA) = y;
-        *(s16 *)((u8 *)sprt + 0x10) = 0x1C;
-        SetDrawTPage(base, 1, 1, tpage);
+        sprt->r0 = 0x7F;
+        sprt->g0 = 0x7F;
+        sprt->b0 = 0x7F;
+        sprt->x0 = px;
+        sprt->u0 = u;
+        sprt->v0 = v;
+        sprt->clut = clut;
+        sprt->h = 0x11;
+        sprt->y0 = y;
+        sprt->w = 0x1C;
+        SetDrawTPage(mode, 1, 1, tpage);
         px += 0x1C;
         ot = g_OrderingTableTop;
-        sprt[0] = (sprt[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 3, sprt);
+        GF_ADD_PRIM(ot + 3, mode);
     }
 }
 
@@ -2887,9 +2880,10 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
         s32 row = 0, shade, du;
         u8 u0 = g_HudSprites[0].u, v0 = g_HudSprites[0].v;
         s8 progress;
-        u32 *base, *sprt, *ot;
+        DR_TPAGE *mode;
+        SPRT *sprt;
+        u32 *ot;
         u16 tpage;
-        u8 *b;
         switch (buttons[i]) {
         case 0x80:
             u = 0xCC;
@@ -2936,28 +2930,25 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
             shade = 0x80;
         else
             shade = 0x40;
-        base = (u32 *)g_PrimNext;
-        sprt = base + 2;
-        g_PrimNext = (u8 *)(sprt + 5);
+        mode = (DR_TPAGE *)g_PrimNext;
+        sprt = (SPRT *)(mode + 1);
+        g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         tpage = g_HudSprites[0].tpage;
-        b = (u8 *)sprt;
-        b[4] = shade;
-        b[5] = shade;
-        b[6] = shade;
-        *(s16 *)(b + 8) = px;
-        b[0xC] = u;
-        b[0xD] = v;
-        *(s16 *)(b + 0xA) = y + 2;
-        *(s16 *)(b + 0x10) = 0x15;
-        *(u16 *)(b + 0xE) = clut + (row << 6);
-        *(s16 *)(b + 0x12) = 0xD;
-        SetDrawTPage(base, 1, 1, tpage);
+        sprt->r0 = shade;
+        sprt->g0 = shade;
+        sprt->b0 = shade;
+        sprt->x0 = px;
+        sprt->u0 = u;
+        sprt->v0 = v;
+        sprt->y0 = y + 2;
+        sprt->w = 0x15;
+        sprt->clut = clut + (row << 6);
+        sprt->h = 0xD;
+        SetDrawTPage(mode, 1, 1, tpage);
         ot = g_OrderingTableTop;
-        sprt[0] = (sprt[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 3, sprt);
+        GF_ADD_PRIM(ot + 3, mode);
         px -= (i == 0) ? 0x1E : 0x1C;
     }
     Hud_DrawCommandFrame(x, y);
@@ -2979,13 +2970,12 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
  * table slot 3 of the top table. */
 void Hud_AddResetDrawMode(void)
 {
-    u32 *p = (u32 *)g_PrimNext;
+    DR_TPAGE *p = (DR_TPAGE *)g_PrimNext;
     u32 *ot;
-    g_PrimNext = (u8 *)p + 8;
+    g_PrimNext = (u8 *)(p + 1);
     SetDrawTPage(p, 1, 1, GetTPage(0, 0, 0, 0));
     ot = g_OrderingTableTop;
-    p[0] = (p[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-    ot[3] = (ot[3] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot + 3, p);
 }
 
 /* 800986A8 (152 B) Retail: tier = number of thresholds (scaled by the chart's scoring beats / 256,
@@ -5187,7 +5177,7 @@ void PracticeResult_DrawAndInput(void)
 extern s32 g_PracticeResultFade;     /* 801CC504 */
 void Exe_FrameUpdateA(void);         /* 8001361C */
 void Exe_FrameUpdateB(void);         /* 8002F1EC */
-void SetTile(void *p);
+void SetTile(TILE *p);
 void SetSemiTrans(void *p, s32 abe);
 void Actor_RequestClip(void *ctrl, s32 mode, s32 clip, s32 speed, s32 data);   /* 80027B10 */
 void PracticeResult_StartReplayMusic(void) __attribute__((noinline));
@@ -5202,7 +5192,9 @@ void PracticeResult_DrawAndInput(void) __attribute__((noinline));
 void PracticeResult_Update(void)
 {
     s32 clip = -1, data;
-    u32 *p, *t, *ot;
+    DR_TPAGE *p;
+    TILE *t;
+    u32 *ot;
     u8 fade;
     switch (g_FlowStep) {
     case 0:
@@ -5218,25 +5210,23 @@ void PracticeResult_Update(void)
     g_PracticeResultFade += g_FrameStep * 4;
     if (g_PracticeResultFade > 0x40)
         g_PracticeResultFade = 0x40;
-    p = (u32 *)g_PrimNext;
-    t = p + 2;
-    g_PrimNext = (u8 *)(t + 4);
+    p = (DR_TPAGE *)g_PrimNext;
+    t = (TILE *)(p + 1);
+    g_PrimNext = (u8 *)(t + 1);
     SetDrawTPage(p, 1, 1, 0x40);
     SetTile(t);
     SetSemiTrans(t, 1);
     fade = (u8)g_PracticeResultFade;
-    *(s16 *)((u8 *)t + 0xE) = 0xF0;
-    *(s16 *)((u8 *)t + 0xC) = 0x200;
-    ((u8 *)t)[6] = fade;
-    ((u8 *)t)[5] = fade;
-    ((u8 *)t)[4] = fade;
-    *(s16 *)((u8 *)t + 8) = 0;
-    *(s16 *)((u8 *)t + 0xA) = 0;
+    t->h = 0xF0;
+    t->w = 0x200;
+    t->b0 = fade;
+    t->g0 = fade;
+    t->r0 = fade;
+    t->x0 = 0;
+    t->y0 = 0;
     ot = g_OrderingTableTop;
-    t[0] = (t[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
-    ot[0] = (ot[0] & 0xFF000000) | ((u32)t & 0xFFFFFF);
-    p[0] = (p[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
-    ot[0] = (ot[0] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot, t);
+    GF_ADD_PRIM(ot, p);
     if (g_FlowStep == 1) {
         PracticeRecord *rec = g_PracticeRecord;
         s32 i = rec->play_index;

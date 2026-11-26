@@ -68,7 +68,7 @@ void Frame_EndCleanup(void);
 void Sfx_PlayInSlot(s32 slot, s32 id, s32 vol_l, s32 vol_r, s32 extra);
 void Sound_SetReverb(s32 mode, s32 depth_l, s32 depth_r);
 s32 GetTPage(s32 tp, s32 abr, s32 x, s32 y);
-void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
+void SetDrawTPage(DR_TPAGE *p, s32 dfe, s32 dtd, s32 tpage);
 
 /* ---- batch 3 (2026-11-25) ---- */
 extern s8 g_ChallengerFlag;          /* read signed (lb) by VsMatch_Exit */
