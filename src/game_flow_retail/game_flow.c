@@ -195,7 +195,70 @@ void func_800962EC(void) {
 
 INCLUDE_ASM(const s32, "game_flow", Match_Prepare);
 
-INCLUDE_ASM(const s32, "game_flow", Match_Update);
+extern s8 g_ContinueCount;           /* 8005FC0C: -1 = countdown not started */
+extern s32 g_ContinueTimer;          /* 801CC4D0 */
+void Continue_DrawCountdown(u8 count);
+void Continue_DrawGameOver(void);
+void Hiro_PlayVoice(s32 side);
+void Match_UpdateFrame(void);
+s32 rand(void);
+
+/* 800966A4 (552 B) Retail: the 1P match every frame; at step 8 (lost) the continue countdown. Sub-step 0:
+ * Start retries (phase 2); otherwise each 60 frames, or any of the buttons 0xF0, counts down (sound 14 on a
+ * change); at 0 -> sub-step 1 for 120 frames. The countdown draws, and per frame step rand() & 0x3F == 0
+ * plays a Hiro voice. Sub-step 1: GAME OVER until the timer runs out or Start -> 2. Other: phase 2. */
+void Match_Update(void)
+{
+    s32 i;
+    Match_UpdateFrame();
+    if (g_MatchMusicStarted == 0 || g_FlowStep != 8)
+        return;
+    if (g_ContinueCount < 0) {
+        g_ContinueCount = 9;
+        g_FlowSubStep = 0;
+        g_ContinueTimer = 0x3C;
+    }
+    switch (g_FlowSubStep) {
+    case 0: {
+        u16 pressed = g_Pad[(s8)g_ActiveSide * 4 + 1];
+        if (pressed & 0x800) {
+            g_RetryRequested = 1;
+            g_FlowPhase = 2;
+        } else {
+            s8 before;
+            s32 t = g_ContinueTimer - g_FrameStep;
+            g_ContinueTimer = t;
+            before = g_ContinueCount;
+            if (t <= 0 || (pressed & 0xF0)) {
+                g_ContinueCount = before - 1;
+                g_ContinueTimer = 0x3C;
+            }
+            if (g_ContinueCount <= 0) {
+                g_FlowSubStep = 1;
+                g_ContinueTimer = 0x78;
+            }
+            if (before != g_ContinueCount)
+                Sfx_Play(0xE, -1, -1, -1);
+        }
+        Continue_DrawCountdown((u8)g_ContinueCount);
+        for (i = 0; i < g_FrameStep; i++)
+            if ((rand() & 0x3F) == 0)
+                Hiro_PlayVoice((s8)g_ActiveSide);
+        break;
+    }
+    case 1: {
+        s32 t = g_ContinueTimer - g_FrameStep;
+        g_ContinueTimer = t;
+        if (t <= 0 || (g_Pad[(s8)g_ActiveSide * 4 + 1] & 0x800))
+            g_FlowSubStep = 2;
+        Continue_DrawGameOver();
+        break;
+    }
+    default:
+        g_FlowPhase = 2;
+        break;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", Campaign_RecordClearUnlocks);
 
@@ -605,7 +668,78 @@ void Match_SetExitPhase(void)
 
 INCLUDE_ASM(const s32, "game_flow", Command_SelectNext);
 
-INCLUDE_ASM(const s32, "game_flow", Match_ResetState);
+extern u8 g_ReadyGoStep, g_ReadyStarted, g_ResultPosesStarted, g_BonusLatched;
+extern u8 g_BonusBars[2], g_ScorePanelPulse[2], g_ScoreFlashRequest[2], g_ScoreShakeRequest[2];
+extern s32 g_BigMoveCount[2], g_GoodCount[2], g_DanceRateTotal[2], g_PerfectCount[2], g_JustCommandTotal[2];
+extern u8 g_SideAnim[] __attribute__((aligned(4)));   /* 8005E2E8: two 0x24-byte records */
+void PadJudge_ResetSides(void);      /* 80012084 */
+void Command_SelectNext(void) __attribute__((noinline));
+
+/* 80099748 (596 B) Retail: reset the match: Ready/GO, Fever, pause, queued beat sound (-1), result flags;
+ * per side the score, bonus/flash/shake bytes, counters and the 0x32-byte side record (+0 = -1, +0x1B = 2,
+ * +0x2F = 0xFF, the rest of the used fields 0, the three command-history rows +9/+0xC/+0x12 cleared); the
+ * winner is cleared inside the side loop as retail does. Then the first commands, the pad judges, and the
+ * two side animation ids (+0xA, +0x2E) = -1. */
+void Match_ResetState(void)
+{
+    s32 s;
+    u32 k;
+    g_ReadyGoStep = 0;
+    g_FeverMode = 0;
+    g_PauseActive = 0;
+    g_QueuedBeatSound = -1;
+    g_ReadyStarted = 0;
+    g_ResultPosesStarted = 0;
+    g_FeverStarted = 0;
+    g_MatchFinished = 0;
+    g_BonusLatched = 0;
+    for (s = 0; s < 2; s++) {
+        u8 *m = g_MatchSide + s * 0x32;
+        g_Score[s] = 0;
+        g_BonusBars[s] = 0;
+        g_ScorePanelPulse[s] = 0;
+        g_ScoreFlashRequest[s] = 0;
+        g_ScoreShakeRequest[s] = 0;
+        g_BigMoveCount[s] = 0;
+        g_GoodCount[s] = 0;
+        g_DanceRateTotal[s] = 0;
+        g_PerfectCount[s] = 0;
+        g_JustCommandTotal[s] = 0;
+        g_MatchWinner = 0;
+        *(s16 *)(m + 0x00) = -1;
+        *(s16 *)(m + 0x02) = 0;
+        *(s16 *)(m + 0x04) = 0;
+        *(s16 *)(m + 0x06) = 0;
+        *(s16 *)(m + 0x16) = 0;
+        *(s16 *)(m + 0x18) = 0;
+        m[0x1A] = 0;
+        m[0x1B] = 2;
+        *(s16 *)(m + 0x1E) = 0;
+        *(s16 *)(m + 0x1C) = 0;
+        *(s16 *)(m + 0x20) = 0;
+        *(s16 *)(m + 0x22) = 0;
+        m[0x28] = 0;
+        m[0x29] = 0;
+        m[0x2A] = 0;
+        m[0x2C] = 0;
+        m[0x2D] = 0;
+        m[0x2E] = 0;
+        m[0x2F] = 0xFF;
+        m[0x30] = 0;
+        *(s16 *)(m + 0x26) = 0;
+        m[0x31] = 0;
+        for (k = 0; k < 3; k++)
+            m[0x09 + k] = 0;
+        for (k = 0; k < 6; k++)
+            m[0x0C + k] = 0;
+        for (k = 0; k < 4; k++)
+            m[0x12 + k] = 0;
+    }
+    Command_SelectNext();
+    PadJudge_ResetSides();
+    *(s16 *)(g_SideAnim + 0x0A) = -1;
+    *(s16 *)(g_SideAnim + 0x2E) = -1;
+}
 
 extern u16 *g_ChartTable[];          /* 8004F280: chart headers */
 extern u16 g_BeatTimes[0x1B0];       /* 8005F7E0: frame of each beat */
@@ -667,7 +801,95 @@ void Chart_Load(s32 chart)
     g_CommandsStarted = 0;
 }
 
-INCLUDE_ASM(const s32, "game_flow", VsMatch_LoadScene);
+extern s32 g_MatchTimer;             /* 8006EE78 */
+extern s32 g_PlayerCharacter[2];     /* 8005FB90 */
+extern u8 g_PlayerCostume[2];        /* 8005FB58 */
+extern u8 g_PackedPlayer, D_8008A319; /* 8008A318: character + 0x20 for costume 1, per side */
+extern void *g_SceneParam304, *g_SceneParam310, *g_SceneParam314;
+extern u8 D_800DDF88[], D_800DDF98[], D_80155234[], D_8009F3C0[];
+extern s16 g_StageId;                /* 8005FB56: read as lbu and lh */
+extern u8 *g_StageObject;            /* 8008A2C8: +0 chart number */
+extern u8 g_StageMixLevel[];         /* 800527C0 */
+void Hud_ResetMatchState(void);
+void Xa_Stop(void);                  /* 800356F8 */
+void Frame_ResetGraphics(void);      /* 8002CA20 */
+void Match_LoadSharedArchive(void *dst, void *work);   /* 8001DFAC */
+s32 Scene_LoadStep(s32 step);        /* 80033324: 0 when the step has finished */
+void Camera_InitMatch(void);         /* 80013E50 */
+void Actor_BindData(void *ctrl, void *actor);          /* 80029088 */
+void Match_ResetState(void) __attribute__((noinline));
+void LoopSfx_StartPair(void) __attribute__((noinline));
+
+/* 80099B5C (612 B) Retail: VS phase 0, load the scene (steps). 0: HUD reset, XA stop; a retry skips to step 3,
+ * else all SFX stop -> 1. 1: graphics reset, the shared archive, both sides' packed character (+0x20 for
+ * costume 1), the scene parameters and stage, scene load step 0 -> 2. 2: scene load step 1 until done -> 3.
+ * 3: match timer and music flags clear, camera, the four animation controllers bound to the actors, the
+ * stage's chart, both side animations reset (0x6A, 0xF8000000, 0), match reset, the stage's mix level, the
+ * loop sounds -> phase 1, step 0. */
+void VsMatch_LoadScene(void)
+{
+    switch (g_FlowStep) {
+    case 0:
+        Hud_ResetMatchState();
+        Xa_Stop();
+        g_XaWaitStart = 1;
+        if ((s8)g_RetryRequested != 0) {
+            g_FlowStep = 3;
+            break;
+        }
+        Sfx_StopAll();
+        g_FlowStep = 1;
+        /* fall through */
+    case 1: {
+        s32 c;
+        Frame_ResetGraphics();
+        Match_LoadSharedArchive(D_800DDF88, D_800DDF98);
+        c = g_PlayerCharacter[0];
+        if (g_PlayerCostume[0] == 1)
+            c += 0x20;
+        g_PackedPlayer = c;
+        c = g_PlayerCharacter[1];
+        if (g_PlayerCostume[1] == 1)
+            c += 0x20;
+        D_8008A319 = c;
+        g_SceneParam314 = D_80155234;
+        g_SceneParam310 = D_800DDF98;
+        g_SceneParam304 = D_8009F3C0;
+        g_SceneStage = *(u8 *)&g_StageId;
+        Scene_LoadStep(0);
+        g_FlowStep = 2;
+    }
+        /* fall through */
+    case 2:
+        if (Scene_LoadStep(1) == 0)
+            g_FlowStep = 3;
+        break;
+    case 3:
+        g_MatchTimer = 0;
+        g_MatchMusicStarted = 0;
+        g_UnknownE6CC = 0;
+        Camera_InitMatch();
+        Actor_BindData(g_SideAnimCtrl, g_Actors[0]);
+        Actor_BindData(g_SideAnimCtrl + 0x98, g_Actors[2]);
+        Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[1]);
+        Actor_BindData(g_SideAnimCtrl + 0xE4, g_Actors[3]);
+        Chart_Load(*g_StageObject);
+        *(s16 *)(g_SideAnim + 0x18) = 0x6A;
+        *(s32 *)(g_SideAnim + 0x1C) = 0xF8000000;
+        *(s16 *)(g_SideAnim + 0x20) = 0;
+        *(s16 *)(g_SideAnim + 0x3C) = 0x6A;
+        *(s32 *)(g_SideAnim + 0x40) = 0xF8000000;
+        *(s16 *)(g_SideAnim + 0x44) = 0;
+        Match_ResetState();
+        Sound_SetMixLevel(g_StageMixLevel[g_StageId], g_StageMixLevel[g_StageId]);
+        LoopSfx_StartPair();
+        g_RetryRequested = 0;
+        g_FlowPhase = 1;
+        g_FlowStep = 0;
+        g_FlowSubStep = 0;
+        break;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", Cpu_AdvanceCommandInput);
 
@@ -708,7 +930,7 @@ void Pause_CheckOpen(void) __attribute__((noinline));
 void VsMatch_Exit(void) __attribute__((noinline));
 
 /* 8009D65C (348 B) Retail: state 19, VS every frame. Phase 0 loads the scene, phase 1 runs the match
- * (pause check before step 4); at the result (step 6 sub-step < 2, or step 7) Start on a winning side's pad
+ * (pause check before step 4); at the result (step 6 sub-step >= 2, or step 7) Start on a winning side's pad
  * (winner bit 0 = side 0, bit 1 = side 1, so both on a draw) -> phase 2, which leaves the match. */
 /* one shared epilogue instead of tail calls: the routine is pinned and must fit its retail size */
 void VsMatch_Update(void) __attribute__((optimize("no-optimize-sibling-calls")));
@@ -727,7 +949,7 @@ void VsMatch_Update(void)
         if (g_MatchMusicStarted != 0) {
             if (g_FlowStep < 4)
                 Pause_CheckOpen();
-            if ((g_FlowStep == 6 && g_FlowSubStep < 2) || g_FlowStep == 7) {
+            if ((g_FlowStep == 6 && g_FlowSubStep >= 2) || g_FlowStep == 7) {
                 u8 w = g_MatchWinner;
                 u32 pressed = (w & 1) ? D_8005FD62 : 0;
                 if (w & 2)
@@ -759,7 +981,30 @@ void VsMatch_Init(void)
 
 INCLUDE_ASM(const s32, "game_flow", Practice_LoadScene);
 
-INCLUDE_ASM(const s32, "game_flow", Practice_DrawHud);
+extern s16 Practice_HudColumnX[2];   /* 8009EDF8: side 1 reads past the image end (retail quirk) */
+extern const char Str_POINTS[], Str_REST_TIMES[];
+void Font_DrawNumber(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, s32 value);  /* 8001FC48 */
+const char Str_LEVEL[8] = "LEVEL";   /* 8008F7FC */
+
+/* 8009DB04 (516 B) Retail: the Practice side column: LEVEL (score tier + 1), POINTS, and REST TIMES =
+ * min(beats - look-ahead beat + 1, beats - the last section's start) in bars, (n + 2) >> 2 (arithmetic). */
+void Practice_DrawHud(void)
+{
+    s32 x = Practice_HudColumnX[(s8)g_ActiveSide];
+    s32 beats, rest, last;
+    Font_DrawText(0x80, 0x80, 0x80, x, 0x3C, 0x11, 0, 1, Str_LEVEL);
+    Font_DrawNumber(0x80, 0x80, 0x80, x, 0x50, 0x12, 0, 1,
+                    *(u16 *)(g_MatchSide + (s8)g_ActiveSide * 0x32 + 0x1C) + 1);
+    Font_DrawText(0x80, 0x80, 0x80, x, 0x6E, 0x11, 0, 1, Str_POINTS);
+    Font_DrawNumber(0x80, 0x80, 0x80, x, 0x82, 0x12, 0, 1, g_Score[(s8)g_ActiveSide]);
+    beats = g_ChartTotalBeats;
+    rest = beats - g_BeatAheadIndex + 1;
+    last = beats - ((s16 *)g_ChartSections)[-1];
+    if (last < rest)
+        rest = last;
+    Font_DrawText(0x80, 0x80, 0x80, x, 0xA0, 0x11, 0, 1, Str_REST_TIMES);
+    Font_DrawNumber(0x80, 0x80, 0x80, x, 0xB4, 0x12, 0, 1, (rest + 2) >> 2);
+}
 
 /* 8009DD08 (160 B) Retail: restart the stage's XA track for the replay, then wait until the stream
  * position passes the snapshot taken at the request (unsigned compare) -> result step 1. */

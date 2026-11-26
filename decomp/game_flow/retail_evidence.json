@@ -7,6 +7,14 @@
    "result": "pass",
    "states": "captured"
   },
+  "path_forcing": {
+   "forced": [],
+   "result": "pass",
+   "retail_blocks": "3/3",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -53,6 +61,20 @@
    "result": "pass",
    "states": "captured"
   },
+  "path_forcing": {
+   "forced": [
+    "g_FlowSubStep",
+    "g_MatchWinner",
+    "g_XaCurPos",
+    "g_XaStartSnapshot",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "6/6",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -65,6 +87,19 @@
    "fuzz": 12,
    "result": "pass",
    "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ChartFirstBeatFrame",
+    "g_FlowSubStep",
+    "g_XaClock",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "7/7",
+   "states": "synthetic",
+   "stubbed": [],
+   "trials": 300
   }
  },
  "GameFlow_FinishMatch": {
@@ -375,6 +410,22 @@
    "result": "pass",
    "states": "captured"
   },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FeverMode",
+    "g_GameType",
+    "g_MatchWinner",
+    "g_SoundSlots",
+    "g_WaitCondE520",
+    "g_XaTrackPlaying"
+   ],
+   "result": "pass",
+   "retail_blocks": "5/5",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -387,6 +438,21 @@
   }
  },
  "Match_ResetState": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [],
+   "result": "pass",
+   "retail_blocks": "5/5",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -420,6 +486,35 @@
   }
  },
  "Match_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_ContinueCount",
+    "g_ContinueTimer",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_FrameStep",
+    "g_MatchMusicStarted",
+    "g_Pad"
+   ],
+   "result": "pass",
+   "retail_blocks": "15/15",
+   "states": "captured",
+   "stubbed": [
+    "Match_UpdateFrame",
+    "Continue_DrawCountdown",
+    "Continue_DrawGameOver",
+    "Hiro_PlayVoice"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -546,6 +641,25 @@
   }
  },
  "Practice_DrawHud": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_BeatAheadIndex",
+    "g_ChartTotalBeats"
+   ],
+   "result": "pass",
+   "retail_blocks": "2/2",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -669,6 +783,31 @@
   }
  },
  "VsMatch_LoadScene": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowStep",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_StageId"
+   ],
+   "result": "pass",
+   "retail_blocks": "10/10",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -681,6 +820,27 @@
    "fuzz": 12,
    "result": "pass",
    "states": "synthetic"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_FlowPhase",
+    "g_FlowStep",
+    "g_FlowSubStep",
+    "g_MatchMusicStarted",
+    "g_MatchWinner",
+    "g_Pad"
+   ],
+   "result": "pass",
+   "retail_blocks": "11/11",
+   "states": "synthetic",
+   "stubbed": [
+    "VsMatch_LoadScene",
+    "Match_UpdateFrame",
+    "Pause_CheckOpen",
+    "VsMatch_Exit",
+    "LoopSfx_UpdateFade"
+   ],
+   "trials": 300
   }
  },
  "func_800962EC": {
