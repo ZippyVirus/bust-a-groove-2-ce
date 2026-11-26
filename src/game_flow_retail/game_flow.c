@@ -80,7 +80,41 @@ void HudPopup_StartMissText(u8 *popup, s16 x, s16 y)
     *(s16 *)(popup + 0x10A) = (bar * 3) / 4;
 }
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_LayoutGlyphs);
+/* 800915DC (284 B) Retail: lay out the pop-up word's glyphs (6-byte defs: u, v, w, h, CLUT row) around x:
+ * glyph i's home x = x + advance + w/2 + spacing[type][i] - spacingSum[type]/2 (floor), home y = y; rotation,
+ * timer and duration cleared, scale 1.0; the word then shows for one bar (+0x100 timer 0, +0x102 = bar).
+ * The type, the spacing and the width are read again after the position stores, as retail does. Register
+ * arguments are taken as words and narrowed here, as the retail entry does (andi / sll+sra). */
+extern s8 *PopupSpacing[];           /* per word type: signed extra spacing per glyph */
+extern s8 PopupSpacingSum[];
+void HudPopup_LayoutGlyphs(u8 *def, s32 count_arg, u8 *p, s32 x_arg, s16 y)
+{
+    u8 count = count_arg;
+    s16 x = x_arg;
+    s16 advance = 0;
+    s32 i;
+    u8 *g = p;
+    for (i = 0; i < count; i++, def += 6, g += 0x20) {
+        s8 type = p[0x105];
+        s32 hx = (def[2] >> 1) + (x + advance) + ((-PopupSpacingSum[type]) >> 1) + PopupSpacing[type][i];
+        s32 w, sp;
+        *(s16 *)(g + 0x18) = y;
+        *(s16 *)(g + 0x14) = y;
+        *(s16 *)(g + 0x16) = hx;
+        *(s16 *)(g + 0x12) = hx;
+        sp = PopupSpacing[(s8)p[0x105]][i];
+        w = def[2];
+        *(s16 *)(g + 0) = 0;
+        *(s16 *)(g + 2) = 0;
+        *(s16 *)(g + 4) = 0;
+        *(s16 *)(g + 0x10) = 0x1000;
+        *(s16 *)(g + 0x1A) = 0;
+        *(s16 *)(g + 0x1C) = 0;
+        advance = advance + (w + sp);
+    }
+    *(s16 *)(p + 0x100) = 0;
+    *(s16 *)(p + 0x102) = g_BarFrames;
+}
 
 /* 800916F8 (184 B) Retail: draw the miss text of the current text set at the pop-up's position, age it
  * by the frame step; at its lifetime the timer resets, and a negative kind frees the slot. */
@@ -100,25 +134,6 @@ void HudPopup_DrawMissText(u8 *p)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawGlyphs);
-
-INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawGlyph);
-
-INCLUDE_ASM(const s32, "game_flow", PolyFT4_DrawScaledCenteredY85);
-
-INCLUDE_ASM(const s32, "game_flow", HudPopup_JitterGlyph);
-
-void HudPopup_JitterNone(void) {
-}
-
-INCLUDE_ASM(const s32, "game_flow", HudPopup_InitGlyphs);
-
-INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateGlyphs);
-
-INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawSpinningGlyph);
-
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawJitterWord);
-
 /* The HUD TIM records at 80055FCC (0x30 bytes each; only the fields these routines read). */
 typedef struct {
     u8 pad00[0xE];
@@ -130,6 +145,153 @@ typedef struct {
 } HudTimSprite;
 extern HudTimSprite g_HudSprites[];
 void SetSprt(void *p);
+
+/* 800917B0 (292 B) Retail: draw the word's glyphs (jitter tick advanced by the frame step, reset past 2);
+ * after its display time (+0x100 reaches +0x102) the timers clear and the state becomes
+ * PopupNextState[type] (3 = fly to the lamp meter) unless the meter already matched (byte 8009EF68). */
+extern u8 PopupNextState[];
+extern u8 D_8009EF68;
+void HudPopup_DrawGlyph(u8 *def, s32 type_arg, u8 *g, s32 miss_arg, s16 jitter, u8 index);
+void HudPopup_DrawGlyphs(u8 *def, s32 count_arg, u8 *p)
+{
+    u8 count = count_arg;
+    s32 i;
+    s16 t;
+    *(u16 *)(p + 0x110) = *(u16 *)(p + 0x110) + (u16)g_FrameStep;
+    for (i = 0; i < count; i++)
+        HudPopup_DrawGlyph(def + i * 6, p[0x105], p + i * 0x20, p[0x106], *(s16 *)(p + 0x110), i);
+    if (*(s16 *)(p + 0x110) >= 3)
+        *(s16 *)(p + 0x110) = 0;
+    t = *(u16 *)(p + 0x100) + (u16)g_FrameStep;
+    *(s16 *)(p + 0x100) = t;
+    if (!(t < *(s16 *)(p + 0x102))) {
+        u8 next = PopupNextState[(s8)p[0x105]];
+        u8 open = D_8009EF68 ^ 1;
+        *(s16 *)(p + 0x100) = 0;
+        *(s16 *)(p + 0x102) = 0;
+        p[0x104] = next * open;
+    }
+}
+
+/* 800918D4 (292 B) Retail: one pop-up glyph. When the jitter tick passed 2 the glyph is re-jittered through
+ * PopupJitterFns[g_PauseFlag] (8009EA9C: HudPopup_JitterGlyph, or HudPopup_JitterNone while paused); then
+ * drawn from HUD sheet 2 at its position and scale, in its CLUT row or row 5 for a missed word. */
+extern void (*PopupJitterFns[])(u8 *g, s32 type, s32 index);
+extern u8 g_PauseFlag;
+void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+                                   u16 tpage, s32 scale, s32 semi, u32 *ot);
+void HudPopup_DrawGlyph(u8 *def, s32 type_arg, u8 *g, s32 miss_arg, s16 jitter, u8 index)
+{
+    u8 type = type_arg, miss = miss_arg;
+    HudTimSprite *t;
+    u16 clut;
+    if (jitter >= 3)
+        PopupJitterFns[g_PauseFlag](g, type, index);
+    t = &g_HudSprites[2];
+    if (miss == 0)
+        clut = t->clut + (*(u16 *)(def + 4) << 6);
+    else
+        clut = t->clut + 0x140;
+    PolyFT4_DrawScaledCenteredY85(0x80, 0x80, 0x80, *(s16 *)(g + 0x12), *(s16 *)(g + 0x14), t->u + def[0],
+                                  t->v + def[1], clut, def[2], def[3], t->tpage, *(s16 *)(g + 0x10), 0,
+                                  g_OrderingTableTop);
+}
+
+/* 800919F8 (520 B) Retail: a POLY_FT4 of w x h texels centred on (cx, cy), scaled by scale/4096 (the height
+ * additionally by 85/100, signed division), UV extent w-1 / h-1, linked at *ot. semi != 0 makes it
+ * semi-transparent with blend mode semi-1 in the tpage. Retail fills the packet after SetPolyFT4 /
+ * SetSemiTrans; those only write the length and code bytes (+3, +7), so the fields are stored first here
+ * (fewer values live across the calls), with the same final packet. */
+void SetPolyFT4(void *p);
+void SetSemiTrans(void *p, s32 abe);
+void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
+                                   u16 tpage, s32 scale, s32 semi, u32 *ot)
+{
+    s16 cx = cx_arg;
+    u8 *p = g_PrimNext;
+    s32 sw = (s32)((u32)scale * w) >> 12;
+    s32 sh = (s32)((u32)scale * h * 85u) / 100 >> 12;
+    s32 x0 = cx - sw / 2, y0 = cy - sh / 2;
+    s32 x1 = x0 + sw, y1 = y0 + sh;
+    g_PrimNext = p + 0x28;
+    if (semi != 0)
+        tpage = tpage | ((semi - 1) << 5);
+    p[4] = r;
+    p[5] = g;
+    p[6] = b;
+    p[0xC] = u;
+    p[0xD] = v;
+    p[0x14] = u + w - 1;
+    p[0x15] = v;
+    p[0x1C] = u;
+    p[0x1D] = v + h - 1;
+    p[0x24] = u + w - 1;
+    p[0x25] = v + h - 1;
+    *(u16 *)(p + 0x16) = tpage;
+    *(u16 *)(p + 0xE) = clut;
+    *(s16 *)(p + 0x8) = x0;
+    *(s16 *)(p + 0xA) = y0;
+    *(s16 *)(p + 0x10) = x1;
+    *(s16 *)(p + 0x12) = y0;
+    *(s16 *)(p + 0x18) = x0;
+    *(s16 *)(p + 0x1A) = y1;
+    *(s16 *)(p + 0x20) = x1;
+    *(s16 *)(p + 0x22) = y1;
+    SetPolyFT4(p);
+    if (semi != 0)
+        SetSemiTrans(p, 1);
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+}
+
+INCLUDE_ASM(const s32, "game_flow", HudPopup_JitterGlyph);
+
+void HudPopup_JitterNone(void) {
+}
+
+/* 80091F40 (344 B) Retail: start the fly-out of words 3..5: step time 16; each glyph back at home, rotation
+ * cleared, random spins 64..127 (x, y, z in rand order), scale 1.0, timer 0, and its delay from
+ * HudWord_LetterDelays[type][i]; a zero delay starts at state 1 at once with the word's display timer
+ * (+0x100) as duration. The defs argument is not read. */
+extern u8 *HudWord_LetterDelays[];
+s32 rand(void);
+void HudPopup_InitGlyphs(u8 *def, s32 count_arg, u8 *p)
+{
+    u8 count = count_arg;
+    s32 i;
+    u8 *g = p;
+    *(s16 *)(p + 0x102) = 0x10;
+    for (i = 0; i < count; i++, g += 0x20) {
+        u16 hx = *(u16 *)(g + 0x16), hy = *(u16 *)(g + 0x18);
+        u8 delay;
+        *(s16 *)(g + 0) = 0;
+        *(s16 *)(g + 2) = 0;
+        *(s16 *)(g + 4) = 0;
+        *(u16 *)(g + 0x12) = hx;
+        *(u16 *)(g + 0x14) = hy;
+        *(s16 *)(g + 8) = rand() % 64 + 64;
+        *(s16 *)(g + 0xA) = rand() % 64 + 64;
+        *(s16 *)(g + 0xC) = rand() % 64 + 64;
+        *(s16 *)(g + 0x10) = 0x1000;
+        *(s16 *)(g + 0x1A) = 0;
+        delay = HudWord_LetterDelays[(s8)p[0x105]][i];
+        *(u16 *)(g + 0x1C) = delay;
+        if (delay != 0) {
+            g[0x1E] = 0;
+        } else {
+            u16 hold = *(u16 *)(p + 0x100);
+            *(s16 *)(g + 0x1A) = 0;
+            g[0x1E] = 1;
+            *(u16 *)(g + 0x1C) = hold;
+        }
+    }
+}
+
+INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateGlyphs);
+
+INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawSpinningGlyph);
+
+INCLUDE_ASM(const s32, "game_flow", Hud_DrawJitterWord);
 
 /* Retail has no such routine: every banner below carries its own inline copy of this sequence. A 7-word
  * packet from g_PrimNext: DR_TPAGE (dfe 1, dtd 1, the record's tpage) then a grey 0x80 SPRT of record t at
@@ -183,8 +345,9 @@ void Font_DrawNumber(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7
 typedef s32 (*FontDrawTextWidthFn)(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7,
                                    const char *text);
 const char Str_STAGE[] = "STAGE ";   /* 8008F75C */
-void Hud_DrawStageNumber(u8 stage)
+void Hud_DrawStageNumber(s32 stage_arg)
 {
+    u8 stage = stage_arg;
     char num[3];
     s16 x;
     s32 w10;
@@ -206,8 +369,9 @@ INCLUDE_RODATA(const s32, "game_flow", Str_10);
 
 /* 80092D88 (240 B) Retail: "CONTINUE?" and the countdown digit, both centred on the 512-wide screen. */
 const char Str_CONTINUE[] = "CONTINUE?";   /* 8008F768 */
-void Continue_DrawCountdown(u8 count)
+void Continue_DrawCountdown(s32 count_arg)
 {
+    u8 count = count_arg;
     char digit[2];
     s32 w = Font_TextWidth(Str_CONTINUE, 1);
     Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x6C, 9, 0, 1, Str_CONTINUE);

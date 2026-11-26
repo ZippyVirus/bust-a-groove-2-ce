@@ -86,12 +86,26 @@
   }
  },
  "HudPopup_DrawGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "HudPopup_DrawGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -113,6 +127,13 @@
   }
  },
  "HudPopup_InitGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -134,6 +155,13 @@
   }
  },
  "HudPopup_LayoutGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -494,6 +522,13 @@
   }
  },
  "PolyFT4_DrawScaledCenteredY85": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"

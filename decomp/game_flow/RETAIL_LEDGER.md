@@ -5,9 +5,9 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 46, asm: 56); code bytes 61416, of which C 7480.
-- Verification of functions: asm relocated, checked 1: 51, differential 13 captured: 5, differential 26 synthetic: 10, differential 39 captured: 1, differential 52 captured: 30, none: 5.
+- Rows: 243 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 102 (C: 51, asm: 51); code bytes 61336, of which C 9132.
+- Verification of functions: asm relocated, checked 1: 46, differential 13 captured: 5, differential 26 synthetic: 10, differential 39 captured: 1, differential 52 captured: 35, none: 5.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -25,7 +25,7 @@ Other executable words and `jal`s into 8008F6C0.. belong to the overlay installe
 
 ## Entries kept at their retail addresses (the build pins them)
 
-Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table entries above; executable `jal`s to Chart_Load, Hud_ResetMatchState, LoopSfx_StartPair, LoopSfx_UpdateFade, Match_ResetState and Match_UpdateFrame; and 72 character-overlay copies calling Dancer_StartVibration. Hits inside Title (/2), Stage Play (/3) and Dance View (/6) are their own code at the shared address. Pinned: `GameFlow_Init`, `GameFlow_Update`, `VsMatch_Init`, `VsMatch_Update`, `Practice_Init`, `Practice_Update`, `Chart_Load`, `Hud_ResetMatchState`, `LoopSfx_StartPair`, `LoopSfx_UpdateFade`, `Match_ResetState`, `Match_UpdateFrame`, `Dancer_StartVibration`. Every other routine links where it fits (tools/bag2_decomp.py pinned_layout).
+Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table entries above; executable `jal`s to Chart_Load, Hud_ResetMatchState, LoopSfx_StartPair, LoopSfx_UpdateFade, Match_ResetState and Match_UpdateFrame; and 72 character-overlay copies calling Dancer_StartVibration. Hits inside Title (/2), Stage Play (/3) and Dance View (/6) are their own code at the shared address. Pinned: `GameFlow_Init`, `GameFlow_Update`, `VsMatch_Init`, `VsMatch_Update`, `Practice_Init`, `Practice_Update`, `Chart_Load`, `Hud_ResetMatchState`, `LoopSfx_StartPair`, `LoopSfx_UpdateFade`, `Match_ResetState`, `Match_UpdateFrame`, `Dancer_StartVibration`, `HudPopup_JitterGlyph`, `HudPopup_JitterNone`. Every other routine links where it fits (tools/bag2_decomp.py pinned_layout).
 
 ## Code pointers held in overlay data (callbacks and handler tables)
 
@@ -158,29 +158,30 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `800911C8` | `80091514` | 844 | function | HudPopup_UpdateSide | asm | asm relocated, checked 1 | Likely |  |
 | `80091514` | `8009157C` | 104 | function | HudPopup_Spawn | C | differential 52 captured | Likely |  |
 | `8009157C` | `800915B0` | 52 | function | HudPopup_StartMissText | C | differential 52 captured | Likely |  |
-| `800915B0` | `800916CC` | 284 | function | HudPopup_LayoutGlyphs | asm | asm relocated, checked 1 | Likely |  |
-| `800916CC` | `8009177C` | 176 | function | HudPopup_DrawMissText | C | differential 52 captured | Likely |  |
-| `8009177C` | `800918A0` | 292 | function | HudPopup_DrawGlyphs | asm | asm relocated, checked 1 | Likely |  |
-| `800918A0` | `800919C4` | 292 | function | HudPopup_DrawGlyph | asm | asm relocated, checked 1 | Likely |  |
-| `800919C4` | `80091BCC` | 520 | function | PolyFT4_DrawScaledCenteredY85 | asm | asm relocated, checked 1 | Confirmed |  |
-| `80091BCC` | `80091F04` | 824 | function | HudPopup_JitterGlyph | asm | asm relocated, checked 1 | Likely |  |
-| `80091F04` | `80091F0C` | 8 | function | HudPopup_JitterNone | C | differential 26 synthetic | Confirmed |  |
-| `80091F0C` | `80092064` | 344 | function | HudPopup_InitGlyphs | asm | asm relocated, checked 1 | Likely |  |
-| `80092064` | `800924F0` | 1164 | function | HudPopup_UpdateGlyphs | asm | asm relocated, checked 1 | Likely |  |
-| `800924F0` | `800927E4` | 756 | function | HudPopup_DrawSpinningGlyph | asm | asm relocated, checked 1 | Likely |  |
-| `800927E4` | `800929DC` | 504 | function | Hud_DrawJitterWord | asm | none | Likely |  |
-| `800929DC` | `80092AF0` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
-| `80092AF0` | `80092C08` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
-| `80092C08` | `80092D30` | 296 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
-| `80092D30` | `80092E28` | 248 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
-| `80092E28` | `80092F6C` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
-| `80092F6C` | `80093188` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
-| `80093188` | `8009339C` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
-| `8009339C` | `800935A8` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
-| `800935A8` | `800937BC` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
-| `800937BC` | `800938CC` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
-| `800938CC` | `800938FC` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
-| `800938FC` | `80093954` | 88 | gap | gap_800938FC | asm-data | none |  | unlabelled bytes |
+| `800915B0` | `800916AC` | 252 | function | HudPopup_LayoutGlyphs | C | differential 52 captured | Likely |  |
+| `800916AC` | `8009175C` | 176 | function | HudPopup_DrawMissText | C | differential 52 captured | Likely |  |
+| `8009175C` | `80091870` | 276 | function | HudPopup_DrawGlyphs | C | differential 52 captured | Likely |  |
+| `80091870` | `8009198C` | 284 | function | HudPopup_DrawGlyph | C | differential 52 captured | Likely |  |
+| `8009198C` | `80091B64` | 472 | function | PolyFT4_DrawScaledCenteredY85 | C | differential 52 captured | Confirmed |  |
+| `80091B64` | `80091B94` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
+| `80091B94` | `80091C00` | 108 | gap | gap_80091B94 | asm-data | none |  | unlabelled bytes |
+| `80091C00` | `80091F38` | 824 | function | HudPopup_JitterGlyph | asm | asm relocated, checked 1 | Likely |  |
+| `80091F38` | `80091F40` | 8 | function | HudPopup_JitterNone | C | differential 26 synthetic | Confirmed |  |
+| `80091F40` | `800920A4` | 356 | function | HudPopup_InitGlyphs | C | differential 52 captured | Likely |  |
+| `800920A4` | `80092530` | 1164 | function | HudPopup_UpdateGlyphs | asm | asm relocated, checked 1 | Likely |  |
+| `80092530` | `80092824` | 756 | function | HudPopup_DrawSpinningGlyph | asm | asm relocated, checked 1 | Likely |  |
+| `80092824` | `80092A1C` | 504 | function | Hud_DrawJitterWord | asm | none | Likely |  |
+| `80092A1C` | `80092B30` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
+| `80092B30` | `80092C48` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
+| `80092C48` | `80092D78` | 304 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
+| `80092D78` | `80092E74` | 252 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
+| `80092E74` | `80092FB8` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
+| `80092FB8` | `800931D4` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
+| `800931D4` | `800933E8` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
+| `800933E8` | `800935F4` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
+| `800935F4` | `80093808` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
+| `80093808` | `80093918` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
+| `80093918` | `80093954` | 60 | gap | gap_80093918 | asm-data | none |  | unlabelled bytes |
 | `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
 | `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
 | `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |
