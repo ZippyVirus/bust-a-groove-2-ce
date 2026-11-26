@@ -174,6 +174,11 @@ class Machine:
 
 
 CALLEE_ARGS = {}
+# Executable routines whose arguments were read from their own retail bytes (NEW 2026-11-26): they override the
+# call-site scan where every retail caller spills a register into the outgoing-argument area before the jal.
+# SetPolyGT4 (8004AEAC) only stores into a0+3/a0+7; both retail callers (PolyGT4_DrawGradientRect and its
+# mirror) save their clut argument to 0x10($sp) in the jal delay slot, which is not an argument.
+KNOWN_ARGS = {0x8004AEAC: (1, ())}
 
 
 def callee_args(body):
@@ -448,6 +453,7 @@ def main():
     a = ap.parse_args()
     A, B = load_retail()
     CALLEE_ARGS.update(callee_args(A.body))
+    CALLEE_ARGS.update(KNOWN_ARGS)
     names = a.names or sorted({p.name for p in CAPTURES.iterdir() if p.is_dir()} | c_routines())
     bad = void_callers(A)
     for line in bad:
