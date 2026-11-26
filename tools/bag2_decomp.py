@@ -71,6 +71,17 @@ PROGRAMS = {
         archive='extracted/USA/BUST2.BIN', sha1='be2da351b8ec1098ff25f66da022da91063eb9a3', symbols=SELECT_SYMBOLS,
         entries=[dict(name='character_select', archive_entry=5, header=12, size=0x75FC, vram=0x8008F6C0, bss=0x28,
                       components=['Character Select'], text=[(0xAC, 0x69FC)])]),
+    # Retail USA Game Flow (mode 0, BUST2.BIN entry 4 at 8008F6C0), the retail-path decompilation (2026-11-25).
+    # The body is 0xF73B bytes (not a word multiple): split with one zero pad byte, compared without it.
+    # Layout (decomp/game_flow/coverage.md): jump tables and strings 0..0x1A4, code 0x1A4..0xF260, data tables to
+    # the end; the overlay's own BSS 8009EDFC..8009F3BC. Dbi_Install clears on to 801CC509 (the match arena and
+    # package windows): those buffers stay fixed-address externals for now.
+    'game_flow_retail': dict(
+        archive='extracted/USA/BUST2.BIN', sha1='f6a3a5aaa7c44f9a0fed342655feb8ec6aa22963',
+        symbols=['decomp/game_flow/symbols.csv'],
+        entries=[dict(name='game_flow', archive_entry=4, header=12, size=0xF73B, vram=0x8008F6C0, bss=0x5C1,
+                      components=['Game Flow'], text=[(0x1A4, 0xF260)])],
+        movable=['game_flow'], function_sections=True),
 }
 
 GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
@@ -86,6 +97,10 @@ def runtime_address(address):
     addresses."""
     import relayout
     return relayout.linked(address)
+
+
+def padded(entry):
+    return entry['size'] + 3 & ~3
 
 
 def entry_range(entry):
@@ -141,7 +156,7 @@ def entry_bytes(program):
         offset, size = table(archive)[entry['archive_entry']]
         data = archive[offset + entry['header']:offset + size]
         assert len(data) == entry['size'], f'{entry["name"]}: entry is {len(data):#x} bytes, config says {entry["size"]:#x}'
-        assert len(data) % 4 == 0
+        data += bytes(padded(entry) - len(data))           # retail Game Flow's body ends mid-word
         result.append((entry, data))
     return result
 
@@ -254,6 +269,21 @@ def data_pointer_targets(program, images, named):
     return sorted(targets)
 
 
+def jump_table_targets(program, images):
+    """Case labels: code addresses held by the words of the read-only data before the first code range
+    (retail programs with jumptable_labels: GCC's switch tables live there). They are labels inside their
+    routine, never routine starts, although a case often follows a `j` and its delay slot."""
+    if not PROGRAMS[program].get('jumptable_labels'):
+        return set()
+    found = set()
+    for entry, data in images:
+        for off in range(0, entry['text'][0][0], 4):
+            word = int.from_bytes(data[off:off + 4], 'little')
+            if in_code(entry, word) if owner(program, word) is entry else False:
+                found.add(word)
+    return found
+
+
 def function_starts(images):
     """Unnamed function entries in code: a stack-frame `addiu $sp, $sp, -N` right after the end of the
     previous routine (`jr $ra` or `j` plus its delay slot) or after zero padding. CE hand-written code
@@ -292,6 +322,9 @@ def write_symbols(program, images):
             attrs += ' type:u32'
         lines.append(f'{name} = 0x{address:08X};' + (f' //{attrs}' if attrs else ''))
     named = {address for address, _kind, _component in rows.values()}
+    for address in sorted(jump_table_targets(program, images) - named):
+        lines.append(f'jtbl_{address:08X} = 0x{address:08X}; // type:jtbl_label')
+        named.add(address)
     for address in function_starts(images):
         if address not in named:
             lines.append(f'func_{address:08X} = 0x{address:08X}; // type:func')
@@ -336,7 +369,7 @@ def word_at(program, address):
         if entry['vram'] <= address < entry['vram'] + entry['size']:
             off = base + address - entry['vram']
             return int.from_bytes(data[off:off + 4], 'little')
-        base += entry['size']
+        base += padded(entry)
     return None
 
 
@@ -358,12 +391,25 @@ def run_splat(program, config, passes=4):
                   flags=re.M)
     staged = out / 'splat.yaml'
     staged.write_text(text, encoding='utf-8')
+    jump_cases = jump_table_targets(program, entry_bytes(program))
     for _ in range(passes):
         for path in list((out / 'asm').rglob('*.s')) + list(generated.glob('*.c')):
             path.unlink()
         subprocess.run([str(venv_python()), '-m', 'splat', 'split', str(staged)], cwd=ROOT, check=True)
         files = list((out / 'asm').rglob('*.s'))
-        local_funcs = sorted(p.stem[2:] for p in files if p.name.startswith('.L'))
+        local_funcs = sorted(p.stem[2:] for p in files if p.name.startswith('.L') and int(p.stem[2:], 16) not in jump_cases)
+        if PROGRAMS[program].get('jumptable_labels'):
+            # spimdisasm starts a routine at a jump-table target that follows a `j`; when the jump tables in the
+            # rodata file are its only users it is a case label of the switch: declare it so (jtbl_label).
+            data_text = ''.join(p.read_text(encoding='utf-8') for p in files if 'asm/data' in p.as_posix())
+            code_text = ''.join(p.read_text(encoding='utf-8') for p in files if 'asm/data' not in p.as_posix())
+            cases = [a for a in local_funcs if f'.L{a}' in data_text and
+                     not re.search(rf'(?:jal|jalr)\s+\.L{a}', code_text)]
+            if cases:
+                with open(out / 'symbol_addrs.txt', 'a', encoding='utf-8') as f:
+                    for a in cases:
+                        f.write(f'jtbl_{a} = 0x{a}; // type:jtbl_label\n')
+                continue
         defined, referenced, present = {}, {}, set()
         for path in files:
             body = path.read_text(encoding='utf-8')
@@ -374,10 +420,10 @@ def run_splat(program, config, passes=4):
             for name in re.findall(r'(?<![\w.])(\.L[0-9A-F]{8}|func_[0-9A-F]{8}|D_[0-9A-F]{8}|L_[0-9A-F]{8})\b', body):
                 referenced.setdefault(name, set()).add(path)
             present |= {int(a, 16) for a in re.findall(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', body)}
-        labels, starts = set(), set()
+        labels, starts, cases = set(), set(), set()
         for name, users in referenced.items():
             address = int(name[-8:], 16)
-            if not inside(program, address) or name[2:] in local_funcs:
+            if not inside(program, address) or name[2:] in local_funcs or address in jump_cases:
                 continue
             homes = defined.get(name, set())
             if not homes or (name.startswith('.L') and users - homes):
@@ -386,12 +432,25 @@ def run_splat(program, config, passes=4):
                 before = word_at(program, address - 8)
                 headless = before == 0x03E00008 or (before is not None and before >> 26 == 2)
                 called = name.startswith('func_')       # spimdisasm names jal targets func_: a routine entry
+                # Reached only from data (a jump table in the rodata file): a case label inside its routine,
+                # however it starts (compiled switch cases follow a `j` + delay slot too). Retail programs.
+                from_data = all('asm/data' in u.as_posix() for u in users)
+                if from_data and PROGRAMS[program].get('jumptable_labels') and not any(
+                        re.search(rf'\bjal\s+{re.escape(name)}\b', u.read_text(encoding='utf-8')) for u in files
+                        if 'asm/data' not in u.as_posix()):
+                    cases.add(address)
+                    continue
                 (starts if headless or called or address not in present else labels).add(address)
-        if not local_funcs and not labels and not starts:
+        if not local_funcs and not labels and not starts and not cases:
             # spimdisasm writes the user labels as plain local labels; other files need them global.
             for path in files:
                 body = path.read_text(encoding='utf-8')
                 fixed = re.sub(r'^(\s*)(L_[0-9A-F]{8}):\s*$', r'\1.global \2\n\1\2:', body, flags=re.M)
+                if 'nonmatchings' in path.as_posix():
+                    # A function with migrated rodata (its jump tables) returns to `.text` after them: keep the
+                    # body in its own .text.<name> section (include_asm.h), or the link moves it to the end.
+                    fixed = re.sub(r'^(\s*)\.section \.text\s*$', rf'\1.section .text.{path.stem},"ax",@progbits',
+                                   fixed, flags=re.M)
                 if fixed != body:
                     path.write_text(fixed, encoding='utf-8')
             sync_sources(program)
@@ -405,6 +464,7 @@ def run_splat(program, config, passes=4):
         with open(out / 'symbol_addrs.txt', 'a', encoding='utf-8') as f:
             for line in ([f'func_{a} = 0x{a}; // type:func\n' for a in local_funcs] +
                          [f'L_{a:08X} = 0x{a:08X}; // type:label\n' for a in sorted(labels)] +
+                         [f'jtbl_{a:08X} = 0x{a:08X}; // type:jtbl_label\n' for a in sorted(cases)] +
                          [f'func_{a:08X} = 0x{a:08X}; // type:func\n' for a in sorted(starts)]):
                 if f'= 0x{line.split("0x")[1].split(";")[0]};' not in known:
                     f.write(line)
@@ -477,7 +537,9 @@ def build(program, require_match=False):
             source = ROOT / 'src' / program / source.name     # splat's listing names; the real source is src/
         target.parent.mkdir(parents=True, exist_ok=True)
         if source.suffix == '.c':
-            command = [str(tools['gcc']), *GCC_FLAGS, '-I', str(ROOT / 'include'), '-I', str(out),
+            command = [str(tools['gcc']), *GCC_FLAGS,
+                       *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
+                       '-I', str(ROOT / 'include'), '-I', str(out),
                        '-c', str(source), '-o', str(target)]
         elif source.suffix == '.s':
             command = [str(tools['as']), '-march=r3000', '-mabi=32', '-msoft-float', '-EL', '-G0',
@@ -503,8 +565,8 @@ def build(program, require_match=False):
     failed = bool(loose)
     offset = 0
     for entry in PROGRAMS[program]['entries']:
-        expected = reference[offset:offset + entry['size']]
-        offset += entry['size']
+        expected = reference[offset:offset + padded(entry)]
+        offset += padded(entry)
         image = built[entry['name']]
         (out / f'{entry["name"]}.bin').write_bytes(image)
         if image == expected:
@@ -705,6 +767,18 @@ def write_bindings(program, replaced):
     (out / 'ce_c_bindings.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
+C_FUNCTION = re.compile(r'^(?:static\s+)?[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{', re.M)
+
+
+def source_order(text):
+    """Names of the INCLUDE_ASM blocks and the C function definitions of a src file, in file order."""
+    found = [(m.start(), m.group(1)) for m in re.finditer(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M)]
+    found += [(m.start(), m.group(1)) for m in C_FUNCTION.finditer(text)
+              if m.group(1) not in ('if', 'for', 'while', 'switch', 'return', 'sizeof') and
+              not text[m.start():m.end()].lstrip().startswith(('static inline', 'inline'))]
+    return [name for _pos, name in sorted(found)]
+
+
 def linker_script(program, ld, replaced=None, swallowed=()):
     """splat's script links only the sections each file had in the split. New C code may also add its own
     .data/.bss (and GCC's .rodata.* / .text.* names): keep those, at the end of the file's output section.
@@ -717,8 +791,11 @@ def linker_script(program, ld, replaced=None, swallowed=()):
     def expand_text(match):
         obj = match.group(1)
         listing = out / 'generated_src' / Path(obj).name[:-2]
-        names = re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', listing.read_text(encoding='utf-8'), re.M) \
-            if listing.exists() else []
+        if PROGRAMS[program].get('function_sections'):
+            # Retail programs: the src file's order of INCLUDE_ASM blocks and C functions (each its own
+            # .text.<name> section with -ffunction-sections) is the link order.
+            listing = ROOT / 'src' / program / Path(obj).name[:-2]
+        names = source_order(listing.read_text(encoding='utf-8')) if listing.exists() else []
         lines = [f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced else f'{obj}(.text.{n});'
                  for n in names if n not in swallowed]
         return '\n        '.join(lines + [f'{obj}(.text .text.*);'])
