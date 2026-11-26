@@ -10,7 +10,7 @@ Files written:
   columbo1_clips.c      columbo1_clips      101-slot BAG2 clip block (columbo1_assets.clip_block, BAG2 Columbo donors)
   columbo1_textures.c   columbo1_tim_main0/1, columbo1_tim_costume2_0/1
                                             model TIMs: P_PET_A1 children 4, 5; P_PET_A3 children 4, 5
-  columbo1_sounds.c     columbo1_sfx_bank   his SFX SEDT, ids 0x1Cxx -> 0x2Exx (columbo1_assets.sound_bank)
+  columbo1_sounds.c     columbo1_sfx_bank   his SFX SEDT, ids 0x1Cxx -> 0x0Fxx (columbo1_assets.sound_bank)
                         columbo1_name_calls BAG1 name-call SEDT reduced to his two calls (0x20C0, 0x20C1)
   columbo1_fever.c      columbo1_fever_clip_a, columbo1_fever_clip_b   BAG1 clips 82, 83 after columbo1_assets.events()
   columbo1_commands.c   columbo1_commands   [mode][id] dance commands (bag1_commands.modes(12, BAG2 Columbo,
@@ -131,7 +131,7 @@ def commands_c():
 
 def fever_c(clips):
     lines = ['/* BAG1 Columbo Fever Time routines: his BAG1 32-beat clips (P_PET_A2.DFS child 1, clips 82 and 83)',
-             ' * with columbo1_assets.events() applied (sound ids 0x1Cxx -> 0x2Exx). The Fever entry plays them as a,',
+             ' * with columbo1_assets.events() applied (sound ids 0x1Cxx -> 0x0Fxx). The Fever entry plays them as a,',
              " * b, a in place of BAG2 Columbo's three Fever clips. Each object is one bare clip (no size word). */",
              X.HEADER_NOTE, '#include "bag2_assets.h"', '']
     for data, sym, tname, comment in clips:
@@ -173,7 +173,7 @@ FILES = {
          'Costume 2 model TIM 1: BAG1 PLAYER3E/P_PET_A3.DFS child 5')]),
     'columbo1_sounds.c': lambda s: sounds_c([
         (s['sfx_bank'], 'columbo1_sfx_bank', 'Columbo1SfxBank',
-         'BAG1 Columbo SFX bank: BAG1 P_PET_A1.DFS child 6, SFX ids 0x1Cxx renumbered to 0x2Exx'),
+         'BAG1 Columbo SFX bank: BAG1 P_PET_A1.DFS child 6, SFX ids 0x1Cxx renumbered to 0x0Fxx'),
         (s['name_calls'], 'columbo1_name_calls', 'Columbo1NameCalls',
          'BAG1 Columbo name calls: BAG1 P_PET_A1.DFS child 7 reduced to ids 0x20C0 / 0x20C1 (P1 / P2)')]),
     'columbo1_fever.c': lambda s: fever_c([

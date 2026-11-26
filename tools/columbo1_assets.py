@@ -20,8 +20,8 @@ name calls 80059B78[12] = 0x20C0 / 0x20C1, floor offset -64 (bind 800309D0).
 Differences from Shorty (1G):
 - no prop and no companion: his model package is dfs([model, clips]); his record has prop 0 and no template branches;
 - costume 2 changes both model TIMs only (the costume-2 model row carries the same model);
-- BAG1 SFX 0x1C00.. (CE Frida owns 0x1Cxx) renumbered 0x2E00.. (Robo-Z (1G) 0x2Dxx); winner voice 0x1C03 -> 0x2E03;
-  the overlay's landing sound 0x1C06 -> 0x2E06 (tools/columbo1_overlay.py);
+- BAG1 SFX 0x1C00.. (CE Frida owns 0x1Cxx) renumbered 0x0F00.. (Robo-Z (1G) 0x2Dxx); winner voice 0x1C03 -> 0x0F03;
+  the overlay's landing sound 0x1C06 -> 0x0F06 (tools/columbo1_overlay.py);
 - the donor clips (BAG2-only slots) are BAG2 Columbo's (row 149), mapped by his overlay (row 113);
 - BAG2 Columbo's Fever row 18 has three routine slots: his two 32-beat routines fill them as a, b, a;
 - his clips send hand codes 101..103 (blink, from his own overlay only) and the attack event 1 (clip 63);
@@ -42,7 +42,7 @@ OUT = ROOT/'BAG2_build/generated/columbo1/assets'
 ASSET_DIR = ROOT/'decomp/columbo1/assets'
 CODE = 'PET_'                      # BAG1 file stem
 BAG1_ID = 12                       # BAG1 character id (command and table index)
-SFX = {0x1C00+i: 0x2E00+i for i in range(16)}
+SFX = {0x1C00+i: 0x0F00+i for i in range(16)}
 WIN_VOICE = 0x1C03                 # BAG1 table 80054E3C[12]
 HAND_CODES = {0, 101, 102, 103}    # his overlay's hand codes (BAG1 801DA828)
 FEVER_CLIPS = (82, 83)             # his 32-beat routines
@@ -86,7 +86,7 @@ def draw_param():
 
 
 def events(clip, own=True):
-    """His sounds into 0x2Exx, common ids kept; his hand codes kept; the attack events kept."""
+    """His sounds into 0x0Fxx, common ids kept; his hand codes kept; the attack events kept."""
     if len(clip) < 8:
         return clip
     b = bytearray(clip); o = struct.unpack_from('<I', b)[0]

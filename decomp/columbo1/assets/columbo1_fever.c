@@ -1,5 +1,5 @@
 /* BAG1 Columbo Fever Time routines: his BAG1 32-beat clips (P_PET_A2.DFS child 1, clips 82 and 83)
- * with columbo1_assets.events() applied (sound ids 0x1Cxx -> 0x2Exx). The Fever entry plays them as a,
+ * with columbo1_assets.events() applied (sound ids 0x1Cxx -> 0x0Fxx, 0x2Exx until 2026-11-26). The Fever entry plays them as a,
  * b, a in place of BAG2 Columbo's three Fever clips. Each object is one bare clip (no size word). */
 /* Generated once by tools/columbo1_asset_export.py from the original discs; this file is now
  * the source of truth. Edit it here and rebuild (python tools/c_assets.py). Formats and

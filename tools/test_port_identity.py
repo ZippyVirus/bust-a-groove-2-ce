@@ -280,6 +280,7 @@ INHERITED = {
         'LoadPortraits': 'the portrait of BAG2 Columbo (his select family); the US VS screen shows it (vs_screen portrait, 2026-11-17)',
         'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like BAG2 Columbo',
         'WinPoseCount': 'win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+        'EndPoseCount': 'end-of-section pose count (clip 0x65 + rand % n): the template count 2 (clips 0x65, 0x66); table moved to capacity 2026-11-24',
     },
     'Hiro (BAG1)': {
         'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Hiro, the code there is his',

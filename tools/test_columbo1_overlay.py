@@ -396,12 +396,12 @@ class Columbo1OverlayTests(unittest.TestCase):
         self.assertEqual(u8(0x800558FC + COLUMBO), co.BAG1_SCALE)
 
     def test_compiled_sounds_and_blink(self):
-        """His build plays only 0x2E06 (no 0x29xx, no BAG1 number), runs one blink per frame step and no Columbo
+        """His build plays only 0x0F06 (no 0x29xx, no BAG1 number), runs one blink per frame step and no Columbo
         jump; Shorty's runs two."""
         for base in co.BASES:
             code = b''.join(c[:t] for o, r, c, t in self.blocks(base).values())
             imms = set(addiu_zero(code))
-            self.assertIn(0x2E06, imms)
+            self.assertIn(0x0F06, imms)
             self.assertFalse(imms & {0x2904, 0x2907, 0x1C06, 0x1507})
             blink = next(n for n in self.names(base) if n.startswith('shorty1_blink'))
             self.assertEqual(self.calls(base, 'columbo1_effect_frame', blink), 1)
@@ -540,7 +540,7 @@ class Columbo1OverlayTests(unittest.TestCase):
         self.assertEqual((calls.count(0x800350E4), calls.count(0x80034F40)), (4, 2))
         ids = [w & 0xFFFF for w in words if w >> 26 == 9 and (w >> 21) & 31 == 0 and 0x1C00 <= w & 0xFFFF < 0x1D00]
         self.assertEqual((set(ids), len(ids)), (set(co.SFX), 7))
-        self.assertEqual(co.SFX, {k: k - 0x1C00 + 0x2E00 for k in co.SFX})
+        self.assertEqual(co.SFX, {k: k - 0x1C00 + 0x0F00 for k in co.SFX})
 
     def test_bag1_clips_send_attack_1_only(self):
         import build_frida_model as f

@@ -3,7 +3,7 @@
 NEW CE port tool (2026-11-25). BAG1 Columbo's overlay (USA PLAYER1E/P_PET_A1.DFS, DBI_ child 3) is BAG1 Shorty's
 without her pigtails, her blink A and the Columbo jump, so most of it is already C: decomp/shorty1/overlay/
 shorty1_attack.c (the candy attack, the blink, the face frames) is compiled a second time here with -DPORT_COLUMBO1
-(one implementation: his actor scale 34, landing sound 0x2E06, sprite size 0xA0, one blink, no second actor, the
+(one implementation: his actor scale 34, landing sound 0x0F06, sprite size 0xA0, one blink, no second actor, the
 columbo1_* entry names), and decomp/columbo1/overlay/columbo1_overlay.c holds his own entries (node map from
 columbo_map.h, hand handler, three tail calls). Shorty (1G)'s recipe (tools/shorty1_overlay.py, Strike (BAG1)'s
 dead-range placement): his slot's per-[side][id] overlay table rows copy BAG2 Columbo's, so his routines live at
@@ -116,12 +116,12 @@ _GLOBALS = ('g_frame_step', 'g_paused', 'g_actor', 'g_screen_mat', 'g_ot', 'g_pr
 GLOBALS = {name: S1.GLOBALS[name] for name in _GLOBALS}
 TABLES = dict(S1.TABLES)                  # g_tex_slots -> CharTexSlots[2][32]
 FLAGS = S1.FLAGS
-SFX = {0x1C06: 0x2E06}                    # BAG1 sound id -> his renumbered bank (the candy landing)
+SFX = {0x1C06: 0x0F06}                    # BAG1 sound id -> his renumbered bank (the candy landing)
 HAND_CODES = {0, 101, 102, 103}           # BAG1 801DA828's cases
 BAG1_SCALE = 34                           # 800558FC[12]
 CANDY_SCALE = 0xA0                        # BAG1 801DB18C (Shorty 0x100)
 VICTIM = (202, 1)                         # 80054E78[12]: state 202, effect 1 (chicks)
-WINNER_VOICE = 0x1C03                     # 80054E3C[12] (-> 0x2E03, the registry)
+WINNER_VOICE = 0x1C03                     # 80054E3C[12] (-> 0x0F03, the registry)
 
 
 def resident():

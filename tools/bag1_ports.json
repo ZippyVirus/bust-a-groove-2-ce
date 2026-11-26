@@ -949,7 +949,7 @@
         "alt_model": 645,
         "fever": 646
       },
-      "winner_voice": 11779,
+      "winner_voice": 3843,
       "hit_reaction": {
         "0": 202,
         "1": 1
@@ -972,7 +972,7 @@
       "stage": {
         "shared": "Shorty (BAG1)"
       },
-      "why": "BAG1 Columbo (BAG1 id 12, files P_PET_*), user request 2026-11-25: \"port Columbo from BAG1 ... He is a clone character of Shorty from BAG1, and his associated stage is Shorty's 1st groove stage. This is the final ported character from that game.\" Columbo's variants 03/04 on BAG2 Columbo (template 12, BaseCharacter[12] = 5), USA character files. Roster id 40: id 39 stays with the unmerged Banbi slot. Stage: shared with Shorty (BAG1) (stage 21, row 599, track 200; the SOUNDTRACK group SHORTY (1G) picks 200 / 203), as BAG1 sends stage 12 to 5 (80032264 / 80021358). BAG1 winner voice 0x1C03 -> 0x2E03 (bank renumbered 0x2Exx past Robo-Z (BAG1)'s 0x2Dxx; CE Frida owns 0x1Cxx). Victim (202, 1) = BAG1 80054E78[12] and BAG2 HitReactionClip[12]. BAG1 sizes him 34 against Heat's 128: 85*34/128 = 22 (BAG2 Columbo 26); BAG1 bind gives id 12 a -64 floor offset (800309D0). Map icon: BAG2 Columbo's record 12 ('?'). HUD/VS name: BAG2's own COLUMBO lettering. No prop, no companion, no template branches (BAG2's id-12 branches 8002C0B8 / 800308C4 are the companion's). No rival-pool entry: the eight entries are full (notes/columbo1_port/PLAN.md, open decision). notes/columbo1_port/PLAN.md."
+      "why": "BAG1 Columbo (BAG1 id 12, files P_PET_*), user request 2026-11-25: \"port Columbo from BAG1 ... He is a clone character of Shorty from BAG1, and his associated stage is Shorty's 1st groove stage. This is the final ported character from that game.\" Columbo's variants 03/04 on BAG2 Columbo (template 12, BaseCharacter[12] = 5), USA character files. Roster id 40: id 39 stays with the unmerged Banbi slot. Stage: shared with Shorty (BAG1) (stage 21, row 599, track 200; the SOUNDTRACK group SHORTY (1G) picks 200 / 203), as BAG1 sends stage 12 to 5 (80032264 / 80021358). BAG1 winner voice 0x1C03 -> 0x0F03 (bank renumbered 0x0Fxx: 0x2Exx until 2026-11-26, when the combat merge brought Frida's 2026-11-24 move to 0x2Exx; 0x23..0x2F are all ports). Victim (202, 1) = BAG1 80054E78[12] and BAG2 HitReactionClip[12]. BAG1 sizes him 34 against Heat's 128: 85*34/128 = 22 (BAG2 Columbo 26); BAG1 bind gives id 12 a -64 floor offset (800309D0). Map icon: BAG2 Columbo's record 12 ('?'). HUD/VS name: BAG2's own COLUMBO lettering. No prop, no companion, no template branches (BAG2's id-12 branches 8002C0B8 / 800308C4 are the companion's). No rival-pool entry: the eight entries are full (notes/columbo1_port/PLAN.md, open decision). notes/columbo1_port/PLAN.md."
     }
   ]
 }

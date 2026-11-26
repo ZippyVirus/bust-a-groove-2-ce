@@ -221,6 +221,7 @@ def build():
     for name, parent in M.VARIANT.items():
         out[name] = M.vary(name, parent, out[parent]['lists'], chars[name], used)
     order = list(n20['characters'])
+    order += [n for n in out if n not in order]       # ports newer than the 2026-11-20 lists (M.LATE_PORTS)
     out = {n: out[n] for n in order if n in out}
     M.checks(chars, out)
     doc = dict(n20)

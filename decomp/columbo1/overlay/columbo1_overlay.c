@@ -10,7 +10,7 @@
  *   - the attack, the waves, the candies, the blink and the face frames are BAG1 Shorty's, already ported in
  *     decomp/shorty1/overlay/shorty1_attack.c: tools/columbo1_overlay.py compiles that file again with
  *     -DPORT_COLUMBO1, which exports columbo1_effect_attack / _frame / _reset and columbo1_face and selects his
- *     differences (actor scale 34, landing sound 0x2E06, sprite size 0xA0, one blink, no second actor);
+ *     differences (actor scale 34, landing sound 0x0F06, sprite size 0xA0, one blink, no second actor);
  *   - his node map is the Columbo map Shorty (1G) already carries for her companion (columbo_map.h);
  *   - this file holds his own entries: the hand handler (his own case list) and the three tail calls.
  *

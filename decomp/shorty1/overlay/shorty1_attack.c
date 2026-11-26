@@ -98,7 +98,7 @@
  * Columbo (1G) build, -DPORT_COLUMBO1 (NEW CE, 2026-11-25; tools/columbo1_overlay.py, notes/columbo1_port/OVERLAY.md):
  * BAG1 Columbo's overlay (USA PLAYER1E/P_PET_A1.DFS, body at 801DA778) holds this same attack: his 801DAA1C..801DBB00
  * is word for word BAG1 Shorty's 801DB00C..801DC0F0 apart from the overlay addresses, the texture-record index (his
- * id 12) and two immediates: the landing sound 0x1C06 (his bank; -> 0x2E06) and the sprite size 0xA0 (hers 0x100;
+ * id 12) and two immediates: the landing sound 0x1C06 (his bank; -> 0x0F06, 0x2E06 until 2026-11-26) and the sprite size 0xA0 (hers 0x100;
  * 801DB18C / 801DB94C / 801DBAA8). His overlay has one blink (801DBB00, hand codes 101..103) drawing her face place B,
  * no Columbo second actor (no jump, no release), and his own actor scale 800558FC[12] = 34. The macros below select
  * exactly those differences; everything else is this one implementation. Default build: Shorty (1G), unchanged.
@@ -184,7 +184,7 @@ extern u8 *g_tex_slots[2][32];           /* [side][id] -> texture records (nativ
 #ifdef PORT_COLUMBO1
 /* Columbo (1G): BAG1 P_PET_A1 (Confirmed: tools/test_columbo1_overlay.py reads each value from the BAG1 bytes) */
 #define BAG1_SHORTY_SCALE 34     /* BAG1 800558FC[12]: his actor scale (the name stays: one implementation) */
-#define SFX_LAND         0x2E06  /* BAG1 0x1C06 (801DAE80 ..): his bank 0x1Cxx -> 0x2Exx */
+#define SFX_LAND         0x0F06  /* BAG1 0x1C06 (801DAE80 ..): his bank 0x1Cxx -> 0x0Fxx (0x2Exx until 2026-11-26) */
 #define CANDY_SCALE      0xA0    /* BAG1 801DB18C `li v0, 0xa0` -> the sprite's size argument */
 #define FACE_B_FORCE_X   0x31    /* hand code 0 (BAG1 801DA9F4) writes place B where the blink does */
 #define BLINKS           1       /* one blink (801DBB00), hand codes 101..103 */

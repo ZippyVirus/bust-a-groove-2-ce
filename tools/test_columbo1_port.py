@@ -68,7 +68,7 @@ class ColumboBag1RegistryTests(unittest.TestCase):
         self.assertEqual(ME['vs_name']['text'], 'COLUMBO')
         self.assertEqual(ME['vs_screen'], 'portrait')
         self.assertEqual(ME['winner_voice'], K.SFX[K.WIN_VOICE])
-        self.assertEqual(ME['winner_voice'], 0x2E03)
+        self.assertEqual(ME['winner_voice'], 0x0F03)
         self.assertEqual(ME['hit_reaction'], {'0': 202, '1': 1})
         self.assertEqual(ME['prop'], 0, 'no prop: his BAG1 package is [model, clips]')
         self.assertFalse(ME.get('template_branches'), 'BAG2\'s id-12 branches belong to Shorty\'s companion')
@@ -114,7 +114,10 @@ class ColumboBag1PortTests(unittest.TestCase):
         cls.exe = (ce_paths.CANDIDATE/'files/SLUS_011.59').read_bytes()
 
     def test_bag2_columbo_is_untouched(self):
-        """BAG2 Columbo (id 12, costumes 0/1) keeps his retail packages and table rows."""
+        """BAG2 Columbo (id 12, costumes 0/1) keeps his retail packages and table rows. Since the combat rebalance
+        merged into candidate (2026-11-26) every BAG2 dancer's code overlay (the DBI_ child) carries CE combat edits
+        (rebalanced Mix lists, the effect-module register stub), so that child is left out here, as the other
+        1st Groove ports' checks leave it out; every other child is still compared with retail."""
         # 150 (his costume-2 model row) is a twin of 149 and reused by a native port (port_registry.row_table)
         for row in (149, 18):
             self.assertEqual(self.game[row], self.retail[row], row)
@@ -124,7 +127,9 @@ class ColumboBag1PortTests(unittest.TestCase):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             import stage11_view as V                  # the rider-view offset patches are the only change
             mine = [V.unview(m, r) for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
-            self.assertEqual([c for c in mine if not sheet(c)], [c for c in retail if not sheet(c)], row)
+            self.assertEqual(len(mine), len(retail), row)
+            keep = lambda c: not sheet(c) and c[:4] != b'DBI_'
+            self.assertEqual([c for c in mine if keep(c)], [c for c in retail if keep(c)], row)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'CharAnimBlock', 12, 0))[0], 18)
 
     def test_model_package_is_his(self):
@@ -135,7 +140,7 @@ class ColumboBag1PortTests(unittest.TestCase):
             self.assertLessEqual(len(self.game[ROWS[key]]), len(self.retail[K.MODEL_BUFFER_ROW]), key)
 
     def test_textures_and_sounds_are_his(self):
-        """His two BAG1 model TIMs (costume 2 changes both), SFX 0x2Exx only."""
+        """His two BAG1 model TIMs (costume 2 changes both), SFX 0x0Fxx only."""
         a = K.build_assets()
         for key in ('tex1', 'tex2', 'alt_tex1', 'alt_tex2'):
             kids = f.kids(self.game[ROWS[key]])
@@ -144,7 +149,7 @@ class ColumboBag1PortTests(unittest.TestCase):
             ids = []
             for t in struct.unpack_from(f'<{n}I', bank, 8)[2 * (n // 3):]:
                 ids += [struct.unpack_from('<H', bank, t + 4 + 8 * i)[0] for i in range(struct.unpack_from('<I', bank, t)[0])]
-            self.assertTrue(ids and all(0x2E00 <= i < 0x2E10 for i in ids), [hex(i) for i in ids])
+            self.assertTrue(ids and all(0x0F00 <= i < 0x2E10 for i in ids), [hex(i) for i in ids])
             tims = model_tims(kids)
             self.assertEqual(len(tims), 2, key)
             u, v, w, h, slot = K.label_record()[:5]
@@ -165,7 +170,7 @@ class ColumboBag1PortTests(unittest.TestCase):
     def test_record_tables(self):
         for side in range(2):
             row = lambda name, *c: slot_row(self.archive, name, side, *c)
-            self.assertEqual(struct.unpack('<H', row('WinnerVoiceId'))[0], 0x2E03)
+            self.assertEqual(struct.unpack('<H', row('WinnerVoiceId'))[0], 0x0F03)
             self.assertEqual(list(row('HitReactionClip', 0)) + list(row('HitReactionClip', 1)), [202, 1])
             self.assertEqual(row('CharDrawParam'), bytes([K.draw_param()]))
             for c in range(2):
