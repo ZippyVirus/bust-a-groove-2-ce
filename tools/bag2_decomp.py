@@ -30,7 +30,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 def project_file(relative):
     """Find a file that lives only in the primary project folder (worktrees sit inside it)."""
     base = os.environ.get('BAG2_PROJECT')
-    for folder in ([Path(base)] if base else [ROOT, *ROOT.parents]):
+    folders = [Path(base)] if base else [ROOT, *ROOT.parents]
+    if not base:
+        try:        # a linked worktree outside the project folder: the primary checkout owns the inputs
+            common = subprocess.run(['git', 'rev-parse', '--git-common-dir'], cwd=ROOT, capture_output=True,
+                                    text=True, check=True).stdout.strip()
+            folders.append(Path(common).resolve().parent)
+        except (OSError, subprocess.CalledProcessError):
+            pass
+    for folder in folders:
         if (folder / relative).exists():
             return folder / relative
     raise FileNotFoundError(f'{relative} not found; set BAG2_PROJECT to the main project folder')

@@ -35,14 +35,21 @@ options:
   ld_dependencies: False
   section_order: [".rodata", ".text", ".data", ".bss"]
 segments:
+  # Jump tables, strings and code: relocatable (converted C may change size; it must end by 8009E920).
   - name: game_flow
     type: code
     start: 0x0
     vram: 0x8008F6C0
-    bss_size: 0x5C0
     subsegments:
       - [0x0000, .rodata, game_flow]
       - [0x01A4, c, game_flow]
+  # Data tables and the overlay's own BSS stay at their retail addresses (the harness compares them directly).
+  - name: game_flow_data
+    type: code
+    start: 0xF260
+    vram: 0x8009E920
+    bss_size: 0x5C0
+    subsegments:
       - [0xF260, data, game_flow]
       - { start: 0xF73C, type: bss, vram: 0x8009EDFC, name: game_flow }
   - [0xF73C]
