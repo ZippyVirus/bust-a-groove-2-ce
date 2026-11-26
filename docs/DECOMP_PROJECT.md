@@ -20,6 +20,33 @@ inserting compiled functions at their original addresses. Milestone 1 connects t
 
 Per-function state: [`DECOMP_STATUS.md`](DECOMP_STATUS.md) (generated).
 
+### Progress toward the goal (2026-11-26)
+
+Denominator for vanilla USA: the 2 November retail census, **3,251 function entries, 1,379,824 instruction
+bytes** in 56 unique modules (see `DECOMPILATION_ARCHITECTURE_PLAN.md` section 2). The census can grow, so each
+percentage holds only for that denominator. Numerators come from the generated `DECOMP_STATUS.md` (`src/select`
+has not changed since it was generated on 2026-11-07), limited to the retail Character Select part of the
+`select` group (`8008F6C0..80096E70`, 92 split functions, 26,056 bytes).
+
+| Measure (vanilla USA) | Count | % of census code |
+| --- | --- | --- |
+| C in the whole-program source build (`src`) | 54 functions, 17,136 bytes | **1.24 %** |
+| C that also matches the original bytes | 42 functions, 12,816 bytes | **0.93 %** |
+| Retail entries with associated readable C (13 Nov audit; whole bodies, not equivalence) | 198 of 3,251 entries | 6.1 % of entries |
+| Retail entries compiled into the CE build (13 Nov audit) | 51 of 3,251 entries | 1.6 % of entries |
+
+By component, only Character Select has source-built code: 65.8 % of its bytes are C in `src` (49.2 % match).
+Game Flow, Options, Stage Play, Mode 1, the character and stage overlays, the ending hosts and the main executable
+are 0 % in the source build. Analysis and readable C cover some of them, but those do not count here.
+
+BAG2CE source build: the `select` group (Character Select, Select Extension and the CE select hooks) is
+71 of 140 functions in C, 20,564 of 31,064 bytes (**66.2 %**). Whole-image CE progress has no percentage yet,
+because the denominator (every executable range of the final installed image, plan section 11) has not been
+classified.
+
+To refresh: run `python tools/bag2_decomp.py status select` (needs the Windows MIPS toolchain and the CE
+archive), then recompute this table from the new `DECOMP_STATUS.md`.
+
 ## Programs and link groups
 
 A *program* in `tools/bag2_decomp.py` is a link group: the archive entries that are in RAM together and
