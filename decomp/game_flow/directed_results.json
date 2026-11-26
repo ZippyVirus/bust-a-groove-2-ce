@@ -36,7 +36,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 6.6
+     "seconds": 7.8
     }
    ],
    "retail_blocks": {
@@ -74,7 +74,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.6
+     "seconds": 11.8
     }
    ],
    "retail_blocks": {
@@ -97,15 +97,15 @@
      "states": "captured",
      "trials": 400,
      "differences": 0,
-     "faults": 120,
+     "faults": 131,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 280,
+     "calls": 269,
      "fault_kinds": {
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 51,
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 49,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 20
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 56,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 54,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 21
      },
      "forced": [
       "8005E6A4",
@@ -151,21 +151,20 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 12.8
+     "seconds": 15.2
     }
    ],
    "retail_blocks": {
     "blocks": 75,
-    "suite": 25,
-    "scenarios": 72,
-    "union": 72,
+    "suite": 36,
+    "scenarios": 73,
+    "union": 73,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 47,
+    "scenarios_only": 37,
     "missed": [
      "80099514",
-     "800995A4",
-     "800995F8"
+     "800995A4"
     ]
    },
    "command": "python tools/game_flow_directed.py coverage Command_SelectNext"
@@ -178,13 +177,13 @@
      "states": "captured",
      "trials": 300,
      "differences": 0,
-     "faults": 31,
+     "faults": 33,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 2276883,
+     "calls": 1862245,
      "fault_kinds": {
-      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 25,
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 27,
       "timeout in Cpu_AdvanceCommandInput": 6
      },
      "forced": [
@@ -200,17 +199,17 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 130.4
+     "seconds": 134.3
     }
    ],
    "retail_blocks": {
     "blocks": 30,
-    "suite": 20,
+    "suite": 18,
     "scenarios": 29,
     "union": 29,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 9,
+    "scenarios_only": 11,
     "missed": [
      "80099E90"
     ]
@@ -222,18 +221,17 @@
     {
      "label": "sub-steps",
      "source": "forcepaths",
-     "states": "captured",
+     "states": "synthetic",
      "trials": 300,
      "differences": 0,
-     "faults": 12,
+     "faults": 7,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 109,
+     "calls": 96,
      "fault_kinds": {
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in FeverTime_Begin": 7,
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 4,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 1
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 5,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in FeverTime_Begin": 2
      },
      "forced": [
       "8005E7C0",
@@ -245,17 +243,17 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.1
+     "seconds": 12.1
     }
    ],
    "retail_blocks": {
     "blocks": 13,
-    "suite": 9,
+    "suite": 7,
     "scenarios": 12,
     "union": 12,
     "suite_result": "pass",
-    "suite_cases": 13,
-    "scenarios_only": 3,
+    "suite_cases": 26,
+    "scenarios_only": 5,
     "missed": [
      "800990E8"
     ]
@@ -285,7 +283,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 10.6
+     "seconds": 10.3
     }
    ],
    "retail_blocks": {
@@ -335,7 +333,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 18.5
+     "seconds": 19.0
     },
     {
      "label": "route branching (1P win)",
@@ -368,7 +366,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 22.7
+     "seconds": 23.5
     }
    ],
    "retail_blocks": {
@@ -443,7 +441,7 @@
       "Match_Prepare"
      ],
      "failures": [],
-     "seconds": 9.0
+     "seconds": 9.6
     },
     {
      "label": "phases",
@@ -546,7 +544,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 6.5
+     "seconds": 7.8
     }
    ]
   },
@@ -568,17 +566,17 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.9
+     "seconds": 11.7
     }
    ],
    "retail_blocks": {
     "blocks": 22,
-    "suite": 20,
+    "suite": 19,
     "scenarios": 20,
     "union": 20,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 0,
+    "scenarios_only": 1,
     "missed": [
      "800921C0",
      "80092498"
@@ -604,17 +602,17 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 12.0
+     "seconds": 12.2
     }
    ],
    "retail_blocks": {
     "blocks": 26,
-    "suite": 13,
+    "suite": 14,
     "scenarios": 25,
     "union": 25,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 12,
+    "scenarios_only": 11,
     "missed": [
      "8009127C"
     ]
@@ -627,16 +625,16 @@
      "states": "captured",
      "trials": 200,
      "differences": 0,
-     "faults": 28,
+     "faults": 43,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 483,
+     "calls": 422,
      "fault_kinds": {
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 10,
-      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in PolyFT4_DrawScaledCenteredY85": 8,
-      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 3,
-      "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) in resident": 3
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 15,
+      "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) in resident": 10,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in PolyFT4_DrawScaledCenteredY85": 9,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 6
      },
      "forced": [],
      "registers": [
@@ -645,7 +643,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 6.8
+     "seconds": 7.0
     }
    ]
   },
@@ -669,7 +667,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.4
+     "seconds": 11.5
     }
    ],
    "retail_blocks": {
@@ -702,7 +700,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 6.6
+     "seconds": 7.1
     }
    ]
   },
@@ -757,7 +755,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.9
+     "seconds": 11.6
     }
    ],
    "retail_blocks": {
@@ -792,7 +790,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.9
+     "seconds": 12.1
     }
    ],
    "retail_blocks": {
@@ -825,17 +823,17 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 23.7
+     "seconds": 23.6
     }
    ],
    "retail_blocks": {
     "blocks": 43,
-    "suite": 10,
+    "suite": 5,
     "scenarios": 42,
     "union": 42,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 32,
+    "scenarios_only": 37,
     "missed": [
      "800959F0"
     ]
@@ -860,7 +858,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 6.7
+     "seconds": 7.7
     }
    ]
   },
@@ -886,7 +884,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 4.7
+     "seconds": 4.6
     }
    ],
    "retail_blocks": {
@@ -925,7 +923,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 6.4
+     "seconds": 7.1
     }
    ]
   },
@@ -965,7 +963,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.1
+     "seconds": 12.7
     }
    ],
    "retail_blocks": {
@@ -1004,7 +1002,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.9
+     "seconds": 12.0
     }
    ],
    "retail_blocks": {
@@ -1084,7 +1082,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.7
+     "seconds": 11.8
     }
    ],
    "retail_blocks": {
@@ -1117,7 +1115,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.8
+     "seconds": 12.1
     }
    ],
    "retail_blocks": {
@@ -1152,7 +1150,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 11.7
+     "seconds": 11.9
     }
    ],
    "retail_blocks": {
@@ -1198,12 +1196,12 @@
    ],
    "retail_blocks": {
     "blocks": 27,
-    "suite": 23,
+    "suite": 26,
     "scenarios": 24,
     "union": 27,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 4,
+    "scenarios_only": 1,
     "missed": []
    },
    "command": "python tools/game_flow_directed.py coverage Hud_UpdateScorePanelColors"
@@ -1343,7 +1341,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 23.3
+     "seconds": 23.8
     }
    ],
    "retail_blocks": {
@@ -1551,7 +1549,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 17.8
+     "seconds": 18.8
     }
    ],
    "retail_blocks": {
@@ -1579,15 +1577,14 @@
      "states": "captured",
      "trials": 500,
      "differences": 0,
-     "faults": 12,
+     "faults": 11,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 545,
+     "calls": 578,
      "fault_kinds": {
       "Invalid memory read (UC_ERR_READ_UNMAPPED) in MatchEnd_DecideWinner": 9,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 2,
-      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 1
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 2
      },
      "forced": [
       "8005E6A4",
@@ -1613,18 +1610,19 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 18.7
+     "seconds": 19.5
     }
    ],
    "retail_blocks": {
     "blocks": 71,
     "suite": 34,
-    "scenarios": 65,
-    "union": 65,
+    "scenarios": 64,
+    "union": 64,
     "suite_result": "pass",
-    "suite_cases": 52,
-    "scenarios_only": 31,
+    "suite_cases": 26,
+    "scenarios_only": 30,
     "missed": [
+     "80098AC4",
      "80098C14",
      "80098C44",
      "80098C6C",
@@ -1669,12 +1667,15 @@
    "retail_blocks": {
     "blocks": 15,
     "suite": 2,
-    "scenarios": 15,
-    "union": 15,
+    "scenarios": 13,
+    "union": 13,
     "suite_result": "pass",
-    "suite_cases": 52,
-    "scenarios_only": 13,
-    "missed": []
+    "suite_cases": 26,
+    "scenarios_only": 11,
+    "missed": [
+     "80098FE0",
+     "80098FFC"
+    ]
    },
    "command": "python tools/game_flow_directed.py coverage MatchEnd_WaitIdleAndBranch"
   },
@@ -1686,14 +1687,14 @@
      "states": "captured",
      "trials": 400,
      "differences": 0,
-     "faults": 13,
+     "faults": 18,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 1099,
+     "calls": 1111,
      "fault_kinds": {
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Match_Prepare": 8,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 5
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Match_Prepare": 15,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 3
      },
      "forced": [
       "8005E7BC",
@@ -1718,17 +1719,17 @@
      ],
      "failures": [],
      "note": "g_ActiveSide is forced every trial: a fuzzed side such as 0xD8 (-40) makes g_PlayerCommandMode[side] alias g_PlayerCharacter[1], which retail loads after storing the rival stage and the C build before (out-of-bounds index, undefined in C; the game only holds 0/1). Found by this tool, 2026-11-26.",
-     "seconds": 12.7
+     "seconds": 15.9
     }
    ],
    "retail_blocks": {
     "blocks": 28,
-    "suite": 20,
+    "suite": 18,
     "scenarios": 27,
     "union": 27,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 7,
+    "scenarios_only": 9,
     "missed": [
      "80096594"
     ]
@@ -1743,21 +1744,21 @@
      "states": "captured",
      "trials": 300,
      "differences": 0,
-     "faults": 100,
+     "faults": 113,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 400,
+     "calls": 374,
      "fault_kinds": {
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 51,
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 34,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 15
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 63,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 37,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 13
      },
      "forced": [],
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 10.7
+     "seconds": 11.1
     }
    ],
    "retail_blocks": {
@@ -1780,14 +1781,12 @@
      "states": "captured",
      "trials": 300,
      "differences": 0,
-     "faults": 1,
+     "faults": 0,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 481028,
-     "fault_kinds": {
-      "timeout in Match_Update": 1
-     },
+     "calls": 38809,
+     "fault_kinds": {},
      "forced": [
       "8005E7BC",
       "8005E7C0",
@@ -1807,7 +1806,7 @@
       "Hiro_PlayVoice"
      ],
      "failures": [],
-     "seconds": 32.9
+     "seconds": 13.3
     }
    ],
    "retail_blocks": {
@@ -1830,24 +1829,24 @@
      "states": "captured",
      "trials": 5000,
      "differences": 0,
-     "faults": 222,
+     "faults": 266,
      "timeouts": 0,
-     "set_aside": 94,
+     "set_aside": 95,
      "set_aside_reasons": {
-      "unknown first button": 94
+      "unknown first button": 95
      },
-     "calls": 206475,
+     "calls": 205616,
      "fault_kinds": {
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 105,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 65,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawNameLabel": 29,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawCommandRow": 9
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 99,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 75,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawNameLabel": 45,
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 23
      },
      "forced": [],
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 201.5
+     "seconds": 204.8
     },
     {
      "label": "bar judgement",
@@ -1855,24 +1854,24 @@
      "states": "captured",
      "trials": 5000,
      "differences": 0,
-     "faults": 1770,
+     "faults": 1731,
      "timeouts": 0,
-     "set_aside": 90,
+     "set_aside": 115,
      "set_aside_reasons": {
-      "unknown first button": 90
+      "unknown first button": 115
      },
-     "calls": 250770,
+     "calls": 253573,
      "fault_kinds": {
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 911,
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 806,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 41,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawNameLabel": 8
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 866,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 800,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 46,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawNameLabel": 12
      },
      "forced": [],
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 195.2
+     "seconds": 197.8
     },
     {
      "label": "fever/shared dance",
@@ -1880,62 +1879,68 @@
      "states": "captured",
      "trials": 2500,
      "differences": 0,
-     "faults": 266,
+     "faults": 307,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 16844,
+     "calls": 16089,
      "fault_kinds": {
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 135,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 130,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 1
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 169,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 138
      },
      "forced": [],
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 96.7
+     "seconds": 97.0
     },
     {
      "label": "section change",
      "source": "match_frame",
      "states": "captured",
      "trials": 5000,
-     "differences": 0,
-     "faults": 729,
+     "differences": 1,
+     "faults": 759,
      "timeouts": 0,
-     "set_aside": 156,
+     "set_aside": 161,
      "set_aside_reasons": {
-      "unknown first button": 156
+      "unknown first button": 161
      },
-     "calls": 302035,
+     "calls": 301944,
      "fault_kinds": {
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 359,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 274,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 81,
-      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 12
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 439,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 222,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 80,
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 15
      },
      "forced": [],
      "registers": [],
      "stubbed": [],
-     "failures": [],
-     "seconds": 211.5
+     "failures": [
+      {
+       "trial": 4512,
+       "problems": [
+        "3 RAM words differ: 8005E31C: 00200006 vs 00200007; 8008573C: 103EFF00 vs 103E0000; 800858A0: 66808080 vs 66404040"
+       ]
+      }
+     ],
+     "seconds": 211.3,
+     "known_divergence": "Known divergence 2 (2026-11-26, directed run on the typed build): Match_UpdateFrame [section change] trial 4512 fuzzes side 1's command_len to 20. Cpu_AdvanceCommandInput has no timing table above length 7 and retail compares the beat with its caller's $s2 (here 1: no step), the C caller leaves 0x80060000 there (negative: step), so steps_entered is 6 vs 7 and the command row shading follows (8005E31C, 800858A0). Same class as the command-row u/v quirk: it depends on the caller's register allocation. Unreachable in retail play: every command table loaded in the 23 captured match states (characters 0,1,2,4,5,9,10; all three command modes) holds commands of length 1..7, and the CPU timing tables cover exactly 2..7. Replayed with a hook on the routine's entry in both images."
     }
    ],
    "retail_blocks": {
     "blocks": 640,
-    "suite": 99,
-    "scenarios": 632,
-    "union": 632,
-    "suite_result": "pass",
+    "suite": 119,
+    "scenarios": 633,
+    "union": 633,
+    "suite_result": "FAIL",
     "suite_cases": 52,
-    "scenarios_only": 533,
+    "scenarios_only": 514,
     "missed": [
      "8009A6C0",
-     "8009A7A0",
-     "8009A7A8",
      "8009AB1C",
      "8009B0DC",
+     "8009BBE4",
      "8009BD60",
      "8009BF50",
      "8009C940"
@@ -1967,7 +1972,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 9.2
+     "seconds": 9.5
     }
    ],
    "retail_blocks": {
@@ -2000,7 +2005,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 10.5
+     "seconds": 11.8
     }
    ],
    "command": "python tools/game_flow_directed.py stack PolyFT4_DrawRotScaledCentered"
@@ -2023,7 +2028,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 9.8
+     "seconds": 11.9
     }
    ],
    "command": "python tools/game_flow_directed.py stack PolyFT4_DrawScaledCenteredY85"
@@ -2046,7 +2051,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 13.8
+     "seconds": 15.6
     }
    ],
    "command": "python tools/game_flow_directed.py stack PolyGT4_DrawGradientRect"
@@ -2069,7 +2074,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 13.6
+     "seconds": 15.5
     }
    ],
    "command": "python tools/game_flow_directed.py stack PolyGT4_DrawGradientRectMirrored"
@@ -2105,7 +2110,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 17.9
+     "seconds": 19.6
     }
    ],
    "retail_blocks": {
@@ -2153,7 +2158,7 @@
       "PracticeResult_DrawAndInput"
      ],
      "failures": [],
-     "seconds": 9.7
+     "seconds": 10.8
     }
    ],
    "retail_blocks": {
@@ -2194,7 +2199,7 @@
      "registers": [],
      "stubbed": [],
      "failures": [],
-     "seconds": 10.0
+     "seconds": 9.9
     }
    ],
    "retail_blocks": {
@@ -2217,16 +2222,15 @@
      "states": "captured",
      "trials": 300,
      "differences": 0,
-     "faults": 23,
+     "faults": 13,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 937,
+     "calls": 833,
      "fault_kinds": {
-      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 10,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_LoadScene": 7,
-      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 4,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 2
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 7,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_LoadScene": 5,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 1
      },
      "forced": [
       "8005E7BC",
@@ -2244,7 +2248,7 @@
       "LoopSfx_StartPair"
      ],
      "failures": [],
-     "seconds": 9.6
+     "seconds": 12.0
     }
    ],
    "retail_blocks": {
@@ -2269,16 +2273,16 @@
      "states": "captured",
      "trials": 400,
      "differences": 0,
-     "faults": 33,
+     "faults": 39,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 2196,
+     "calls": 2206,
      "fault_kinds": {
-      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 11,
-      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 10,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_Update": 5,
-      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in PracticeResult_ResetChoice": 3
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 18,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_Update": 7,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 6,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 3
      },
      "forced": [
       "8005E302",
@@ -2307,17 +2311,17 @@
       "LoopSfx_UpdateFade"
      ],
      "failures": [],
-     "seconds": 12.7
+     "seconds": 15.8
     }
    ],
    "retail_blocks": {
     "blocks": 31,
-    "suite": 28,
+    "suite": 20,
     "scenarios": 31,
     "union": 31,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 3,
+    "scenarios_only": 11,
     "missed": []
    },
    "command": "python tools/game_flow_directed.py coverage Practice_Update"
@@ -2346,7 +2350,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 3.1
+     "seconds": 3.2
     }
    ],
    "retail_blocks": {
@@ -2384,7 +2388,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 7.0
+     "seconds": 7.9
     }
    ]
   },
@@ -2419,7 +2423,7 @@
      ],
      "stubbed": [],
      "failures": [],
-     "seconds": 9.0
+     "seconds": 9.2
     }
    ],
    "retail_blocks": {
@@ -2442,14 +2446,14 @@
      "states": "captured",
      "trials": 300,
      "differences": 0,
-     "faults": 21,
+     "faults": 14,
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 1026,
+     "calls": 888,
      "fault_kinds": {
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 11,
-      "Invalid memory read (UC_ERR_READ_UNMAPPED) in VsMatch_LoadScene": 10
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in VsMatch_LoadScene": 8,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 6
      },
      "forced": [
       "8005E7BC",
@@ -2466,17 +2470,17 @@
       "LoopSfx_StartPair"
      ],
      "failures": [],
-     "seconds": 11.3
+     "seconds": 10.1
     }
    ],
    "retail_blocks": {
     "blocks": 19,
-    "suite": 12,
+    "suite": 15,
     "scenarios": 18,
     "union": 18,
     "suite_result": "pass",
     "suite_cases": 52,
-    "scenarios_only": 6,
+    "scenarios_only": 3,
     "missed": [
      "80099CBC"
     ]
@@ -2495,7 +2499,7 @@
      "timeouts": 0,
      "set_aside": 0,
      "set_aside_reasons": {},
-     "calls": 1469,
+     "calls": 1470,
      "fault_kinds": {},
      "forced": [
       "8005E7B8",
@@ -2515,7 +2519,7 @@
       "LoopSfx_UpdateFade"
      ],
      "failures": [],
-     "seconds": 10.4
+     "seconds": 10.5
     }
    ],
    "retail_blocks": {

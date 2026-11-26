@@ -24,7 +24,15 @@ python tools/game_flow_diff.py [NAMES] --cases 4 --fuzz 12 [--record]   # differ
 python tools/game_flow_ledger.py                              # decomp/game_flow/RETAIL_LEDGER.md + retail_ledger.csv
 python tools/game_flow_retail_disc.py                         # BAG2_build/tests/gameflow-retail/GAMEFLOW_USA.cue
 python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input capture (private DuckStation, port 2491)
+python tools/bag2_decomp.py split game_flow_retail            # after a decomp/game_flow/retail_symbols.csv change
+python tools/game_flow_fn_compare.py snapshot|compare F.json  # per-routine code identity between two builds
+python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.json   # forced paths (see gap 2)
+python tools/game_flow_ghidra.py                              # private retail Ghidra program (never the shared Studio)
 ```
+
+Retail names: `decomp/game_flow/retail_symbols.csv` is read before the CE component's `symbols.csv` for this program
+only; a renamed overlay label needs `split` before `build`. Record layouts: `src/game_flow_retail/game_flow_types.h`
+(sizes and offsets asserted at compile time).
 
 ## Interfaces (ledger section "Entries kept at their retail addresses")
 
@@ -35,8 +43,16 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
 - Game Flow -> executable: 50 targets (ledger); -> character/stage overlays: only through executable tables and jalr.
 - Callback tables inside Game Flow data: jitter handlers 8009EA9C {HudPopup_JitterGlyph, HudPopup_JitterNone}, lamp-meter
   handlers 8009EB18 {LampMeter_Update, LampMeter_UpdateMatchFinale}.
-- These 13 routines are pinned at their retail addresses by the build; data and BSS are pinned at 8009E920; everything
+- These 17 routines are pinned at their retail addresses by the build; data and BSS are pinned at 8009E920; everything
   else links where it fits (`pinned_layout`).
+- Resident data Game Flow writes for the executable (named in the analysis pass, retail_symbols.csv): the autosave exit
+  triple 80060A40/44/48 (`g_AutosaveExitState` 33, `g_AutosaveExitNextState` 26, `g_AutosaveExitOverlayMode` 3: state
+  32's exit step at exe 800256F0 copies them to g_GlobalState / g_NextState / g_NextOverlayMode, i.e. autosave, then the
+  ending in overlay 3); scene buffers handed to the executable loader (`g_SharedArchiveBuffer` 800DDF88,
+  `g_SceneLoadBuffer` 800DDF98, `g_P2ModelArea` 80155234, `g_StageCameraData` 8009F3C0); the save block `g_Save`
+  (8004F650). Read from a stage overlay: `g_PanderStageEvent` (801E53C7, Pander's stage, Hiro_PlayVoice).
+- Character overlays also call two empty routines right after Dancer_StartVibration (`Dancer_VibrationEventB/C`,
+  800976D4/DC, same guard); `func_800962EC` has no reference anywhere (executable, every BUST2.BIN entry).
 
 ## Evidence model
 
@@ -46,6 +62,12 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
 - `asm relocated, checked 1`: still retail assembly, one captured case after relocation.
 - Exact byte matches are recorded separately (none claimed for C routines: modern GCC).
 - Harness self-test: deliberate mutations of a global store, a call argument and a return value are all reported.
+- Captures count only when the routine was really entered (`game_flow_diff.entry_kind`: a `jal` to it, a `jalr`, or a
+  tail `j` from the called routine). Audit 2026-11-26: 87 of 749 retail captures were DuckStation execute-breakpoint
+  stops at the address after the previous routine's `jr ra` delay slot (the next routine starts there), with the previous
+  routine's registers; they are skipped by the harness and by the capture tool. Five routines had only such stops;
+  VsMatch_Init/LoadScene/Exit got 12 genuine captures (challenger VS, 2026-11-26), FeverTime_Begin and LoopSfx_FadeSwell
+  stay synthetic. GAME_FLOW_ALL_CAPTURES=1 restores the old behaviour.
 
 ## Runtime evidence
 
@@ -70,12 +92,54 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
   - Practice: match, result screen (RESULT / FINISH COMBO / DANCE RATE / JUST COMMAND RATE / POINTS, RETRY/QUIT), QUIT
     back to the title menu.
 
+- After the analysis pass (typed records and names, commit b39cdc60, overlay body sha256
+  `1bd63d9b7c6f23b3542cf28d6be0b6a73e9bbd25beb5ee5da6792d9f208f3502`, disc `BAG2_build/tests/gameflow-retail-typed/GAMEFLOW_USA.bin` sha256
+  `685fac14c8ad5f6116ecec47631d079558ec8afb59fba7e7cab41e9388b82265`, 31 BUST2.BIN sectors differ, all in entry 4). Cold
+  boot, private DuckStation (port 2491), cop0 Cause INT at every check, screenshots in that folder's runtime/:
+  - attract demo (DEMONSTRATION, HUD, lamp meter);
+  - 1P match (command difficulty NORMAL), pause RETRY/QUIT drawn, Retry restarts at step 2;
+  - challenger VS (pad 2 Start, VS select, state 19, back to the 1P match);
+  - the 1P match lost: CONTINUE? countdown, game over, mode change to the title and the demo;
+  - ending handoff (route node poked to 7, P1 score held above P2): state 27, Stage Play overlay 7, credits;
+  - Practice from the title menu: LEVEL / POINTS / REST TIMES HUD and timing gauge, result screen with the replay
+    dancing behind it, RETRY restarts, pause RETRY/QUIT, QUIT to the title and the demo.
+
+## Analysis pass (2026-11-26)
+
+- Names: every overlay and resident global the C used as `D_<address>` now has a name with evidence
+  (decomp/game_flow/retail_symbols.csv: confidence and the retail instructions that show it); interior addresses became
+  fields (g_MatchSide[n].attack_stock, g_Pad[n].pressed, g_RouteNodeState[9], g_LampMeter.event/matched/finale,
+  g_HudSprites[n].clut/tpage, g_Save fields, g_SoundSlots[14].id). Left: `D_8008F6C0` (the overlay id word, rodata) and
+  `func_800962EC` (empty, unreferenced).
+- Types: game_flow_types.h holds MatchSide, SideAnim, PadState, SaveBlock, PracticeRecord, RouteBranch, ScorePanelFx,
+  AttackStockAnim, ScoreCounter, ButtonPopup, HudTimSprite, NameLabelRecord, LampMeter/MeterColumn/MeterLamp,
+  HudPopupSide/HudPopup/PopupGlyph/PopupGlyphDef, the GPU packets (DR_TPAGE, SPRT, TILE, POLY_FT4, POLY_GT4) and the
+  established Actor fields. Raw offsets: 315 lines before, left only where a record's layout is not established (the
+  per-side animation controllers g_SideAnimCtrl, the clip-table record FeverTime_Begin reads) and Chart_Load's halfword
+  stream.
+- Field corrections from retail loads/stores: MatchSide.attack_power u16, last_attacker s8, level s16 (stored signed, read
+  unsigned), +0x24 attack_bar_timer; ScoreCounter +0xC is a halfword; PopupGlyph rot/spin are SVECTORs; HudPopup +0x100/
+  +0x102 are timer/duration.
+- Method: each batch compared every routine's compiled code before and after (tools/game_flow_fn_compare.py: section
+  bytes + relocations by address). Unchanged routines need no new run; every changed routine passed the harness. The
+  typing surfaced and fixed real problems: GCC 12 shortening loops over arrays indexed by unchecked run-time values
+  (pointer + index now, as retail checks none), a hoisted re-read in HudPopup_LayoutGlyphs (no-strict-aliasing),
+  Cpu_AdvanceCommandInput's read of the caller's $s2 (clobber declared), Practice_Update's reload after the 257th entry.
+- Private Ghidra program (tools/game_flow_ghidra.py, BAG2_build/decomp/game_flow_retail/ghidra/project/GameFlowRetail.gpr):
+  the untouched entry-4 body and executable text, all 102 routines created and named at their retail entries, 50
+  executable routines, 440 labels, 250 annotation plate comments; all 102 decompile. The shared Studio is not touched.
+
 ## Status
 
 - All 102 routines of the retail overlay (99 named, HudPopup_JitterNone and three empty stubs) are C, plus seven static
   helpers split out of Match_UpdateFrame. No routine executes extracted retail assembly.
-- Differential suite (`--cases 4 --fuzz 12`): 102 of 102 pass; Match_UpdateFrame 396 captured cases at fuzz 32.
-  89 routines on captured retail states, 13 on synthetic states only (no capture reached them): see the ledger.
+- Differential suite (`--cases 4 --fuzz 12`, genuine captures only): 101 of 102 pass; Match_UpdateFrame passes except
+  one documented divergence (264 cases at `--cases 12 --fuzz 32`, 3 fail, all the same): when fuzzing makes the first
+  button of a command row an id with no glyph, retail's Hud_DrawCommandRow keeps the u/v its caller left in $s5/$s6 and
+  the C uses 0 (one sprite v byte). It depends on the caller's register allocation, cannot be matched in C, and retail
+  command tables never hold such an id (retail_evidence.json `known_divergence`). The earlier 102/102 passed by register
+  coincidence. A second quirk of the same kind (Cpu_AdvanceCommandInput, commands longer than 7) appears only in the
+  directed runs (gap 2). 85 routines on captured retail states, 19 on synthetic states (ledger).
 - Exact byte matches: none claimed (modern GCC 12, `-O2 -G0 -fno-reorder-blocks -fno-inline-small-functions
   -fno-inline-functions-called-once -fno-ipa-ra`, a few routine-level attributes to keep frame sizes or fit pinned slots).
 - Annotations (decomp/game_flow/annotations.json) name the retail C and its evidence for every routine.
@@ -92,10 +156,15 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
    Since 2026-11-26 those scenarios are one committed tool, `tools/game_flow_directed.py` (forced globals by retail
    address per routine, stack/register argument presets, retail block coverage; the debug-only scripts were dropped).
    Reproduce after `split`/`build game_flow_retail` with `GAME_FLOW_CAPTURES` set:
-   `python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.json` (about 28 minutes). Result:
-   47 routines, 34,732 trials, 0 differences; Match_UpdateFrame 632/640 retail blocks (suite alone 99), missing
-   8009A6C0, 8009A7A0, 8009A7A8, 8009C940 and the four division traps. 340 Match_UpdateFrame trials are set aside
-   because only the u/v of a command row's leading unknown buttons differ (retail takes them from the caller's s5/s6).
+   `python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.json` (about 28 minutes). Result
+   on the pre-typing build (6b89dcbf): 47 routines, 34,732 trials, 0 differences. Result on the typed build (b39cdc60,
+   the recorded file): 47 routines, 34,732 trials, 1 difference, 371 set aside; Match_UpdateFrame 633/640 retail blocks
+   (suite alone 119), missing 8009A6C0, 8009BBE4, 8009C940 and the four division traps. The one difference is a second
+   caller-register quirk (section change trial 4512, fuzzed command_len 20): Cpu_AdvanceCommandInput has no timing
+   table above length 7 and retail compares with its caller's $s2; replayed with an entry hook (retail $s2 1, C
+   0x80060000). Every command table in the captured match states is 1..7 long, so retail play cannot reach it
+   (retail_evidence.json `known_divergence`). Set aside: Match_UpdateFrame trials whose only difference is the u/v of a
+   command row's leading unknown buttons (retail takes them from the caller's s5/s6).
    Match_Prepare forces g_ActiveSide on every trial: a fuzzed side such as -40 indexes past g_PlayerCommandMode into
    g_PlayerCharacter, and GCC orders that load differently (undefined in C; the game only uses 0/1). Mutation check:
    changing the route-branch store in GameFlow_FinishMatch (`row[5]` to `row[4]`) passed the suite (52 cases) and
@@ -104,10 +173,17 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
    their frames (buffers filled by stubbed calls); stack arguments that some retail call site sets from a saved
    register are not compared (e.g. Font_DrawText's y/font/text); Hud_DrawBothSides' frame is 8 bytes smaller than
    retail, so stack addresses passed to RotMatrix differ when a glyph is mid-flight (layout, not behaviour).
-4. **Inputs not captured from retail play:** Fever Time, the win/draw result screens, Campaign_RecordClearUnlocks,
-   VsMatch_Update and a few others run only on synthetic or forced states.
+4. **Inputs not captured from retail play:** Fever Time (FeverTime_Begin/Update, LoopSfx_FadeSwell), the win/draw
+   result screens, Campaign_RecordClearUnlocks, VsMatch_Update, LampMeter_UpdateMatchFinale and a few others run only
+   on synthetic or forced states (19 routines; ledger). Fever needs good play to trigger.
 5. **Not done:** real hardware; a full campaign won by play (the ending was reached by a RAM poke of the route node and
-   scores); Ghidra renames in the shared Studio project (not touched); a fresh-checkout build (inputs come from the
-   primary checkout's extracted/ and tools through bag2_decomp.project_file).
+   scores); names in the shared Studio project (only the private retail Ghidra program has them); a fresh-checkout
+   build (inputs come from the primary checkout's extracted/ and tools through bag2_decomp.project_file).
+6. **CE symbol rows found wrong (not changed: shared CE file):** decomp/game_flow/symbols.csv has `g_StageAliasTable`
+   80052E08, `Cmd_OwnTurnForcedTable` 8009ECBE and `CpuTiming_VariantCount` 8009ED8E at the table address minus its first
+   index (overlapping other data), and types `NameLabel_Records` as PopupGlyphDef[2][18] (6-byte NameLabelRecord).
+7. **Frames:** HudPopup_UpdateSide is 0x38 (retail 0x30), Hud_ResetMatchState 0x38 (retail 0x40), Hud_DrawBothSides 8
+   bytes smaller; only stack addresses passed to RotMatrix depend on it (behaviour equal in the harness).
 
-Parallel work, merged here: branches claude/gameflow-a..e-20261126 (worktrees C:/workspace/gfd-a..e-20261126).
+Parallel work, merged here: branches claude/gameflow-a..e-20261126 (worktrees C:/workspace/gfd-a..e-20261126); analysis
+pass claude/gameflow-types-{a,b,c,p}-20261126 and claude/gameflow-directed-20261126 (worktrees C:/workspace/gft-*).
