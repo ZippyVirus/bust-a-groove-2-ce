@@ -31,7 +31,7 @@
      "confidence": "Confirmed",
      "evidence": "Only caller Hud_ResetMatchState (jal at 80093A9C, the HUD init that also calls 80091128 for both sides). memset(0x8009EE80,0,0xEE); each of 3 records (stride 0x4C) gets +0x48=+0x49=rand()%3+1; columns 1/2 re-rolled if equal; lit[i].state (+0x2E+12i) = 6. g_GameType==3 sets 8009EF68=8009EF69=1, 8009EF6A=0. The 'lamp meter' role comes from the drawing code in 8008FA3C/800905B8 (15x6 sprites at x 0xEF+16c, y 0xDB-7r).",
      "comment": "Resets the centre lamp meter (LampMeter at 0x8009EE80) and clears g_LampMatchPlayers (0x8005FBC5) and its latch 0x8005FBF4. Outside g_GameType 3 it gives each of the 3 columns 1..3 lit lamps (never all three equal at start: only columns 1 and 2 are compared), arms the finale state machine (state 1, pulse limit 5) and selects handler 0 (LampMeter_Update). In g_GameType 3 the meter is pre-marked as matched with finale state 0, so nothing is drawn.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit LampMeter; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit LampMeter (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8008FA3C",
@@ -40,7 +40,7 @@
      "confidence": "Confirmed",
      "evidence": "Entry 0 of pointer table 8009EB18 {8008FA3C, 800905B8}, called each frame from Hud_DrawBothSides as table[*(u8*)0x8009EF69]. Reads per-side events 8009EF64/65 (values 6..8 written by HudPopup_UpdateGlyphs as (type+3)*(8009EF68^1)); draws with 80090EA8 using HUD TimSprite 0 UV (0x80055FDA/DB) and tpage (0x80055FE2), CLUT 0x80056010+(col+1)*0x40, size 15x6. Jump tables 8008F6C4 (5) and 8008F6DC (7).",
      "comment": "Per-frame update and drawing of the 3-column lamp meter. A per-side event value 6..8 adds a lamp to column value-6; a column already at 3 sends its lamps flying off (spin, rise 16 px, fall 0x53 px) and relights `pending` lamps. Lit lamps pop in (scale 0 -> 2.0 -> 1.0, sine) and then stay. When an event leaves all three logical counts equal it sets matched (+0xE8) and records which side caused it (+0xE6/+0xE7); once the drawn lamps catch up it selects handler 1 (LampMeter_UpdateMatchFinale) via +0xE9. Gameplay meaning of the meter is not established.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit LampMeter; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit LampMeter (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800905B8",
@@ -49,7 +49,7 @@
      "confidence": "Confirmed",
      "evidence": "Entry 1 of pointer table 8009EB18; selected after 8008FA3C sets 8009EF69=1. Writes 0x8005FBC5 and 0x8005FBF4 = 8009EF66 + 8009EF67*2 (state 1); waits for 0x8005FBC5 == -1 (state 2, read at 800908C0); Match_UpdateFrame tests 0x8005FBC5<0 and 0x8005FBF4 bits 1/2 to set 0x8005FBDC/DD=8. Jump tables 8008F6FC and 8008F714; delay table 8009E928.",
      "comment": "Finale of the lamp meter after a three-way match. State 1 publishes the matching sides as a bitmask in g_LampMatchPlayers (0x8005FBC5) and 0x8005FBF4; state 2 pulses the top row of all columns (scale 1.0..2.0, 32-frame period; the shared timer runs 3x per frame) at least 5 times and until other code sets 0x8005FBC5 to -1; state 3 launches every lamp with a staggered random delay (8009E928); state 4 animates them away and returns to state 0 (idle) when all columns finish. g_GameType 3 enters this handler with state 0, which does nothing.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit LampMeter; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit LampMeter (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80090EA8",
@@ -138,7 +138,7 @@
      "confidence": "Confirmed",
      "evidence": "Entry 0 of pointer table 8009EA9C (entry 1 = 80091F38, a bare jr ra), called from 800918D4 indexed by 0x8005E7C4. Jump table 8008F744 (6 cases, sltiu 6). Writes g+0x12/+0x14 from +0x16/+0x18 plus rand() offsets and g+0x10 scale 0xE00 + (rand()%16)*0x40 (other ranges for glyph 0 of types 0,1,2,5 and x1.15 for type 3).",
      "comment": "Randomises one glyph's drawn position and scale around its laid-out position: types 0-2 jitter y by -1..0 only, type 3 x/y by +-1 with a 115% scale, types 4-5 x/y by +-2. The first glyph of types 0, 1, 2 and 5 gets a larger scale range. Types >= 6 are left untouched.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit HudPopup; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit HudPopup (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80091F38",
@@ -267,7 +267,7 @@
      "confidence": "Likely",
      "evidence": "Callers 800962F4, 80099B5C, 8009D824 (init paths). Clears 0x8009EE00, per side the gauge record 0x8009EE10+side*0x14 (smoothed colours set to {0,0,0x7F}), bytes 0x8009EE40+side*7 ([2]=2), score state 0x8009EE50+side*0x10, byte 0x8009EE75+side*6, calls HudPopup_ResetSide(0x8009EF70+side*0x226), then LampMeter_Init. Halfword stores: g_ResultBannerTimer (sh 80093984), ScoreCounter.unk_0C (sh 80093A54).",
      "comment": "Resets the in-match HUD state for both sides: result timer, gauge colours and effects, score display state, popup word objects, then calls LampMeter_Init (which also clears 0x8009EF64/68/69).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit HudPopups; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: fail (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit HudPopups (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: fail (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80093AD4",
@@ -276,7 +276,7 @@
      "confidence": "Likely",
      "evidence": "Last call of the per-frame state machine 8009A058. g_GameType == 3: HudPopup_UpdateSide(active, 0x8005FC2E[active*0x32]) and Hud_DrawButtonPopup(active) only. Else phase (0x8005E7BC) < 6 -> 80093CA0; phases 4-5 -> result banner by 0x8005FB89 (VS: 1/2/3 -> 80093404/80093620/80093840; 1P: winner == active+1 -> 800931E0, other 1/2 -> 80092FB8, 3 -> 80093840). Phase 5 hides it once 0x8009EE00 reaches 0x8C (80093B30-80093B68).",
      "comment": "Per-frame HUD entry: draws the side HUDs while the match phase is below 6 and the win/lose/draw banner during phases 4 and 5 (for 140 frames of phase 5). In game type 3 only the active side's popup words and Hud_DrawButtonPopup element are drawn.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit HudPopups; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: fail (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit HudPopups (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: fail (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80093CA0",
@@ -397,7 +397,7 @@
      "confidence": "Confirmed",
      "evidence": "Called by 80096E04 when 0x8005E7B8 == 0; ends by setting 0x8005E7B8 = 1 (Match_Update). notes/DEBUG_MENU_CLAUDE_HANDOFF.md and notes/RANDOM_OPPONENTS_RESEARCH.md: route[row*17+node] -> 0x8005FB56, opponent -> 0x8005FB90[other], node state >= 2 secret, mirror costume. Packs 0x8008A318/9 and stage byte 0x8008A308, calls the scene loader 0x80033324(0)/(1) (docs/ANSWER_KEY_STAGES.md). CE sites 80096374..80096564 per gf_ce_sites.txt; retail/CE byte diff over the slice shows exactly those 16 words.",
      "comment": "Prepares the next match in four sub-steps (0x8005E7BC): stop audio (or skip loading on retry), start the scene load with the packed dancer bytes and stage byte, poll the loader, then initialise the match objects and switch to phase 1. On first entry (0x8005E7C0 == 0) it picks the CPU opponent from the route table, applies the node-9 secret and the mirror-costume rule. CE: random-rivals remap (jal 0x800187B0) and per-route secret (0x8009EC70), Frida CPU costume (jal 0x800187E8 -> 0x800449EC), costume<<5 packing, and the CE stage choice (Ghidra edit jal 0x8002D944, frida_runtime.s selected_stage).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit SceneLoad; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit SceneLoad (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800966A4",
@@ -422,7 +422,7 @@
      "confidence": "Confirmed",
      "evidence": "Calls exe 8002CF88 (8003B09C(0) then marks the 24 slots at 0x8006EEE8 free), Sound_SetMixLevel(0,0), Sound_CloseBanksFrom(2), sets 0x8005E6B4 = 1. Called three times in GameFlow_FinishMatch before each transition out of the match; the QUIT path of Pause_UpdateMenu does the same sequence inline.",
      "comment": "Silences and releases the match audio: stops sound effects, mutes the mix, closes sound bank groups from handle 2 and sets the flag 0x8005E6B4 (meaning Unknown).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80096A94",
@@ -439,7 +439,7 @@
      "confidence": "Confirmed",
      "evidence": "State-15 entry of the exe state table 0x8004F778 (brief; notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 15 = 80096E04 game-flow update'). Switch on 0x8005E7B8 at 80096E54 dispatches Match_Prepare / Match_Update / GameFlow_FinishMatch.",
      "comment": "Per-frame update of the 1P game flow: XA/voice/frame housekeeping and the loop-sound envelope, then phase 0 setup (Match_Prepare), 1 play (Match_Update -> Match_UpdateFrame) or 2 finish. During play it handles the completed-save stage skip (hold L2 + START = win), the second player pressing START (challenger banner 'SECOND SHAKER' with a darkening full-screen tile for 0x60 frames, then finish -> VS), opening the pause menu, and START skipping the result display in sub-states 6/7.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800972BC",
@@ -464,7 +464,7 @@
      "confidence": "Confirmed",
      "evidence": "Opens when START is pressed or Pad_ReadPressedCheckConnected != 1; fades XA (0x3C), stops voices (FUN_8002cf88), plays SFX 0x10B, sets 0x8005FC07 = 1; Match_UpdateFrame then runs only Pause_UpdateMenu while it is set.",
      "comment": "Pause trigger during play (sub-states 0..3 from GameFlow_Update; also called by the VS/other updates 8009D65C/8009E5D0). Clears per-frame judge flags 0x8005FB40/FBF6/FBC8/FBC9, the flow timer and the pause cursor.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit RetryMenu; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit RetryMenu (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009752C",
@@ -473,7 +473,7 @@
      "confidence": "Confirmed",
      "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6.",
      "comment": "Two-entry pause menu: retry the match or quit to the title. Both choices blank the display (FUN_8002c9cc), play SFX 0x17 and reset phase/sub-state/timer to 0 so the setup phase runs again (or the transition takes over).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit RetryMenu; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit RetryMenu (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800976AC",
@@ -490,7 +490,7 @@
      "confidence": "Confirmed",
      "evidence": "Resets the envelope globals (mode 0x8005FB62 = -1) and starts sound 0x0C in voice slot 15 and 0x0D in slot 16 via exe 8002D050 at volume 0. Called at match setup (800962F4) and by 80099B5C / 8009D824.",
      "comment": "Starts the stereo pair of looping sounds whose volume LoopSfx_UpdateFade controls (slot 15 left, slot 16 right). Content of sounds 0x0C/0x0D unverified (crowd ambience is a guess, not evidence).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80097778",
@@ -499,7 +499,7 @@
      "confidence": "Confirmed",
      "evidence": "Sets mode 0 and duration/peak/end; LoopSfx_UpdateFade mode 0 rises to peak over the first half and falls to end over the second. Callers 800988CC (0x64,0x55,0x14), 80099190 (0x50,0x55,7).",
      "comment": "Swell envelope for the loop pair.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800977B4",
@@ -508,7 +508,7 @@
      "confidence": "Confirmed",
      "evidence": "Mode 1: linear rise from the current volume to target. Callers in 8009A058 (0x14,0x14) and (6,0x2D).",
      "comment": "Rising envelope for the loop pair; stops when the volume reaches target.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800977F4",
@@ -517,7 +517,7 @@
      "confidence": "Confirmed",
      "evidence": "Mode 2: falls from the current volume toward 0 over duration, stops once at or below target. Callers 80098F04, 8009901C, 8009A058 (0x14,7), (0x32,0xF).",
      "comment": "Falling envelope for the loop pair.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80097834",
@@ -526,7 +526,7 @@
      "confidence": "Confirmed",
      "evidence": "Called every frame by GameFlow_Update and the other flow updates (8009D65C, 8009E5D0). Interpolates in 4.12 fixed point and applies the volume with exe 8002D3C0(15, v, 0) and (16, 0, v).",
      "comment": "Advances the loop-sound envelope by one frame; mode -1 = idle; ends when elapsed > duration.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80097AAC",
@@ -535,7 +535,7 @@
      "confidence": "Confirmed",
      "evidence": "Plays 0x8005F7C2 in voice slot 14 (exe 8002D050) when g_BeatIndex & 3 == 2, then clears it to -1. Called at the end of Match_UpdateFrame; 8009A058 queues 0x107/0x108/0x10A/0x10F/0x110.",
      "comment": "Defers an announcer/effect sound to a fixed beat of the measure.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80097B14",
@@ -544,7 +544,7 @@
      "confidence": "Confirmed",
      "evidence": "Returns unless dancer byte +4 (character id) == 8 (Hiro per notes/RANDOM_OPPONENTS_RESEARCH.md); plays 0x1806..0x180F. Voice banks are 0x10xx + character id (Heat 10xx, notes/FRIDA_TESTER_FIXES.md), so 0x18xx is Hiro's bank.",
      "comment": "Random Hiro voice line for the given side: 0x180E/F on stage kind 6 (when 0x801E53C7 == 0 or 0x8005FB72 != 0), 0x180C/D when 0x8005FBDE == other side + 1, else one of 0x1806..0x180B. Called from 800966A4, 8009A058 (measure results and a 1/64 chance per frame during Fever/continue).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80097C40",
@@ -609,7 +609,7 @@
      "confidence": "Confirmed",
      "evidence": "Counts thresholds 0x80052794 {4500,9300,14100,18900} * 0x8005F7D8 / 256 that g_Score[side] has reached; stores 0..4 at 0x8005FC18 + side*0x32 + 0x1C. Called after score changes in 8009A058.",
      "comment": "Updates the side's score tier (likely drives dance level / animation group).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80098740",
@@ -618,7 +618,7 @@
      "confidence": "Confirmed",
      "evidence": "Match_UpdateFrame sub-state 0. Plays XA track 0x8008A308 when 0x8008A350 == -1, clears 0x8008A354 each frame, sets 0x8005F7C8 and sub-state 1 once *0x8005F7D4 < *0x8008A34C; fallback after 0x78 frames.",
      "comment": "Starts the match song and waits until it is running; Match_UpdateFrame returns early until 0x8005F7C8 is set.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80098834",
@@ -627,7 +627,7 @@
      "confidence": "Confirmed",
      "evidence": "Sub-state 1: g_FlowStep = 2 once g_XaClock (0x8008A354) >= (s16)0x8005FB5A.",
      "comment": "Waits for an XA time before the next start step.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80098864",
@@ -636,7 +636,7 @@
      "confidence": "Confirmed",
      "evidence": "Sub-state 2: g_FlowStep = 3 once (s16)0x8005FBDA >= (s16)0x8005FBCC.",
      "comment": "Waits for the judge beat counter.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80098894",
@@ -645,7 +645,7 @@
      "confidence": "Confirmed",
      "evidence": "Sub-state 3: g_FlowStep = 4 and g_FlowSubStep = 0 once (s16)0x8005F7C0 > (s16)0x8005FCA2. Sub-state 4 handler MatchEnd_DecideWinner starts LoopSfx_FadeSwell (0x64,0x55,0x14).",
      "comment": "Waits until the beat index passes a limit, then hands over to sub-state 4 (probably the end of the dance; not verified).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "800988CC",
@@ -654,7 +654,7 @@
      "confidence": "Confirmed",
      "evidence": "Called only from Match_UpdateFrame case 4 (match phase 0x8005E7BC == 4). Jump table 0x8008F7A4 (6 cases). Compares score words 0x8005FBE8/EC (notes/RANDOM_OPPONENTS_RESEARCH.md) and stores 1/2/3 into 0x8005FB89 (win test 0x8005FB89 == active+1 in notes/DEBUG_MENU_CLAUDE_HANDOFF.md). Sets 0x8005FBB0 = 1 when the top score >= 0x8005F7D8 * 24000 >> 8 (= x93.75), which notes/FRIDA_PORT_RESEARCH.md s.12 records as the Fever Time trigger at 80098C58. Announcements via FUN_8002d050(0xE, 0x100/0x101/0x102/0x1A08/table 0x8005279C).",
      "comment": "Match phase 4 handler, stepped by 0x8005E7C0. Waits until both dancers report status bit 0 (FUN_80027a80), then decides the winner (0x8005FB89: 1 P1, 2 P2, 3 draw), picks an end pose clip per side into 0x801CC4F8 (winner 140 + rand % per-character count 0x80052B5C, others 150..152, draw keeps the two different) and sets the Fever mode byte 0x8005FBB0 (1 Fever, 2 when both are above the threshold within 1000 points). Later steps play the winner/loser voice in sound slot 14 and wait for it; a draw skips them. Stage/chart 11 has a special case using byte 0x801EA08C from the stage overlay. Practice (game type 3) never decides a winner here.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80098F04",
@@ -663,7 +663,7 @@
      "confidence": "Confirmed",
      "evidence": "Match_UpdateFrame case 5. Tests g_XaTrackPlaying 0x8008A350 == -1, FUN_80027a80 bit 0 for 0x80060CC8 and 0x80060D60, u16 slots 0x8006EF58/EF70/EF78 == 0xFFFF and 0x8005E520 == 0 before writing 0x8005E7BC = 6, 8 or 9 (80098F04-80099018).",
      "comment": "Match phase 5 handler. Once the song has stopped it sets the match-finished flag 0x8005FC02, then waits for both dancers and sound slots 14/17/18 to go idle. With Fever mode set (0x8005FBB0) it enters phase 6 (Fever Time); otherwise it calls LoopSfx_FadeDown(0x32, 7) and goes to phase 8 (1P loss: game type 1 and the active side did not win) or phase 9 (exit).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009901C",
@@ -680,7 +680,7 @@
      "confidence": "Confirmed",
      "evidence": "Match_UpdateFrame case 7, the phase set by FeverTime_Begin. Steps 0, 4, 5 only (80099190-8009926C); Xa_RequestFade(0x50) and g_XaTrackPlaying == -1 -> phase 9.",
      "comment": "Match phase 7 (Fever Time dance). Step 0 calls Hud_DrawJitterWord when the chart start time 0x8005FB5A < 181 and waits for the XA clock to reach it (step 1); steps 1-3 are advanced inside Match_UpdateFrame. Step 4 fades the music over 80 frames and calls LoopSfx_FadeSwell(0x50, 0x55, 7); step 5 waits for the music to stop and moves to phase 9.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80099270",
@@ -697,7 +697,7 @@
      "confidence": "Confirmed",
      "evidence": "Writes the command id 0x8005FC1A (+side*0x32), read as the current command 'cid' in notes/frida_port_research/input_validation.py, and resolves it through 0x8004EDCC (id < 50) / 0x8004F00C (id >= 50) indexed by character*32 + mode*8 (same script). Counts the zero-terminated u16 mask list into +0x08. Called from Match_UpdateFrame and Match_ResetState.",
      "comment": "For each side (Practice: active side only) chooses the next command: 0 when the side is off (+0x20, early measures with 0x8005FC06, or not its turn); for turn 3 (both) from level table 0x8004ED8C or pair table 0x8009EC98; for its own turn from 0x8009ECBE (forced index) or a level band chosen by the measure counter 0x8005FB48 with 'used' flags at +0x09/+0x0C/+0x12 (candidates 0x8004ED94/9C/A4). Then stores the first mask (+0x04, previous to +0x06), the length (+0x08), clears the CPU variant (+0x31) and calls PadJudge_OpenWindow((s8)0x8005FBF5).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit CommandSelect; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit CommandSelect (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80099748",
@@ -706,7 +706,7 @@
      "confidence": "Confirmed",
      "evidence": "Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0, finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824 path) and from Match_Prepare.",
      "comment": "Resets per-match state before play: flags (0x8005FC80, FC07 pause, FC02 finished, FC81, FB52/53, FBCA, F7C2 = 0xFFFF), both sides' score, combo and rate counters, and both MatchSide records (+0x00 = -1, +0x1B = 2, +0x2F = 0xFF, rest 0, used flags cleared). Then picks the first commands (Command_SelectNext), calls PadJudge_ResetSides and sets 0x8005E2F2/0x8005E316 to -1.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchSetup; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchSetup (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009999C",
@@ -715,7 +715,7 @@
      "confidence": "Confirmed",
      "evidence": "2026-11-18: linked listing 8009999C..80099A40 read for the arcade songs (prologue: table 8004F280 via lui/addiu, sll/addu, lw at 800999C0; then the four header halfwords and the beat-time loop); the chart format (header first beat, duration, beats, intro beats; u16 section words, 0xFFFF end) matches the arcade's charts in u19 (tools/test_song_charts.py). NEW CE: the final link rewrites 800999A0..800999C0 so the table entry goes through ChartFor 80048F50 (tools/song_charts.py). Reads pointer 0x8004F280[chart] (per-stage chart table, notes/FRIDA_PORT_RESEARCH.md stage loading list) and four header halfwords (8009999C-80099A30); builds 0x1B0 beat times at 0x8005F7E0. Called with *0x8008A2C8 by both scene loaders and with 12 by FeverTime_Begin. 0x8005FBDA (reset here) is the judge beat counter in notes/FRIDA_PORT_RESEARCH.md.",
      "comment": "Loads dance chart 'chart': stores start time (0x8005FB5A), duration (0x8005FB44), beat count (0x8005FCA2), header[3] (0x8005FBCC), scoring beats = count - header[3] (0x8005F7D8) and the body pointer (0x8005FBAC/0x8005FBC0). Fills the beat time table 0x8005F7E0[432] with start + round(i * duration / count), resets the beat/measure/turn counters, derives 0x8005FC04 (4-beat length) and 0x8005F7CA (3-beat length) and calls TimingGauge_BuildTimes and TimingGauge_ScaleToPixels(0xB6).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit ChartLoad; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit ChartLoad (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80099B5C",
@@ -724,7 +724,7 @@
      "confidence": "Confirmed",
      "evidence": "Called only by VsMatch_Update (state 19) for phase 0. Fills scene-loader inputs 0x8008A318/19 (char|costume<<5, FRIDA notes 'A318/A319 = 0x20/0x40'), 0x8008A308 stage (docs/ANSWER_KEY_STAGES.md), then FUN_80033324 (scene loader, docs/RESEARCH.md) start/poll. CE sites 80099C34/3C/50/58 from frida_slot_bin.patch.",
      "comment": "Phase-0 handler of the VS state, stepped by 0x8005E7BC: stops music, then (unless a retry 0x8005FC92 skips it) loads the stage and both dancers through the scene loader, packing character + (costume << 5) for each side. CE: retail added 0x20 only for costume 1; the Frida patch packs costume << 5 so costumes 2/3 survive. Step 3 binds the four dancer objects at 0x80060CC8 (FUN_80029088), loads the stage chart, initialises the 0x8005E2E8 control records, resets the match, sets the stage mix level and enters play phase 1.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit SceneLoad; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit SceneLoad (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "80099DC0",
@@ -733,7 +733,7 @@
      "confidence": "Confirmed",
      "evidence": "Called twice from Match_UpdateFrame with (0x8005FC18, 0x8005E2E8) and (0x8005FC4A, 0x8005E30C) on the branch that does not call the pad routine FUN_80011c3c. Timing tables 0x8009ED2C..0x8009ED84 hold multiples of 128 up to 896 compared with 0x8005FBB4 & 0x3FF; variant counts per command length at 0x8009ED8E.",
      "comment": "Simulated input for a non-human side. Picks a random timing variant for the current command (+0x31), may set the CPU's step to -1 (a miss) with chance 1/((0x8005FB51 + 50) * 8) per elapsed frame, and advances the number of entered buttons (ctl +0x10) when the sub-beat phase passes the next threshold. The final button is not handled here. Lengths > 7 compare with an uninitialised register.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchSetup; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchSetup (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009A058",
@@ -742,7 +742,7 @@
      "confidence": "Confirmed",
      "evidence": "Called once per frame by 800966A4 (1P flow, which then handles phase 8), 8009D65C (global state 19) and 8009E5D0 (state 23). Pause test lb 0x8005FC07 at 8009A05C (flag set by 8009747C on Start/pad loss, cleared by init 80099748). Jump table 0x8008F7D4[10] on lw 0x8005E7BC (8009A0B4-8009A0DC) to the phase handlers 80098740..80099270. Body walks the chart (section words beats|type<<8, notes/FRIDA_PORT_RESEARCH.md s3) via 0x8005FBAC and the beat table 0x8005F7E0, judges once per bar, adds scores 0x8005FBE8 (notes/RANDOM_OPPONENTS_RESEARCH.md), and issues clips via exe FUN_80027B10.",
      "comment": "Per-frame match update. If paused (0x8005FC07) it only runs the two exe per-frame updates and the pause menu (8009752C). Otherwise it runs the handler for g_FlowStep 0x8005E7BC (0 start music .. 9 exit), then the beat engine in phases 2/3/7: beat/bar advance, chart section parsing with turn handover after attacks, pad/CPU input, once-per-bar judgement (good/perfect windows 0x8005FBF1/0x8005FB4B), attack/dodge/counter resolution, score, streak reactions and the announcer voice queue 0x8005F7C2. It also draws the command bars, runs the Ready/GO intro (0x8005FC80), the song-end and Fever/shared-dance clip steps (phases 4 and 7, step 0x8005E7C0), then flushes each side's clip request to its animation controller and draws the HUD (80093AD4). Retail code plus CE edits (D5 CPU LEVEL flags 8009AB40, timing hooks, intro banner 8009CCEC). Section D6 (8009AD30..8009C5FB, the once-per-bar judgement) is compiled C on branch claude/combat-rebalance-20261117: decomp/game_flow/match_judge/match_judge.c, entered by a five-instruction stub, differential-tested against these bytes (tools/test_match_judge_decomp.py).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFrame; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFrame (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009D594",
@@ -759,7 +759,7 @@
      "confidence": "Confirmed",
      "evidence": "Global state table 0x8004F778 entry 19 -> 8009D65C (brief); entered from VsMatch_Init which sets g_GameType 2 (VS per main_executable/annotations.json). Dispatches 0x8005E7B8 0/1/2 to VsMatch_LoadScene / Match_UpdateFrame / VsMatch_Exit.",
      "comment": "State 19 per-frame loop for VS (and challenger) matches: XA update, voice slots, frame begin, LoopSfx_UpdateFade, then the phase. In play it runs the match state machine, the pause check while phase < 4, and during Fever Time (phase 6 step > 1 or phase 7) lets the winning side(s) skip to the exit with START (mask 0x800 on 0x8005FD62 / 0x8005FD6A).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009D7B8",
@@ -768,7 +768,7 @@
      "confidence": "Confirmed",
      "evidence": "State table entry 18 -> 8009D7B8 (brief). Stores g_GameType = 2 and g_GlobalState = 0x13 (8009D7B8-8009D820).",
      "comment": "State 18 entry: sets game type 2 (VS), clears 0x8005E6CC, sets reverb (3, 0x7F, 0x7F), clears the XA wait flag, match-started and retry flags and the phase/step, and switches to state 19 (VsMatch_Update).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009D824",
@@ -777,7 +777,7 @@
      "confidence": "Confirmed",
      "evidence": "Called only by Practice_Update (state 23) phase 0. Same structure as VsMatch_LoadScene but writes 0xFF for the inactive side's 0x8008A318/19, remaps stage >= 12 via 0x80052E08 (8009D950-8009D980) and sets up the record buffer 0x801CC500 = 0x80060E40[side^1]. CE sites 8009D904/0C/34/3C from frida_slot_bin.patch.",
      "comment": "Phase-0 handler of the Practice state: loads the stage and only the active side's dancer (character + (costume << 5), CE packing; the other slot is 0xFF). Stage ids >= 12 go through table 0x80052E08 before the scene loader. Step 3 points the Practice record buffer at the inactive side's data area and clears its count, then initialises exactly like the VS loader.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit SceneLoad; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit SceneLoad (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009DB04",
@@ -786,7 +786,7 @@
      "confidence": "Confirmed",
      "evidence": "Draws strings 'LEVEL' 0x8008F7FC, 'POINTS' 0x8008F804, 'REST TIMES' 0x8008F80C with Font_DrawText and values with FUN_8001fc48. Only caller is Practice_Update.",
      "comment": "Practice HUD for the active side at x = 0x8009EDF8[side]: LEVEL (+0x1C of the command record, plus 1), POINTS (score) and REST TIMES = (min(beatCount - judgeBeat + 1, beatCount - chart header[3] (((s16*)g_ChartSections)[-1], the same value as g_ChartIntroBeats)) + 2) >> 2, i.e. measures left. REST TIMES = min(total - beatAhead + 1, total - intro).",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit PracticeScreens; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit PracticeScreens (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009DD08",
@@ -819,7 +819,7 @@
      "confidence": "Confirmed",
      "evidence": "Strings 'RESULT', 'FINISH COMBO', 'DANCE RATE', '%', 'JUST COMMAND RATE', 'POINTS', 'RETRY', 'QUIT' (0x8008F804..0x8008F85C). Reads PAD_PRESSED 0x8005FD62 + side*8 (left 0x8000 / right 0x2000 per notes/FRIDA_PORT_RESEARCH.md masks), confirm mask 0x840. QUIT writes g_GlobalState 0x21, mode 4, state 6 (mode 4 = title/options overlay, docs/RESEARCH.md).",
      "comment": "Draws the Practice result page for the active side: finish combo (0x8005FBD0), dance rate (0x8005FC98 * 100 / 0x8005FB98), just-command rate (0x8005FC88 * 100 / 0x8005FBF8), points. Left/right move the RETRY/QUIT cursor (SFX 0x18). START/X resets the phases; RETRY sets 0x8005FC92 and calls FUN_80031e70 (restart without reloading the scene), QUIT closes banks and goes to overlay mode 4, state 6. Same choice logic as the pause menu Pause_UpdateMenu.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit PracticeScreens; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit PracticeScreens (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009E2F0",
@@ -844,7 +844,7 @@
      "confidence": "Confirmed",
      "evidence": "State table entry 23 -> 8009E5D0 (brief); entered from Practice_Init (g_GameType 3). Phase dispatch 0..3 (8009E5D0-8009E8A8); draws the LEVEL/POINTS/REST TIMES HUD; voices 0x4C00/01/02 by score thresholds 15000/21000 >> 8 per scoring beat.",
      "comment": "State 23 per-frame loop for Practice (game type 3). In play it runs the match state machine, the Practice HUD (unless paused), the pause check, records the active dancer's clip requests with the XA time into the 0x801CC500 buffer while the song plays, plays one announcer comment from phase 4 on (by score), and when the match is finished opens the results (phase 2, fade 0). Phases 0/2/3 run Practice_LoadScene / PracticeResult_Update / Practice_ExitToMenu.",
-     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow; shared C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+     "proof": "2026-11-26 tools/prove_game_flow.py proof_game_flow.json, unit MatchFlow (decomp/game_flow/match_judge); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
     },
     {
      "entry": "8009E8AC",

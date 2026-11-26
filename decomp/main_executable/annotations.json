@@ -157,7 +157,8 @@
    "component": "Main Executable",
    "name": "TimTable_DecompressUpload",
    "confidence": "Confirmed",
-   "evidence": "Calls 8002FF80 with an 86 080-byte stack buffer: per record, Archive_GetChild, Bpe_Decompress into the buffer, LoadImage, GetClut, tpage. Used for UI and label sheets (resident in VRAM). Returns the next child."
+   "evidence": "Calls 8002FF80 with an 86 080-byte stack buffer: per record, Archive_GetChild, Bpe_Decompress into the buffer, LoadImage, GetClut, tpage. Used for UI and label sheets (resident in VRAM). Returns the next child.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_DecompressUpload (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "80030310",
@@ -171,21 +172,24 @@
    "component": "Main Executable",
    "name": "Font_DrawText",
    "confidence": "Confirmed",
-   "evidence": "(r,g,b,x,y,palette,semi,font,text): palette < 16 uses font sheet 0x80052048, >= 16 sheet 0x80052078 with palette-16; CLUT row += palette*0x40; max 60 chars; glyph table 0x8005F7A8[font]; links into the top table 0x8006EE74."
+   "evidence": "(r,g,b,x,y,palette,semi,font,text): palette < 16 uses font sheet 0x80052048, >= 16 sheet 0x80052078 with palette-16; CLUT row += palette*0x40; max 60 chars; glyph table 0x8005F7A8[font]; links into the top table 0x8006EE74.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_DrawText (decomp/main_executable/readable/font_text.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "8001FD40",
    "component": "Main Executable",
    "name": "Font_TextWidth",
    "confidence": "Confirmed",
-   "evidence": "Sum of glyph widths (+1 per glyph for font 0); unknown glyphs count 9; the accent glyphs ^ ~ ` { | } add no width."
+   "evidence": "Sum of glyph widths (+1 per glyph for font 0); unknown glyphs count 9; the accent glyphs ^ ~ ` { | } add no width.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_TextWidth (decomp/main_executable/readable/font_text.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "8002D230",
    "component": "Main Executable",
    "name": "Sfx_Play",
    "confidence": "Confirmed",
-   "evidence": "Takes the first free of 14 SFX slots (0x8006EEE8, -1 = free) and starts id there via 8002D050. Select ids: 0x200 move, 0x201 decide, 0x202 challenger/VS."
+   "evidence": "Takes the first free of 14 SFX slots (0x8006EEE8, -1 = free) and starts id there via 8002D050. Select ids: 0x200 move, 0x201 decide, 0x202 challenger/VS.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_Play (decomp/main_executable/readable/sfx_lookup.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "8002CDF4",
@@ -395,7 +399,8 @@
    "component": "Main Executable",
    "name": "TimTable_LoadCore",
    "confidence": "Confirmed",
-   "evidence": "Body of TimTable_DecompressUpload: GetChild, Bpe_Decompress, LoadImage, GetClut, 8004AB0C, 80047F88."
+   "evidence": "Body of TimTable_DecompressUpload: GetChild, Bpe_Decompress, LoadImage, GetClut, 8004AB0C, 80047F88.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_LoadCore (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "8004AEAC",
@@ -444,7 +449,8 @@
    "component": "Main Executable",
    "name": "Sfx_PlayInSlot",
    "confidence": "Confirmed",
-   "evidence": "(slot, id, volL, volR, pitch); plays the FIRST g_SfxTable (80080678) entry whose id matches (SsUtKeyOnV 8003BD5C) and records it in g_SfxSlots[slot] (0x8006EEE8, +6 id); returns -1 when no loaded bank has the id. No per-side bank choice. Readable C: decomp/main_executable/readable/sfx_lookup.c (2026-11-24). Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap, only when g_SfxSide is set)."
+   "evidence": "(slot, id, volL, volR, pitch); plays the FIRST g_SfxTable (80080678) entry whose id matches (SsUtKeyOnV 8003BD5C) and records it in g_SfxSlots[slot] (0x8006EEE8, +6 id); returns -1 when no loaded bank has the id. No per-side bank choice. Readable C: decomp/main_executable/readable/sfx_lookup.c (2026-11-24). Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap, only when g_SfxSide is set).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_PlayInSlot (decomp/main_executable/readable/sfx_lookup.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "8002D3C0",
@@ -1176,8 +1182,9 @@
    "address": "8003227C",
    "component": "Main Executable",
    "name": "SharedArchive_LoadEntry8",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit SharedArchive_LoadEntry8 (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "80030704",
@@ -1415,6 +1422,13 @@
    "name": "Sound_RegisterBankSfx",
    "confidence": "Likely",
    "evidence": "Only caller Sound_OpenBankGroup (8002CE60). Opens one VAB of a SEDT group and appends its SFX table (count + 8-byte entries) to g_SfxTable at g_SfxTableCount: +0 vab, +2 program = entry index, +4 id, +6 attr (volume from 8003BB1C tone byte 0x12 << 6), +8 pitch word; error (0x56, 3) past 110 entries. decomp/main_executable/readable/sfx_lookup.c (2026-11-24)."
+  },
+  {
+   "address": "800140EC",
+   "component": "Main Executable",
+   "name": "Records_IndexPointers",
+   "confidence": "Likely",
+   "evidence": "Walks length-prefixed records (u32 length, data rounded down to words) from a0 until a zero length, storing a pointer to the data of each record in the array a1; returns the count. Called by SharedArchive_LoadEntry8 (tim_table_load.c)."
   }
  ],
  "globals": [

@@ -41,8 +41,8 @@ OUT = ROOT / 'notes/ce_census_20261126/proof_exe.json'
 BLOB = 0x801A0000
 BLOB_END = 0x801B0000
 SLOTS = 0x80171000              # stub return words
-SP = 0x801FE000
-STACK = (SP - 0x4000, SP + 0x400)
+SP = 0x801F0000                # free in both images (the GF Extension is 801FA000..801FE000)
+STACK = (SP - 0x20000, SP + 0x400)   # frames up to 128 KB (TimTable_DecompressUpload takes 0x15058)
 RET = 0x80000300               # return sentinel (never executed)
 GF_BASE = 0x8008F6C0
 SAVED = [R.UC_MIPS_REG_S0, R.UC_MIPS_REG_S1, R.UC_MIPS_REG_S2, R.UC_MIPS_REG_S3, R.UC_MIPS_REG_S4,
@@ -131,7 +131,12 @@ class Machine:
         args = []
         for i, w in enumerate(widths):
             v = regs[i] if i < 4 else int.from_bytes(uc.mem_read((sp + 4 * i) & 0x1FFFFFFF, 4), 'little')
-            args.append(v & ((1 << w) - 1))
+            if isinstance(w, tuple):              # ('mem', n): the n bytes the pointer argument points at
+                args.append(bytes(uc.mem_read(v & 0x1FFFFFFF, w[1])))
+            elif w == 32 and STACK[0] <= v < STACK[1]:
+                args.append('stack')              # frame layouts differ between implementations
+            else:
+                args.append(v & ((1 << w) - 1))
         if model:                                 # a BIOS / library call with a modelled result (e.g. strlen)
             value = model[0](uc, regs)
         else:

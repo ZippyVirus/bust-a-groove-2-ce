@@ -97,21 +97,61 @@ Results (`proof_game_flow.json`, 2,000 random states per entry and reference; 20
 
 State realism fixes found by the proof (both recorded in the runner): MatchSide.cpu_variant only 0..4 in retail mode (a random 0x80 indexes the CPU timing table 1.3 KB back into code bytes that differ between the two images); Sound_CloseBanksFrom records one argument (it has one; a1 was a leftover register). In vanilla mode the reference really runs routines the CE hooks bypassed, so Command_SelectNext (own unit), TimingGauge_ScaleToPixels and the CD loader Match_LoadSharedArchive are stubs on both sides in the units that call them.
 
-## Progress against the census (2026-11-26, disc combat-rebalance-af, 548 rows)
+## Progress against the census (updated 2026-11-26 evening, disc combat-rebalance-af, 614 rows)
 
 | Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
 |---|---|---|---|---|---|---|---|---|
 | Game Flow | 97 | 36 | 0 | 2 | 32 | 27 | 0 | 0 |
-| Main Executable | 166 | 0 | 0 | 0 | 72 | 32 | 0 | 62 |
-| Character Select | 53 | 0 | 0 | 0 | 8 | 45 | 0 | 0 |
+| Main Executable | 231 | 5 | 0 | 0 | 79 | 36 | 9 | 102 |
+| Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
 | Character overlays (P1/P2 copies) | 186 | 0 | 0 | 0 | 2 | 29 | 3 | 152 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 18 | 0 | 0 | 0 | 9 | 3 | 0 | 6 |
-| **All** | 548 | 36 | 0 | 2 | 127 | 149 | 4 | 230 |
+| **All** | 614 | 41 | 0 | 2 | 134 | 154 | 13 | 270 |
+
+The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
+hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
+(the routine a CE hook took the call away from or wraps) and every retail function address held by a CE-changed data
+word, old or new value (state, handler and overlay tables). 66 rows are reached only that way, all executable routines
+without C (the pointer group 80036D90..80037F98 and several original call targets, e.g. 80035CFC, 80038A30).
 
 Proven = vanilla and CE differentials both pass. The 'C + test' column is still the loose address-mention match of the first census; each of those rows needs the two-reference run before it counts.
+
+## Batch 2 (2026-11-26): combat executable routines (tools/prove_exe.py)
+
+`python tools/prove_exe.py [--units ...] [--states N] [--out notes/ce_census_20261126/proof_exe.json]`: a readable C
+source compiled alone at a free RAM range (BLOB 801A0000; externs from the address comments of their declarations),
+run beside the USA executable (BAG2CE 0) and the shipped af prelink executable (BAG2CE 1) on randomized states: RAM,
+v0, callee-saved registers, the ordered stub calls with argument widths (`('mem', n)` records what a pointer argument
+points at; arguments into the stack compare as one token, since frame layouts differ). BIOS calls (strlen, memcpy)
+and decompression can be modelled stubs. Unit modules go in tools/proof_units/ (one file per family).
+
+| Entry | Routine | Source | vanilla | CE | CE change |
+|---|---|---|---|---|---|
+| 8002D050 | Sfx_PlayInSlot | readable/sfx_lookup.c | pass | pass | hand asm 8002D868 (j hook): now `#if BAG2CE` C |
+| 8002D230 | Sfx_Play | readable/sfx_lookup.c | pass | pass | none |
+| 8001F970 | Font_DrawText | readable/font_text.c | pass | pass | none |
+| 8001FD40 | Font_TextWidth | readable/font_text.c | pass | pass | none |
+| 8002FF80 | TimTable_LoadCore | readable/tim_table_load.c (new) | pass | pass | none |
+| 800302CC | TimTable_DecompressUpload | readable/tim_table_load.c (new) | pass | pass | none |
+| 8003227C | SharedArchive_LoadEntry8 | readable/tim_table_load.c (new) | pass | pass | none |
+
+1,000 states each; mutation checks: the Sfx remap constant and the UV mask are both detected.
+
+**Finding (open, for the port owners):** the shipped Sfx_PlayInSlot remap (CE hand assembly at 8002D868, tools/
+frida_hamm_ids.py site 4) compares the packed player byte & 0xDF with 0x40 (Heat in costume 2, Frida's slot before she
+got her own id 19), not 19 as the notes said. With Frida on id 19 (packed 19 / 0x33) her template sounds 0x1000..0x1007
+are no longer moved to 0x2E00..0x2E07. Not changed here (the proof pins the shipped behaviour); needs a runtime check.
+
+Still open in the combat inventory: Actor_RequestClip 80027B10 (1,374 instructions; in progress, separate agent,
+tools/proof_units/actor_request_clip.py), the character-overlay Setup routines patched by tools/combat/fx_modules.py
+stub(), Actor_LoadModelPackage 80030A4C (1 CE word) and Match_ReplayReset 80031E70, the Stage Play ending event
+handlers, StagePanel_DrawPreview 80093610 / StageCursor_Input 8009105C (select), hud_popups.c / meter_hud.c (waiting
+for the combat session's commit), the boot font-palette upload (g_FontSheets). New executable name for Studio:
+Records_IndexPointers 800140EC (annotations; apply with ApplyAnnotations, own CodeBrowser port). Regenerate the
+context packs (`python tools/context_pack.py`) after it.
 
 ## Fixed oracle
 

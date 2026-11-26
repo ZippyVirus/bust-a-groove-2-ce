@@ -31,6 +31,27 @@
    "states": 1000,
    "source": "decomp/main_executable/readable/font_text.c",
    "detail": null
+  },
+  "8002FF80": {
+   "unit": "TimTable_LoadCore",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "800302CC": {
+   "unit": "TimTable_DecompressUpload",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "8003227C": {
+   "unit": "SharedArchive_LoadEntry8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
   }
  },
  "ce": {
@@ -60,6 +81,27 @@
    "result": "pass",
    "states": 1000,
    "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8002FF80": {
+   "unit": "TimTable_LoadCore",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "800302CC": {
+   "unit": "TimTable_DecompressUpload",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "8003227C": {
+   "unit": "SharedArchive_LoadEntry8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
    "detail": null
   }
  }

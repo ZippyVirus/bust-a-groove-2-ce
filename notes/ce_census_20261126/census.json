@@ -10149,6 +10149,7 @@
     "decomp/gaso/select/gaso_select.c",
     "decomp/main_executable/readable/archive_load.c",
     "decomp/main_executable/readable/overlay_loader.c",
+    "decomp/main_executable/readable/tim_table_load.c",
     "decomp/main_executable/readable/vs_portraits.c",
     "decomp/pinky/select/pinky_select.c"
    ],
@@ -10214,6 +10215,7 @@
    ],
    "c_files": [
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
+    "decomp/main_executable/readable/tim_table_load.c",
     "decomp/port_integration/readable/fever_load.c"
    ],
    "tests": [
@@ -11152,13 +11154,18 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/overlay_loader.c",
+    "decomp/main_executable/readable/tim_table_load.c",
     "decomp/main_executable/readable/vs_portraits.c"
    ],
    "tests": [
     "test_campaign_icons.py",
     "test_strike1_stage.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11604,6 +11611,7 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/overlay_loader.c",
+    "decomp/main_executable/readable/tim_table_load.c",
     "decomp/port_integration/readable/mode_overlay_load.c"
    ],
    "tests": [],
@@ -12246,6 +12254,7 @@
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
     "decomp/main_executable/readable/overlay_loader.c",
+    "decomp/main_executable/readable/tim_table_load.c",
     "decomp/port_integration/readable/mode_overlay_load.c"
    ],
    "tests": [],
@@ -12293,6 +12302,7 @@
     "decomp/character_select/readable/select_soundtrack/select_soundtrack.c",
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/gaso/select/gaso_select.c",
+    "decomp/main_executable/readable/tim_table_load.c",
     "decomp/pinky/select/pinky_select.c"
    ],
    "tests": [
