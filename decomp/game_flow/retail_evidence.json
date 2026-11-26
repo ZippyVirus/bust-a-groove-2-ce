@@ -12,12 +12,26 @@
   }
  },
  "Continue_DrawCountdown": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Continue_DrawGameOver": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -72,12 +86,26 @@
   }
  },
  "HudPopup_DrawGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "HudPopup_DrawGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -93,18 +121,39 @@
   }
  },
  "HudPopup_DrawSpinningGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "HudPopup_InitGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "HudPopup_JitterGlyph": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -120,6 +169,13 @@
   }
  },
  "HudPopup_LayoutGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -153,12 +209,28 @@
   }
  },
  "HudPopup_UpdateGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Compiled at -O1 (function attribute) for the retail 0x48-byte frame; see HudPopup_UpdateSide. Also checked by the scratch pop-up-state fuzz (300 trials, 0 differences).",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "HudPopup_UpdateSide": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captured states do not reach a fly-out with glyphs in the spinning states (1/2) through this routine; that path (and every slot state 1..4, word types -1..5, miss on/off) was checked by an extra scratch pop-up-state fuzz (300 trials, 0 differences). Compiled with no-move-loop-invariants/no-gcse so its frame is the retail 0x30 bytes: the stack addresses the fly-out passes to RotMatrix/ApplyRotMatrixLV depend on it.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -213,12 +285,26 @@
   }
  },
  "Hud_DrawBanner_80092A10": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_DrawBanner_80092B28": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -257,6 +343,15 @@
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "Hud_DrawJitterWord": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
   }
  },
  "Hud_DrawMatchOverlay": {
@@ -325,6 +420,13 @@
   }
  },
  "Hud_DrawStageNumber": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -538,12 +640,28 @@
   }
  },
  "PolyFT4_DrawRotScaledCentered": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures and harness fuzz only reach angle 0 and scale 0x1000 (stack arguments are not fuzzed): the rotation and scaling paths were checked by an extra scratch stack-argument fuzz (captured states with random cy/u/v/clut/w/h/tpage/scale/angle, 300 trials, 0 differences; the same check catches a sign error in the rotated offsets), not by the recorded harness run.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "PolyFT4_DrawScaledCenteredY85": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures only have semi 0; the semi-transparent path and random scale/w/h were checked by an extra scratch stack-argument fuzz (300 trials, 0 differences), not by the recorded harness run.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -653,15 +771,56 @@
   }
  },
  "Result_DrawDraw": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Result_DrawLose1P": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "Result_DrawP1Wins": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Result_DrawP2Wins": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Result_DrawWin1P": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
   }
  },
  "RetryMenu_Draw": {
