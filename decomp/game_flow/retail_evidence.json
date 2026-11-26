@@ -209,12 +209,28 @@
   }
  },
  "HudPopup_UpdateGlyphs": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Compiled at -O1 (function attribute) for the retail 0x48-byte frame; see HudPopup_UpdateSide. Also checked by the scratch pop-up-state fuzz (300 trials, 0 differences).",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "HudPopup_UpdateSide": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captured states do not reach a fly-out with glyphs in the spinning states (1/2) through this routine; that path (and every slot state 1..4, word types -1..5, miss on/off) was checked by an extra scratch pop-up-state fuzz (300 trials, 0 differences). Compiled with no-move-loop-invariants/no-gcse so its frame is the retail 0x30 bytes: the stack addresses the fly-out passes to RotMatrix/ApplyRotMatrixLV depend on it.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"

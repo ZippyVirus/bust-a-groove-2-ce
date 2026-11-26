@@ -91,7 +91,77 @@ void HudPopup_ResetSide(u8 *side)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateSide);
+/* 800911EC (844 B) Retail: per-frame pop-ups of one side. On a judged beat a pop-up spawns for a streak
+ * level >= 3, or for a miss (+0x29) without the +0x2E flag, when the level changed or a miss is new; then
+ * each of the side's two slots runs its state (jump table 8008F72C): 1 lays the word out centred in the
+ * side's half (StartMissText first for a miss; a miss without a word, type < 0, skips the layout),
+ * 2 draws the miss text and the word while their timers run, 3 starts the fly-out to the lamp meter,
+ * 4 updates it (the done code goes to D_8009EF64[side]). */
+extern u8 D_8009EF70[];              /* two 0x226-byte pop-up sides */
+extern s16 PopupWordWidth[];
+extern u8 *PopupGlyphTables[];
+extern u8 PopupGlyphCount[];
+extern u8 D_8009EF64[];
+void HudPopup_Spawn(u8 *popup, u8 kind, u8 side);
+void HudPopup_StartMissText(u8 *popup, s16 x, s16 y);
+void HudPopup_LayoutGlyphs(u8 *def, s32 count_arg, u8 *p, s32 x_arg, s16 y);
+void HudPopup_DrawMissText(u8 *p);
+void HudPopup_DrawGlyphs(u8 *def, s32 count_arg, u8 *p);
+void HudPopup_InitGlyphs(u8 *def, s32 count_arg, u8 *p);
+/* -O1 for this routine only: at -O2 GCC 12 hoists constants and spills into a 0x50-byte frame (and the
+ * home slot of a0), which moves the stack addresses HudPopup_DrawSpinningGlyph passes to the executable's
+ * GTE calls; -O1 gives the retail 0x48-byte frame with only the a3 home slot written, as retail does. */
+void HudPopup_UpdateGlyphs(u8 *def, s32 count_arg, u8 *p, u8 *done) __attribute__((optimize("O1")));
+/* Loop-invariant motion and GCSE off for this routine: at plain -O2 GCC 12 keeps the table addresses in
+ * callee-saved registers (0x40-byte frame); with them off the frame is the retail 0x30 bytes, so the stack
+ * addresses the fly-out passes down to the executable's GTE calls stay the retail ones. */
+void HudPopup_UpdateSide(s32 side_arg, s32 level_arg) __attribute__((optimize("no-move-loop-invariants", "no-gcse")));
+void HudPopup_UpdateSide(s32 side_arg, s32 level_arg)
+{
+    u8 side = side_arg, level = level_arg;
+    u8 *s = D_8009EF70 + side * 0x226;
+    u8 *ms = g_MatchSide + side * 0x32;
+    u8 miss;
+    s32 k;
+    if (g_JudgeTick != 0 && (level >= 3 || (ms[0x29] != 0 && ms[0x2E] == 0)) &&
+        (s[0x224] != level || (s[0x225] == 0 && ms[0x29] != 0)))
+        HudPopup_Spawn(s, level, side);
+    miss = ms[0x29];
+    s[0x224] = level;
+    s[0x225] = miss;
+    for (k = 0; k < 2; k++) {
+        u8 *p = s + k * 0x112;
+        switch (p[0x104]) {
+        case 1: {
+            s32 x = (side << 8) + (0x100 - PopupWordWidth[(s8)p[0x105]]) / 2;
+            if (p[0x106] != 0) {
+                HudPopup_StartMissText(p, side * 0x112 + 0x64, 0xB4);
+                if (p[0x106] != 0 && (s8)p[0x105] < 0)
+                    goto started;
+            }
+            HudPopup_LayoutGlyphs(PopupGlyphTables[(s8)p[0x105]], PopupGlyphCount[(s8)p[0x105]], p, (s16)x,
+                                  0xA6);
+        started:
+            p[0x104]++;
+        }
+            /* fall through */
+        case 2:
+            if (*(s16 *)(p + 0x10A) > 0)
+                HudPopup_DrawMissText(p);
+            if (*(s16 *)(p + 0x102) > 0)
+                HudPopup_DrawGlyphs(PopupGlyphTables[(s8)p[0x105]], PopupGlyphCount[(s8)p[0x105]], p);
+            break;
+        case 3:
+            HudPopup_InitGlyphs(PopupGlyphTables[(s8)p[0x105]], PopupGlyphCount[(s8)p[0x105]], p);
+            p[0x104]++;
+            /* fall through */
+        case 4:
+            HudPopup_UpdateGlyphs(PopupGlyphTables[(s8)p[0x105]], PopupGlyphCount[(s8)p[0x105]], p,
+                                  D_8009EF64 + side);
+            break;
+        }
+    }
+}
 
 /* 80091538 (112 B) Retail: take the first free of the side's two pop-up slots (0x112 bytes each). */
 void HudPopup_Spawn(u8 *popup, u8 kind, u8 side)
@@ -374,7 +444,89 @@ void HudPopup_InitGlyphs(u8 *def, s32 count_arg, u8 *p)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateGlyphs);
+/* 80092098 (1164 B) Retail: the fly-out of words 3..5 to the lamp meter. Target per glyph: column x
+ * ((type-3)*16 | 7) + 0xE8, y 3 px above the column's next lamp (lit count % 3 + 1 rows of 7, the byte at
+ * Voice_BigMoveB+4+0x48 + type*0x4C, i.e. 8009EDE4 + type*0x4C); d = half the distance (16-bit). State 0
+ * waits drawn still (with jitter); 1 swings to home + d over a quarter sine while growing to 2.5x; 2 flies on
+ * to home + 2d while shrinking to 0; 3 counts finished glyphs: when all are, the done code becomes
+ * (type + 3) * (meter not matched) and the word slot is freed. Spins advance by spin * frame step. */
+extern u8 Voice_BigMoveB[];
+extern u8 D_8009EE80[];
+void HudPopup_DrawSpinningGlyph(u8 *glyph, u8 *def, u32 *ot, s32 alt_arg);
+void HudPopup_UpdateGlyphs(u8 *def, s32 count_arg, u8 *p, u8 *done)
+{
+    u8 count = count_arg;
+    s16 finished = 0;
+    s32 i;
+    u8 *g = p;
+    *(u16 *)(p + 0x110) = *(u16 *)(p + 0x110) + (u16)g_FrameStep;
+    for (i = 0; i < count; i++, def += 6, g += 0x20) {
+        s8 type = p[0x105];
+        u8 lit = (Voice_BigMoveB + 4)[0x48 + type * 0x4C];
+        s16 hx = *(s16 *)(g + 0x16), hy = *(s16 *)(g + 0x18);
+        s16 dx = ((((type - 3) << 4) | 7) - (hx - 0xE8)) >> 1;
+        /* lit % 3 (retail: reciprocal multiply 0xAAAAAAAB; (lit * 171) >> 9 is the same quotient for a byte) */
+        u8 row = lit - ((lit * 171) >> 9) * 3;
+        s16 dy = (0xDB - hy - ((row + 1) * 7 + 3)) >> 1;
+        s16 t;
+        s32 fs;
+        switch (g[0x1E]) {
+        case 0:
+            HudPopup_DrawGlyph(def, p[0x105], g, p[0x106], *(s16 *)(p + 0x110), i);
+            t = *(u16 *)(g + 0x1A) + (u16)g_FrameStep;
+            goto next_state;
+        case 1: {
+            s16 *sn = &g_SinTable[(*(s16 *)(g + 0x1A) & 0x3F) << 6];
+            *(s16 *)(g + 0x12) = (hx * 0x1000 + *sn * dx) >> 12;
+            *(s16 *)(g + 0x14) = (hy * 0x1000 + *sn * dy) >> 12;
+            fs = g_FrameStep;
+            *(u16 *)(g + 2) = *(u16 *)(g + 2) + *(s16 *)(g + 0xA) * fs;
+            *(s16 *)(g + 0x10) = ((*sn * 3) >> 1) + 0x1000;
+            *(u16 *)(g + 0) = *(u16 *)(g + 0) + *(s16 *)(g + 8) * fs;
+            *(u16 *)(g + 4) = *(u16 *)(g + 4) + *(s16 *)(g + 0xC) * fs;
+            HudPopup_DrawSpinningGlyph(g, def, g_OrderingTableTop, p[0x106]);
+            t = *(u16 *)(g + 0x1A) + (u16)g_FrameStep;
+        next_state:
+            *(s16 *)(g + 0x1A) = t;
+            if (!(t < *(s16 *)(g + 0x1C))) {
+                u16 step = *(u16 *)(p + 0x102);
+                *(s16 *)(g + 0x1A) = 0;
+                *(u16 *)(g + 0x1C) = step;
+                g[0x1E]++;
+            }
+            break;
+        }
+        case 2: {
+            s16 a = *(s16 *)(g + 0x1A) << 6;
+            s16 *cq = &g_SinTable[(a & 0xFC0) + 0x400];
+            *(s16 *)(g + 0x12) = ((hx + dx) * 0x1000 + dx * 0x1000 - *cq * dx) >> 12;
+            *(s16 *)(g + 0x14) = ((hy + dy) * 0x1000 + dy * 0x1000 - *cq * dy) >> 12;
+            fs = g_FrameStep;
+            *(u16 *)(g + 0) = *(u16 *)(g + 0) + *(s16 *)(g + 8) * fs;
+            *(u16 *)(g + 2) = *(u16 *)(g + 2) + *(s16 *)(g + 0xA) * fs;
+            *(s16 *)(g + 0x10) = (g_SinTable[(a + 0x400) & 0xFFF] * 5) >> 1;
+            *(u16 *)(g + 4) = *(u16 *)(g + 4) + *(s16 *)(g + 0xC) * fs;
+            HudPopup_DrawSpinningGlyph(g, def, g_OrderingTableTop, p[0x106]);
+            t = *(u16 *)(g + 0x1A) + (u16)g_FrameStep;
+            *(s16 *)(g + 0x1A) = t;
+            if (!(t < *(s16 *)(g + 0x1C))) {
+                *(s16 *)(g + 0x1A) = 0;
+                g[0x1E]++;
+            }
+            break;
+        }
+        case 3:
+            finished = finished + 1;
+            if (!(finished < count)) {
+                *done = (type + 3) * (D_8009EE80[0xE8] ^ 1);
+                p[0x104] = 0;
+            }
+            break;
+        }
+    }
+    if (*(s16 *)(p + 0x110) >= 3)
+        *(s16 *)(p + 0x110) = 0;
+}
 
 /* 80092524 (756 B) Retail: a flying pop-up glyph as a POLY_FT4: the glyph's rotation (+0, an SVECTOR) as
  * the GTE rotation matrix (from a copy of g_IdentityMatrix), its four corners (half size = w|h * scale >> 13,
