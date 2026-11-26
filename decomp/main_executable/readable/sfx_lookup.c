@@ -16,6 +16,8 @@
  *   - BAG2 keeps the two VERSUS intro name calls apart only by giving the P1 overlay row's name bank 0x3n00 and the
  *     P2 row's 0x3n01 (never both).
  */
+#include "../../game_flow/match_judge/bag2ce.h"   /* BAG2CE 0: vanilla (tools/prove_exe.py proves both builds) */
+typedef unsigned int u32;
 typedef unsigned short u16;
 typedef short s16;
 typedef unsigned char u8;
@@ -36,6 +38,7 @@ extern s16 g_SfxSide;               /* 80080676: set by the clip-event player (8
 extern s16 g_SfxSlots[24][4];       /* 8006EEE8: +0 vab | 0x8000 (0xFFFF free), +2 program, +4 pitch word, +6 id */
 extern s16 g_SfxMasterVolume;       /* 8006EFA8 */
 extern s16 g_SfxOptionVolume;       /* 80080BA0 */
+extern u8 g_PackedPlayer[2];        /* 8008A318: character + (costume << 5) per side (CE remap below reads it) */
 
 int SsUtKeyOnV(s16 voice, s16 vab, s16 prog, s16 tone, s16 note, s16 fine, s16 voll, s16 volr);  /* 8003BD5C */
 
@@ -66,10 +69,16 @@ static void Sound_RegisterBankSfx_table(s16 vab, const u8 *sedt_table)
 int Sfx_PlayInSlot(s16 slot, u16 id, s16 volL, s16 volR, s16 pitch)
 {
     int i;
+#if BAG2CE
     /* CE (2026-10-10, Main 8002D050 -> 8002D868, ghidra/assembly/frida_runtime.s; tools/frida_hamm_ids.py site 4):
-     * if (id - 0x1000 < 8 && g_SfxSide != 0 && (g_PackedPlayer[g_SfxSide > 0] & 0xDF) == 19) id += 0x1E00;
-     * Frida's (id 19) template sounds 0x1000..0x1007 move to her bank 0x2E00..0x2E07 (+0xC00 to 0x1Cxx until
-     * 2026-11-24), but only for calls that set g_SfxSide (clip events). The VS winner call does not set it. */
+     * template sounds 0x1000..0x1007 move to the bank at 0x2E00..0x2E07 (+0xC00 to 0x1Cxx until 2026-11-24), only
+     * for calls that set g_SfxSide (clip events; the VS winner call does not). The shipped bytes (disc af, proven
+     * 2026-11-26 by tools/prove_exe.py) compare the packed byte & 0xDF with 0x40 = character 0 (Heat) in costume
+     * 2: Frida's slot before she got her own id 19 (tools/frida_hamm_ids.py, merged 2026-11-20). Earlier notes said
+     * 19. OPEN: with Frida on id 19 (packed 19 or 0x33) this remap no longer fires for her. */
+    if ((u32)id - 0x1000 < 8 && g_SfxSide != 0 && (g_PackedPlayer[g_SfxSide > 0] & 0xDF) == 0x40)
+        id += 0x1E00;
+#endif
     for (i = 0; i < g_SfxTableCount; i++) {
         SfxEntry *e = &g_SfxTable[i];
         if (e->id != id)

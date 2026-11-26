@@ -2687,21 +2687,6 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "8001525C",
-   "ghidra": "FUN_8001525c",
-   "how": [
-    "changed"
-   ],
-   "words": 1,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
    "entry": "800156F0",
    "ghidra": "FUN_800156f0",
    "how": [
@@ -2807,22 +2792,6 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "80023D90",
-   "ghidra": "FUN_80023d90",
-   "how": [
-    "called by CE code in Title and Options"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [
-    "test_rival_pool.py"
-   ],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
    "entry": "80023E3C",
    "ghidra": "FUN_80023e3c",
    "how": [
@@ -2872,44 +2841,14 @@
    "entry": "8002B63C",
    "ghidra": "FUN_8002b63c",
    "how": [
-    "called by CE code in Robo-Z Gold"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8002CDF4",
-   "ghidra": "FUN_8002cdf4",
-   "how": [
-    "called by CE code in Character Select"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8002CE88",
-   "ghidra": "FUN_8002ce88",
-   "how": [
-    "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Robo-Z Gold",
+    "original call target of a CE-changed site in Robo-Z Gold"
    ],
    "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
-   "tests": [
-    "test_match_judge_decomp.py"
-   ],
+   "tests": [],
    "status": "nothing"
   },
   {
@@ -2937,20 +2876,6 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80030310",
-   "ghidra": "FUN_80030310",
-   "how": [
-    "called by CE code in Character Select"
-   ],
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -2990,11 +2915,29 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80035CFC",
+   "ghidra": "FUN_80035cfc",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [
+    "test_gaso_stage.py"
+   ],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80036310",
    "ghidra": "FUN_80036310",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3007,8 +2950,10 @@
    "entry": "80036424",
    "ghidra": "FUN_80036424",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3021,8 +2966,10 @@
    "entry": "80036618",
    "ghidra": "FUN_80036618",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3035,8 +2982,10 @@
    "entry": "80036778",
    "ghidra": "FUN_80036778",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3049,8 +2998,10 @@
    "entry": "80036874",
    "ghidra": "FUN_80036874",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3063,8 +3014,10 @@
    "entry": "800369B0",
    "ghidra": "FUN_800369b0",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3077,8 +3030,10 @@
    "entry": "80036AAC",
    "ghidra": "FUN_80036aac",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3091,8 +3046,26 @@
    "entry": "80036BE8",
    "ghidra": "FUN_80036be8",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036D90",
+   "ghidra": "FUN_80036d90",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3117,12 +3090,300 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80036F20",
+   "ghidra": "FUN_80036f20",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003703C",
+   "ghidra": "FUN_8003703c",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037188",
+   "ghidra": "FUN_80037188",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003728C",
+   "ghidra": "FUN_8003728c",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800373B0",
+   "ghidra": "FUN_800373b0",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037464",
+   "ghidra": "FUN_80037464",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037534",
+   "ghidra": "FUN_80037534",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037614",
+   "ghidra": "FUN_80037614",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037710",
+   "ghidra": "FUN_80037710",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037824",
+   "ghidra": "FUN_80037824",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037960",
+   "ghidra": "FUN_80037960",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037A14",
+   "ghidra": "FUN_80037a14",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037AE4",
+   "ghidra": "FUN_80037ae4",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037B98",
+   "ghidra": "FUN_80037b98",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037C68",
+   "ghidra": "FUN_80037c68",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80037D1C",
    "ghidra": "FUN_80037d1c",
    "how": [
     "changed"
    ],
    "words": 1,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037DF8",
+   "ghidra": "FUN_80037df8",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037EB8",
+   "ghidra": "FUN_80037eb8",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037F98",
+   "ghidra": "FUN_80037f98",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3147,12 +3408,54 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80038A30",
+   "ghidra": "FUN_80038a30",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80038D34",
    "ghidra": "FUN_80038d34",
    "how": [
     "changed"
    ],
    "words": 22,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80038F3C",
+   "ghidra": "FUN_80038f3c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003AB4C",
+   "ghidra": "FUN_8003ab4c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3192,12 +3495,54 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8003DEA0",
+   "ghidra": "FUN_8003dea0",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8003FA50",
    "ghidra": "FUN_8003fa50",
    "how": [
     "changed"
    ],
    "words": 5,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003FA8C",
+   "ghidra": "FUN_8003fa8c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004037C",
+   "ghidra": "FUN_8004037c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3312,6 +3657,48 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80043F3C",
+   "ghidra": "FUN_80043f3c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80044098",
+   "ghidra": "FUN_80044098",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004433C",
+   "ghidra": "FUN_8004433c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "800448CC",
    "ghidra": "FUN_800448cc",
    "how": [
@@ -3342,6 +3729,34 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80044D5C",
+   "ghidra": "FUN_80044d5c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80044FAC",
+   "ghidra": "FUN_80044fac",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80047DDC",
    "ghidra": "FUN_80047ddc",
    "how": [
@@ -3354,6 +3769,20 @@
    "tests": [
     "test_frida_hamm_ids.py"
    ],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80047FF0",
+   "ghidra": "FUN_80047ff0",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
    "status": "nothing"
   },
   {
@@ -3494,17 +3923,85 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "8004A6A4",
-   "ghidra": "FUN_8004a6a4",
+   "entry": "8004923C",
+   "ghidra": "FUN_8004923c",
    "how": [
-    "called by CE code in Character Select"
+    "original call target of a CE-changed site in Main Executable"
    ],
    "names": [],
    "confidence": [],
    "c_files": [],
-   "tests": [
-    "test_select_random.py"
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004925C",
+   "ghidra": "FUN_8004925c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800492F4",
+   "ghidra": "FUN_800492f4",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004938C",
+   "ghidra": "FUN_8004938c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800493A8",
+   "ghidra": "FUN_800493a8",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004A4C0",
+   "ghidra": "FUN_8004a4c0",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
    "status": "nothing"
   },
   {
@@ -3555,10 +4052,10 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "8004AF2C",
-   "ghidra": "FUN_8004af2c",
+   "entry": "8004B75C",
+   "ghidra": "FUN_8004b75c",
    "how": [
-    "called by CE code in Character Select"
+    "original call target of a CE-changed site in Main Executable"
    ],
    "names": [],
    "confidence": [],
@@ -3569,10 +4066,24 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "8004B58C",
-   "ghidra": "FUN_8004b58c",
+   "entry": "8004B76C",
+   "ghidra": "FUN_8004b76c",
    "how": [
-    "called by CE code in Character Select"
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004B8FC",
+   "ghidra": "FUN_8004b8fc",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
    ],
    "names": [],
    "confidence": [],
@@ -3604,6 +4115,106 @@
     "changed"
    ],
    "words": 9,
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BE3C",
+   "ghidra": "FUN_8004be3c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BE4C",
+   "ghidra": "FUN_8004be4c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BE5C",
+   "ghidra": "FUN_8004be5c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BE7C",
+   "ghidra": "FUN_8004be7c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BE8C",
+   "ghidra": "FUN_8004be8c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BEB4",
+   "ghidra": "FUN_8004beb4",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [
+    "test_soundtrack_songs.py"
+   ],
+   "status": "nothing"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004BF2C",
+   "ghidra": "FUN_8004bf2c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -3950,8 +4561,10 @@
    "entry": "801DC22C",
    "ghidra": "FUN_801dc22c",
    "how": [
-    "called by CE code in Robo-Z Gold"
+    "called by CE code in Robo-Z Gold",
+    "original call target of a CE-changed site in Robo-Z Gold"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -4458,8 +5071,10 @@
    "entry": "80097CEC",
    "ghidra": "FUN_80097cec",
    "how": [
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Title and Options"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [],
@@ -5658,6 +6273,27 @@
   {
    "module": "Character Select",
    "module_id": "dbi_5",
+   "entry": "80093D04",
+   "ghidra": "FUN_80093d04",
+   "how": [
+    "original call target of a CE-changed site in Character Select"
+   ],
+   "names": [
+    "CenterEmblem_Draw"
+   ],
+   "confidence": [
+    "Likely"
+   ],
+   "c_files": [
+    "decomp/character_select/readable/character_select/select_panels.c",
+    "decomp/character_select/readable/select_soundtrack/select_soundtrack.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Character Select",
+   "module_id": "dbi_5",
    "entry": "80093D90",
    "ghidra": "FUN_80093d90",
    "how": [
@@ -6143,7 +6779,7 @@
     "LampMeter_Init"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/lamp_meter.c",
@@ -6171,7 +6807,7 @@
     "LampMeter_Update"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/lamp_meter.c",
@@ -6199,7 +6835,7 @@
     "LampMeter_UpdateMatchFinale"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/lamp_meter.c",
@@ -6454,7 +7090,7 @@
     "HudPopup_JitterGlyph"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/hud_popup.c",
@@ -7214,7 +7850,7 @@
     "Match_Prepare"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
@@ -7259,8 +7895,10 @@
    "entry": "800968CC",
    "ghidra": "FUN_800968cc",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "Campaign_RecordClearUnlocks"
    ],
@@ -7286,7 +7924,7 @@
     "Match_StopAudio"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7415,7 +8053,7 @@
     "Pause_CheckOpen"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/retry_menu.c",
@@ -7443,7 +8081,7 @@
     "Pause_UpdateMenu"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_frame.c",
@@ -7465,8 +8103,10 @@
    "entry": "800976AC",
    "ghidra": "FUN_800976ac",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "Dancer_StartVibration"
    ],
@@ -7498,7 +8138,7 @@
     "LoopSfx_StartPair"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7527,7 +8167,7 @@
     "LoopSfx_FadeSwell"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7555,7 +8195,7 @@
     "LoopSfx_FadeUp"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7584,7 +8224,7 @@
     "LoopSfx_FadeDown"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7613,7 +8253,7 @@
     "LoopSfx_UpdateFade"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7641,7 +8281,7 @@
     "Sfx_PlayQueuedOnBeat"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7670,7 +8310,7 @@
     "Hiro_PlayVoice"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7692,8 +8332,10 @@
    "entry": "80097C40",
    "ghidra": "FUN_80097c40",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "TimingGauge_BuildTimes"
    ],
@@ -7716,8 +8358,10 @@
    "entry": "80097C98",
    "ghidra": "FUN_80097c98",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "TimingGauge_ScaleToPixels"
    ],
@@ -7737,8 +8381,10 @@
    "entry": "80097D08",
    "ghidra": "FUN_80097d08",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "TimingGauge_TimeToX"
    ],
@@ -7870,7 +8516,7 @@
     "Score_UpdateTier"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7899,7 +8545,7 @@
     "Match_StartMusic"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7928,7 +8574,7 @@
     "Match_WaitIntroTime"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7957,7 +8603,7 @@
     "Match_WaitBeatIndex"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -7986,7 +8632,7 @@
     "Match_WaitBeatPassed"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8015,7 +8661,7 @@
     "MatchEnd_DecideWinner"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8044,7 +8690,7 @@
     "MatchEnd_WaitIdleAndBranch"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8066,8 +8712,10 @@
    "entry": "8009901C",
    "ghidra": "FUN_8009901c",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "FeverTime_Begin"
    ],
@@ -8097,7 +8745,7 @@
     "FeverTime_Update"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8119,8 +8767,10 @@
    "entry": "80099270",
    "ghidra": "FUN_80099270",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
+   "words": 0,
    "names": [
     "Match_SetExitPhase"
    ],
@@ -8149,7 +8799,7 @@
     "Command_SelectNext"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/command_select.c",
@@ -8182,7 +8832,7 @@
     "Match_ResetState"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
@@ -8244,7 +8894,7 @@
     "VsMatch_LoadScene"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8273,7 +8923,7 @@
     "Cpu_AdvanceCommandInput"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_frame.c",
@@ -8302,7 +8952,7 @@
     "Match_UpdateFrame"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_frame.c",
@@ -8355,7 +9005,7 @@
     "VsMatch_Update"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8383,7 +9033,7 @@
     "VsMatch_Init"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8411,7 +9061,7 @@
     "Practice_LoadScene"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
@@ -8439,7 +9089,7 @@
     "Practice_DrawHud"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/practice_screens.c",
@@ -8533,7 +9183,7 @@
     "PracticeResult_DrawAndInput"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/practice_screens.c",
@@ -8606,7 +9256,7 @@
     "Practice_Update"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
@@ -8932,10 +9582,16 @@
    "entry": "80011700",
    "ghidra": "FUN_80011700",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "PadJudge_OpenWindow"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/command_select.c",
     "decomp/main_executable/readable/pad_input.c"
@@ -8952,10 +9608,16 @@
    "entry": "80011C3C",
    "ghidra": "FUN_80011c3c",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "PadJudge_ReadBar"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_frame.c",
     "decomp/main_executable/readable/pad_input.c"
@@ -8971,10 +9633,16 @@
    "entry": "80011F00",
    "ghidra": "FUN_80011f00",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "PadJudge_FinishBar"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_judge.c",
     "decomp/main_executable/readable/pad_input.c"
@@ -8991,10 +9659,16 @@
    "entry": "80012084",
    "ghidra": "FUN_80012084",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "PadJudge_ResetSides"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_setup.c",
     "decomp/main_executable/readable/pad_input.c"
@@ -9014,8 +9688,12 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Pose_BlendMatrix"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/kelly1/overlay/kelly1_hair.c",
     "decomp/kittyn1/overlay/kittyn1_hair.c",
@@ -9035,8 +9713,10 @@
    "entry": "800126B8",
    "ghidra": "FUN_800126b8",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -9079,15 +9759,45 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "8001361C",
-   "ghidra": "FUN_8001361c",
+   "entry": "80013430",
+   "ghidra": "FUN_80013430",
    "how": [
-    "called by CE code in Game Flow",
-    "called by CE code in Stage Play"
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
    ],
    "words": 0,
    "names": [],
    "confidence": [],
+   "c_files": [
+    "decomp/gaso/overlay/gaso_attack.c",
+    "decomp/hamm/hamm_burger.c",
+    "decomp/kittyn1/overlay/kittyn1_attack.c"
+   ],
+   "tests": [
+    "test_gaso_overlay.py",
+    "test_kittyn1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8001361C",
+   "ghidra": "FUN_8001361c",
+   "how": [
+    "called by CE code in Game Flow",
+    "called by CE code in Stage Play",
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Stage Play"
+   ],
+   "words": 0,
+   "names": [
+    "Exe_FrameUpdateA"
+   ],
+   "confidence": [
+    "Likely",
+    "Unknown"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_pictures.c",
     "decomp/game_flow/extension/gfx_ext.c",
@@ -9108,10 +9818,16 @@
    "entry": "80013E50",
    "ghidra": "FUN_80013e50",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Camera_InitMatch"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
@@ -9125,14 +9841,37 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8001525C",
+   "ghidra": "FUN_8001525c",
+   "how": [
+    "changed"
+   ],
+   "words": 1,
+   "names": [
+    "Camera_StartResultShot"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "800163DC",
    "ghidra": "FUN_800163dc",
    "how": [
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Camera_UpdateAttackTarget"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/battle_support.c"
    ],
@@ -9147,8 +9886,12 @@
    "how": [
     "called by CE code in Main Executable"
    ],
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Camera_BuildView"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_pictures.c",
     "decomp/main_executable/readable/camera_frame_excerpt.c",
@@ -9169,8 +9912,12 @@
     "changed"
    ],
    "words": 118,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "CE_RemapRouteMarker"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/character_select/readable/character_select/select_flow.c",
     "decomp/game_flow/match_judge/match_load.c"
@@ -9184,10 +9931,16 @@
    "entry": "80019AE0",
    "ghidra": "FUN_80019ae0",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Actor_StartEffect"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/combat.c",
     "decomp/game_flow/match_judge/match_judge.c",
@@ -9207,8 +9960,12 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Effect_StartHitA"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/main_executable/readable/battle_support.c"
    ],
@@ -9224,8 +9981,12 @@
     "changed"
    ],
    "words": 5,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Effect_StartBurst"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/main_executable/readable/battle_support.c"
    ],
@@ -9238,10 +9999,17 @@
    "entry": "8001DFAC",
    "ghidra": "FUN_8001dfac",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Main Executable"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Match_LoadSharedArchive"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
@@ -9259,7 +10027,8 @@
    "how": [
     "called by CE code in Capoeira - Costume 1 - P1",
     "called by CE code in Capoeira - Costume 1 - P2",
-    "called by CE code in Shorty"
+    "called by CE code in Shorty",
+    "original call target of a CE-changed site in Shorty"
    ],
    "words": 0,
    "names": [],
@@ -9279,15 +10048,47 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8001F0C8",
+   "ghidra": "FUN_8001f0c8",
+   "how": [
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
+   ],
+   "words": 0,
+   "names": [
+    "Copy32Bytes"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/hamm/hamm_burger.c",
+    "decomp/kelly1/overlay/kelly1_hair.c"
+   ],
+   "tests": [
+    "test_kittyn1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8001F278",
    "ghidra": "FUN_8001f278",
    "how": [
     "called by CE code in Shorty",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Shorty"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "PointList_Project"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
     "decomp/stage_overlays/readable/shorty_panel.c",
@@ -9305,10 +10106,16 @@
    "entry": "8001F5E8",
    "ghidra": "FUN_8001f5e8",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Archive_StartRead"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/c_build/archive_dir.c",
     "decomp/main_executable/readable/archive_load.c",
@@ -9326,11 +10133,16 @@
    "ghidra": "FUN_8001f6c0",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Character Select"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Archive_LoadEntry"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/endings/readable/ending_subtitles.c",
@@ -9366,10 +10178,16 @@
    "entry": "8001F89C",
    "ghidra": "FUN_8001f89c",
    "how": [
-    "called by CE code in Character Select"
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "IsBpeMagic"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/port_integration/readable/mode_overlay_load.c"
@@ -9384,11 +10202,16 @@
    "ghidra": "FUN_8001f8cc",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Archive_GetChild"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/port_integration/readable/fever_load.c"
@@ -9406,11 +10229,17 @@
    "how": [
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Font_DrawText"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/practice_screens.c",
     "decomp/main_executable/readable/font_text.c",
@@ -9423,7 +10252,11 @@
     "test_rival_pool.py",
     "test_select_random.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9431,10 +10264,16 @@
    "entry": "8001FC48",
    "ghidra": "FUN_8001fc48",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Font_DrawNumber"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/practice_screens.c"
    ],
@@ -9450,11 +10289,17 @@
    "ghidra": "FUN_8001fd40",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Font_TextWidth"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/font_text.c"
    ],
@@ -9462,7 +10307,11 @@
     "test_match_judge_decomp.py",
     "test_select_random.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9474,8 +10323,12 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Campaign_InitNewRun"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/legacy_features/readable/boot_campaign.c",
     "decomp/options/readable/ce_pages.c"
@@ -9492,13 +10345,37 @@
     "changed"
    ],
    "words": 44,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Pad_Read"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/pad_read.c"
    ],
    "tests": [],
    "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80023D90",
+   "ghidra": "FUN_80023d90",
+   "how": [
+    "called by CE code in Title and Options"
+   ],
+   "names": [
+    "MemCard_ProbeRetry"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [
+    "test_rival_pool.py"
+   ],
+   "status": "annotated only"
   },
   {
    "module": "Main Executable",
@@ -9509,8 +10386,12 @@
     "changed"
    ],
    "words": 33,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "CE_PropClassHook"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/model_prop_class.c"
    ],
@@ -9523,10 +10404,16 @@
    "entry": "80027A80",
    "ghidra": "FUN_80027a80",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Actor_GetAnimStatus"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/match_frame.c",
@@ -9543,10 +10430,16 @@
    "entry": "80027B10",
    "ghidra": "FUN_80027b10",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Actor_RequestClip"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/combat.c",
     "decomp/game_flow/match_judge/match_flow.c",
@@ -9567,11 +10460,16 @@
    "ghidra": "FUN_80029088",
    "how": [
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Actor_BindData"
+   ],
+   "confidence": [
+    "Unknown"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c"
    ],
@@ -9589,8 +10487,12 @@
     "changed"
    ],
    "words": 390,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Mesh_Draw"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
     "decomp/main_executable/readable/model_nodes.c"
@@ -9601,14 +10503,41 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80029D84",
+   "ghidra": "FUN_80029d84",
+   "how": [
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/gaso/overlay/gaso_attack.c",
+    "decomp/hamm/hamm_burger.c",
+    "decomp/kittyn1/overlay/kittyn1_attack.c"
+   ],
+   "tests": [
+    "test_gaso_overlay.py",
+    "test_kittyn1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80029DBC",
    "ghidra": "FUN_80029dbc",
    "how": [
     "changed"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Stage_DrawNode"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
     "decomp/main_executable/readable/model_nodes.c"
@@ -9628,8 +10557,12 @@
     "changed"
    ],
    "words": 28,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Stage_DrawNodeList"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
     "decomp/main_executable/readable/model_nodes.c",
@@ -9650,8 +10583,13 @@
     "changed"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "ModeOverlay_Load",
+    "Mode_LoadOverlay"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/extension/gfx_pool.c",
     "decomp/main_executable/readable/overlay_loader.c",
@@ -9669,8 +10607,12 @@
     "changed"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Actor_ClampRootTravel"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/actor_root_clamp.c",
     "decomp/main_executable/readable/bag1_soft_clamp.c"
@@ -9687,11 +10629,17 @@
    "ghidra": "FUN_8002c7f0",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Frame_Begin"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/meter_hud.c",
@@ -9709,11 +10657,16 @@
    "ghidra": "FUN_8002c9cc",
    "how": [
     "called by CE code in Game Flow",
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Frame_EndCleanup"
+   ],
+   "confidence": [
+    "Unknown"
+   ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
     "decomp/options/readable/ce_pages.c"
@@ -9730,11 +10683,17 @@
    "ghidra": "FUN_8002ca20",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Frame_ResetGraphics"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c"
    ],
@@ -9746,13 +10705,63 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8002CDF4",
+   "ghidra": "FUN_8002cdf4",
+   "how": [
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
+   ],
+   "words": 0,
+   "names": [
+    "Sound_OpenBankGroup"
+   ],
+   "confidence": [
+    "Likely"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002CE88",
+   "ghidra": "FUN_8002ce88",
+   "how": [
+    "called by CE code in Character Select",
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
+   ],
+   "words": 0,
+   "names": [
+    "Sound_CloseBanksFrom"
+   ],
+   "confidence": [
+    "Likely"
+   ],
+   "c_files": [],
+   "tests": [
+    "test_match_judge_decomp.py"
+   ],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8002CF88",
    "ghidra": "FUN_8002cf88",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Sfx_StopAll"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
@@ -9770,11 +10779,17 @@
    "ghidra": "FUN_8002cfcc",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Sound_UpdateVoiceSlots"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c"
    ],
@@ -9790,11 +10805,16 @@
    "ghidra": "FUN_8002d050",
    "how": [
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Sfx_PlayInSlot"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
@@ -9809,7 +10829,11 @@
     "test_port_voices.py",
     "test_shorty1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9822,11 +10846,19 @@
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
     "called by CE code in Stage Play",
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Sfx_Play"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/capoeira1/overlay/capoeira1_beam.c",
     "decomp/game_flow/match_judge/combat.c",
@@ -9862,6 +10894,32 @@
     "test_select_random.py",
     "test_shorty1_overlay.py"
    ],
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002D2DC",
+   "ghidra": "FUN_8002d2dc",
+   "how": [
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/kitty/readable/kitty_claw.c",
+    "decomp/options/readable/sound_options.c",
+    "decomp/robo1/overlay/robo1_attack.c"
+   ],
+   "tests": [
+    "test_robo1_overlay.py"
+   ],
    "status": "C + test"
   },
   {
@@ -9870,10 +10928,16 @@
    "entry": "8002D3C0",
    "ghidra": "FUN_8002d3c0",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Sfx_SetSlotVolume"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
@@ -9892,11 +10956,17 @@
    "ghidra": "FUN_8002d494",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Sound_SetReverb"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c"
    ],
@@ -9912,11 +10982,17 @@
    "ghidra": "FUN_8002d574",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Sound_SetMixLevel"
+   ],
+   "confidence": [
+    "Unknown"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c"
    ],
@@ -9935,11 +11011,16 @@
     "called by CE code in Columbo - Costume 1 - P2",
     "called by CE code in Game Flow",
     "called by CE code in Hiro - Costume 1 - P1",
-    "called by CE code in Hiro - Costume 1 - P2"
+    "called by CE code in Hiro - Costume 1 - P2",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "PolyFT4_DrawScaledCentered_Exe"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/combat_fx/combat_fx_module.c",
     "decomp/game_flow/match_judge/meter_hud.c",
@@ -9978,8 +11059,12 @@
     "called by CE code in Capoeira - Costume 1 - P2"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Sprite3D_DrawFT4"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/main_executable/readable/frame_display.c",
@@ -9997,10 +11082,16 @@
    "entry": "8002E96C",
    "ghidra": "FUN_8002e96c",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Tile_AddRect"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
     "decomp/stage_overlays/readable/comet_sky.c",
@@ -10018,11 +11109,17 @@
    "ghidra": "FUN_8002f1ec",
    "how": [
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Stage Play"
    ],
    "words": 3,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Exe_FrameUpdateB"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/match_frame.c",
@@ -10042,11 +11139,17 @@
    "ghidra": "FUN_800302cc",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Main Executable"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "TimTable_DecompressUpload"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/main_executable/readable/vs_portraits.c"
@@ -10060,15 +11163,40 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80030310",
+   "ghidra": "FUN_80030310",
+   "how": [
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
+   ],
+   "words": 0,
+   "names": [
+    "TimTable_Resolve"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "80030600",
    "ghidra": "FUN_80030600",
    "how": [
     "called by CE code in Game Flow",
-    "called by CE code in Stage Play"
+    "called by CE code in Stage Play",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Actor_SendEvent"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_subtitles.c",
     "decomp/game_flow/match_judge/match_frame.c",
@@ -10089,8 +11217,12 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Actor_LoadModelPackage"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/capoeira1/overlay/capoeira1_overlay.c",
     "decomp/hiro1/overlay/hiro1_overlay.c",
@@ -10113,8 +11245,12 @@
     "changed"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Fever_LoadStep"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/port_integration/readable/fever_load.c"
    ],
@@ -10129,10 +11265,16 @@
    "entry": "80031E70",
    "ghidra": "FUN_80031e70",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Match_ReplayReset"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/frida_stage/readable/camera.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
@@ -10150,11 +11292,16 @@
    "ghidra": "FUN_80033324",
    "how": [
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 56,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Scene_LoadStep"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_identity.c",
     "decomp/game_flow/match_judge/match_load.c",
@@ -10195,8 +11342,12 @@
     "changed"
    ],
    "words": 4,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Xa_Init"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/xa_track_map.c"
    ],
@@ -10211,10 +11362,16 @@
    "entry": "800356F8",
    "ghidra": "FUN_800356f8",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Xa_Stop"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/main_executable/c_build/xa_map.c",
@@ -10233,11 +11390,17 @@
    "how": [
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 5,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Xa_Play"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_music.c",
     "decomp/game_flow/match_judge/match_flow.c",
@@ -10259,11 +11422,16 @@
    "ghidra": "FUN_80035930",
    "how": [
     "called by CE code in Character Select",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Character Select"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Xa_SeekFile"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/feature_integration/retail_xa_helpers.c",
     "decomp/main_executable/readable/xa_track_map.c",
@@ -10280,10 +11448,16 @@
    "entry": "800359A0",
    "ghidra": "FUN_800359a0",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Xa_ApplyCdMixVolume"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/feature_integration/retail_xa_helpers.c",
     "decomp/game_flow/c_build/xa_volume.c",
@@ -10301,11 +11475,18 @@
    "ghidra": "FUN_80035a80",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Xa_RequestFade"
+   ],
+   "confidence": [
+    "Confirmed",
+    "Likely"
+   ],
    "c_files": [
     "decomp/character_select/readable/select_soundtrack/select_soundtrack.c",
     "decomp/endings/readable/ending_music.c",
@@ -10326,11 +11507,17 @@
    "how": [
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Xa_Update"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_music.c",
     "decomp/game_flow/match_judge/match_flow.c",
@@ -10349,11 +11536,17 @@
    "how": [
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
-    "changed"
+    "changed",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 25,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Xa_ApplyTrackVolume"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_music.c",
     "decomp/game_flow/c_build/xa_volume.c",
@@ -10399,10 +11592,16 @@
    "entry": "80035DC4",
    "ghidra": "FUN_80035dc4",
    "how": [
-    "called by CE code in Character Select"
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "Bpe_Decompress"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/port_integration/readable/mode_overlay_load.c"
@@ -10419,8 +11618,12 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Mesh_TransformVertices"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c"
    ],
@@ -10436,8 +11639,12 @@
     "changed"
    ],
    "words": 1,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "Mesh_LightNormals"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c"
    ],
@@ -10450,8 +11657,28 @@
    "entry": "80036230",
    "ghidra": "FUN_80036230",
    "how": [
-    "called by CE code in Main Executable"
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
    ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003804C",
+   "ghidra": "FUN_8003804c",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -10469,8 +11696,12 @@
     "changed"
    ],
    "words": 2,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "g_XaFilePos"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/c_build/xa_map.c",
     "decomp/main_executable/readable/xa_play.c",
@@ -10480,6 +11711,24 @@
     "test_xa_track_map.py"
    ],
    "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80038F64",
+   "ghidra": "FUN_80038f64",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [
+    "Delay_Spin"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
   },
   {
    "module": "Main Executable",
@@ -10522,6 +11771,28 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004010C",
+   "ghidra": "FUN_8004010c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [
+    "VSync"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/readable/archive_load.c"
+   ],
+   "tests": [
+    "test_select_random.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "800403E0",
    "ghidra": "FUN_800403e0",
    "how": [
@@ -10535,6 +11806,71 @@
    ],
    "tests": [
     "test_hamm_port.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80040F4C",
+   "ghidra": "FUN_80040f4c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [
+    "CdPosToInt"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/readable/archive_load.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80043E0C",
+   "ghidra": "FUN_80043e0c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [
+    "CdIntToPos"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/main_executable/readable/archive_load.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80043F5C",
+   "ghidra": "FUN_80043f5c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [
+    "CdControl"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/feature_integration/retail_xa_helpers.c",
+    "decomp/main_executable/readable/archive_load.c",
+    "decomp/main_executable/readable/xa_play.c",
+    "decomp/main_executable/readable/xa_track_map.c"
+   ],
+   "tests": [
+    "test_xa_track_map.py"
    ],
    "status": "C + test"
   },
@@ -10576,11 +11912,18 @@
     "called by CE code in Capoeira - Costume 1 - P1",
     "called by CE code in Capoeira - Costume 1 - P2",
     "called by CE code in Game Flow",
-    "called by CE code in Shorty"
+    "called by CE code in Shorty",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Shorty"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "CompMatrix"
+   ],
+   "confidence": [
+    "Likely"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/meter_hud.c",
     "decomp/gaso/overlay/gaso_attack.c",
@@ -10612,10 +11955,16 @@
    "entry": "80045C3C",
    "ghidra": "FUN_80045c3c",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "ApplyRotMatrixLV"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/hud_popups.c"
    ],
@@ -10658,11 +12007,20 @@
     "called by CE code in Capoeira - Costume 1 - P1",
     "called by CE code in Capoeira - Costume 1 - P2",
     "called by CE code in Game Flow",
-    "called by CE code in Shorty"
+    "called by CE code in Shorty",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Main Executable",
+    "original call target of a CE-changed site in Shorty"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "SetRotMatrix"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/capoeira1/overlay/capoeira1_beam.c",
     "decomp/game_flow/match_judge/hud_popups.c",
@@ -10700,7 +12058,11 @@
     "called by CE code in Capoeira - Costume 1 - P1",
     "called by CE code in Capoeira - Costume 1 - P2",
     "called by CE code in Game Flow",
-    "called by CE code in Shorty"
+    "called by CE code in Shorty",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Main Executable",
+    "original call target of a CE-changed site in Shorty"
    ],
    "words": 0,
    "names": [],
@@ -10739,11 +12101,18 @@
    "how": [
     "called by CE code in Capoeira - Costume 1 - P1",
     "called by CE code in Capoeira - Costume 1 - P2",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Main Executable"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "RotTransPers"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/capoeira1/overlay/capoeira1_beam.c",
     "decomp/game_flow/match_judge/meter_hud.c",
@@ -10772,13 +12141,45 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004619C",
+   "ghidra": "FUN_8004619c",
+   "how": [
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/gaso/overlay/gaso_attack.c",
+    "decomp/heat1/overlay/heat1_attack.c",
+    "decomp/hiro1/overlay/hiro1_attack.c",
+    "decomp/pinky/overlay/pinky_tarot.c"
+   ],
+   "tests": [
+    "test_hiro1_overlay.py",
+    "test_pinky_overlay.py",
+    "test_robo1_overlay.py",
+    "test_shorty1_stage.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004633C",
    "ghidra": "FUN_8004633c",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "RotMatrix"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/hud_popups.c",
     "decomp/gaso/overlay/gaso_attack.c",
@@ -10798,8 +12199,10 @@
    "entry": "80046E2C",
    "ghidra": "FUN_80046e2c",
    "how": [
-    "called by CE code in Shorty"
+    "called by CE code in Shorty",
+    "original call target of a CE-changed site in Shorty"
    ],
+   "words": 0,
    "names": [],
    "confidence": [],
    "c_files": [
@@ -10807,6 +12210,24 @@
    ],
    "tests": [
     "test_stage_speed.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80047B4C",
+   "ghidra": "FUN_80047b4c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/kelly1/overlay/kelly1_hair.c"
+   ],
+   "tests": [
+    "test_kelly1_overlay.py"
    ],
    "status": "C + test"
   },
@@ -10856,11 +12277,18 @@
    "how": [
     "called by CE code in Character Select",
     "called by CE code in Game Flow",
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "LoadImage"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/character_select/readable/select_soundtrack/select_soundtrack.c",
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
@@ -10948,15 +12376,72 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004A6A4",
+   "ghidra": "FUN_8004a6a4",
+   "how": [
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
+   ],
+   "words": 0,
+   "names": [
+    "LoadImage2"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [
+    "test_select_random.py"
+   ],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004ACFC",
+   "ghidra": "FUN_8004acfc",
+   "how": [
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Game Flow"
+   ],
+   "words": 0,
+   "names": [
+    "GetTPage"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/kittyn1/overlay/kittyn1_attack.c"
+   ],
+   "tests": [
+    "test_kittyn1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004AD9C",
    "ghidra": "FUN_8004ad9c",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Main Executable",
+    "original call target of a CE-changed site in Shorty"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "SetSemiTrans"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_pictures.c",
     "decomp/gaso/overlay/gaso_attack.c",
@@ -10983,15 +12468,47 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "8004AE6C",
-   "ghidra": "FUN_8004ae6c",
+   "entry": "8004AE2C",
+   "ghidra": "FUN_8004ae2c",
    "how": [
-    "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
    ],
    "words": 0,
    "names": [],
    "confidence": [],
+   "c_files": [
+    "decomp/hamm/hamm_burger.c",
+    "decomp/hiro1/overlay/hiro1_attack.c",
+    "decomp/kittyn1/overlay/kittyn1_attack.c",
+    "decomp/strike1/overlay/strike1_attack.c"
+   ],
+   "tests": [
+    "test_strike1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004AE6C",
+   "ghidra": "FUN_8004ae6c",
+   "how": [
+    "called by CE code in Character Select",
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Comet",
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Main Executable",
+    "original call target of a CE-changed site in Shorty"
+   ],
+   "words": 0,
+   "names": [
+    "SetPolyFT4"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/heat1/overlay/heat1_attack.c",
@@ -11015,13 +12532,68 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004AE8C",
+   "ghidra": "FUN_8004ae8c",
+   "how": [
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/pinky/overlay/pinky_tarot.c",
+    "decomp/stage_overlays/readable/heat_post_draw.c"
+   ],
+   "tests": [
+    "test_pinky_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004AEAC",
+   "ghidra": "FUN_8004aeac",
+   "how": [
+    "original call target of a CE-changed site in Game Flow",
+    "original call target of a CE-changed site in Shorty"
+   ],
+   "words": 0,
+   "names": [
+    "SetPolyGT4"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
+    "decomp/hiro1/overlay/hiro1_attack.c",
+    "decomp/stage_overlays/readable/shorty_strip.c"
+   ],
+   "tests": [
+    "test_hiro1_overlay.py",
+    "test_robo1_overlay.py"
+   ],
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004AECC",
    "ghidra": "FUN_8004aecc",
    "how": [
-    "called by CE code in Character Select"
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "SetSprt"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/endings/readable/ending_pictures.c",
     "decomp/endings/readable/ending_subtitles.c",
@@ -11037,11 +12609,17 @@
    "ghidra": "FUN_8004aeec",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "SetTile"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c"
    ],
@@ -11051,15 +12629,45 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004AF2C",
+   "ghidra": "FUN_8004af2c",
+   "how": [
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select"
+   ],
+   "words": 0,
+   "names": [
+    "SetLineG2"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004AF6C",
    "ghidra": "FUN_8004af6c",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "SetDrawTPage"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/capoeira1/overlay/capoeira1_beam.c",
     "decomp/endings/readable/ending_pictures.c",
@@ -11077,13 +12685,39 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004B58C",
+   "ghidra": "FUN_8004b58c",
+   "how": [
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
+   ],
+   "words": 0,
+   "names": [
+    "strncpy"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [],
+   "tests": [],
+   "status": "annotated only"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004B59C",
    "ghidra": "FUN_8004b59c",
    "how": [
-    "called by CE code in Character Select"
+    "called by CE code in Character Select",
+    "original call target of a CE-changed site in Character Select"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "strlen"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/main_executable/readable/font_text.c"
    ],
@@ -11095,15 +12729,43 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004B5BC",
+   "ghidra": "FUN_8004b5bc",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [
+    "memcpy"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
+   "c_files": [
+    "decomp/port_integration/readable/fever_load.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004B5CC",
    "ghidra": "FUN_8004b5cc",
    "how": [
     "called by CE code in Character Select",
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P1",
+    "original call target of a CE-changed site in Capoeira - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "memset"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/match_judge/lamp_meter.c"
    ],
@@ -11145,11 +12807,17 @@
     "called by CE code in Sushi Boy - Costume 1 - P1",
     "called by CE code in Sushi Boy - Costume 1 - P2",
     "called by CE code in Tsutomu - Costume 1 - P1",
-    "called by CE code in Tsutomu - Costume 1 - P2"
+    "called by CE code in Tsutomu - Costume 1 - P2",
+    "original call target of a CE-changed site in Character Select",
+    "original call target of a CE-changed site in Game Flow"
    ],
    "words": 0,
-   "names": [],
-   "confidence": [],
+   "names": [
+    "rand"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/character_select/readable/character_select/select_pool.c",
     "decomp/character_select/readable/select_variants/select_variants.c",
@@ -11208,10 +12876,16 @@
    "entry": "8004B6DC",
    "ghidra": "FUN_8004b6dc",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Main Executable"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "EnterCriticalSection"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/extension/gfx_pool.c",
     "decomp/main_executable/readable/overlay_loader.c"
@@ -11225,10 +12899,16 @@
    "entry": "8004B6EC",
    "ghidra": "FUN_8004b6ec",
    "how": [
-    "called by CE code in Game Flow"
+    "called by CE code in Game Flow",
+    "original call target of a CE-changed site in Main Executable"
    ],
-   "names": [],
-   "confidence": [],
+   "words": 0,
+   "names": [
+    "ExitCriticalSection"
+   ],
+   "confidence": [
+    "Confirmed"
+   ],
    "c_files": [
     "decomp/game_flow/extension/gfx_pool.c",
     "decomp/main_executable/readable/overlay_loader.c"
@@ -11695,8 +13375,10 @@
    "entry": "800951A0",
    "ghidra": "FUN_800951a0",
    "how": [
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Title and Options"
    ],
+   "words": 0,
    "names": [
     "Options_UpdateRetailPopup"
    ],
@@ -11845,8 +13527,10 @@
    "entry": "80096990",
    "ghidra": "FUN_80096990",
    "how": [
-    "called by CE code in Title and Options"
+    "called by CE code in Title and Options",
+    "original call target of a CE-changed site in Title and Options"
    ],
+   "words": 0,
    "names": [
     "Options_DrawPopupFrame"
    ],

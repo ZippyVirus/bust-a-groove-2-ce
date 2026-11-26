@@ -1,0 +1,66 @@
+{
+ "module_id": "main",
+ "module": "Main Executable",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
+ "states": 1000,
+ "retail": {
+  "8002D050": {
+   "unit": "Sfx_PlayInSlot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8002D230": {
+   "unit": "Sfx_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8001F970": {
+   "unit": "Font_DrawText",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8001FD40": {
+   "unit": "Font_TextWidth",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  }
+ },
+ "ce": {
+  "8002D050": {
+   "unit": "Sfx_PlayInSlot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8002D230": {
+   "unit": "Sfx_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8001F970": {
+   "unit": "Font_DrawText",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8001FD40": {
+   "unit": "Font_TextWidth",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  }
+ }
+}

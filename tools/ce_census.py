@@ -8,7 +8,11 @@ address space) with extracted/USA, module by module, using the retail function b
   a hook, a patched constant, a C body imported in place, a moved word);
 - data: changed words outside every recovered function (tables, strings, caves, BSS growth);
 - added: bytes a CE copy has past the retail payload's end (CE code / data appended to the module);
-- callees: retail functions that changed or added CE code reaches by jal/j (routines CE code is built on).
+- callees: retail functions that changed or added CE code reaches by jal/j (routines CE code is built on);
+- hooked (NEW 2026-11-26, user: "also routines and functions patched or hooked on to from the vanilla BAG2"): the
+  retail jal/j target of every changed word whose retail word was a call or jump (the routine a CE hook took the
+  call away from, or wraps), and every retail function address held by a changed data word, before or after the
+  change (entries of the state, handler and character-overlay tables CE edited).
 
 Every row is a routine some CE feature works inside of, on top of, or calls: the denominator for "each CE change has
 vanilla C under it". Decompilation status is joined from the decomp/*/annotations.json entries and the C sources that
@@ -83,7 +87,7 @@ def evidence():
 
         def walk(n):
             if isinstance(n, dict):
-                a = n.get('entry') or n.get('at')
+                a = n.get('entry') or n.get('at') or n.get('address')   # main executable annotations use 'address'
                 if isinstance(a, str) and re.fullmatch(r'[0-9A-Fa-f]{8}', a):
                     e = ev[int(a, 16)]
                     if n.get('name'):
@@ -145,6 +149,7 @@ def main(image):
         base = int(m['base'], 16) if m['id'] != 'main' else EXE_BASE
         changed_words = collections.defaultdict(int)       # entry -> words changed (any copy)
         data_words, added, callees, copies = 0, 0, set(), []
+        hooked = collections.defaultdict(set)              # retail entry -> how
         aliases = m.get('aliases') or [dict(name=m['name'], path=None)]
         for al in aliases:
             try:
@@ -172,12 +177,23 @@ def main(image):
             # code CE wrote: changed words and the appended tail
             for o in diff:
                 callees |= scan_calls(c, base, o, o + 4)
+                for t in scan_calls(r, base, o, o + 4):     # the retail call/jump this word replaced
+                    hooked[t].add('original call target of a CE-changed site in ' + m['name'])
+                for word, when in ((r, 'retail'), (c, 'CE')):   # a function address in a changed data word
+                    v = struct.unpack_from('<I', word, o)[0]
+                    hooked[v].add(f'function pointer ({when} value) in a CE-changed word of ' + m['name'])
             if add:
                 callees |= scan_calls(c, base, len(r) - len(r) % 4, len(c))
         if not changed_words and not data_words and not added:
             continue
         resident = {e: n for (mid, e), n in all_entries.items() if mid in ('main', m['id'])}
         called = sorted(t for t in callees if t in resident and t not in changed_words)
+        for t in sorted(hooked):
+            if t in resident and t not in changed_words:
+                mid = 'main' if (('main', t) in all_entries) else m['id']
+                for how in sorted(hooked[t]):
+                    rows.append(dict(module='Main Executable' if mid == 'main' else m['name'], module_id=mid,
+                                     entry=f'{t:08X}', ghidra=all_entries.get((mid, t)), how=how))
         modules.append(dict(id=m['id'], name=m['name'], copies=copies, functions_changed=len(changed_words),
                             data_words=data_words, added_bytes=added, callees=len(called)))
         for e, w in sorted(changed_words.items()):
