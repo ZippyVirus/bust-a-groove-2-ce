@@ -322,8 +322,128 @@ typedef struct HudPopupSide {
     u8  last_miss;          /* +225 miss flag seen on the previous call */
 } HudPopupSide;
 
+/* ---- GPU packets (PsyQ libgpu) ------------------------------------------- */
+
+/* The packet layouts of PsyQ's LIBGPU.H (the executable links PsyQ 4.7 libgpu; docs/PSYQ_SIGNATURES.md, "Struct
+ * and header check"), field for field and with the SDK's names; only the packets Game Flow builds are declared.
+ * tag: bits 0-23 the next packet's address in the ordering-table chain, bits 24-31 the packet length in words
+ * (written by the Set* routines, like the code byte). Game Flow takes packets from g_PrimNext (80052E10) and
+ * advances it by the packet size. */
+typedef struct DR_TPAGE {           /* 8 bytes: SetDrawTPage (draw mode: dither, draw on display, tpage) */
+    u32 tag;
+    u32 code[1];
+} DR_TPAGE;
+
+typedef struct SPRT {               /* 20 bytes: free-size sprite */
+    u32 tag;
+    u8  r0, g0, b0, code;
+    s16 x0, y0;
+    u8  u0, v0;
+    u16 clut;
+    s16 w, h;
+} SPRT;
+
+typedef struct TILE {               /* 16 bytes: free-size flat rectangle */
+    u32 tag;
+    u8  r0, g0, b0, code;
+    s16 x0, y0;
+    s16 w, h;
+} TILE;
+
+typedef struct POLY_FT4 {           /* 40 bytes: flat-shaded textured quad */
+    u32 tag;
+    u8  r0, g0, b0, code;
+    s16 x0, y0;
+    u8  u0, v0;
+    u16 clut;
+    s16 x1, y1;
+    u8  u1, v1;
+    u16 tpage;
+    s16 x2, y2;
+    u8  u2, v2;
+    u16 pad1;
+    s16 x3, y3;
+    u8  u3, v3;
+    u16 pad2;
+} POLY_FT4;
+
+typedef struct POLY_GT4 {           /* 52 bytes: Gouraud-shaded textured quad */
+    u32 tag;
+    u8  r0, g0, b0, code;
+    s16 x0, y0;
+    u8  u0, v0;
+    u16 clut;
+    u8  r1, g1, b1, p1;
+    s16 x1, y1;
+    u8  u1, v1;
+    u16 tpage;
+    u8  r2, g2, b2, p2;
+    s16 x2, y2;
+    u8  u2, v2;
+    u16 pad2;
+    u8  r3, g3, b3, p3;
+    s16 x3, y3;
+    u8  u3, v3;
+    u16 pad3;
+} POLY_GT4;
+
+/* PsyQ addPrim (LIBGPU.H) as retail inlines it, spelt out on the tag word: the packet takes the ordering-table
+ * entry's 24-bit link (keeping its length byte), then the entry points at the packet (keeping its top byte).
+ * ot_entry is a u32 * to the entry; both arguments are evaluated more than once. */
+#define GF_ADD_PRIM(ot_entry, prim)                                                         \
+    do {                                                                                    \
+        (prim)->tag = ((prim)->tag & 0xFF000000) | (*(ot_entry) & 0xFFFFFF);                \
+        *(ot_entry) = (*(ot_entry) & 0xFF000000) | ((u32)(prim) & 0xFFFFFF);                \
+    } while (0)
+
+/* ---- Dancer actors (main-exe objects) ------------------------------------ */
+
+/* The dancer actor, one per side and per companion: g_Actors (80060E30) = {P1, P1 companion, P2, P2 companion}.
+ * About 0x172x bytes plus nodes; only the fields Game Flow touches are declared. Roles from
+ * decomp/main_executable/readable/template_branches.c (Actor_LoadModelPackage 80030A4C, companion load),
+ * battle_support.c (Actor_StartEffect 80019AE0, Actor_SendEvent 80030600) and animation_status.c
+ * (Anim_PeekEndFlags 8002A938). Bytes +1..+3 and +7 are read or written by Game Flow but their roles are not
+ * established (kept as unk_). */
+typedef struct Actor {
+    u8  active;             /* +0000 0 = inactive (template_branches.c) */
+    u8  unk_0001[2];        /* +0001 */
+    u8  unk_0003;           /* +0003 cleared by the Fever routine on stage object 11 (character 11). Unknown */
+    u8  character;          /* +0004 character id (0 Heat .. 17 Hustle Kong); Anim_PeekEndFlags skips 0xFF */
+    u8  side;               /* +0005 side (bit 1: a companion actor) */
+    u8  costume;            /* +0006 */
+    u8  unk_0007;           /* +0007 flag: 0 lets the hit / big-move routines start the pad vibration. Unknown */
+    u8  unk_0008[0x818];    /* +0008 clip data, node list, track maps, position... (not touched here) */
+    u8  *clip_tables[4];    /* +0820 clip tables built by Actor_LoadModelPackage: [2] per-clip frame counts (u16),
+                             * [3] per-clip descriptor pointers (Anim_PeekEndFlags); [1] is the record whose word
+                             * +8 is the Fever parameter (FeverTime_Begin); roles of [0] / [1] otherwise unknown */
+    u8  unk_0830[0x1722 - 0x830];
+    u8  effect_variant;     /* +1722 Actor_StartEffect: 0 / 7 for effects 2 / 3 */
+    u8  unk_1723;           /* +1723 */
+    u16 effect_id;          /* +1724 Actor_StartEffect's id */
+    s16 effect_duration;    /* +1726 frames the effect lasts (counter ring 21: one bar, set by Match_UpdateFrame) */
+} Actor;
+
 /* compile-time layout checks (sizes and the offsets the retail code addresses) */
 #define GF_ASSERT(name, cond) typedef char gf_assert_##name[(cond) ? 1 : -1]
+GF_ASSERT(dr_tpage, sizeof(DR_TPAGE) == 8);
+GF_ASSERT(sprt, sizeof(SPRT) == 0x14);
+GF_ASSERT(sprt_clut, __builtin_offsetof(SPRT, clut) == 0xE);
+GF_ASSERT(sprt_w, __builtin_offsetof(SPRT, w) == 0x10);
+GF_ASSERT(tile, sizeof(TILE) == 0x10);
+GF_ASSERT(tile_w, __builtin_offsetof(TILE, w) == 0xC);
+GF_ASSERT(poly_ft4, sizeof(POLY_FT4) == 0x28);
+GF_ASSERT(poly_ft4_clut, __builtin_offsetof(POLY_FT4, clut) == 0xE);
+GF_ASSERT(poly_ft4_tpage, __builtin_offsetof(POLY_FT4, tpage) == 0x16);
+GF_ASSERT(poly_ft4_x3, __builtin_offsetof(POLY_FT4, x3) == 0x20);
+GF_ASSERT(poly_ft4_u3, __builtin_offsetof(POLY_FT4, u3) == 0x24);
+GF_ASSERT(poly_gt4, sizeof(POLY_GT4) == 0x34);
+GF_ASSERT(poly_gt4_r1, __builtin_offsetof(POLY_GT4, r1) == 0x10);
+GF_ASSERT(poly_gt4_tpage, __builtin_offsetof(POLY_GT4, tpage) == 0x1A);
+GF_ASSERT(poly_gt4_r3, __builtin_offsetof(POLY_GT4, r3) == 0x28);
+GF_ASSERT(poly_gt4_u3, __builtin_offsetof(POLY_GT4, u3) == 0x30);
+GF_ASSERT(actor_character, __builtin_offsetof(Actor, character) == 4);
+GF_ASSERT(actor_clip_tables, __builtin_offsetof(Actor, clip_tables) == 0x820);
+GF_ASSERT(actor_effect_duration, __builtin_offsetof(Actor, effect_duration) == 0x1726);
 GF_ASSERT(match_side, sizeof(MatchSide) == 0x32);
 GF_ASSERT(side_anim, sizeof(SideAnim) == 0x24);
 GF_ASSERT(score_panel_fx, sizeof(ScorePanelFx) == 0x14);

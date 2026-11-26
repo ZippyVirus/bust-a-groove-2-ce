@@ -429,7 +429,7 @@ void LampMeter_UpdateMatchFinale(void)
  * (no -1), linked at *ot. The half sizes are (s16)w >> 1 and (s16)h >> 1. Retail fills the packet after
  * SetPolyFT4, which only writes the length and code bytes (+3, +7); the fields are stored first here. */
 extern s16 g_SinTable[];
-void SetPolyFT4(void *p);
+void SetPolyFT4(POLY_FT4 *p);
 void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, s32 u_arg, s32 v_arg,
                                    s32 clut_arg, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 scale, s32 angle_arg,
                                    u32 *ot)
@@ -445,32 +445,31 @@ void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 cx_arg, s32 cy_arg, 
     s32 ay = (s32)((u32)(s * hw + c * hh) * (u32)scale) >> 24;
     s32 bx = (s32)((u32)(c * -hw - s * hh) * (u32)scale) >> 24;
     s32 by = (s32)((u32)(s * -hw + c * hh) * (u32)scale) >> 24;
-    u8 *p = g_PrimNext;
-    g_PrimNext = p + 0x28;
-    p[4] = r;
-    p[5] = g;
-    p[6] = b;
-    p[0xC] = u;
-    p[0xD] = v;
-    p[0x14] = u + w;
-    p[0x15] = v;
-    p[0x1C] = u;
-    p[0x1D] = v + h;
-    p[0x24] = u + w;
-    p[0x25] = v + h;
-    *(u16 *)(p + 0x16) = tpage;
-    *(u16 *)(p + 0xE) = clut;
-    *(s16 *)(p + 0x8) = cx - ax;
-    *(s16 *)(p + 0xA) = cy - ay;
-    *(s16 *)(p + 0x10) = cx - bx;
-    *(s16 *)(p + 0x12) = cy - by;
-    *(s16 *)(p + 0x18) = cx + bx;
-    *(s16 *)(p + 0x1A) = cy + by;
-    *(s16 *)(p + 0x20) = cx + ax;
-    *(s16 *)(p + 0x22) = cy + ay;
+    POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = u;
+    p->v0 = v;
+    p->u1 = u + w;
+    p->v1 = v;
+    p->u2 = u;
+    p->v2 = v + h;
+    p->u3 = u + w;
+    p->v3 = v + h;
+    p->tpage = tpage;
+    p->clut = clut;
+    p->x0 = cx - ax;
+    p->y0 = cy - ay;
+    p->x1 = cx - bx;
+    p->y1 = cy - by;
+    p->x2 = cx + bx;
+    p->y2 = cy + by;
+    p->x3 = cx + ax;
+    p->y3 = cy + ay;
     SetPolyFT4(p);
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot, p);
 }
 
 /* 80091128 (196 B) Retail: clear both pop-up slots of a side and their eight glyphs; each glyph's spin becomes
@@ -670,7 +669,7 @@ void HudPopup_DrawMissText(HudPopup *p)
     }
 }
 
-void SetSprt(void *p);
+void SetSprt(SPRT *p);
 
 /* 800917B0 (292 B) Retail: draw the word's glyphs (jitter tick advanced by the frame step, reset past 2);
  * after its display time (timer reaches duration) the timers clear and the state becomes
@@ -726,46 +725,45 @@ void HudPopup_DrawGlyph(PopupGlyphDef *def, s32 type_arg, PopupGlyph *g, s32 mis
  * semi-transparent with blend mode semi-1 in the tpage. Retail fills the packet after SetPolyFT4 /
  * SetSemiTrans; those only write the length and code bytes (+3, +7), so the fields are stored first here
  * (fewer values live across the calls), with the same final packet. */
-void SetPolyFT4(void *p);
+void SetPolyFT4(POLY_FT4 *p);
 void SetSemiTrans(void *p, s32 abe);
 void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h,
                                    u16 tpage, s32 scale, s32 semi, u32 *ot)
 {
     s16 cx = cx_arg;
-    u8 *p = g_PrimNext;
+    POLY_FT4 *p = (POLY_FT4 *)g_PrimNext;
     s32 sw = (s32)((u32)scale * w) >> 12;
     s32 sh = (s32)((u32)scale * h * 85u) / 100 >> 12;
     s32 x0 = cx - sw / 2, y0 = cy - sh / 2;
     s32 x1 = x0 + sw, y1 = y0 + sh;
-    g_PrimNext = p + 0x28;
+    g_PrimNext = (u8 *)(p + 1);
     if (semi != 0)
         tpage = tpage | ((semi - 1) << 5);
-    p[4] = r;
-    p[5] = g;
-    p[6] = b;
-    p[0xC] = u;
-    p[0xD] = v;
-    p[0x14] = u + w - 1;
-    p[0x15] = v;
-    p[0x1C] = u;
-    p[0x1D] = v + h - 1;
-    p[0x24] = u + w - 1;
-    p[0x25] = v + h - 1;
-    *(u16 *)(p + 0x16) = tpage;
-    *(u16 *)(p + 0xE) = clut;
-    *(s16 *)(p + 0x8) = x0;
-    *(s16 *)(p + 0xA) = y0;
-    *(s16 *)(p + 0x10) = x1;
-    *(s16 *)(p + 0x12) = y0;
-    *(s16 *)(p + 0x18) = x0;
-    *(s16 *)(p + 0x1A) = y1;
-    *(s16 *)(p + 0x20) = x1;
-    *(s16 *)(p + 0x22) = y1;
+    p->r0 = r;
+    p->g0 = g;
+    p->b0 = b;
+    p->u0 = u;
+    p->v0 = v;
+    p->u1 = u + w - 1;
+    p->v1 = v;
+    p->u2 = u;
+    p->v2 = v + h - 1;
+    p->u3 = u + w - 1;
+    p->v3 = v + h - 1;
+    p->tpage = tpage;
+    p->clut = clut;
+    p->x0 = x0;
+    p->y0 = y0;
+    p->x1 = x1;
+    p->y1 = y0;
+    p->x2 = x0;
+    p->y2 = y1;
+    p->x3 = x1;
+    p->y3 = y1;
     SetPolyFT4(p);
     if (semi != 0)
         SetSemiTrans(p, 1);
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot, p);
 }
 
 /* 80091C00 (824 B) Retail: entry 0 of PopupJitterFns: re-randomise a still glyph by word type (rand order as
@@ -955,7 +953,7 @@ void HudPopup_DrawSpinningGlyph(PopupGlyph *glyph, PopupGlyphDef *def, u32 *ot, 
         s32 c[4][4];
     } f;
     u8 alt = alt_arg;
-    u8 *p;
+    POLY_FT4 *p;
     s32 k;
     for (k = 0; k < 8; k++)
         f.m[k] = g_IdentityMatrix[k];
@@ -977,35 +975,34 @@ void HudPopup_DrawSpinningGlyph(PopupGlyph *glyph, PopupGlyphDef *def, u32 *ot, 
     ApplyRotMatrixLV(f.c[1], f.c[1]);
     ApplyRotMatrixLV(f.c[2], f.c[2]);
     ApplyRotMatrixLV(f.c[3], f.c[3]);
-    p = g_PrimNext;
+    p = (POLY_FT4 *)g_PrimNext;
     SetPolyFT4(p);
-    p[6] = 0x80;
-    p[5] = 0x80;
-    p[4] = 0x80;
+    p->b0 = 0x80;
+    p->g0 = 0x80;
+    p->r0 = 0x80;
     if (alt == 0)
-        *(u16 *)(p + 0xE) = g_HudSprites[2].clut + ((u16)def->clut_row << 6);
+        p->clut = g_HudSprites[2].clut + ((u16)def->clut_row << 6);
     else
-        *(u16 *)(p + 0xE) = g_HudSprites[2].clut + 0x140;
-    *(u16 *)(p + 0x16) = g_HudSprites[2].tpage;
-    p[0x1C] = def->u;
-    p[0xC] = def->u;
-    p[0x15] = def->v;
-    p[0xD] = def->v;
-    p[0x24] = def->u + def->w;
-    p[0x14] = def->u + def->w;
-    p[0x25] = def->v + def->h;
-    p[0x1D] = def->v + def->h;
-    *(u16 *)(p + 0x8) = (u16)glyph->x + (u16)f.c[0][0];
-    *(u16 *)(p + 0x10) = (u16)glyph->x + (u16)f.c[1][0];
-    *(u16 *)(p + 0x18) = (u16)glyph->x + (u16)f.c[2][0];
-    *(u16 *)(p + 0x20) = (u16)glyph->x + (u16)f.c[3][0];
-    *(u16 *)(p + 0xA) = (u16)glyph->y + (u16)f.c[0][1];
-    *(u16 *)(p + 0x12) = (u16)glyph->y + (u16)f.c[1][1];
-    *(u16 *)(p + 0x1A) = (u16)glyph->y + (u16)f.c[2][1];
-    *(u16 *)(p + 0x22) = (u16)glyph->y + (u16)f.c[3][1];
-    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
-    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
-    g_PrimNext = g_PrimNext + 0x28;
+        p->clut = g_HudSprites[2].clut + 0x140;
+    p->tpage = g_HudSprites[2].tpage;
+    p->u2 = def->u;
+    p->u0 = def->u;
+    p->v1 = def->v;
+    p->v0 = def->v;
+    p->u3 = def->u + def->w;
+    p->u1 = def->u + def->w;
+    p->v3 = def->v + def->h;
+    p->v2 = def->v + def->h;
+    p->x0 = (u16)glyph->x + (u16)f.c[0][0];
+    p->x1 = (u16)glyph->x + (u16)f.c[1][0];
+    p->x2 = (u16)glyph->x + (u16)f.c[2][0];
+    p->x3 = (u16)glyph->x + (u16)f.c[3][0];
+    p->y0 = (u16)glyph->y + (u16)f.c[0][1];
+    p->y1 = (u16)glyph->y + (u16)f.c[1][1];
+    p->y2 = (u16)glyph->y + (u16)f.c[2][1];
+    p->y3 = (u16)glyph->y + (u16)f.c[3][1];
+    GF_ADD_PRIM(ot, p);
+    g_PrimNext = g_PrimNext + sizeof(POLY_FT4);
 }
 
 /* 80092818 (504 B) Retail: the nine-glyph jitter word (JitterWord_Glyphs, Fever time) from HUD sheet 2:
@@ -1041,27 +1038,25 @@ void Hud_DrawJitterWord(void)
 static inline __attribute__((always_inline)) void HudSprite_Add(HudTimSprite *t, s16 x, s16 y, u8 du, u8 dv,
                                                                  u16 dclut, s16 w, s16 h)
 {
-    u8 *mode = g_PrimNext;
-    u8 *s = mode + 8;
+    DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+    SPRT *s = (SPRT *)(mode + 1);
     u32 *ot;
-    g_PrimNext = s + 0x14;
+    g_PrimNext = (u8 *)(s + 1);
     SetSprt(s);
-    s[4] = 0x80;
-    s[5] = 0x80;
-    s[6] = 0x80;
-    *(s16 *)(s + 8) = x;
-    *(s16 *)(s + 0xA) = y;
-    s[0xC] = t->u + du;
-    s[0xD] = t->v + dv;
-    *(u16 *)(s + 0xE) = t->clut + dclut;
-    *(s16 *)(s + 0x10) = w;
-    *(s16 *)(s + 0x12) = h;
+    s->r0 = 0x80;
+    s->g0 = 0x80;
+    s->b0 = 0x80;
+    s->x0 = x;
+    s->y0 = y;
+    s->u0 = t->u + du;
+    s->v0 = t->v + dv;
+    s->clut = t->clut + dclut;
+    s->w = w;
+    s->h = h;
     SetDrawTPage(mode, 1, 1, t->tpage);
     ot = g_OrderingTableTop;
-    *(u32 *)s = (*(u32 *)s & 0xFF000000) | (ot[1] & 0xFFFFFF);
-    ot[1] = (ot[1] & 0xFF000000) | ((u32)s & 0xFFFFFF);
-    *(u32 *)mode = (*(u32 *)mode & 0xFF000000) | (ot[1] & 0xFFFFFF);
-    ot[1] = (ot[1] & 0xFF000000) | ((u32)mode & 0xFFFFFF);
+    GF_ADD_PRIM(ot + 1, s);
+    GF_ADD_PRIM(ot + 1, mode);
 }
 
 /* 80092A10 (280 B) Retail: the "Ready" banner (HUD sheet 2, CLUT row 13) at (157, 103). */
@@ -1313,41 +1308,41 @@ static inline __attribute__((always_inline)) void hud_shake(const ScorePanelFx *
     *dy = (s32)((u32)((left >> 4) * g_SinTable[a + 0x400]) << 4) >> 16;
 }
 
-extern u8 *g_Actors[];                /* 8 bytes per side: +0 the dancer (+4 character, +6 costume) */
+extern Actor *g_Actors[];             /* 80060E30: per side the dancer and its companion (Actor) */
 extern HudTimSprite *g_CharTexSlots[]; /* 19 label-sheet record tables per side, indexed by character */
 extern NameLabelRecord NameLabel_Records[2][18] __attribute__((aligned(4)));  /* 8009EB20 [costume][character] */
 extern u16 NameLabel_AnchorX[2];
 extern u8 NameLabel_ClutRowByMode[];
 extern u8 g_PlayerCommandMode[];
-void SetSprt(void *p);
+void SetSprt(SPRT *p);
 
 /* 80093D88 (540 B) Retail: the dancer's name label (DR_TPAGE + SPRT, ordering-table slot 0) at y 198; the
  * right side's label ends at its anchor (x = anchor - width * side), the clut row follows the command mode. */
 void Hud_DrawNameLabel(s32 side_arg)
 {
     u32 side = side_arg & 0xFF;
-    u8 *actor = g_Actors[side * 2];
-    u8 *mode = g_PrimNext;
-    u8 *sp = mode + 8;
-    u8 chr = actor[4];
-    u8 costume = actor[6];
+    Actor *actor = g_Actors[side * 2];
+    DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+    SPRT *sp = (SPRT *)(mode + 1);
+    u8 chr = actor->character;
+    u8 costume = actor->costume;
     NameLabelRecord *rec = &NameLabel_Records[costume][chr];
     HudTimSprite *tex;
     s16 x;
-    g_PrimNext = sp + 0x14;
+    g_PrimNext = (u8 *)(sp + 1);
     tex = &g_CharTexSlots[side * 19 + chr][rec->sprite];
     x = NameLabel_AnchorX[side] - rec->w * side;
     SetSprt(sp);
-    sp[4] = 0x80;
-    sp[5] = 0x80;
-    sp[6] = 0x80;
-    *(s16 *)(sp + 0x8) = x;
-    *(s16 *)(sp + 0xA) = 0xC6;
-    sp[0xC] = tex->u + rec->u;
-    sp[0xD] = tex->v + rec->v;
-    *(u16 *)(sp + 0xE) = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
-    *(s16 *)(sp + 0x10) = rec->w;
-    *(s16 *)(sp + 0x12) = rec->h;
+    sp->r0 = 0x80;
+    sp->g0 = 0x80;
+    sp->b0 = 0x80;
+    sp->x0 = x;
+    sp->y0 = 0xC6;
+    sp->u0 = tex->u + rec->u;
+    sp->v0 = tex->v + rec->v;
+    sp->clut = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
+    sp->w = rec->w;
+    sp->h = rec->h;
     SetDrawTPage(mode, 1, 1, tex->tpage);
     hud_link_prim(g_OrderingTableTop, sp);
     hud_link_prim(g_OrderingTableTop, mode);
@@ -1553,10 +1548,10 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
     c->last_target = target;
     n = 0;
     do {
-        u8 *mode = g_PrimNext;
-        u8 *sp = mode + 8;
+        DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+        SPRT *sp = (SPRT *)(mode + 1);
         s32 digit;
-        g_PrimNext = sp + 0x14;
+        g_PrimNext = (u8 *)(sp + 1);
         last = value < 10;
         if (last)
             digit = value;              /* the most significant digit, as is */
@@ -1565,16 +1560,16 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, ScoreCounter *c, s32 side)
             value = value / 10;
         }
         SetSprt(sp);
-        sp[4] = 0x80;
-        sp[5] = 0x80;
-        sp[6] = 0x80;
-        *(s16 *)(sp + 0x8) = x + dx - n * 15;
-        *(s16 *)(sp + 0xA) = y;
-        sp[0xC] = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
-        sp[0xD] = g_HudSprites[0].v + 0x90;
-        *(s16 *)(sp + 0x10) = 0x10;
-        *(s16 *)(sp + 0x12) = 5;
-        *(u16 *)(sp + 0xE) = g_HudSprites[4].clut;
+        sp->r0 = 0x80;
+        sp->g0 = 0x80;
+        sp->b0 = 0x80;
+        sp->x0 = x + dx - n * 15;
+        sp->y0 = y;
+        sp->u0 = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
+        sp->v0 = g_HudSprites[0].v + 0x90;
+        sp->w = 0x10;
+        sp->h = 5;
+        sp->clut = g_HudSprites[4].clut;
         SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
         hud_link_prim(g_OrderingTableTop, sp);
         hud_link_prim(g_OrderingTableTop, mode);
@@ -1589,75 +1584,76 @@ void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *anim);
 void Hud_DrawAttackStockP1(void)
 {
     s32 dx = 0, dy = 0;
-    u8 *mode, *sp;
+    DR_TPAGE *mode;
+    SPRT *sp;
     if (g_ScorePanelFx[0].effect == 2)
         hud_shake(&g_ScorePanelFx[0], &dx, &dy);
     Hud_AnimateAttackStock(g_MatchSide[0].attack_stock, &g_AttackStockAnim[0]);
-    mode = g_PrimNext;
-    sp = mode + 8;
-    g_PrimNext = sp + 0x14;
+    mode = (DR_TPAGE *)g_PrimNext;
+    sp = (SPRT *)(mode + 1);
+    g_PrimNext = (u8 *)(sp + 1);
     SetSprt(sp);
-    sp[4] = 0x80;
-    sp[5] = 0x80;
-    sp[6] = 0x80;
-    *(s16 *)(sp + 0x8) = 0x18 - dx;
-    *(s16 *)(sp + 0xA) = 0xCD - dy;
-    sp[0xC] = g_HudSprites[0].u + (g_AttackStockAnim[0].u + 2);
-    sp[0xD] = g_HudSprites[0].v + 0xAC;
-    *(s16 *)(sp + 0x10) = 0x17;
-    *(s16 *)(sp + 0x12) = 0xE;
-    *(u16 *)(sp + 0xE) = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
+    sp->r0 = 0x80;
+    sp->g0 = 0x80;
+    sp->b0 = 0x80;
+    sp->x0 = 0x18 - dx;
+    sp->y0 = 0xCD - dy;
+    sp->u0 = g_HudSprites[0].u + (g_AttackStockAnim[0].u + 2);
+    sp->v0 = g_HudSprites[0].v + 0xAC;
+    sp->w = 0x17;
+    sp->h = 0xE;
+    sp->clut = g_HudSprites[6].clut + (g_AttackStockAnim[0].palette << 6);
     SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
     hud_link_prim(g_OrderingTableTop, sp);
     hud_link_prim(g_OrderingTableTop, mode);
 }
 
-void SetPolyFT4(void *p);
+void SetPolyFT4(POLY_FT4 *p);
 
 /* 800951F0 (484 B) Retail: P2 attack-stock icon, mirrored (POLY_FT4 with u running right to left) at
  * (465, 205) plus the shake offset, ordering-table slot 0. */
 void Hud_DrawAttackStockP2(void)
 {
     s32 dx = 0, dy = 0;
-    u8 *p;
+    POLY_FT4 *p;
     AttackStockAnim *anim = &g_AttackStockAnim[1];
     u8 uv;
     s16 xy;
     if (g_ScorePanelFx[1].effect == 2)
         hud_shake(&g_ScorePanelFx[1], &dx, &dy);
     Hud_AnimateAttackStock(g_MatchSide[1].attack_stock, anim);
-    p = g_PrimNext;
-    g_PrimNext = p + 0x28;
+    p = (POLY_FT4 *)g_PrimNext;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyFT4(p);
-    p[4] = 0x80;
-    p[5] = 0x80;
-    p[6] = 0x80;
+    p->r0 = 0x80;
+    p->g0 = 0x80;
+    p->b0 = 0x80;
     uv = g_HudSprites[0].u + anim->u + 1;
-    p[0x24] = uv;
-    p[0x14] = uv;
+    p->u3 = uv;
+    p->u1 = uv;
     uv = g_HudSprites[0].v + 0xAC;
-    p[0x15] = uv;
-    p[0x0D] = uv;
+    p->v1 = uv;
+    p->v0 = uv;
     uv = g_HudSprites[0].u + anim->u + 0x19;
-    p[0x1C] = uv;
-    p[0x0C] = uv;
+    p->u2 = uv;
+    p->u0 = uv;
     xy = dx + 0x1D1;
-    *(s16 *)(p + 0x18) = xy;
-    *(s16 *)(p + 0x08) = xy;
+    p->x2 = xy;
+    p->x0 = xy;
     xy = dy + 0xCD;
-    *(s16 *)(p + 0x12) = xy;
-    *(s16 *)(p + 0x0A) = xy;
+    p->y1 = xy;
+    p->y0 = xy;
     xy = dx + 0x1E9;
-    *(s16 *)(p + 0x20) = xy;
-    *(s16 *)(p + 0x10) = xy;
+    p->x3 = xy;
+    p->x1 = xy;
     xy = dy + 0xDB;
-    *(s16 *)(p + 0x22) = xy;
-    *(s16 *)(p + 0x1A) = xy;
-    *(u16 *)(p + 0x16) = g_HudSprites[0].tpage;
+    p->y3 = xy;
+    p->y2 = xy;
+    p->tpage = g_HudSprites[0].tpage;
     uv = g_HudSprites[0].v + 0xBA;
-    p[0x25] = uv;
-    p[0x1D] = uv;
-    *(u16 *)(p + 0xE) = g_HudSprites[6].clut + (anim->palette << 6);
+    p->v3 = uv;
+    p->v2 = uv;
+    p->clut = g_HudSprites[6].clut + (anim->palette << 6);
     hud_link_prim(g_OrderingTableTop, p);
 }
 
@@ -1703,7 +1699,7 @@ void Hud_AnimateAttackStock(s32 stock, AttackStockAnim *a)
     }
 }
 
-void SetPolyGT4(void *p);
+void SetPolyGT4(POLY_GT4 *p);
 void SetSemiTrans(void *p, s32 abe);
 
 /* 80095520 (484 B) Retail: a Gouraud-shaded textured rectangle (POLY_GT4): colours by value
@@ -1712,11 +1708,11 @@ void SetSemiTrans(void *p, s32 abe);
 void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32 y_arg, s32 u_arg, s32 v_arg,
                               s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
 {
-    u8 *p = g_PrimNext;
+    POLY_GT4 *p = (POLY_GT4 *)g_PrimNext;
     s16 x, y, w, h;
     u8 u, v;
     u16 tpage;
-    g_PrimNext = p + 0x34;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyGT4(p);
     if (abr != 0)
         SetSemiTrans(p, 1);
@@ -1730,36 +1726,36 @@ void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32
     h = h_arg;
     u = u_arg;
     v = v_arg;
-    p[0x04] = c0.r;
-    p[0x05] = c0.g;
-    p[0x06] = c0.b;
-    p[0x10] = c1.r;
-    p[0x11] = c1.g;
-    p[0x12] = c1.b;
-    p[0x1C] = c2.r;
-    p[0x1D] = c2.g;
-    p[0x1E] = c2.b;
-    p[0x28] = c3.r;
-    p[0x29] = c3.g;
-    p[0x2A] = c3.b;
-    p[0x0C] = u;
-    p[0x24] = u;
-    p[0x18] = u + w;
-    p[0x30] = u + w;
-    p[0x0D] = v;
-    p[0x19] = v;
-    p[0x25] = v + h;
-    p[0x31] = v + h;
-    *(u16 *)(p + 0x0E) = clut;
-    *(u16 *)(p + 0x1A) = tpage;
-    *(s16 *)(p + 0x08) = x;
-    *(s16 *)(p + 0x20) = x;
-    *(s16 *)(p + 0x14) = x + w;
-    *(s16 *)(p + 0x2C) = x + w;
-    *(s16 *)(p + 0x0A) = y;
-    *(s16 *)(p + 0x16) = y;
-    *(s16 *)(p + 0x22) = y + h;
-    *(s16 *)(p + 0x2E) = y + h;
+    p->r0 = c0.r;
+    p->g0 = c0.g;
+    p->b0 = c0.b;
+    p->r1 = c1.r;
+    p->g1 = c1.g;
+    p->b1 = c1.b;
+    p->r2 = c2.r;
+    p->g2 = c2.g;
+    p->b2 = c2.b;
+    p->r3 = c3.r;
+    p->g3 = c3.g;
+    p->b3 = c3.b;
+    p->u0 = u;
+    p->u2 = u;
+    p->u1 = u + w;
+    p->u3 = u + w;
+    p->v0 = v;
+    p->v1 = v;
+    p->v2 = v + h;
+    p->v3 = v + h;
+    p->clut = clut;
+    p->tpage = tpage;
+    p->x0 = x;
+    p->x2 = x;
+    p->x1 = x + w;
+    p->x3 = x + w;
+    p->y0 = y;
+    p->y1 = y;
+    p->y2 = y + h;
+    p->y3 = y + h;
     hud_link_prim(ot, p);
 }
 
@@ -1768,11 +1764,11 @@ void PolyGT4_DrawGradientRect(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32
 void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_arg, s32 y_arg, s32 u_arg,
                                       s32 v_arg, s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
 {
-    u8 *p = g_PrimNext;
+    POLY_GT4 *p = (POLY_GT4 *)g_PrimNext;
     s16 x, y, w, h;
     u8 u, v;
     u16 tpage;
-    g_PrimNext = p + 0x34;
+    g_PrimNext = (u8 *)(p + 1);
     SetPolyGT4(p);
     if (abr != 0)
         SetSemiTrans(p, 1);
@@ -1786,36 +1782,36 @@ void PolyGT4_DrawGradientRectMirrored(Rgb4 c0, Rgb4 c1, Rgb4 c2, Rgb4 c3, s32 x_
     h = h_arg;
     u = u_arg;
     v = v_arg;
-    p[0x04] = c1.r;
-    p[0x05] = c1.g;
-    p[0x06] = c1.b;
-    p[0x10] = c0.r;
-    p[0x11] = c0.g;
-    p[0x12] = c0.b;
-    p[0x1C] = c3.r;
-    p[0x1D] = c3.g;
-    p[0x1E] = c3.b;
-    p[0x28] = c2.r;
-    p[0x29] = c2.g;
-    p[0x2A] = c2.b;
-    p[0x0C] = u + w - 1;
-    p[0x24] = u + w - 1;
-    p[0x18] = u;
-    p[0x30] = u;
-    p[0x0D] = v;
-    p[0x19] = v;
-    p[0x25] = v + h;
-    p[0x31] = v + h;
-    *(u16 *)(p + 0x0E) = clut;
-    *(u16 *)(p + 0x1A) = tpage;
-    *(s16 *)(p + 0x08) = x;
-    *(s16 *)(p + 0x20) = x;
-    *(s16 *)(p + 0x14) = x + w;
-    *(s16 *)(p + 0x2C) = x + w;
-    *(s16 *)(p + 0x0A) = y;
-    *(s16 *)(p + 0x16) = y;
-    *(s16 *)(p + 0x22) = y + h;
-    *(s16 *)(p + 0x2E) = y + h;
+    p->r0 = c1.r;
+    p->g0 = c1.g;
+    p->b0 = c1.b;
+    p->r1 = c0.r;
+    p->g1 = c0.g;
+    p->b1 = c0.b;
+    p->r2 = c3.r;
+    p->g2 = c3.g;
+    p->b2 = c3.b;
+    p->r3 = c2.r;
+    p->g3 = c2.g;
+    p->b3 = c2.b;
+    p->u0 = u + w - 1;
+    p->u2 = u + w - 1;
+    p->u1 = u;
+    p->u3 = u;
+    p->v0 = v;
+    p->v1 = v;
+    p->v2 = v + h;
+    p->v3 = v + h;
+    p->clut = clut;
+    p->tpage = tpage;
+    p->x0 = x;
+    p->x2 = x;
+    p->x1 = x + w;
+    p->x3 = x + w;
+    p->y0 = y;
+    p->y1 = y;
+    p->y2 = y + h;
+    p->y3 = y + h;
     hud_link_prim(ot, p);
 }
 
@@ -1903,7 +1899,7 @@ const char Str_CONTOROLLER[] = "CONTOROLLER";
 const char Str_CONTROLLER[] = "CONTROLLER";
 const char Str_REMOVED[] = "REMOVED";
 extern u8 RetryMenu_Palette[2];
-void SetSprt(void *p);
+void SetSprt(SPRT *p);
 void SetSemiTrans(void *p, s32 abe);
 s32 Font_TextWidth(const char *text, s32 font);
 void PolyFT4_DrawScaledCentered_Exe(s32 a0, s32 a1, s32 a2, s32 a3, s32 h, s32 u, s32 v, s32 clut, s32 tw,
@@ -1931,32 +1927,28 @@ void RetryMenu_Draw(u8 choice)
                                        (u16)(g_HudSprites[4].clut + 0x80), 0x58, 0x20,
                                        g_HudSprites[0].tpage, 0x1F80, 1, g_OrderingTableTop + 1);
     } else {
-        u32 *base = (u32 *)g_PrimNext;
-        u32 *sprt = base + 2;
+        DR_TPAGE *mode = (DR_TPAGE *)g_PrimNext;
+        SPRT *sprt = (SPRT *)(mode + 1);
         u32 *ot;
         u16 tpage;
-        u8 *b;
-        g_PrimNext = (u8 *)(sprt + 5);
+        g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         tpage = g_HudSprites[0].tpage;
         SetSemiTrans(sprt, 1);
-        b = (u8 *)sprt;
-        b[5] = 0xA8;
-        b[6] = 0xAF;
-        b[4] = 0;
-        *(s16 *)(b + 8) = 0xD4;
-        *(s16 *)(b + 0xA) = 0x68;
-        b[0xC] = g_HudSprites[0].u;
-        b[0xD] = g_HudSprites[0].v + 0xC0;
-        *(s16 *)(b + 0x10) = 0x58;
-        *(s16 *)(b + 0x12) = 0x20;
-        *(u16 *)(b + 0xE) = g_HudSprites[4].clut + 0x80;
-        SetDrawTPage(base, 1, 1, tpage);
+        sprt->g0 = 0xA8;
+        sprt->b0 = 0xAF;
+        sprt->r0 = 0;
+        sprt->x0 = 0xD4;
+        sprt->y0 = 0x68;
+        sprt->u0 = g_HudSprites[0].u;
+        sprt->v0 = g_HudSprites[0].v + 0xC0;
+        sprt->w = 0x58;
+        sprt->h = 0x20;
+        sprt->clut = g_HudSprites[4].clut + 0x80;
+        SetDrawTPage(mode, 1, 1, tpage);
         ot = g_OrderingTableTop;
-        sprt[0] = (sprt[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 1, sprt);
+        GF_ADD_PRIM(ot + 1, mode);
     }
 }
 
@@ -1972,7 +1964,7 @@ extern s8 g_RouteNodeState[];        /* 8005FB78 */
 extern u8 g_PlayerCommandMode[2];    /* 8005FBBC */
 extern s8 Retail_SecretOf[];         /* 8009EC74: secret rival of a character */
 extern u8 g_SideAnimCtrl[];
-extern u8 *g_Actors[];
+extern Actor *g_Actors[];
 extern s32 g_MatchTimer;
 extern s32 g_PlayerCharacter[2];
 extern u8 g_PlayerCostume[2];
@@ -2337,7 +2329,7 @@ void Match_Prepare(void);
 void Match_Update(void);
 void LoopSfx_UpdateFade(void);
 void Pause_CheckOpen(void);
-void SetTile(void *p);
+void SetTile(TILE *p);
 /* no sibling calls: one shared epilogue keeps the C inside the retail 1208 bytes (pinned) */
 void GameFlow_Update(void) __attribute__((optimize("no-optimize-sibling-calls")));
 
@@ -2386,30 +2378,28 @@ void GameFlow_Update(void)
 challenger: {
         s32 bright = (g_ChallengerFlag * 255) / 90;
         s32 text;
-        u32 *base, *tile, *ot;
-        u8 *b;
+        DR_TPAGE *mode;
+        TILE *tile;
+        u32 *ot;
         const char *str;
         if (bright >= 0x100)
             bright = 0xFF;
-        base = (u32 *)g_PrimNext;
-        tile = base + 2;
-        g_PrimNext = (u8 *)(tile + 4);
-        SetDrawTPage(base, 1, 1, 0x40);
+        mode = (DR_TPAGE *)g_PrimNext;
+        tile = (TILE *)(mode + 1);
+        g_PrimNext = (u8 *)(tile + 1);
+        SetDrawTPage(mode, 1, 1, 0x40);
         SetTile(tile);
         SetSemiTrans(tile, 1);
-        b = (u8 *)tile;
-        *(s16 *)(b + 0xC) = 0x200;
-        b[6] = bright;
-        b[5] = bright;
-        b[4] = bright;
-        *(s16 *)(b + 0xE) = 0xF0;
-        *(s16 *)(b + 8) = 0;
-        *(s16 *)(b + 0xA) = 0;
+        tile->w = 0x200;
+        tile->b0 = bright;
+        tile->g0 = bright;
+        tile->r0 = bright;
+        tile->h = 0xF0;
+        tile->x0 = 0;
+        tile->y0 = 0;
         ot = g_OrderingTableTop;
-        tile[0] = (tile[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)tile & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
-        ot[1] = (ot[1] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 1, tile);
+        GF_ADD_PRIM(ot + 1, mode);
         text = (g_SinTable[((g_ChallengerFlag << 11) / 90) & 0xFFF] * 192) / 4096;
         if (text > 0x80)
             text = 0x80;
@@ -2557,19 +2547,19 @@ void Pause_UpdateMenu(void)
 }
 
 /* 800976AC (40 B) Retail: vibrate the pad of the dancer's port (actor byte +5) for 8 frames. */
-void Dancer_StartVibration(u8 *actor)
+void Dancer_StartVibration(Actor *actor)
 {
-    Pad_SetVibration(1, actor[5], 8);
+    Pad_SetVibration(1, actor->side, 8);
 }
 
 /* 800976D4 / 800976DC (8 B each) Retail: empty. The character overlays (BUST2.BIN entries 87..122 and
  * 159..194) call them, with the actor in a0, from the two animation-event cases next to the one calling
  * Dancer_StartVibration, under the same guard (actor +7 == 0, game type 1 or 2): two more pad vibration
  * events whose retail bodies are empty. Nothing else references them. */
-void Dancer_VibrationEventB(u8 *actor) {
+void Dancer_VibrationEventB(Actor *actor) {
 }
 
-void Dancer_VibrationEventC(u8 *actor) {
+void Dancer_VibrationEventC(Actor *actor) {
 }
 
 /* 800976E4 (148 B) Retail: reset the loop-sound envelope (mode -1) and start the two loop sounds
@@ -2686,7 +2676,7 @@ void Sfx_PlayQueuedOnBeat(void)
     }
 }
 
-extern u8 *g_Actors[];               /* 8-byte record per side: +0 actor pointer */
+extern Actor *g_Actors[];             /* 8-byte record per side: +0 actor pointer */
 extern u8 *g_StageObject;
 extern u8 g_PanderStageEvent;        /* 801E53C7: Pander's stage (object 6) overlay byte, 1 during its stage event */
 extern s8 g_HypeVoiceDone;
@@ -2700,7 +2690,7 @@ s32 rand(void);
 void Hiro_PlayVoice(s32 side)
 {
     s32 id;
-    if (g_Actors[side * 2][4] != 8)
+    if (g_Actors[side * 2]->character != 8)
         return;
     if (g_StageObject[0] == 6 && (g_PanderStageEvent == 0 || g_HypeVoiceDone != 0))
         id = rand() % 2 + 0x180E;
@@ -2779,7 +2769,9 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
     for (i = 0; i < 7; i++) {
         u16 clut;
         u8 u, v, u0, v0;
-        u32 *base, *sprt, *ot;
+        DR_TPAGE *mode;
+        SPRT *sprt;
+        u32 *ot;
         if (i == 6) {
             clut = g_HudSprites[3].clut + clutLast;
             px++;
@@ -2797,28 +2789,26 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
             u = u0 + 0xA8;
             v = v0 + 0x70;
         }
-        base = (u32 *)g_PrimNext;
-        sprt = base + 2;
-        g_PrimNext = (u8 *)(sprt + 5);
+        mode = (DR_TPAGE *)g_PrimNext;
+        sprt = (SPRT *)(mode + 1);
+        g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         SetSemiTrans(sprt, 1);
-        ((u8 *)sprt)[4] = 0x7F;
-        ((u8 *)sprt)[5] = 0x7F;
-        ((u8 *)sprt)[6] = 0x7F;
-        *(s16 *)((u8 *)sprt + 8) = px;
-        ((u8 *)sprt)[0xC] = u;
-        ((u8 *)sprt)[0xD] = v;
-        *(u16 *)((u8 *)sprt + 0xE) = clut;
-        *(s16 *)((u8 *)sprt + 0x12) = 0x11;
-        *(s16 *)((u8 *)sprt + 0xA) = y;
-        *(s16 *)((u8 *)sprt + 0x10) = 0x1C;
-        SetDrawTPage(base, 1, 1, tpage);
+        sprt->r0 = 0x7F;
+        sprt->g0 = 0x7F;
+        sprt->b0 = 0x7F;
+        sprt->x0 = px;
+        sprt->u0 = u;
+        sprt->v0 = v;
+        sprt->clut = clut;
+        sprt->h = 0x11;
+        sprt->y0 = y;
+        sprt->w = 0x1C;
+        SetDrawTPage(mode, 1, 1, tpage);
         px += 0x1C;
         ot = g_OrderingTableTop;
-        sprt[0] = (sprt[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 3, sprt);
+        GF_ADD_PRIM(ot + 3, mode);
     }
 }
 
@@ -2890,9 +2880,10 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
         s32 row = 0, shade, du;
         u8 u0 = g_HudSprites[0].u, v0 = g_HudSprites[0].v;
         s8 progress;
-        u32 *base, *sprt, *ot;
+        DR_TPAGE *mode;
+        SPRT *sprt;
+        u32 *ot;
         u16 tpage;
-        u8 *b;
         switch (buttons[i]) {
         case 0x80:
             u = 0xCC;
@@ -2939,28 +2930,25 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
             shade = 0x80;
         else
             shade = 0x40;
-        base = (u32 *)g_PrimNext;
-        sprt = base + 2;
-        g_PrimNext = (u8 *)(sprt + 5);
+        mode = (DR_TPAGE *)g_PrimNext;
+        sprt = (SPRT *)(mode + 1);
+        g_PrimNext = (u8 *)(sprt + 1);
         SetSprt(sprt);
         tpage = g_HudSprites[0].tpage;
-        b = (u8 *)sprt;
-        b[4] = shade;
-        b[5] = shade;
-        b[6] = shade;
-        *(s16 *)(b + 8) = px;
-        b[0xC] = u;
-        b[0xD] = v;
-        *(s16 *)(b + 0xA) = y + 2;
-        *(s16 *)(b + 0x10) = 0x15;
-        *(u16 *)(b + 0xE) = clut + (row << 6);
-        *(s16 *)(b + 0x12) = 0xD;
-        SetDrawTPage(base, 1, 1, tpage);
+        sprt->r0 = shade;
+        sprt->g0 = shade;
+        sprt->b0 = shade;
+        sprt->x0 = px;
+        sprt->u0 = u;
+        sprt->v0 = v;
+        sprt->y0 = y + 2;
+        sprt->w = 0x15;
+        sprt->clut = clut + (row << 6);
+        sprt->h = 0xD;
+        SetDrawTPage(mode, 1, 1, tpage);
         ot = g_OrderingTableTop;
-        sprt[0] = (sprt[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
-        base[0] = (base[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-        ot[3] = (ot[3] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        GF_ADD_PRIM(ot + 3, sprt);
+        GF_ADD_PRIM(ot + 3, mode);
         px -= (i == 0) ? 0x1E : 0x1C;
     }
     Hud_DrawCommandFrame(x, y);
@@ -2982,13 +2970,12 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
  * table slot 3 of the top table. */
 void Hud_AddResetDrawMode(void)
 {
-    u32 *p = (u32 *)g_PrimNext;
+    DR_TPAGE *p = (DR_TPAGE *)g_PrimNext;
     u32 *ot;
-    g_PrimNext = (u8 *)p + 8;
+    g_PrimNext = (u8 *)(p + 1);
     SetDrawTPage(p, 1, 1, GetTPage(0, 0, 0, 0));
     ot = g_OrderingTableTop;
-    p[0] = (p[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
-    ot[3] = (ot[3] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot + 3, p);
 }
 
 /* 800986A8 (152 B) Retail: tier = number of thresholds (scaled by the chart's scoring beats / 256,
@@ -3099,7 +3086,7 @@ void MatchEnd_DecideWinner(void)
             u8 w = g_MatchWinner;
             if (MatchEnd_WinnerPoseFlags[(w - 1) * 2 + i] != 0) {
                 s32 r = rand();
-                g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2][4]] + 0x8C;
+                g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2]->character] + 0x8C;
             } else if (w == 3 && i != 0) {
                 s32 r = rand() & 1;
                 if (!(r < g_ResultClip[0] - 0x96))
@@ -3229,8 +3216,8 @@ void MatchEnd_WaitIdleAndBranch(void)
         g_FlowStep = MATCH_STEP_EXIT;
 }
 
-extern u8 *g_Actors[];               /* 80060E30: 8-byte records, +0 the actor */
-extern u8 *g_FeverDancer;            /* 8008A31C */
+extern Actor *g_Actors[];             /* 80060E30: 8-byte records, +0 the actor */
+extern Actor *g_FeverDancer;          /* 8008A31C */
 extern s32 g_FeverParam;             /* 8008A30C */
 extern u8 g_FeverStarted;            /* 8005FC81 */
 s32 Fever_LoadStep(s32 step);        /* 800313EC: 0 when the load step has finished */
@@ -3245,11 +3232,11 @@ void FeverTime_Begin(void)
     switch (g_FlowSubStep) {
     case 0:
         if (g_XaTrackPlaying == -1) {
-            u8 *loser = g_Actors[(g_MatchWinner & 1) * 2];
-            u8 *winner = g_Actors[((g_MatchWinner - 1) & 1) * 2];
-            u8 *rec = *(u8 **)(loser + 0x824);
+            Actor *loser = g_Actors[(g_MatchWinner & 1) * 2];
+            Actor *winner = g_Actors[((g_MatchWinner - 1) & 1) * 2];
+            u8 *rec = loser->clip_tables[1];
             g_FeverDancer = winner;
-            g_FeverParam = *(s32 *)(rec + 8);
+            g_FeverParam = *(s32 *)(rec + 8);   /* the clip-table record's layout is not established */
             Fever_LoadStep(0);
             g_FlowSubStep = 1;
         }
@@ -3396,7 +3383,7 @@ void Command_SelectNext(void)
         id = m->command_id;
         m->prev_first_mask = m->first_mask;
         tbl = id < 0x32 ? g_CommandTableShort : g_CommandTableLong;
-        tbl += s + g_PlayerCommandMode[s] * 2 + g_Actors[s * 2][4] * 8;
+        tbl += s + g_PlayerCommandMode[s] * 2 + g_Actors[s * 2]->character * 8;
         cmd = (*tbl)[id < 0x32 ? id : id - 0x32];
         m->first_mask = cmd[0];
         for (n = 0; cmd[n] != 0; n++)
@@ -3673,10 +3660,10 @@ void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu)
 
 /* ---- Match_UpdateFrame: globals (retail access widths); the side records are MatchSide / SideAnim
  * (game_flow_types.h) ---- */
-extern u8 *g_Actors[];               /* two words per side: [side * 2] = dancer actor */
+extern Actor *g_Actors[];             /* two words per side: [side * 2] = dancer actor */
 extern u8 g_SideAnimCtrl[] __attribute__((aligned(4)));  /* two 0x98-byte animation controllers */
 extern u8 *g_StageObject;            /* byte 0 = stage kind */
-extern u8 *g_FeverDancer;
+extern Actor *g_FeverDancer;
 extern u16 *g_ChartCursor;
 extern u16 *g_ChartSections;         /* [-1] intro beats, [-2] total beats */
 extern u8 g_BonusLatched, g_LampMatchLatched, g_BonusBars[2];
@@ -3721,8 +3708,8 @@ void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *cpu);
 void Hiro_PlayVoice(s32 side);
 void PadJudge_ReadBar(s32 side, u32 cmd, s32 judge_time);
 void PadJudge_FinishBar(s32 side, u32 cmd);
-void Actor_SendEvent(u8 *actor, s32 event);
-void Actor_StartEffect(u8 *actor, s32 effect);
+void Actor_SendEvent(Actor *actor, s32 event);
+void Actor_StartEffect(Actor *actor, s32 effect);
 s32 Actor_GetAnimStatus(void *ctrl);
 void Actor_RequestClip(void *ctrl, s32 mode, s32 clip, s32 speed, s32 param);
 void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side);
@@ -3742,11 +3729,14 @@ void TimingGauge_BuildTimes(void) __attribute__((noinline));
 void LoopSfx_FadeUp(s16 duration, u8 target) __attribute__((noinline));
 void LoopSfx_FadeDown(s16 duration, u8 target) __attribute__((noinline));
 void Score_UpdateTier(s32 side) __attribute__((noinline));
-void Dancer_StartVibration(u8 *actor) __attribute__((noinline));
+void Dancer_StartVibration(Actor *actor) __attribute__((noinline));
 void Hud_AddResetDrawMode(void) __attribute__((noinline));
 void Sfx_PlayQueuedOnBeat(void) __attribute__((noinline));
 
 #define MF_ACTOR(s) (g_Actors[(s) * 2])
+/* The per-side animation controllers (g_SideAnimCtrl 80060CC8: per side the dancer's and the companion's, 0x4C
+ * apart, bound by Actor_BindData). Their layout is not established (decomp/game_flow/annotations.json: Unknown),
+ * so the flag +0x0D and the words +0x38 / +0x84 written below stay raw byte offsets. */
 #define MF_CTRL(s) (g_SideAnimCtrl + (s) * 0x98)
 
 static void MatchFrame_DecayTimers(void) __attribute__((noinline));
@@ -4017,8 +4007,8 @@ static inline void MatchFrame_NextSection(void)
     Command_SelectNext();
     if (g_MatchFinished == 0) {
         for (s = 0; s < 2; s++) {
-            u8 *a = MF_ACTOR(s);
-            if (a[4] == 0x0B) {             /* character 11: section-change events */
+            Actor *a = MF_ACTOR(s);
+            if (a->character == 0x0B) {             /* character 11: section-change events */
                 if (g_SectionTurn == 3 && old != 3)
                     Actor_SendEvent(a, 0x848);
                 else if ((u32)(g_SectionTurn - 1) < 2 && (old == 3 || old == 0))
@@ -4235,7 +4225,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
 {
     MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
-    u8 *a = MF_ACTOR(s);
+    Actor *a = MF_ACTOR(s);
     if (m->recover_bars == 0)
         m->hit_flag_b = 0;
     if (m->recover_bars < 2)
@@ -4250,11 +4240,11 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
         s32 fail;
         j->input_time = 0;
         fail = j->steps_entered < m->command_len - 1;
-        if (a[4] == 6 && a[0] == 0 && g_BeatAheadIndex >= 0x38)
+        if (a->character == 6 && a->active == 0 && g_BeatAheadIndex >= 0x38)
             fail = 1;                   /* character 6, late in the song: no move */
         if (fail) {
             j->entered_cmd = 0;
-            if (a[4] == 6 && a[0] == 0 && g_BeatAheadIndex >= 0x38)
+            if (a->character == 6 && a->active == 0 && g_BeatAheadIndex >= 0x38)
                 Actor_SendEvent(a, 0x640);
         } else {
             j->entered_cmd = m->command_id;
@@ -4271,7 +4261,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
                 j->entered_cmd = (g_CpuLevel + 0x32 < rand() % 0x118) ? 0xAA : 0x6E;
                 m->result_kind = 2;
             } else if (g_SectionTurn == 3 && m->attack_stock != 0 && (rand() & 0x1F) == 0 &&
-                       rand() % 0x5A < g_CpuLevel + 0x1E && !(a[4] == 6 && a[0] == 0)) {
+                       rand() % 0x5A < g_CpuLevel + 0x1E && !(a->character == 6 && a->active == 0)) {
                 j->entered_cmd = 0x6E;  /* start an attack in a "both" section */
                 m->result_kind = 2;
             }
@@ -4316,7 +4306,7 @@ static void MatchFrame_JudgeSide(s32 s, BarJudge *bj)
                 /* miss: clip chain 0x7C, 0x7D .. 0x81, then 0x7C again */
                 u16 lr = m->last_result;
                 j->judged_cmd = ((u32)(lr - 0x7C) < 5) ? lr + 1 : 0x7C;
-                if (a[7] == 0 && (rand() & 7) == 0)
+                if (a->unk_0007 == 0 && (rand() & 7) == 0)
                     g_QueuedBeatSound = 0x108;
             } else {
                 g_GoodCount[s]++;
@@ -4388,36 +4378,36 @@ static void MatchFrame_ResolveAttack(s32 s, BarJudge *bj)
             j->next_clip = 0xAC;
             bj->result[s] = 0xAC;
             t->attack_timer = g_BeatTimes[bb + 11] - b3;
-            *(s16 *)(MF_ACTOR(s) + 0x1726) = g_BeatTimes[bb + 7] - b3;
+            MF_ACTOR(s)->effect_duration = g_BeatTimes[bb + 7] - b3;
             Actor_StartEffect(MF_ACTOR(s), 0x15);
         }
         return;
     }
     t->attack_state = 0;
     if (bj->dodge[s] >= 2) {                /* no defence: hit */
-        u8 *ta = MF_ACTOR(tgt);
+        Actor *ta = MF_ACTOR(tgt);
         m->hit_flag_a = 1;
         m->hit_flag_b = 1;
         bj->result[s] = 0;
-        m->last_attacker = ta[4];
-        j->next_clip = g_HitReactionClip[ta[4] * 2];
-        eff = g_HitReactionClip[MF_ACTOR(tgt)[4] * 2 + 1];
+        m->last_attacker = ta->character;
+        j->next_clip = g_HitReactionClip[ta->character * 2];
+        eff = g_HitReactionClip[MF_ACTOR(tgt)->character * 2 + 1];
         if (eff != 0)
             Actor_StartEffect(MF_ACTOR(s), eff);
         bj->bars[s] = 3;
         m->recover_bars = 3;
         goto hit;
     } else if (bj->autohit[s] >= 2) {       /* attacker 6/7/15: hit without a defence test */
-        u8 *ta = MF_ACTOR(tgt);
-        u8 ch = ta[4];
+        Actor *ta = MF_ACTOR(tgt);
+        u8 ch = ta->character;
         if (ch != 7 && ch != 0x0F && ch != 6) {
             m->hit_flag_a = 1;
             m->hit_flag_b = 1;
-            eff = g_HitReactionClip[ta[4] * 2 + 1];
+            eff = g_HitReactionClip[ta->character * 2 + 1];
             if (eff != 0)
                 Actor_StartEffect(MF_ACTOR(s), eff);
         }
-        if (MF_ACTOR(s)[7] == 0)
+        if (MF_ACTOR(s)->unk_0007 == 0)
             Dancer_StartVibration(MF_ACTOR(s));
     hit:
         m->sitout_bars = 3;
@@ -4473,14 +4463,14 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
     MatchSide *m = g_MatchSide + s;
     SideAnim *j = &g_SideAnim[s];
     s32 nbars = bj->bars[s];
-    u8 *a = MF_ACTOR(s);
+    Actor *a = MF_ACTOR(s);
     s32 cmd = bj->result[s], k;
     if (cmd == 0x2A || cmd == 0x28 || cmd == 0x24 || cmd == 0x1E || cmd == 0x16 ||
         cmd == 0x10 || cmd == 0x0A || cmd == 0x04 || cmd == 0x81) {
         if (g_SectionBeatsLeft < 4) {
             /* the section ends: an end pose instead */
             j->judged_cmd = 0;
-            j->next_clip = rand() % g_EndPoseCount[a[4]] + 0x65;
+            j->next_clip = rand() % g_EndPoseCount[a->character] + 0x65;
         } else {
             /* two-bar big move */
             nbars = 2;
@@ -4493,7 +4483,7 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
             if (cmd == 0x2A)
                 g_QueuedBeatSound = 0x110;
             else if (cmd == 0x28 || cmd == 0x24 || cmd == 0x1E)
-                g_QueuedBeatSound = (g_VoiceGroup[a[4]] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
+                g_QueuedBeatSound = (g_VoiceGroup[a->character] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
                                                                : Voice_BigMoveA_Other[(u32)rand() % 3];
             else if (cmd == 0x16 || cmd == 0x10 || cmd == 0x0A)
                 g_QueuedBeatSound = Voice_BigMoveB_MF[(u32)rand() % 3];
@@ -4501,10 +4491,10 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
     } else if ((u32)(cmd - 1) < 0x2A && g_SectionBeatsLeft < 4 && m->perfect && g_NextSectionType == 0) {
         /* perfect move in the section's last bar before a type-0 section: end pose (judged_cmd is kept
          * here, unlike above) */
-        j->next_clip = rand() % g_EndPoseCount[a[4]] + 0x65;
+        j->next_clip = rand() % g_EndPoseCount[a->character] + 0x65;
     } else if ((rand() & 7) == 0) {
         /* character voice 0x106 for some moves */
-        u8 ch = a[4];
+        u8 ch = a->character;
         if ((ch == 4 && (cmd == 0x0C || cmd == 0x1A)) || (ch == 2 && (cmd == 0x14 || cmd == 0x20)) ||
             (ch == 7 && (cmd == 0x0C || cmd == 0x22)))
             g_QueuedBeatSound = 0x106;
@@ -4551,11 +4541,11 @@ static inline void MatchFrame_ScoreSide(s32 s, BarJudge *bj)
             m->special_used_b[(cmd - 0x41) >> 2] = 1;
         }
         if (m->streak == 4)
-            g_QueuedBeatSound = (g_VoiceGroup[a[4]] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
+            g_QueuedBeatSound = (g_VoiceGroup[a->character] == 1) ? Voice_BigMoveA_Group1[rand() & 3]
                                                            : Voice_BigMoveA_Other[(u32)rand() % 3];
     } else if ((u32)(cmd - 0x7C) < 6) {         /* miss chain 0x7C..0x81 */
         m->streak = cmd - 0x7B;
-        if (a[7] == 0) {
+        if (a->unk_0007 == 0) {
             if ((s16)(cmd - 0x7B) == 2)
                 g_QueuedBeatSound = 0x109;
             else if ((s16)(cmd - 0x7B) == 6)
@@ -4602,14 +4592,14 @@ static inline void MatchFrame_CommandRows(void)
     s32 s;
     for (s = 0; s < 2; s++) {
         if (g_CommandsStarted == 0 || (g_SectionTurn & (s + 1))) {
-            u8 *a = MF_ACTOR(s);
-            if (a[4] != 0xFF) {
+            Actor *a = MF_ACTOR(s);
+            if (a->character != 0xFF) {
                 u16 id = ms[s].command_id;
                 u16 *seq;
                 if (id < 0x32)
-                    seq = g_CommandTableShort[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id];
+                    seq = g_CommandTableShort[a->character * 8 + g_PlayerCommandMode[s] * 2 + s][id];
                 else
-                    seq = g_CommandTableLong[a[4] * 8 + g_PlayerCommandMode[s] * 2 + s][id - 50];
+                    seq = g_CommandTableLong[a->character * 8 + g_PlayerCommandMode[s] * 2 + s][id - 50];
                 Hud_DrawCommandRow(s ? 0x11D : 0x1E, 0x71, seq, s);
             }
         } else {
@@ -4635,20 +4625,20 @@ static inline void MatchFrame_ReadyGo(void)
     case 0:
         for (s = 0; s < 2; s++)
             g_IntroPose[s] = rand() & 1;
-        if ((u16)g_GameType < 3 && g_BaseCharacter[MF_ACTOR(0)[4]] == g_BaseCharacter[MF_ACTOR(1)[4]] &&
+        if ((u16)g_GameType < 3 && g_BaseCharacter[MF_ACTOR(0)->character] == g_BaseCharacter[MF_ACTOR(1)->character] &&
             g_IntroPose[0] == g_IntroPose[1])
             g_IntroPose[1] ^= 1;
         for (s = 0; s < 2; s++) {
-            u8 *a = MF_ACTOR(s);
+            Actor *a = MF_ACTOR(s);
             u8 pose = g_IntroPose[s] + 0x67;        /* clip 0x67 or 0x68 */
             g_IntroPose[s] = pose;
-            if ((a[4] == 1 && pose == 0x68) || ((a[4] == 8 || a[4] == 0x11) && pose == 0x67) ||
-                ((a[4] == 2 || a[4] == 0x0D) && g_IntroPose[s] == 0x68)) {
+            if ((a->character == 1 && pose == 0x68) || ((a->character == 8 || a->character == 0x11) && pose == 0x67) ||
+                ((a->character == 2 || a->character == 0x0D) && g_IntroPose[s] == 0x68)) {
                 sa[s].clip_param = -1;
                 sa[s].next_clip = g_IntroPose[s];
-                if (a[4] == 2)
+                if (a->character == 2)
                     sa[s].pending_event = 0x4B0;
-                else if (a[4] == 0x0D)
+                else if (a->character == 0x0D)
                     sa[s].pending_event = 0x8FD;
                 MF_CTRL(0)[0x0D] = 1;
                 MF_CTRL(1)[0x0D] = 1;
@@ -4761,39 +4751,40 @@ static inline void MatchFrame_Fever(void)
         if (g_FeverMode == 1) {
             s32 r = rand();
             s32 w = g_MatchWinner - 1;
-            u8 *wa = MF_ACTOR(w), *la;
-            sa[w].next_clip = r % g_FeverClipCount[wa[4]] + 0xA0;
+            Actor *wa = MF_ACTOR(w), *la;
+            sa[w].next_clip = r % g_FeverClipCount[wa->character] + 0xA0;
             sa[g_MatchWinner - 1].clip_param = g_BeatTimes[32] - g_BeatTimes[0];
             wa = MF_ACTOR(g_MatchWinner - 1);
-            if (wa[4] == 0x0B)
+            if (wa->character == 0x0B)
                 Actor_SendEvent(wa, 0x848);
             if (g_StageObject[0] == 0x0B) {
                 s32 ls = (g_MatchWinner - 1) ^ 1;
                 la = MF_ACTOR(ls);
-                if (la[4] == 0x0B && g_Stage11Side == ls) {
+                if (la->character == 0x0B && g_Stage11Side == ls) {
                     sa[ls].next_clip = 0;
                     sa[ls].clip_param = g_BeatTimes[4] - g_BeatTimes[0];
-                    la[3] = 0;
+                    la->unk_0003 = 0;
                     Actor_SendEvent(MF_ACTOR(ls), 0x852);
                 }
             }
             next = 3;
         } else {
-            /* shared dance: both words of the other side's actor entry get the dancer's placement */
-            u8 *d = g_FeverDancer;
+            /* shared dance: both actors of the other side (dancer, companion) take the Fever dancer's clip tables
+             * (+0x820..+0x82C) */
+            Actor *d = g_FeverDancer;
             s32 i, base, r, len;
             for (i = 0; i < 2; i++) {
-                u8 *o = g_Actors[(d[5] ^ 1) * 2 + i];
+                Actor *o = g_Actors[(d->side ^ 1) * 2 + i];
                 if (o != 0) {
-                    *(u32 *)(o + 0x824) = *(u32 *)(d + 0x824);
-                    *(u32 *)(o + 0x828) = *(u32 *)(d + 0x828);
-                    *(u32 *)(o + 0x82C) = *(u32 *)(d + 0x82C);
-                    *(u32 *)(o + 0x820) = *(u32 *)(d + 0x820);
+                    o->clip_tables[1] = d->clip_tables[1];
+                    o->clip_tables[2] = d->clip_tables[2];
+                    o->clip_tables[3] = d->clip_tables[3];
+                    o->clip_tables[0] = d->clip_tables[0];
                 }
             }
             base = 0;
-            if ((MF_ACTOR(0)[4] == 0x0A || MF_ACTOR(0)[4] == 0x0E) &&
-                (MF_ACTOR(1)[4] == 0x0A || MF_ACTOR(1)[4] == 0x0E))
+            if ((MF_ACTOR(0)->character == 0x0A || MF_ACTOR(0)->character == 0x0E) &&
+                (MF_ACTOR(1)->character == 0x0A || MF_ACTOR(1)->character == 0x0E))
                 base = 10;
             r = rand();
             g_FeverWaitFrames = 0;
@@ -4852,7 +4843,7 @@ static void MatchFrame_Flush(void)
     for (s = 0; s < 2; s++) {
         MatchSide *m = &ms[s];
         SideAnim *j = &sa[s];
-        u8 *a = MF_ACTOR(s);
+        Actor *a = MF_ACTOR(s);
         if (g_GameType == 3 && s != (s8)g_ActiveSide)
             continue;
         if (!(g_StageObject[0] == 0x0B || g_FeverMode == 2 || g_FlowStep != MATCH_STEP_FEVER_PLAY || g_FlowSubStep < 2 ||
@@ -5190,7 +5181,7 @@ void PracticeResult_DrawAndInput(void)
 extern s32 g_PracticeResultFade;     /* 801CC504 */
 void Exe_FrameUpdateA(void);         /* 8001361C */
 void Exe_FrameUpdateB(void);         /* 8002F1EC */
-void SetTile(void *p);
+void SetTile(TILE *p);
 void SetSemiTrans(void *p, s32 abe);
 void Actor_RequestClip(void *ctrl, s32 mode, s32 clip, s32 speed, s32 data);   /* 80027B10 */
 void PracticeResult_StartReplayMusic(void) __attribute__((noinline));
@@ -5205,7 +5196,9 @@ void PracticeResult_DrawAndInput(void) __attribute__((noinline));
 void PracticeResult_Update(void)
 {
     s32 clip = -1, data;
-    u32 *p, *t, *ot;
+    DR_TPAGE *p;
+    TILE *t;
+    u32 *ot;
     u8 fade;
     switch (g_FlowStep) {
     case 0:
@@ -5221,25 +5214,23 @@ void PracticeResult_Update(void)
     g_PracticeResultFade += g_FrameStep * 4;
     if (g_PracticeResultFade > 0x40)
         g_PracticeResultFade = 0x40;
-    p = (u32 *)g_PrimNext;
-    t = p + 2;
-    g_PrimNext = (u8 *)(t + 4);
+    p = (DR_TPAGE *)g_PrimNext;
+    t = (TILE *)(p + 1);
+    g_PrimNext = (u8 *)(t + 1);
     SetDrawTPage(p, 1, 1, 0x40);
     SetTile(t);
     SetSemiTrans(t, 1);
     fade = (u8)g_PracticeResultFade;
-    *(s16 *)((u8 *)t + 0xE) = 0xF0;
-    *(s16 *)((u8 *)t + 0xC) = 0x200;
-    ((u8 *)t)[6] = fade;
-    ((u8 *)t)[5] = fade;
-    ((u8 *)t)[4] = fade;
-    *(s16 *)((u8 *)t + 8) = 0;
-    *(s16 *)((u8 *)t + 0xA) = 0;
+    t->h = 0xF0;
+    t->w = 0x200;
+    t->b0 = fade;
+    t->g0 = fade;
+    t->r0 = fade;
+    t->x0 = 0;
+    t->y0 = 0;
     ot = g_OrderingTableTop;
-    t[0] = (t[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
-    ot[0] = (ot[0] & 0xFF000000) | ((u32)t & 0xFFFFFF);
-    p[0] = (p[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
-    ot[0] = (ot[0] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    GF_ADD_PRIM(ot, t);
+    GF_ADD_PRIM(ot, p);
     if (g_FlowStep == 1) {
         PracticeRecord *rec = g_PracticeRecord;
         s32 i = rec->play_index;
