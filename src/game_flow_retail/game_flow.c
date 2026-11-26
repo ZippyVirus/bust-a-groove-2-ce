@@ -1,4 +1,5 @@
 #include "common.h"
+#include "game_flow.h"
 
 INCLUDE_ASM(const s32, "game_flow", LampMeter_Init);
 
@@ -10,17 +11,94 @@ INCLUDE_ASM(const s32, "game_flow", LampMeter_UpdateMatchFinale);
 
 INCLUDE_ASM(const s32, "game_flow", PolyFT4_DrawRotScaledCentered);
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_ResetSide);
+/* 80091128 (196 B) Retail: clear both pop-up slots (0x112 bytes) of a side and their eight glyphs
+ * (0x20 bytes); each glyph's 8 bytes at +8 become a copy of its first 8 (+0..+5 just zeroed, +6/+7 kept). */
+typedef struct { u8 b[8]; } Bytes8;
+void HudPopup_ResetSide(u8 *side)
+{
+    s32 s, k;
+    side[0x224] = 0;
+    side[0x225] = 0;
+    for (s = 0; s < 2; s++) {
+        u8 *p = side + s * 0x112;
+        u8 *g = p;
+        *(s16 *)(p + 0x100) = 0;
+        *(s16 *)(p + 0x102) = 0;
+        p[0x104] = 0;
+        p[0x105] = 0;
+        p[0x106] = 0;
+        *(s16 *)(p + 0x108) = 0;
+        *(s16 *)(p + 0x10A) = 0;
+        *(s16 *)(p + 0x10C) = 0;
+        *(s16 *)(p + 0x10E) = 0;
+        *(s16 *)(p + 0x110) = 0;
+        for (k = 7; k >= 0; k--, g += 0x20) {
+            *(s16 *)(g + 0x12) = 0;
+            *(s16 *)(g + 0x14) = 0;
+            *(s16 *)(g + 0x16) = 0;
+            *(s16 *)(g + 0x18) = 0;
+            *(s16 *)(g + 0x1A) = 0;
+            *(s16 *)(g + 0x1C) = 0;
+            g[0x1E] = 0;
+            *(s16 *)(g + 0) = 0;
+            *(s16 *)(g + 2) = 0;
+            *(s16 *)(g + 4) = 0;
+            *(Bytes8 *)(g + 8) = *(Bytes8 *)g;
+        }
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateSide);
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_Spawn);
+/* 80091538 (112 B) Retail: take the first free of the side's two pop-up slots (0x112 bytes each). */
+void HudPopup_Spawn(u8 *popup, u8 kind, u8 side)
+{
+    u8 *ms = g_MatchSide + side * 0x32;
+    s32 i = 0;
+    do {
+        i++;
+        if (popup[0x104] == 0) {
+            popup[0x104] = 1;
+            popup[0x105] = kind - 3;
+            *(s16 *)(popup + 0x110) = 0;
+            popup[0x106] = ms[0x29];
+            return;
+        }
+        popup += 0x112;
+    } while (i < 2);
+}
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_StartMissText);
+/* 800915A8 (52 B) Retail: start a pop-up's miss text at (x, y); its lifetime is 3/4 of a bar
+ * (signed division, rounds toward zero as the retail bgez/+3/sra does). */
+void HudPopup_StartMissText(u8 *popup, s16 x, s16 y)
+{
+    s32 bar = g_BarFrames;
+    *(s16 *)(popup + 0x10C) = x;
+    *(s16 *)(popup + 0x10E) = y;
+    *(s16 *)(popup + 0x102) = 0;
+    *(s16 *)(popup + 0x108) = 0;
+    *(s16 *)(popup + 0x10A) = (bar * 3) / 4;
+}
 
 INCLUDE_ASM(const s32, "game_flow", HudPopup_LayoutGlyphs);
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawMissText);
+/* 800916F8 (184 B) Retail: draw the miss text of the current text set at the pop-up's position, age it
+ * by the frame step; at its lifetime the timer resets, and a negative kind frees the slot. */
+void HudPopup_DrawMissText(u8 *p)
+{
+    void **set = g_ChallengerTextSets[g_TextSetIndex];
+    s16 t;
+    Font_DrawText(0x80, 0x80, 0x80, *(s16 *)(p + 0x10C), *(s16 *)(p + 0x10E), 0xD, 0, 2, (const char *)set[0]);
+    t = *(u16 *)(p + 0x108) + (u16)g_FrameStep;
+    *(s16 *)(p + 0x108) = t;
+    if (!(t < *(s16 *)(p + 0x10A))) {
+        s8 kind = (s8)p[0x105];
+        *(s16 *)(p + 0x108) = 0;
+        *(s16 *)(p + 0x10A) = 0;
+        if (kind < 0)
+            p[0x104] = 0;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawGlyphs);
 
@@ -67,7 +145,24 @@ INCLUDE_ASM(const s32, "game_flow", Hud_ResetMatchState);
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawMatchOverlay);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawBothSides);
+/* 80093CA0 (232 B) Retail: the per-frame match HUD: name labels, scores, score panels, attack stocks,
+ * pop-ups, the lamp meter (handler table 8009EB18 by the byte at 8009EF69) and the button pop-ups. */
+void Hud_DrawBothSides(void)
+{
+    Hud_DrawNameLabel(0);
+    Hud_DrawNameLabel(1);
+    Hud_DrawScore(0xA2, 0xD5, g_Score[0], D_8009EE50, 0);
+    Hud_DrawScore(0x1A7, 0xD5, g_Score[1], D_8009EE50 + 0x10, 1);
+    Hud_DrawScorePanelP1();
+    Hud_DrawScorePanelP2();
+    Hud_DrawAttackStockP1();
+    Hud_DrawAttackStockP2();
+    HudPopup_UpdateSide(0, g_MatchSide[0x16]);
+    HudPopup_UpdateSide(1, g_MatchSide[0x48]);
+    LampMeter_Handlers[D_8009EF69]();
+    Hud_DrawButtonPopup(0);
+    Hud_DrawButtonPopup(1);
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawNameLabel);
 
@@ -104,21 +199,100 @@ INCLUDE_ASM(const s32, "game_flow", Match_Update);
 
 INCLUDE_ASM(const s32, "game_flow", Campaign_RecordClearUnlocks);
 
-INCLUDE_ASM(const s32, "game_flow", Match_StopAudio);
+/* 80096A58 (60 B) Retail: stop all SFX, mix level 0, close the sound banks from 2, mark the stop. */
+void Match_StopAudio(void)
+{
+    Sfx_StopAll();
+    Sound_SetMixLevel(0, 0);
+    Sound_CloseBanksFrom(2);
+    g_UnknownE6B4 = 1;
+}
 
 INCLUDE_ASM(const s32, "game_flow", GameFlow_FinishMatch);
 
 INCLUDE_ASM(const s32, "game_flow", GameFlow_Update);
 
-INCLUDE_ASM(const s32, "game_flow", GameFlow_Init);
+/* 800972BC (200 B) Retail: state 14, 1P story init. Stage skip stays enabled only when all eighteen
+ * unlock bytes of the save block (+0x1F..+0x30) are set. */
+void GameFlow_Init(void)
+{
+    u32 i = 0;
+    g_GameType = 1;
+    g_UnknownE6CC = 0;
+    Sound_SetReverb(3, 0x7F, 0x7F);
+    g_XaWaitStart = 0;
+    g_MatchMusicStarted = 0;
+    g_ChallengerFlag = 0;
+    g_RetryRequested = 0;
+    g_StageSkipEnabled = 1;
+    do {
+        if (D_8004F650[0x1F + i] == 0) {
+            g_StageSkipEnabled = 0;
+            break;
+        }
+        i++;
+    } while (i < 0x12);
+    g_FlowPhase = 0;
+    g_FlowStep = 0;
+    g_FlowSubStep = 0;
+    g_GlobalState = 0xF;
+}
 
-INCLUDE_ASM(const s32, "game_flow", Pad_ReadPressedCheckConnected);
+/* 80097384 (248 B) Retail: the pressed buttons of the active side (VS: both sides ORed) into *pressed;
+ * returns 1 when the pad(s) report status ok (low byte 0) and a digital/analog type (high nibble 4 or 7). */
+s32 Pad_ReadPressedCheckConnected(u32 *pressed)
+{
+    s32 ok = 0;
+    if (g_GameType == 2) {
+        u32 st0, st1;
+        *pressed = g_Pad[1] | g_Pad[5];
+        st0 = g_PadStatus[0];
+        if ((st0 & 0xFF) == 0) {
+            st1 = g_PadStatus[1];
+            if ((st1 & 0xFF) == 0 && ((st0 >> 12) == 4 || (st0 >> 12) == 7) &&
+                ((st1 >> 12) == 4 || (st1 >> 12) == 7))
+                ok = 1;
+        }
+    } else {
+        u32 st;
+        *pressed = g_Pad[(s8)g_ActiveSide * 4 + 1];
+        st = g_PadStatus[(s8)g_ActiveSide];
+        if ((st & 0xFF) == 0 && ((st >> 12) == 4 || (st >> 12) == 7))
+            ok = 1;
+    }
+    return ok;
+}
 
-INCLUDE_ASM(const s32, "game_flow", Pause_CheckOpen);
+/* 8009747C (176 B) Retail: open the pause menu on Start, or when the pad read does not report a
+ * connected pad (return value other than 1): XA fades over 60 frames, all SFX stop, the pause sound plays,
+ * the beat tick counters reset. */
+void Pause_CheckOpen(void)
+{
+    u32 pressed;
+    if (g_PauseActive == 0) {
+        s32 r = Pad_ReadPressedCheckConnected(&pressed);
+        if ((pressed & 0x800) || r != 1) {
+            Xa_RequestFade(0x3C);
+            Sfx_StopAll();
+            Sfx_Play(0x10B, -1, -1, -1);
+            g_BeatTick = 0;
+            g_BeatAheadTick = 0;
+            g_JudgeTick = 0;
+            g_BarTick = 0;
+            g_FlowSubStep = 0;
+            g_PauseActive = 1;
+            g_PauseChoice = 0;
+        }
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", Pause_UpdateMenu);
 
-INCLUDE_ASM(const s32, "game_flow", Dancer_StartVibration);
+/* 800976AC (40 B) Retail: vibrate the pad of the dancer's port (actor byte +5) for 8 frames. */
+void Dancer_StartVibration(u8 *actor)
+{
+    Pad_SetVibration(1, actor[5], 8);
+}
 
 void func_800976D4(void) {
 }
@@ -126,25 +300,107 @@ void func_800976D4(void) {
 void func_800976DC(void) {
 }
 
-INCLUDE_ASM(const s32, "game_flow", LoopSfx_StartPair);
+/* 800976E4 (148 B) Retail: reset the loop-sound envelope (mode -1) and start the two loop sounds
+ * (slot 15 id 12, slot 16 id 13 at the current volume). */
+void LoopSfx_StartPair(void)
+{
+    g_LoopSfxFadeEnd = 0;
+    g_LoopSfxFadeStart = 0;
+    g_LoopSfxFadeTarget = 0;
+    g_LoopSfxFadeMode = -1;
+    g_LoopSfxVolume = 0;
+    g_LoopSfxFadeElapsed = 0;
+    g_LoopSfxFadeDuration = 0;
+    Sfx_PlayInSlot(15, 12, 0, 0, -1);
+    Sfx_PlayInSlot(16, 13, 0, g_LoopSfxVolume, -1);
+}
 
-INCLUDE_ASM(const s32, "game_flow", LoopSfx_FadeSwell);
+/* 80097778 (60 B) Retail: loop-sound envelope mode 0 (swell to target, then to end). */
+void LoopSfx_FadeSwell(s16 duration, u8 target, u8 end)
+{
+    g_LoopSfxFadeMode = 0;
+    g_LoopSfxFadeTarget = target;
+    g_LoopSfxFadeEnd = end;
+    g_LoopSfxFadeElapsed = 0;
+    g_LoopSfxFadeDuration = duration;
+    g_LoopSfxFadeStart = g_LoopSfxVolume;
+}
 
-INCLUDE_ASM(const s32, "game_flow", LoopSfx_FadeUp);
+/* 800977B4 (64 B) Retail: loop-sound envelope mode 1 (fade up to target). */
+void LoopSfx_FadeUp(s16 duration, u8 target)
+{
+    g_LoopSfxFadeMode = 1;
+    g_LoopSfxFadeTarget = target;
+    g_LoopSfxFadeEnd = 0;
+    g_LoopSfxFadeElapsed = 0;
+    g_LoopSfxFadeDuration = duration;
+    g_LoopSfxFadeStart = g_LoopSfxVolume;
+}
 
-INCLUDE_ASM(const s32, "game_flow", LoopSfx_FadeDown);
+/* 800977F4 (64 B) Retail: loop-sound envelope mode 2 (fade down to target). */
+void LoopSfx_FadeDown(s16 duration, u8 target)
+{
+    g_LoopSfxFadeMode = 2;
+    g_LoopSfxFadeTarget = target;
+    g_LoopSfxFadeEnd = 0;
+    g_LoopSfxFadeElapsed = 0;
+    g_LoopSfxFadeDuration = duration;
+    g_LoopSfxFadeStart = g_LoopSfxVolume;
+}
 
 INCLUDE_ASM(const s32, "game_flow", LoopSfx_UpdateFade);
 
-INCLUDE_ASM(const s32, "game_flow", Sfx_PlayQueuedOnBeat);
+/* 80097AAC (104 B) Retail: play the queued sound in slot 14 on a beat with index % 4 == 2. */
+void Sfx_PlayQueuedOnBeat(void)
+{
+    if ((u16)g_QueuedBeatSound != 0xFFFF && ((u16)g_BeatIndex & 3) == 2) {
+        Sfx_PlayInSlot(14, (u16)g_QueuedBeatSound, -1, -1, -1);
+        g_QueuedBeatSound = -1;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hiro_PlayVoice);
 
-INCLUDE_ASM(const s32, "game_flow", TimingGauge_BuildTimes);
+/* 80097C40 (88 B) Retail: the gauge marks in bar ticks around the judged beat. The offset and the bar
+ * length are read as bytes (lbu), as retail does. */
+void TimingGauge_BuildTimes(void)
+{
+    u8 at = *(u8 *)&g_BarJudgeOffset;
+    u8 good = g_JudgeWindowGood, perfect = g_JudgeWindowPerfect;
+    g_GaugeTime[0] = 0;
+    g_GaugeTime[1] = at - good;
+    g_GaugeTime[2] = at - perfect;
+    g_GaugeTime[3] = at;
+    g_GaugeTime[4] = at + perfect;
+    g_GaugeTime[5] = at + good;
+    g_GaugeTime[6] = *(u8 *)&g_BarFrames;
+}
 
-INCLUDE_ASM(const s32, "game_flow", TimingGauge_ScaleToPixels);
+/* 80097C98 (112 B) Retail: mark i in pixels = (width * time[i] + time[3]/2) / time[3] (signed div). */
+void TimingGauge_ScaleToPixels(s32 width)
+{
+    s32 span = g_GaugeTime[3];
+    u32 half = (u32)span >> 1;
+    u32 i;
+    for (i = 0; i < 7; i++)
+        g_GaugeX[i] = (s32)(width * g_GaugeTime[i] + half) / span;
+}
 
-INCLUDE_ASM(const s32, "game_flow", TimingGauge_TimeToX);
+/* 80097D08 (152 B) Retail: interpolate a bar tick to a gauge x between the marks; past the last mark,
+ * the last mark's x. */
+s32 TimingGauge_TimeToX(s32 t)
+{
+    s32 i;
+    for (i = 1; i < 7; i++) {
+        s32 hi = g_GaugeTime[i];
+        if (t < hi) {
+            s32 lo = g_GaugeTime[i - 1], x0 = g_GaugeX[i - 1];
+            s32 span = hi - lo;
+            return x0 + ((t - lo) * (g_GaugeX[i] - x0) + (span >> 1)) / span;
+        }
+    }
+    return g_GaugeX[6];
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawCommandFrame);
 
@@ -152,17 +408,78 @@ INCLUDE_ASM(const s32, "game_flow", TimingGauge_Draw);
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawCommandRow);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_AddResetDrawMode);
+/* 80098610 (152 B) Retail: a DR_TPAGE (dither, draw on display, texture page 0) linked into ordering
+ * table slot 3 of the top table. */
+void Hud_AddResetDrawMode(void)
+{
+    u32 *p = (u32 *)g_PrimNext;
+    u32 *ot;
+    g_PrimNext = (u8 *)p + 8;
+    SetDrawTPage(p, 1, 1, GetTPage(0, 0, 0, 0));
+    ot = g_OrderingTableTop;
+    p[0] = (p[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
+    ot[3] = (ot[3] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Score_UpdateTier);
+/* 800986A8 (152 B) Retail: tier = number of thresholds (scaled by the chart's scoring beats / 256,
+ * signed) the score reaches, compared unsigned; stored in the side record +0x1C. */
+void Score_UpdateTier(s32 side)
+{
+    u32 score = g_Score[side];
+    u32 tier = 0;
+    while (tier < 4 && !(score < (u32)((g_ScoreTierThresholds[tier] * g_ChartScoringBeats) / 256)))
+        tier++;
+    *(s16 *)(g_MatchSide + side * 0x32 + 0x1C) = tier;
+}
 
-INCLUDE_ASM(const s32, "game_flow", Match_StartMusic);
+/* 80098740 (244 B) Retail: after 120 frames (sub-step counter) the match counts as started; start the
+ * stage's XA track, then wait for the stream to pass the start snapshot (unsigned) -> match step 1. */
+void Match_StartMusic(void)
+{
+    s16 playing;
+    s32 n = g_FlowSubStep + g_FrameStep;
+    g_FlowSubStep = n;
+    if (!(n < 0x78) && g_MatchMusicStarted == 0) {
+        g_MatchMusicStarted = 1;
+        g_UnknownE6CC = 2;
+    }
+    playing = g_XaTrackPlaying;
+    g_XaClock = 0;
+    if (playing == -1) {
+        u8 stage = g_SceneStage;
+        Xa_ApplyTrackVolume(stage);
+        Xa_Play(stage, 0);
+        g_XaStartSnapshot = g_XaStartPos;
+    } else if (g_XaStartSnapshot < g_XaCurPos) {
+        g_XaWaitStart = 0;
+        g_MatchMusicStarted = 1;
+        g_FlowStep = 1;
+        g_UnknownE6CC = 2;
+    }
+}
 
-INCLUDE_ASM(const s32, "game_flow", Match_WaitIntroTime);
+/* 80098834 (48 B) Retail: match step 1 -> 2 once the XA clock reaches the chart's first beat frame. */
+void Match_WaitIntroTime(void)
+{
+    if (!(g_XaClock < g_ChartFirstBeatFrame))
+        g_FlowStep = 2;
+}
 
-INCLUDE_ASM(const s32, "game_flow", Match_WaitBeatIndex);
+/* 80098864 (48 B) Retail: match step 2 -> 3 once the look-ahead beat index reaches the intro beats. */
+void Match_WaitBeatIndex(void)
+{
+    if (!(g_BeatAheadIndex < g_ChartIntroBeats))
+        g_FlowStep = 3;
+}
 
-INCLUDE_ASM(const s32, "game_flow", Match_WaitBeatPassed);
+/* 80098894 (56 B) Retail: past the chart's last beat: step 4, sub-step 0. */
+void Match_WaitBeatPassed(void)
+{
+    if (g_ChartTotalBeats < g_BeatIndex) {
+        g_FlowSubStep = 0;
+        g_FlowStep = 4;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", MatchEnd_DecideWinner);
 
@@ -172,7 +489,11 @@ INCLUDE_ASM(const s32, "game_flow", FeverTime_Begin);
 
 INCLUDE_ASM(const s32, "game_flow", FeverTime_Update);
 
-INCLUDE_ASM(const s32, "game_flow", Match_SetExitPhase);
+/* 80099270 (16 B) Retail. */
+void Match_SetExitPhase(void)
+{
+    g_FlowPhase = 2;
+}
 
 INCLUDE_ASM(const s32, "game_flow", Command_SelectNext);
 
@@ -186,21 +507,83 @@ INCLUDE_ASM(const s32, "game_flow", Cpu_AdvanceCommandInput);
 
 INCLUDE_ASM(const s32, "game_flow", Match_UpdateFrame);
 
-INCLUDE_ASM(const s32, "game_flow", VsMatch_Exit);
+/* 8009D594 (200 B) Retail: leave a VS match. A challenger match the challenger won hands the 1P game
+ * to that side (total score reset) and returns to state 14; otherwise back to the VS select (state 33 ->
+ * mode 2, state 16). */
+void VsMatch_Exit(void)
+{
+    Frame_EndCleanup();
+    Sfx_StopAll();
+    Sound_SetMixLevel(0, 0);
+    Sound_CloseBanksFrom(2);
+    g_UnknownE6B4 = 1;
+    if (g_ChallengerFlag != 0 && g_MatchWinner != 0) {
+        u8 other = g_ActiveSide ^ 1;
+        if ((s8)other + 1 == g_MatchWinner) {
+            g_ActiveSide = other;
+            g_TotalScore = 0;
+        }
+        g_GlobalState = 0xE;
+    } else {
+        g_GlobalState = 0x21;
+        g_NextOverlayMode = 2;
+        g_NextState = 0x10;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", VsMatch_Update);
 
-INCLUDE_ASM(const s32, "game_flow", VsMatch_Init);
+/* 8009D7B8 (108 B) Retail: state 18. */
+void VsMatch_Init(void)
+{
+    g_GameType = 2;
+    g_UnknownE6CC = 0;
+    Sound_SetReverb(3, 0x7F, 0x7F);
+    g_XaWaitStart = 0;
+    g_MatchMusicStarted = 0;
+    g_RetryRequested = 0;
+    g_FlowPhase = 0;
+    g_FlowStep = 0;
+    g_GlobalState = 0x13;
+}
 
 INCLUDE_ASM(const s32, "game_flow", Practice_LoadScene);
 
 INCLUDE_ASM(const s32, "game_flow", Practice_DrawHud);
 
-INCLUDE_ASM(const s32, "game_flow", PracticeResult_StartReplayMusic);
+/* 8009DD08 (160 B) Retail: restart the stage's XA track for the replay, then wait until the stream
+ * position passes the snapshot taken at the request (unsigned compare) -> result step 1. */
+void PracticeResult_StartReplayMusic(void)
+{
+    s16 playing = g_XaTrackPlaying;
+    g_XaClock = 0;
+    if (playing == -1) {
+        u8 stage = g_SceneStage;
+        g_XaWaitStart = 1;
+        Xa_ApplyTrackVolume(stage);
+        Xa_Play(stage, 0);
+        g_XaStartSnapshot = g_XaStartPos;
+    } else if (g_XaStartSnapshot < g_XaCurPos) {
+        g_XaWaitStart = 0;
+        g_FlowStep = 1;
+    }
+}
 
-INCLUDE_ASM(const s32, "game_flow", PracticeResult_WaitReplayEnd);
+/* 8009DDA8 (44 B) Retail: when the replay's XA track has ended, clear the record's playing word (+0x804)
+ * and return to result step 0. */
+void PracticeResult_WaitReplayEnd(void)
+{
+    if (g_XaTrackPlaying == -1) {
+        *(s32 *)(g_PracticeRecord + 0x804) = 0;
+        g_FlowStep = 0;
+    }
+}
 
-INCLUDE_ASM(const s32, "game_flow", PracticeResult_ResetChoice);
+/* 8009DDD4 (12 B) Retail. */
+void PracticeResult_ResetChoice(void)
+{
+    g_PauseChoice = 0;
+}
 
 INCLUDE_RODATA(const s32, "game_flow", Str_POINTS);
 
@@ -210,8 +593,32 @@ INCLUDE_ASM(const s32, "game_flow", PracticeResult_DrawAndInput);
 
 INCLUDE_ASM(const s32, "game_flow", PracticeResult_Update);
 
-INCLUDE_ASM(const s32, "game_flow", Practice_ExitToMenu);
+/* 8009E568 (104 B) Retail: leave Practice for the title menu (state 33 -> mode 4, state 6). */
+void Practice_ExitToMenu(void)
+{
+    Frame_EndCleanup();
+    Sfx_StopAll();
+    Sound_SetMixLevel(0, 0);
+    Sound_CloseBanksFrom(2);
+    g_UnknownE6B4 = 1;
+    g_GlobalState = 0x21;
+    g_NextOverlayMode = 4;
+    g_NextState = 6;
+}
 
 INCLUDE_ASM(const s32, "game_flow", Practice_Update);
 
-INCLUDE_ASM(const s32, "game_flow", Practice_Init);
+/* 8009E8AC (116 B) Retail: state 22. */
+void Practice_Init(void)
+{
+    g_GameType = 3;
+    g_UnknownE6CC = 0;
+    Sound_SetReverb(3, 0x7F, 0x7F);
+    g_XaWaitStart = 0;
+    g_MatchMusicStarted = 0;
+    g_RetryRequested = 0;
+    g_PracticeCommentPlayed = 0;
+    g_FlowPhase = 0;
+    g_FlowStep = 0;
+    g_GlobalState = 0x17;
+}

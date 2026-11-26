@@ -82,7 +82,17 @@ def main():
     rows = []
     for a, s, n in funcs:
         status = 'C' if n in c_funcs else 'asm'
-        ev = evidence.get(n, {})
+        ev = dict(evidence.get(n, {}))
+        d = ev.get('differential')
+        rc = ev.get('relocation_check')
+        if status == 'asm' and rc and 'verification' not in ev:
+            ev['verification'] = f"asm relocated, checked {rc['cases']}" if rc['result'] == 'pass' else 'relocation FAIL'
+        elif d and 'verification' not in ev:
+            if d['result'] == 'pass':
+                ev['verification'] = (f"differential {d['cases']} {d.get('states', 'captured')}" if status == 'C'
+                                      else f"asm relocated, differential {d['cases']}")
+            else:
+                ev['verification'] = 'differential FAIL'
         rows.append(dict(start=a, end=a + s, kind='function', name=n, source=f'src/{PROGRAM}/game_flow.c',
                          build=status, verification=ev.get('verification', 'none'),
                          readable=ev.get('readable', retail_syms.get(n, {}).get('evidence', '')[:0] or ''),
@@ -134,11 +144,14 @@ def main():
     load = struct.unpack_from('<I', exe, 0x18)[0]
     word = lambda a: struct.unpack_from('<I', exe, 0x800 + a - load)[0]
     names = exe_names()
-    by_addr = {a: n for a, s, n in funcs}
+    import game_flow_diff as G           # interfaces are read from the RETAIL body at retail addresses
+    rfuncs = sorted((a, s, n) for n, (a, s, f) in G.retail_symbols().items() if f and s and TEXT[0] <= a < TEXT[1])
+    by_addr = {a: n for a, s, n in rfuncs}
+    pins = D.PROGRAMS[PROGRAM].get('pin_functions', ())
     states = [(i, word(STATE_TABLE + 4 * i)) for i in range(STATES)]
     entries = [(i, t, by_addr.get(t, '?')) for i, t in states if TEXT[0] <= t < TEXT[1] and t in by_addr]
     calls_out, overlay_calls, jalr_sites, code_ptrs = {}, {}, [], []
-    for a, s, n in funcs:
+    for a, s, n in rfuncs:
         for off in range(a - BASE, a - BASE + s, 4):
             w = int.from_bytes(body[off:off + 4], 'little')
             pc = BASE + off
@@ -201,6 +214,15 @@ def main():
         '',
         'Other executable words and `jal`s into 8008F6C0.. belong to the overlay installed at the time (Title, '
         'Select, Stage Play, Dance View share the address); coverage.md lists the seven rejected by mode.',
+        '',
+        '## Entries kept at their retail addresses (the build pins them)',
+        '',
+        'Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table entries above; executable '
+        '`jal`s to Chart_Load, Hud_ResetMatchState, LoopSfx_StartPair, LoopSfx_UpdateFade, Match_ResetState and '
+        'Match_UpdateFrame; and 72 character-overlay copies calling Dancer_StartVibration. Hits inside Title (/2), '
+        'Stage Play (/3) and Dance View (/6) are their own code at the shared address. Pinned: '
+        + ', '.join(f'`{n}`' for n in pins) + '. Every other routine links where it fits (tools/bag2_decomp.py '
+        'pinned_layout).',
         '',
         '## Code pointers held in overlay data (callbacks and handler tables)',
         '',

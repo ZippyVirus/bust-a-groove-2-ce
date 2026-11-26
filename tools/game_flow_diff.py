@@ -88,11 +88,28 @@ def load_retail():
     bsyms = elf_symbols(elf)
     # Retail symbol table: the split's names at their retail addresses (symbol_addrs) plus function sizes from
     # the retail ledger.
-    rsyms = {}
-    import csv
-    for r in csv.DictReader(open(ROOT / 'decomp/game_flow/retail_ledger.csv')):
-        rsyms[r['name']] = (int(r['start'], 16), int(r['bytes']), r['kind'] == 'function')
-    return Image(exe, retail, rsyms), Image(exe, built, bsyms)
+    return Image(exe, retail, retail_symbols()), Image(exe, built, bsyms)
+
+
+def retail_symbols():
+    """name -> (retail address, size, is_func) from the retail split itself: every routine's .s file (first and
+    last instruction address) and the data labels of symbol_addrs.txt. Never from a built layout."""
+    out = {}
+    folder = D.work('game_flow_retail')
+    for path in (folder / 'asm/nonmatchings').glob('*/*.s'):
+        text = path.read_text(encoding='utf-8')
+        body = text.split('glabel', 1)[-1] if 'glabel' in text else text
+        addrs = [int(a, 16) for a in re.findall(r'/\* [0-9A-F]+ ([0-9A-F]{8}) [0-9A-F]{8} \*/', body)]
+        if addrs:
+            out[path.stem] = (addrs[0], addrs[-1] + 4 - addrs[0], True)
+    for line in (folder / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^(\w+) = 0x([0-9A-Fa-f]+);(.*)$', line)
+        if m and m.group(1) not in out and 'dont_allocate' not in m.group(3):
+            size = re.search(r'size:0x([0-9A-Fa-f]+)', m.group(3))
+            out[m.group(1)] = (int(m.group(2), 16), int(size.group(1), 16) if size else 0, 'type:func' in m.group(3))
+    for path in folder.glob('../../../src/game_flow_retail/*.c'):
+        pass
+    return out
 
 
 class Machine:
@@ -117,7 +134,11 @@ class Machine:
         self.sp0 = int(regs['sp'], 16)
         self.calls, self.io, self.rng, self.prev = [], [], random.Random(seed), None
         self.fault = None
-        mu.hook_add(UC_HOOK_BLOCK, self.on_block)
+        # Only blocks outside the overlay's code need Python: every one of them is a call out (NATIVE is empty,
+        # so the executable never runs). Overlay code runs at full Unicorn speed.
+        mu.hook_add(UC_HOOK_BLOCK, self.on_block, begin=0x80000000, end=BASE - 1)
+        mu.hook_add(UC_HOOK_BLOCK, self.on_block, begin=CODE_END, end=0x807FFFFF)
+        mu.hook_add(UC_HOOK_BLOCK, self.on_block, begin=0x00000000, end=0x7FFFFFFF)
         mu.hook_add(UC_HOOK_MEM_WRITE, self.on_io, begin=0x1F801000, end=0x1F802FFF)
 
     def on_io(self, mu, access, addr, size, value, data):
@@ -128,7 +149,7 @@ class Machine:
             mu.emu_stop()
             return
         outside = not (BASE <= addr < CODE_END)
-        if outside and addr not in NATIVE and not (self.prev is not None and not (BASE <= self.prev < CODE_END)):
+        if outside and addr not in NATIVE:
             # a call from overlay code into the executable or another overlay window: record and stub it
             r = [mu.reg_read(UREG[i]) for i in (4, 5, 6, 7)]
             sp = mu.reg_read(R.UC_MIPS_REG_SP)
@@ -143,25 +164,65 @@ class Machine:
 
     def run(self, entry, limit=20_000_000):
         try:
-            self.mu.emu_start(entry, RET, count=limit)
+            self.mu.emu_start(entry, RET, timeout=10_000_000)      # 10 s; `count` would hook every instruction
         except UcError as e:
             self.fault = f'{e} at {self.mu.reg_read(R.UC_MIPS_REG_PC):08X}'
         return self.mu.reg_read(R.UC_MIPS_REG_PC) == RET
 
 
-def compare(a, b, fault_ok=False):
+CALLEE_ARGS = {}
+
+
+def callee_args(body):
+    """target -> (argument registers, stack argument slots) for every jal target in the retail body: the a0..a3
+    and sp+0x10..0x1C stores a caller makes in the same block before the jal (and in its delay slot), merged over
+    all call sites. Registers above the highest one set are leftovers in the callee, not arguments."""
+    out = {}
+    words = [int.from_bytes(body[i:i + 4], 'little') for i in range(0, len(body) & ~3, 4)]
+    for k, w in enumerate(words):
+        if w >> 26 != 3:
+            continue
+        target = ((BASE + 4 * k) & 0xF0000000) | (w & 0x3FFFFFF) << 2
+        regs, slots = set(), set()
+        scan = [k + 1] + list(range(k - 1, max(-1, k - 24), -1))
+        for j in scan:
+            x = words[j] if j < len(words) else 0
+            op, rs, rt, rd = x >> 26, x >> 21 & 31, x >> 16 & 31, x >> 11 & 31
+            if j < k and (op in (1, 2, 3, 4, 5, 6, 7) or (op == 0 and (x & 63) in (8, 9))):
+                break                                       # previous block ends
+            dest = rd if op == 0 else rt if (op < 0x28 and op not in (1, 2, 3, 4, 5, 6, 7)) else None
+            if dest is not None and 4 <= dest <= 7 and x:
+                regs.add(dest - 4)
+            if op == 0x2B and rs == 29 and 0x10 <= (x & 0xFFFF) <= 0x1C and not (16 <= rt <= 23 or rt in (30, 31)):
+                slots.add(((x & 0xFFFF) - 0x10) // 4)
+        out.setdefault(target, []).append((regs, slots))
+    # an argument is what every call site sets (a value set at only some sites is a leftover in the others)
+    result = {}
+    for t, sites in out.items():
+        regs = set.intersection(*(r for r, _s in sites))
+        slots = set.intersection(*(s for _r, s in sites))
+        n = 0
+        while n in regs:
+            n += 1
+        result[t] = (n, tuple(sorted(slots)))
+    return result
+
+
+def compare(a, b, fault_ok=False, returns=True):
     problems = []
     if a.fault or b.fault:
         if (a.fault is None) != (b.fault is None):
             problems.append(f'fault A={a.fault} B={b.fault}')
         return problems + ([] if fault_ok else [f'both fault: {a.fault} / {b.fault}'] if a.fault and b.fault else [])
-    for reg in (R.UC_MIPS_REG_V0, R.UC_MIPS_REG_V1):
+    for reg in ((R.UC_MIPS_REG_V0,) if returns else ()):          # no 64-bit returns in Game Flow: v1 is scratch
         va, vb = a.mu.reg_read(reg), b.mu.reg_read(reg)
         if va != vb and not same_pointer(a, b, va, vb):
             problems.append(f'return {va:08X} vs {vb:08X}')
     if len(a.calls) != len(b.calls) or any(x != y for x, y in zip(a.calls, b.calls)):
         for i, (x, y) in enumerate(zip(a.calls, b.calls)):
-            if x != y and not all(p == q or same_pointer(a, b, p, q) for p, q in zip(x, y)):
+            nreg, slots = CALLEE_ARGS.get(x[0], (4, ()))
+            used = [0] + [1 + r for r in range(nreg)] + [5 + s for s in slots]     # target, a0.., stack words
+            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) for k in used):
                 problems.append(f'call {i}: {x[0]:08X}({", ".join(f"{v:X}" for v in x[1:])}) vs '
                                 f'{y[0]:08X}({", ".join(f"{v:X}" for v in y[1:])})')
                 break
@@ -171,7 +232,8 @@ def compare(a, b, fault_ok=False):
     lo_stack = min(a.sp0, b.sp0) - STACK_GUARD
     skip = [(BASE & 0x1FFFFF, CODE_END & 0x1FFFFF), (lo_stack & 0x1FFFFF, (a.sp0 & 0x1FFFFF))]
     diffs = []
-    for off in range(0, 0x200000, 4):
+    blocks = [b for b in range(0, 0x200000, 0x1000) if ra[b:b + 0x1000] != rb[b:b + 0x1000]]
+    for off in (o for b in blocks for o in range(b, b + 0x1000, 4)):
         if ra[off:off + 4] != rb[off:off + 4] and not any(s <= off < e for s, e in skip):
             wa, wb = struct.unpack_from('<I', ra, off)[0], struct.unpack_from('<I', rb, off)[0]
             if not same_pointer(a, b, wa, wb):
@@ -193,6 +255,52 @@ def same_pointer(a, b, va, vb):
     return na is not None and na == nb
 
 
+SYNTH = 0x801F8000                      # synthetic argument block (high RAM below the stack, unused by Game Flow code)
+DONORS = ('Match_UpdateFrame', 'GameFlow_Update', 'Hud_DrawMatchOverlay')
+
+
+def c_routines():
+    text = '\n'.join(p.read_text(encoding='utf-8') for p in (ROOT / 'src/game_flow_retail').glob('*.c'))
+    asm = set(re.findall(r'^INCLUDE_ASM\([^,]+,\s*"[^"]+",\s*(\w+)\)', text, re.M))
+    return set(D.source_order(text)) - asm
+
+
+def void_callers(A):
+    """Retail call sites of routines declared void whose caller reads v0 before writing it (would make the
+    void declaration wrong). Scans the retail body after each jal and its delay slot, up to a branch."""
+    bad = []
+    body = A.body
+    entries = {A.syms[n][0]: n for n in VOID if n in A.syms}
+    for off in range(0, len(body) - 3, 4):
+        w = int.from_bytes(body[off:off + 4], 'little')
+        if w >> 26 != 3:
+            continue
+        target = ((BASE + off) & 0xF0000000) | (w & 0x3FFFFFF) << 2
+        if target not in entries:
+            continue
+        for k in range(off + 8, min(len(body) - 3, off + 8 + 4 * 12), 4):
+            x = int.from_bytes(body[k:k + 4], 'little')
+            op, rs, rt, rd, fn = x >> 26, x >> 21 & 31, x >> 16 & 31, x >> 11 & 31, x & 63
+            reads = {rs, rt} if op == 0 or op in (4, 5) or op >= 0x28 else {rs}
+            if 2 in reads and x:
+                bad.append(f'{BASE + off:08X} -> {entries[target]}: v0 read at {BASE + k:08X}')
+                break
+            writes = rd if op == 0 else rt if op not in (1, 2, 3, 4, 5, 6, 7) and op < 0x28 else None
+            if writes == 2 or op in (1, 2, 3, 4, 5, 6, 7) or (op == 0 and fn in (8, 9)):
+                break
+    return bad
+
+
+def void_routines():
+    """Routines the source declares `void`: their v0/v1 at return are scratch, not compared. The static check
+    void_callers_ok() makes sure no retail caller reads v0 after calling one of them."""
+    text = '\n'.join(p.read_text(encoding='utf-8') for p in (ROOT / 'src/game_flow_retail').glob('*.c'))
+    return set(re.findall(r'^(?:static\s+)?void\s+(\w+)\s*\(', text, re.M))
+
+
+VOID = void_routines()
+
+
 def captures(name):
     folder = CAPTURES / name
     for meta in sorted(folder.glob('*.json'), key=lambda p: int(p.stem)):
@@ -202,9 +310,85 @@ def captures(name):
         yield json.loads(meta.read_text(encoding='utf-8')), ram, spad
 
 
-def fuzz(ram, rng, count):
-    """Randomize bytes of the overlay's data/BSS and the shared match globals (same for A and B)."""
+LOAD_WIDTH = {'lb': 1, 'lbu': 1, 'sb': 1, 'lh': 2, 'lhu': 2, 'sh': 2, 'lw': 4, 'sw': 4}
+
+
+def symbol_addresses():
+    out = {}
+    for line in (D.work('game_flow_retail') / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^(\w+) = 0x([0-9A-Fa-f]+);', line)
+        if m:
+            out[m.group(1)] = int(m.group(2), 16)
+    for name in ('undefined_syms_auto.txt',):
+        for line in (D.work('game_flow_retail') / name).read_text(encoding='utf-8').splitlines():
+            m = re.match(r'^(\w+) = 0x([0-9A-Fa-f]+);', line)
+            if m:
+                out.setdefault(m.group(1), int(m.group(2), 16))
+    return out
+
+
+SYMBOLS = None
+
+
+def callees(name):
+    """Game Flow routines the routine calls directly (jal by name in its retail assembly)."""
+    path = D.work('game_flow_retail') / 'asm/nonmatchings/game_flow' / f'{name}.s'
+    if not path.exists():
+        return set()
+    own = {p.stem for p in path.parent.glob('*.s')}
+    return {c for c in re.findall(r'\bjal\s+(\w+)', path.read_text(encoding='utf-8')) if c in own}
+
+
+def globals_read_deep(name, depth=2):
+    """globals_read of the routine and of its Game Flow callees (depth levels): their reads steer its paths."""
+    seen, todo, found = {name}, [name], set()
+    for _ in range(depth + 1):
+        nxt = []
+        for n in todo:
+            found |= set(globals_read(n))
+            for c in callees(n) - seen:
+                seen.add(c); nxt.append(c)
+        todo = nxt
+    return sorted(found)
+
+
+def globals_read(name):
+    """(address, width) of every global the routine's retail instructions load or store by %lo(symbol)."""
+    global SYMBOLS
+    SYMBOLS = SYMBOLS or symbol_addresses()
+    path = D.work('game_flow_retail') / 'asm/nonmatchings/game_flow' / f'{name}.s'
+    found = set()
+    if path.exists():
+        for op, sym, off in re.findall(r'\b(lbu?|lhu?|lw|sb|sh|sw)\s+\$\w+, %lo\((\w+)\)(?:\+0x([0-9A-F]+))?',
+                                       path.read_text(encoding='utf-8')):
+            if sym in SYMBOLS:
+                found.add((SYMBOLS[sym] + int(off or '0', 16), LOAD_WIDTH[op]))
+        # arrays and records reached through a base register (addiu rX, rX, %lo(sym)): fuzz their first 32 bytes
+        for sym in re.findall(r'\baddiu\s+\$\w+, \$\w+, %lo\((\w+)\)', path.read_text(encoding='utf-8')):
+            if sym in SYMBOLS:
+                found.add((SYMBOLS[sym], -32))
+    return sorted(found)
+
+
+INTERESTING = [0, 1, 2, 3, 4, -1, -2, 0x7F, 0x80, 0xFF, 0x100, 0x7FFF, -0x8000]
+
+
+def fuzz(ram, rng, count, targets=()):
+    """Randomize the globals the routine reads (targets: boundary and random values at their widths), plus a few
+    bytes of the overlay's data/BSS and the shared match globals. Same mutation for A and B."""
     ram = bytearray(ram)
+    for address, width in targets:
+        if width < 0:                                   # a block: a few random bytes inside it
+            for _ in range(3):
+                off = (address & 0x1FFFFF) + rng.randrange(-width)
+                if (address & 0xFF000000) == 0x80000000 and off < len(ram):
+                    ram[off] = rng.choice((0, 0xFF, rng.getrandbits(8)))
+            continue
+        if rng.random() < 0.6:
+            value = rng.choice(INTERESTING) if rng.random() < 0.5 else rng.getrandbits(8 * width)
+            off = address & 0x1FFFFF
+            if off + width <= len(ram) and (address & 0xFF000000) == 0x80000000:
+                ram[off:off + width] = (value & ((1 << 8 * width) - 1)).to_bytes(width, 'little')
     for _ in range(count):
         lo, hi = rng.choice([(0x9E920, 0x9F3BC), (0x5E2E0, 0x60800), (0x1CC4D0, 0x1CC50C)])
         off = rng.randrange(lo, hi)
@@ -217,19 +401,38 @@ def test(name, A, B, cases, nfuzz, seed=1):
         return dict(name=name, result='no symbol')
     entry_a, entry_b = A.syms[name][0], B.syms[name][0]
     results, ran = [], 0
-    for meta, ram, spad in list(captures(name))[:cases]:
-        regs = meta['regs']['gpr'] if 'gpr' in meta['regs'] else meta['regs']
+    targets = globals_read_deep(name)
+    states, synthetic = list(captures(name))[:cases], False
+    if not states:
+        # No capture yet: a real Game Flow state (another routine's capture) with randomized arguments, a0..a3
+        # being small integers or a pointer to SYNTH (0x400 random bytes, same for A and B).
+        donor = next((d for d in DONORS if (CAPTURES / d).is_dir()), None)
+        states, synthetic = (list(captures(donor))[:max(1, cases // 2)] if donor else []), True
+    for meta, ram, spad in states:
+        base_regs = dict(meta['regs']['gpr'] if 'gpr' in meta['regs'] else meta['regs'])
         rng = random.Random(seed)
         for v in range(nfuzz + 1):
-            image = ram if v == 0 else fuzz(ram, rng, 24)
+            regs = dict(base_regs)
+            image = ram if v == 0 else fuzz(ram, rng, 24, targets)
+            if v and not synthetic:
+                # integer arguments get boundary/random values too (pointers into RAM are kept)
+                for r in ('a0', 'a1', 'a2', 'a3'):
+                    cur = int(regs[r], 16)
+                    if not (0x80000000 <= cur < 0x80200000) and rng.random() < 0.5:
+                        regs[r] = f'{(rng.choice(INTERESTING) if rng.random() < 0.5 else rng.getrandbits(9)) & 0xFFFFFFFF:08X}'
+            if synthetic:
+                block = bytes(rng.getrandbits(8) for _ in range(0x400))
+                image = image[:SYNTH & 0x1FFFFF] + block + image[(SYNTH & 0x1FFFFF) + 0x400:]
+                for r in ('a0', 'a1', 'a2', 'a3'):
+                    regs[r] = f'{rng.choice([SYNTH, SYNTH + 0x100, rng.choice(INTERESTING) & 0xFFFFFFFF, rng.getrandbits(16)]):08X}'
             ma, mb = Machine(A, image, spad, regs, seed + v), Machine(B, image, spad, regs, seed + v)
             ok_a, ok_b = ma.run(entry_a), mb.run(entry_b)
-            problems = compare(ma, mb, fault_ok=v > 0)
+            problems = compare(ma, mb, fault_ok=v > 0, returns=name not in VOID)
             ran += 1
             if problems:
                 results.append(dict(capture=meta.get('hit'), variant=v, problems=problems))
-    return dict(name=name, cases=ran, failures=results, result='pass' if ran and not results else
-                ('no captures' if not ran else 'FAIL'))
+    return dict(name=name, cases=ran, failures=results, states='synthetic' if synthetic else 'captured',
+                result='pass' if ran and not results else ('no captures' if not ran else 'FAIL'))
 
 
 def main():
@@ -238,18 +441,28 @@ def main():
     ap.add_argument('--cases', type=int, default=4)
     ap.add_argument('--fuzz', type=int, default=8)
     ap.add_argument('--record', action='store_true')
+    ap.add_argument('--all', action='store_true', help='full cases/fuzz for assembly routines too')
     a = ap.parse_args()
     A, B = load_retail()
-    names = a.names or sorted(p.name for p in CAPTURES.iterdir() if p.is_dir())
+    CALLEE_ARGS.update(callee_args(A.body))
+    names = a.names or sorted({p.name for p in CAPTURES.iterdir() if p.is_dir()} | c_routines())
+    bad = void_callers(A)
+    for line in bad:
+        print('VOID CALLER READS v0:', line)
     evidence = json.loads(EVIDENCE.read_text(encoding='utf-8')) if EVIDENCE.exists() else {}
     summary = {}
+    converted = c_routines()
     for n in names:
-        r = test(n, A, B, a.cases, a.fuzz)
+        # converted C: every capture and fuzz variant; unchanged assembly (only relocated): one plain case
+        r = test(n, A, B, a.cases, a.fuzz) if n in converted or a.all else test(n, A, B, 1, 0)
         summary[n] = r['result']
         print(n, r['result'], r.get('cases', 0), *(r.get('failures') or [])[:2], flush=True)
         if a.record and r['result'] in ('pass', 'FAIL'):
             e = evidence.setdefault(n, {})
-            e['differential'] = dict(result=r['result'], cases=r['cases'], fuzz=a.fuzz,
+            if n not in converted and not a.all:
+                e['relocation_check'] = dict(result=r['result'], cases=r['cases'])
+                continue
+            e['differential'] = dict(result=r['result'], cases=r['cases'], fuzz=a.fuzz, states=r['states'],
                                      failures=r['failures'][:3])
     if a.record:
         EVIDENCE.write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n', encoding='utf-8')

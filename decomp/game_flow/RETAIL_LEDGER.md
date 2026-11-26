@@ -5,10 +5,10 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 236 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 4, asm: 98); code bytes 61628, of which C 32.
-- Verification of functions: none: 102.
-- Current build is byte-identical to retail.
+- Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 102 (C: 36, asm: 66); code bytes 61500, of which C 3656.
+- Verification of functions: asm relocated, checked 1: 58, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 24, none: 8.
+- Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
 
@@ -22,6 +22,10 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 | 23 | `8009E5D0` | Practice_Update |
 
 Other executable words and `jal`s into 8008F6C0.. belong to the overlay installed at the time (Title, Select, Stage Play, Dance View share the address); coverage.md lists the seven rejected by mode.
+
+## Entries kept at their retail addresses (the build pins them)
+
+Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table entries above; executable `jal`s to Chart_Load, Hud_ResetMatchState, LoopSfx_StartPair, LoopSfx_UpdateFade, Match_ResetState and Match_UpdateFrame; and 72 character-overlay copies calling Dancer_StartVibration. Hits inside Title (/2), Stage Play (/3) and Dance View (/6) are their own code at the shared address. Pinned: `GameFlow_Init`, `GameFlow_Update`, `VsMatch_Init`, `VsMatch_Update`, `Practice_Init`, `Practice_Update`, `Chart_Load`, `Hud_ResetMatchState`, `LoopSfx_StartPair`, `LoopSfx_UpdateFade`, `Match_ResetState`, `Match_UpdateFrame`, `Dancer_StartVibration`. Every other routine links where it fits (tools/bag2_decomp.py pinned_layout).
 
 ## Code pointers held in overlay data (callbacks and handler tables)
 
@@ -99,230 +103,236 @@ Other executable words and `jal`s into 8008F6C0.. belong to the overlay installe
 
 | Start | End | Bytes | Kind | Name | Build | Verification | Confidence | Questions |
 | --- | --- | ---: | --- | --- | --- | --- | --- | --- |
-| `8008F6C0` | `8008F6C4` | 4 | rodata | D_8008F6C0 | asm-data | byte-identical |  |  |
-| `8008F6C4` | `8008F6D8` | 20 | rodata | LampMeter_Update_FlyoffJT | asm-data | byte-identical | Confirmed |  |
-| `8008F6D8` | `8008F6DC` | 4 | gap | gap_8008F6D8 | asm-data | byte-identical |  | zero padding |
-| `8008F6DC` | `8008F6F8` | 28 | rodata | LampMeter_Update_LitJT | asm-data | byte-identical | Confirmed |  |
-| `8008F6F8` | `8008F6FC` | 4 | gap | gap_8008F6F8 | asm-data | byte-identical |  | zero padding |
-| `8008F6FC` | `8008F710` | 20 | rodata | LampMeter_Finale_StateJT | asm-data | byte-identical | Confirmed |  |
-| `8008F710` | `8008F714` | 4 | gap | gap_8008F710 | asm-data | byte-identical |  | zero padding |
-| `8008F714` | `8008F728` | 20 | rodata | LampMeter_Finale_LampJT | asm-data | byte-identical | Confirmed |  |
-| `8008F728` | `8008F72C` | 4 | gap | gap_8008F728 | asm-data | byte-identical |  | zero padding |
-| `8008F72C` | `8008F740` | 20 | rodata | HudPopup_UpdateSide_StateJT | asm-data | byte-identical | Confirmed |  |
-| `8008F740` | `8008F744` | 4 | gap | gap_8008F740 | asm-data | byte-identical |  | zero padding |
-| `8008F744` | `8008F75C` | 24 | rodata | HudPopup_JitterGlyph_TypeJT | asm-data | byte-identical | Confirmed |  |
-| `8008F75C` | `8008F763` | 7 | rodata | Str_STAGE | asm-data | byte-identical | Confirmed |  |
-| `8008F763` | `8008F764` | 1 | gap | gap_8008F763 | asm-data | byte-identical |  | zero padding |
-| `8008F764` | `8008F768` | 4 | rodata | Str_10 | asm-data | byte-identical | Confirmed |  |
-| `8008F768` | `8008F772` | 10 | rodata | Str_CONTINUE | asm-data | byte-identical | Confirmed |  |
-| `8008F772` | `8008F774` | 2 | gap | gap_8008F772 | asm-data | byte-identical |  | zero padding |
-| `8008F774` | `8008F77A` | 6 | rodata | Str_RETRY | asm-data | byte-identical | Confirmed |  |
-| `8008F77A` | `8008F77C` | 2 | gap | gap_8008F77A | asm-data | byte-identical |  | zero padding |
-| `8008F77C` | `8008F781` | 5 | rodata | Str_QUIT | asm-data | byte-identical | Confirmed |  |
-| `8008F781` | `8008F784` | 3 | gap | gap_8008F781 | asm-data | byte-identical |  | zero padding |
-| `8008F784` | `8008F790` | 12 | rodata | Str_CONTOROLLER | asm-data | byte-identical | Confirmed |  |
-| `8008F790` | `8008F79B` | 11 | rodata | Str_CONTROLLER | asm-data | byte-identical | Confirmed |  |
-| `8008F79B` | `8008F79C` | 1 | gap | gap_8008F79B | asm-data | byte-identical |  | zero padding |
-| `8008F79C` | `8008F7A4` | 8 | rodata | Str_REMOVED | asm-data | byte-identical | Confirmed |  |
-| `8008F7A4` | `8008F7BC` | 24 | rodata | MatchEnd_DecideWinner_JumpTable | asm-data | byte-identical | Confirmed |  |
-| `8008F7BC` | `8008F7D4` | 24 | rodata | jtbl_8008F7BC | asm-data | byte-identical |  |  |
-| `8008F7D4` | `8008F7FC` | 40 | rodata | MatchStep_JumpTable | asm-data | byte-identical | Confirmed |  |
-| `8008F7FC` | `8008F802` | 6 | rodata | Str_LEVEL | asm-data | byte-identical | Confirmed |  |
-| `8008F802` | `8008F804` | 2 | gap | gap_8008F802 | asm-data | byte-identical |  | zero padding |
-| `8008F804` | `8008F80C` | 8 | rodata | Str_POINTS | asm-data | byte-identical | Confirmed |  |
-| `8008F80C` | `8008F817` | 11 | rodata | Str_REST_TIMES | asm-data | byte-identical | Confirmed |  |
-| `8008F817` | `8008F818` | 1 | gap | gap_8008F817 | asm-data | byte-identical |  | zero padding |
-| `8008F818` | `8008F81F` | 7 | rodata | Str_RESULT | asm-data | byte-identical | Confirmed |  |
-| `8008F81F` | `8008F820` | 1 | gap | gap_8008F81F | asm-data | byte-identical |  | zero padding |
-| `8008F820` | `8008F82D` | 13 | rodata | Str_FINISH_COMBO | asm-data | byte-identical | Confirmed |  |
-| `8008F82D` | `8008F830` | 3 | gap | gap_8008F82D | asm-data | byte-identical |  | zero padding |
-| `8008F830` | `8008F83B` | 11 | rodata | Str_DANCE_RATE | asm-data | byte-identical | Confirmed |  |
-| `8008F83B` | `8008F83C` | 1 | gap | gap_8008F83B | asm-data | byte-identical |  | zero padding |
-| `8008F83C` | `8008F83E` | 2 | rodata | Str_Percent | asm-data | byte-identical | Confirmed |  |
-| `8008F83E` | `8008F840` | 2 | gap | gap_8008F83E | asm-data | byte-identical |  | zero padding |
-| `8008F840` | `8008F852` | 18 | rodata | Str_JUST_COMMAND_RATE | asm-data | byte-identical | Confirmed |  |
-| `8008F852` | `8008F854` | 2 | gap | gap_8008F852 | asm-data | byte-identical |  | zero padding |
-| `8008F854` | `8008F85A` | 6 | rodata | Str_RETRY_Result | asm-data | byte-identical | Confirmed |  |
-| `8008F85A` | `8008F85C` | 2 | gap | gap_8008F85A | asm-data | byte-identical |  | zero padding |
-| `8008F85C` | `8008F861` | 5 | rodata | Str_QUIT_Result | asm-data | byte-identical | Confirmed |  |
-| `8008F861` | `8008F864` | 3 | gap | gap_8008F861 | asm-data | byte-identical |  | zero padding |
-| `8008F864` | `8008FA3C` | 472 | function | LampMeter_Init | asm | none | Likely |  |
-| `8008FA3C` | `800905B8` | 2940 | function | LampMeter_Update | asm | none | Likely |  |
+| `8008F6C0` | `8008F6C4` | 4 | rodata | D_8008F6C0 | asm-data | none |  |  |
+| `8008F6C4` | `8008F6D8` | 20 | rodata | LampMeter_Update_FlyoffJT | asm-data | none | Confirmed |  |
+| `8008F6D8` | `8008F6DC` | 4 | gap | gap_8008F6D8 | asm-data | none |  | zero padding |
+| `8008F6DC` | `8008F6F8` | 28 | rodata | LampMeter_Update_LitJT | asm-data | none | Confirmed |  |
+| `8008F6F8` | `8008F6FC` | 4 | gap | gap_8008F6F8 | asm-data | none |  | zero padding |
+| `8008F6FC` | `8008F710` | 20 | rodata | LampMeter_Finale_StateJT | asm-data | none | Confirmed |  |
+| `8008F710` | `8008F714` | 4 | gap | gap_8008F710 | asm-data | none |  | zero padding |
+| `8008F714` | `8008F728` | 20 | rodata | LampMeter_Finale_LampJT | asm-data | none | Confirmed |  |
+| `8008F728` | `8008F72C` | 4 | gap | gap_8008F728 | asm-data | none |  | zero padding |
+| `8008F72C` | `8008F740` | 20 | rodata | HudPopup_UpdateSide_StateJT | asm-data | none | Confirmed |  |
+| `8008F740` | `8008F744` | 4 | gap | gap_8008F740 | asm-data | none |  | zero padding |
+| `8008F744` | `8008F75C` | 24 | rodata | HudPopup_JitterGlyph_TypeJT | asm-data | none | Confirmed |  |
+| `8008F75C` | `8008F763` | 7 | rodata | Str_STAGE | asm-data | none | Confirmed |  |
+| `8008F763` | `8008F764` | 1 | gap | gap_8008F763 | asm-data | none |  | zero padding |
+| `8008F764` | `8008F768` | 4 | rodata | Str_10 | asm-data | none | Confirmed |  |
+| `8008F768` | `8008F772` | 10 | rodata | Str_CONTINUE | asm-data | none | Confirmed |  |
+| `8008F772` | `8008F774` | 2 | gap | gap_8008F772 | asm-data | none |  | zero padding |
+| `8008F774` | `8008F77A` | 6 | rodata | Str_RETRY | asm-data | none | Confirmed |  |
+| `8008F77A` | `8008F77C` | 2 | gap | gap_8008F77A | asm-data | none |  | zero padding |
+| `8008F77C` | `8008F781` | 5 | rodata | Str_QUIT | asm-data | none | Confirmed |  |
+| `8008F781` | `8008F784` | 3 | gap | gap_8008F781 | asm-data | none |  | zero padding |
+| `8008F784` | `8008F790` | 12 | rodata | Str_CONTOROLLER | asm-data | none | Confirmed |  |
+| `8008F790` | `8008F79B` | 11 | rodata | Str_CONTROLLER | asm-data | none | Confirmed |  |
+| `8008F79B` | `8008F79C` | 1 | gap | gap_8008F79B | asm-data | none |  | zero padding |
+| `8008F79C` | `8008F7A4` | 8 | rodata | Str_REMOVED | asm-data | none | Confirmed |  |
+| `8008F7A4` | `8008F7BC` | 24 | rodata | MatchEnd_DecideWinner_JumpTable | asm-data | none | Confirmed |  |
+| `8008F7BC` | `8008F7D4` | 24 | rodata | jtbl_8008F7BC | asm-data | none |  |  |
+| `8008F7D4` | `8008F7FC` | 40 | rodata | MatchStep_JumpTable | asm-data | none | Confirmed |  |
+| `8008F7FC` | `8008F802` | 6 | rodata | Str_LEVEL | asm-data | none | Confirmed |  |
+| `8008F802` | `8008F804` | 2 | gap | gap_8008F802 | asm-data | none |  | zero padding |
+| `8008F804` | `8008F80C` | 8 | rodata | Str_POINTS | asm-data | none | Confirmed |  |
+| `8008F80C` | `8008F817` | 11 | rodata | Str_REST_TIMES | asm-data | none | Confirmed |  |
+| `8008F817` | `8008F818` | 1 | gap | gap_8008F817 | asm-data | none |  | zero padding |
+| `8008F818` | `8008F81F` | 7 | rodata | Str_RESULT | asm-data | none | Confirmed |  |
+| `8008F81F` | `8008F820` | 1 | gap | gap_8008F81F | asm-data | none |  | zero padding |
+| `8008F820` | `8008F82D` | 13 | rodata | Str_FINISH_COMBO | asm-data | none | Confirmed |  |
+| `8008F82D` | `8008F830` | 3 | gap | gap_8008F82D | asm-data | none |  | zero padding |
+| `8008F830` | `8008F83B` | 11 | rodata | Str_DANCE_RATE | asm-data | none | Confirmed |  |
+| `8008F83B` | `8008F83C` | 1 | gap | gap_8008F83B | asm-data | none |  | zero padding |
+| `8008F83C` | `8008F83E` | 2 | rodata | Str_Percent | asm-data | none | Confirmed |  |
+| `8008F83E` | `8008F840` | 2 | gap | gap_8008F83E | asm-data | none |  | zero padding |
+| `8008F840` | `8008F852` | 18 | rodata | Str_JUST_COMMAND_RATE | asm-data | none | Confirmed |  |
+| `8008F852` | `8008F854` | 2 | gap | gap_8008F852 | asm-data | none |  | zero padding |
+| `8008F854` | `8008F85A` | 6 | rodata | Str_RETRY_Result | asm-data | none | Confirmed |  |
+| `8008F85A` | `8008F85C` | 2 | gap | gap_8008F85A | asm-data | none |  | zero padding |
+| `8008F85C` | `8008F861` | 5 | rodata | Str_QUIT_Result | asm-data | none | Confirmed |  |
+| `8008F861` | `8008F864` | 3 | gap | gap_8008F861 | asm-data | none |  | zero padding |
+| `8008F864` | `8008FA3C` | 472 | function | LampMeter_Init | asm | asm relocated, checked 1 | Likely |  |
+| `8008FA3C` | `800905B8` | 2940 | function | LampMeter_Update | asm | asm relocated, checked 1 | Likely |  |
 | `800905B8` | `80090EA8` | 2288 | function | LampMeter_UpdateMatchFinale | asm | none | Likely |  |
-| `80090EA8` | `80091128` | 640 | function | PolyFT4_DrawRotScaledCentered | asm | none | Confirmed |  |
-| `80091128` | `800911EC` | 196 | function | HudPopup_ResetSide | asm | none | Likely |  |
-| `800911EC` | `80091538` | 844 | function | HudPopup_UpdateSide | asm | none | Likely |  |
-| `80091538` | `800915A8` | 112 | function | HudPopup_Spawn | asm | none | Likely |  |
-| `800915A8` | `800915DC` | 52 | function | HudPopup_StartMissText | asm | none | Likely |  |
-| `800915DC` | `800916F8` | 284 | function | HudPopup_LayoutGlyphs | asm | none | Likely |  |
-| `800916F8` | `800917B0` | 184 | function | HudPopup_DrawMissText | asm | none | Likely |  |
-| `800917B0` | `800918D4` | 292 | function | HudPopup_DrawGlyphs | asm | none | Likely |  |
-| `800918D4` | `800919F8` | 292 | function | HudPopup_DrawGlyph | asm | none | Likely |  |
-| `800919F8` | `80091C00` | 520 | function | PolyFT4_DrawScaledCenteredY85 | asm | none | Confirmed |  |
-| `80091C00` | `80091F38` | 824 | function | HudPopup_JitterGlyph | asm | none | Likely |  |
-| `80091F38` | `80091F40` | 8 | function | HudPopup_JitterNone | C | none | Confirmed |  |
-| `80091F40` | `80092098` | 344 | function | HudPopup_InitGlyphs | asm | none | Likely |  |
-| `80092098` | `80092524` | 1164 | function | HudPopup_UpdateGlyphs | asm | none | Likely |  |
-| `80092524` | `80092818` | 756 | function | HudPopup_DrawSpinningGlyph | asm | none | Likely |  |
-| `80092818` | `80092A10` | 504 | function | Hud_DrawJitterWord | asm | none | Likely |  |
-| `80092A10` | `80092B28` | 280 | function | Hud_DrawBanner_80092A10 | asm | none | Unknown |  |
-| `80092B28` | `80092C44` | 284 | function | Hud_DrawBanner_80092B28 | asm | none | Unknown |  |
-| `80092C44` | `80092D88` | 324 | function | Hud_DrawStageNumber | asm | none | Confirmed |  |
-| `80092D88` | `80092E78` | 240 | function | Continue_DrawCountdown | asm | none | Confirmed |  |
-| `80092E78` | `80092FB8` | 320 | function | Continue_DrawGameOver | asm | none | Likely |  |
-| `80092FB8` | `800931E0` | 552 | function | Result_DrawLose1P | asm | none | Likely |  |
-| `800931E0` | `80093404` | 548 | function | Result_DrawWin1P | asm | none | Likely |  |
-| `80093404` | `80093620` | 540 | function | Result_DrawP1Wins | asm | none | Likely |  |
-| `80093620` | `80093840` | 544 | function | Result_DrawP2Wins | asm | none | Likely |  |
-| `80093840` | `80093954` | 276 | function | Result_DrawDraw | asm | none | Likely |  |
-| `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | none | Likely |  |
-| `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | none | Likely |  |
-| `80093CA0` | `80093D88` | 232 | function | Hud_DrawBothSides | asm | none | Likely |  |
-| `80093D88` | `80093FA4` | 540 | function | Hud_DrawNameLabel | asm | none | Confirmed |  |
-| `80093FA4` | `800940FC` | 344 | function | Hud_DrawScorePanelP1 | asm | none | Likely |  |
-| `800940FC` | `8009424C` | 336 | function | Hud_DrawScorePanelP2 | asm | none | Likely |  |
-| `8009424C` | `800946D8` | 1164 | function | Hud_UpdateScorePanelColors | asm | none | Likely |  |
-| `800946D8` | `80094B44` | 1132 | function | Hud_ScoreColorForScore | asm | none | Likely |  |
-| `80094B44` | `80095004` | 1216 | function | Hud_DrawScore | asm | none | Likely |  |
-| `80095004` | `800951F0` | 492 | function | Hud_DrawAttackStockP1 | asm | none | Likely |  |
-| `800951F0` | `800953D4` | 484 | function | Hud_DrawAttackStockP2 | asm | none | Likely |  |
-| `800953D4` | `80095520` | 332 | function | Hud_AnimateAttackStock | asm | none | Likely |  |
-| `80095520` | `80095704` | 484 | function | PolyGT4_DrawGradientRect | asm | none | Confirmed |  |
-| `80095704` | `800958F4` | 496 | function | PolyGT4_DrawGradientRectMirrored | asm | none | Confirmed |  |
-| `800958F4` | `80095F90` | 1692 | function | Hud_DrawButtonPopup | asm | none | Likely |  |
-| `80095F90` | `800962EC` | 860 | function | RetryMenu_Draw | asm | none | Likely |  |
-| `800962EC` | `800962F4` | 8 | function | func_800962EC | C | none |  |  |
-| `800962F4` | `800966A4` | 944 | function | Match_Prepare | asm | none | Likely |  |
-| `800966A4` | `800968CC` | 552 | function | Match_Update | asm | none | Likely |  |
-| `800968CC` | `80096A58` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
-| `80096A58` | `80096A94` | 60 | function | Match_StopAudio | asm | none | Likely |  |
-| `80096A94` | `80096E04` | 880 | function | GameFlow_FinishMatch | asm | none | Likely |  |
-| `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | asm | none | Confirmed |  |
-| `800972BC` | `80097384` | 200 | function | GameFlow_Init | asm | none | Confirmed |  |
-| `80097384` | `8009747C` | 248 | function | Pad_ReadPressedCheckConnected | asm | none | Likely |  |
-| `8009747C` | `8009752C` | 176 | function | Pause_CheckOpen | asm | none | Likely |  |
-| `8009752C` | `800976AC` | 384 | function | Pause_UpdateMenu | asm | none | Likely |  |
-| `800976AC` | `800976D4` | 40 | function | Dancer_StartVibration | asm | none | Likely |  |
-| `800976D4` | `800976DC` | 8 | function | func_800976D4 | C | none |  |  |
-| `800976DC` | `800976E4` | 8 | function | func_800976DC | C | none |  |  |
-| `800976E4` | `80097778` | 148 | function | LoopSfx_StartPair | asm | none | Likely |  |
-| `80097778` | `800977B4` | 60 | function | LoopSfx_FadeSwell | asm | none | Likely |  |
-| `800977B4` | `800977F4` | 64 | function | LoopSfx_FadeUp | asm | none | Likely |  |
-| `800977F4` | `80097834` | 64 | function | LoopSfx_FadeDown | asm | none | Likely |  |
-| `80097834` | `80097AAC` | 632 | function | LoopSfx_UpdateFade | asm | none | Likely |  |
-| `80097AAC` | `80097B14` | 104 | function | Sfx_PlayQueuedOnBeat | asm | none | Likely |  |
-| `80097B14` | `80097C40` | 300 | function | Hiro_PlayVoice | asm | none | Likely |  |
-| `80097C40` | `80097C98` | 88 | function | TimingGauge_BuildTimes | asm | none | Likely |  |
-| `80097C98` | `80097D08` | 112 | function | TimingGauge_ScaleToPixels | asm | none | Likely |  |
-| `80097D08` | `80097DA0` | 152 | function | TimingGauge_TimeToX | asm | none | Likely |  |
-| `80097DA0` | `80098000` | 608 | function | Hud_DrawCommandFrame | asm | none | Likely |  |
-| `80098000` | `800981D4` | 468 | function | TimingGauge_Draw | asm | none | Likely |  |
-| `800981D4` | `80098610` | 1084 | function | Hud_DrawCommandRow | asm | none | Likely |  |
-| `80098610` | `800986A8` | 152 | function | Hud_AddResetDrawMode | asm | none | Likely |  |
-| `800986A8` | `80098740` | 152 | function | Score_UpdateTier | asm | none | Likely |  |
-| `80098740` | `80098834` | 244 | function | Match_StartMusic | asm | none | Likely |  |
-| `80098834` | `80098864` | 48 | function | Match_WaitIntroTime | asm | none | Likely |  |
-| `80098864` | `80098894` | 48 | function | Match_WaitBeatIndex | asm | none | Likely |  |
-| `80098894` | `800988CC` | 56 | function | Match_WaitBeatPassed | asm | none | Likely |  |
-| `800988CC` | `80098F04` | 1592 | function | MatchEnd_DecideWinner | asm | none | Likely |  |
-| `80098F04` | `8009901C` | 280 | function | MatchEnd_WaitIdleAndBranch | asm | none | Likely |  |
-| `8009901C` | `80099190` | 372 | function | FeverTime_Begin | asm | none | Likely |  |
-| `80099190` | `80099270` | 224 | function | FeverTime_Update | asm | none | Likely |  |
-| `80099270` | `80099280` | 16 | function | Match_SetExitPhase | asm | none | Confirmed |  |
-| `80099280` | `80099748` | 1224 | function | Command_SelectNext | asm | none | Likely |  |
-| `80099748` | `8009999C` | 596 | function | Match_ResetState | asm | none | Likely |  |
-| `8009999C` | `80099B5C` | 448 | function | Chart_Load | asm | none | Likely |  |
-| `80099B5C` | `80099DC0` | 612 | function | VsMatch_LoadScene | asm | none | Likely |  |
-| `80099DC0` | `8009A058` | 664 | function | Cpu_AdvanceCommandInput | asm | none | Likely |  |
-| `8009A058` | `8009D594` | 13628 | function | Match_UpdateFrame | asm | none | Likely |  |
-| `8009D594` | `8009D65C` | 200 | function | VsMatch_Exit | asm | none | Likely |  |
+| `80090EA8` | `80091128` | 640 | function | PolyFT4_DrawRotScaledCentered | asm | asm relocated, checked 1 | Confirmed |  |
+| `80091128` | `800911C8` | 160 | function | HudPopup_ResetSide | C | differential 52 captured | Likely |  |
+| `800911C8` | `80091514` | 844 | function | HudPopup_UpdateSide | asm | asm relocated, checked 1 | Likely |  |
+| `80091514` | `8009157C` | 104 | function | HudPopup_Spawn | C | differential 52 captured | Likely |  |
+| `8009157C` | `800915B0` | 52 | function | HudPopup_StartMissText | C | differential 52 captured | Likely |  |
+| `800915B0` | `800916CC` | 284 | function | HudPopup_LayoutGlyphs | asm | asm relocated, checked 1 | Likely |  |
+| `800916CC` | `8009177C` | 176 | function | HudPopup_DrawMissText | C | differential 52 captured | Likely |  |
+| `8009177C` | `800918A0` | 292 | function | HudPopup_DrawGlyphs | asm | asm relocated, checked 1 | Likely |  |
+| `800918A0` | `800919C4` | 292 | function | HudPopup_DrawGlyph | asm | asm relocated, checked 1 | Likely |  |
+| `800919C4` | `80091BCC` | 520 | function | PolyFT4_DrawScaledCenteredY85 | asm | asm relocated, checked 1 | Confirmed |  |
+| `80091BCC` | `80091F04` | 824 | function | HudPopup_JitterGlyph | asm | asm relocated, checked 1 | Likely |  |
+| `80091F04` | `80091F0C` | 8 | function | HudPopup_JitterNone | C | differential 26 synthetic | Confirmed |  |
+| `80091F0C` | `80092064` | 344 | function | HudPopup_InitGlyphs | asm | asm relocated, checked 1 | Likely |  |
+| `80092064` | `800924F0` | 1164 | function | HudPopup_UpdateGlyphs | asm | asm relocated, checked 1 | Likely |  |
+| `800924F0` | `800927E4` | 756 | function | HudPopup_DrawSpinningGlyph | asm | asm relocated, checked 1 | Likely |  |
+| `800927E4` | `800929DC` | 504 | function | Hud_DrawJitterWord | asm | none | Likely |  |
+| `800929DC` | `80092AF4` | 280 | function | Hud_DrawBanner_80092A10 | asm | asm relocated, checked 1 | Unknown |  |
+| `80092AF4` | `80092C10` | 284 | function | Hud_DrawBanner_80092B28 | asm | asm relocated, checked 1 | Unknown |  |
+| `80092C10` | `80092D54` | 324 | function | Hud_DrawStageNumber | asm | asm relocated, checked 1 | Confirmed |  |
+| `80092D54` | `80092E44` | 240 | function | Continue_DrawCountdown | asm | asm relocated, checked 1 | Confirmed |  |
+| `80092E44` | `80092F84` | 320 | function | Continue_DrawGameOver | asm | asm relocated, checked 1 | Likely |  |
+| `80092F84` | `800931AC` | 552 | function | Result_DrawLose1P | asm | asm relocated, checked 1 | Likely |  |
+| `800931AC` | `800933D0` | 548 | function | Result_DrawWin1P | asm | none | Likely |  |
+| `800933D0` | `800935EC` | 540 | function | Result_DrawP1Wins | asm | none | Likely |  |
+| `800935EC` | `8009380C` | 544 | function | Result_DrawP2Wins | asm | none | Likely |  |
+| `8009380C` | `80093920` | 276 | function | Result_DrawDraw | asm | asm relocated, checked 1 | Likely |  |
+| `80093920` | `80093950` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
+| `80093950` | `80093954` | 4 | gap | gap_80093950 | asm-data | none |  | unlabelled bytes |
+| `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
+| `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
+| `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |
+| `80093D84` | `80093FA0` | 540 | function | Hud_DrawNameLabel | asm | asm relocated, checked 1 | Confirmed |  |
+| `80093FA0` | `800940F8` | 344 | function | Hud_DrawScorePanelP1 | asm | asm relocated, checked 1 | Likely |  |
+| `800940F8` | `80094248` | 336 | function | Hud_DrawScorePanelP2 | asm | asm relocated, checked 1 | Likely |  |
+| `80094248` | `800946D4` | 1164 | function | Hud_UpdateScorePanelColors | asm | asm relocated, checked 1 | Likely |  |
+| `800946D4` | `80094B40` | 1132 | function | Hud_ScoreColorForScore | asm | asm relocated, checked 1 | Likely |  |
+| `80094B40` | `80095000` | 1216 | function | Hud_DrawScore | asm | asm relocated, checked 1 | Likely |  |
+| `80095000` | `800951EC` | 492 | function | Hud_DrawAttackStockP1 | asm | asm relocated, checked 1 | Likely |  |
+| `800951EC` | `800953D0` | 484 | function | Hud_DrawAttackStockP2 | asm | asm relocated, checked 1 | Likely |  |
+| `800953D0` | `8009551C` | 332 | function | Hud_AnimateAttackStock | asm | asm relocated, checked 1 | Likely |  |
+| `8009551C` | `80095700` | 484 | function | PolyGT4_DrawGradientRect | asm | asm relocated, checked 1 | Confirmed |  |
+| `80095700` | `800958F0` | 496 | function | PolyGT4_DrawGradientRectMirrored | asm | asm relocated, checked 1 | Confirmed |  |
+| `800958F0` | `80095F8C` | 1692 | function | Hud_DrawButtonPopup | asm | asm relocated, checked 1 | Likely |  |
+| `80095F8C` | `800962E8` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
+| `800962E8` | `800962F0` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
+| `800962F0` | `800966A0` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
+| `800966A0` | `800968C8` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
+| `800968C8` | `80096A54` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
+| `80096A54` | `80096A90` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
+| `80096A90` | `80096E00` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
+| `80096E00` | `80096E04` | 4 | gap | gap_80096E00 | asm-data | none |  | unlabelled bytes |
+| `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | asm | asm relocated, checked 1 | Confirmed |  |
+| `800972BC` | `80097378` | 188 | function | GameFlow_Init | C | differential 52 captured | Confirmed |  |
+| `80097378` | `80097444` | 204 | function | Pad_ReadPressedCheckConnected | C | differential 52 captured | Likely |  |
+| `80097444` | `800974F0` | 172 | function | Pause_CheckOpen | C | differential 52 captured | Likely |  |
+| `800974F0` | `80097670` | 384 | function | Pause_UpdateMenu | asm | asm relocated, checked 1 | Likely |  |
+| `80097670` | `800976AC` | 60 | gap | gap_80097670 | asm-data | none |  | unlabelled bytes |
+| `800976AC` | `800976BC` | 16 | function | Dancer_StartVibration | C | differential 26 synthetic | Likely |  |
+| `800976BC` | `800976C4` | 8 | function | func_800976D4 | C | differential 26 synthetic |  |  |
+| `800976C4` | `800976CC` | 8 | function | func_800976DC | C | differential 26 synthetic |  |  |
+| `800976CC` | `800976E4` | 24 | gap | gap_800976CC | asm-data | none |  | unlabelled bytes |
+| `800976E4` | `80097778` | 148 | function | LoopSfx_StartPair | C | differential 52 captured | Likely |  |
+| `80097778` | `800977B4` | 60 | function | LoopSfx_FadeSwell | C | differential 52 captured | Likely |  |
+| `800977B4` | `800977F4` | 64 | function | LoopSfx_FadeUp | C | differential 52 captured | Likely |  |
+| `800977F4` | `80097834` | 64 | function | LoopSfx_FadeDown | C | differential 52 captured | Likely |  |
+| `80097834` | `80097AAC` | 632 | function | LoopSfx_UpdateFade | asm | asm relocated, checked 1 | Likely |  |
+| `80097AAC` | `80097B10` | 100 | function | Sfx_PlayQueuedOnBeat | C | differential 52 captured | Likely |  |
+| `80097B10` | `80097C3C` | 300 | function | Hiro_PlayVoice | asm | asm relocated, checked 1 | Likely |  |
+| `80097C3C` | `80097C94` | 88 | function | TimingGauge_BuildTimes | C | differential 52 captured | Likely |  |
+| `80097C94` | `80097CEC` | 88 | function | TimingGauge_ScaleToPixels | C | differential 52 captured | Likely |  |
+| `80097CEC` | `80097D8C` | 160 | function | TimingGauge_TimeToX | C | differential 52 captured | Likely |  |
+| `80097D8C` | `80097FEC` | 608 | function | Hud_DrawCommandFrame | asm | asm relocated, checked 1 | Likely |  |
+| `80097FEC` | `800981C0` | 468 | function | TimingGauge_Draw | asm | asm relocated, checked 1 | Likely |  |
+| `800981C0` | `800985FC` | 1084 | function | Hud_DrawCommandRow | asm | asm relocated, checked 1 | Likely |  |
+| `800985FC` | `80098690` | 148 | function | Hud_AddResetDrawMode | C | differential 52 captured | Likely |  |
+| `80098690` | `80098730` | 160 | function | Score_UpdateTier | C | differential 52 captured | Likely |  |
+| `80098730` | `80098830` | 256 | function | Match_StartMusic | C | differential 52 captured | Likely |  |
+| `80098830` | `80098860` | 48 | function | Match_WaitIntroTime | C | differential 52 captured | Likely |  |
+| `80098860` | `80098890` | 48 | function | Match_WaitBeatIndex | C | differential 52 captured | Likely |  |
+| `80098890` | `800988C8` | 56 | function | Match_WaitBeatPassed | C | differential 52 captured | Likely |  |
+| `800988C8` | `80098F00` | 1592 | function | MatchEnd_DecideWinner | asm | asm relocated, checked 1 | Likely |  |
+| `80098F00` | `80099018` | 280 | function | MatchEnd_WaitIdleAndBranch | asm | asm relocated, checked 1 | Likely |  |
+| `80099018` | `8009918C` | 372 | function | FeverTime_Begin | asm | asm relocated, checked 1 | Likely |  |
+| `8009918C` | `8009926C` | 224 | function | FeverTime_Update | asm | none | Likely |  |
+| `8009926C` | `8009927C` | 16 | function | Match_SetExitPhase | C | differential 26 synthetic | Confirmed |  |
+| `8009927C` | `80099744` | 1224 | function | Command_SelectNext | asm | asm relocated, checked 1 | Likely |  |
+| `80099744` | `80099748` | 4 | gap | gap_80099744 | asm-data | none |  | unlabelled bytes |
+| `80099748` | `8009999C` | 596 | function | Match_ResetState | asm | asm relocated, checked 1 | Likely |  |
+| `8009999C` | `80099B5C` | 448 | function | Chart_Load | asm | asm relocated, checked 1 | Likely |  |
+| `80099B5C` | `80099DC0` | 612 | function | VsMatch_LoadScene | asm | asm relocated, checked 1 | Likely |  |
+| `80099DC0` | `8009A058` | 664 | function | Cpu_AdvanceCommandInput | asm | asm relocated, checked 1 | Likely |  |
+| `8009A058` | `8009D594` | 13628 | function | Match_UpdateFrame | asm | asm relocated, checked 1 | Likely |  |
+| `8009D594` | `8009D65C` | 200 | function | VsMatch_Exit | C | differential 52 captured | Likely |  |
 | `8009D65C` | `8009D7B8` | 348 | function | VsMatch_Update | asm | none | Likely |  |
-| `8009D7B8` | `8009D824` | 108 | function | VsMatch_Init | asm | none | Likely |  |
-| `8009D824` | `8009DB04` | 736 | function | Practice_LoadScene | asm | none | Likely |  |
-| `8009DB04` | `8009DD08` | 516 | function | Practice_DrawHud | asm | none | Likely |  |
-| `8009DD08` | `8009DDA8` | 160 | function | PracticeResult_StartReplayMusic | asm | none | Likely |  |
-| `8009DDA8` | `8009DDD4` | 44 | function | PracticeResult_WaitReplayEnd | asm | none | Likely |  |
-| `8009DDD4` | `8009DDE0` | 12 | function | PracticeResult_ResetChoice | asm | none | Likely |  |
-| `8009DDE0` | `8009E2F0` | 1296 | function | PracticeResult_DrawAndInput | asm | none | Likely |  |
-| `8009E2F0` | `8009E568` | 632 | function | PracticeResult_Update | asm | none | Likely |  |
-| `8009E568` | `8009E5D0` | 104 | function | Practice_ExitToMenu | asm | none | Likely |  |
-| `8009E5D0` | `8009E8AC` | 732 | function | Practice_Update | asm | none | Likely |  |
-| `8009E8AC` | `8009E920` | 116 | function | Practice_Init | asm | none | Likely |  |
-| `8009E920` | `8009E928` | 8 | data | LampFlyoffDir | asm-data | byte-identical | Confirmed |  |
-| `8009E928` | `8009E93A` | 18 | data | LampFinaleDelay | asm-data | byte-identical | Confirmed |  |
-| `8009E93A` | `8009E93C` | 2 | gap | gap_8009E93A | asm-data | byte-identical |  | zero padding |
-| `8009E93C` | `8009E944` | 8 | data | PopupGlyphCount | asm-data | byte-identical | Confirmed |  |
-| `8009E944` | `8009E968` | 36 | data | PopupGlyphDefs | asm-data | byte-identical | Confirmed |  |
-| `8009E968` | `8009E98C` | 36 | data | PopupGlyphs_Type1 | asm-data | byte-identical | Confirmed |  |
-| `8009E98C` | `8009E9B0` | 36 | data | PopupGlyphs_Type2 | asm-data | byte-identical | Confirmed |  |
-| `8009E9B0` | `8009E9D0` | 32 | data | PopupGlyphs_Type3 | asm-data | byte-identical | Confirmed |  |
-| `8009E9D0` | `8009EA00` | 48 | data | PopupGlyphs_Type4 | asm-data | byte-identical | Confirmed |  |
-| `8009EA00` | `8009EA30` | 48 | data | PopupGlyphs_Type5 | asm-data | byte-identical | Confirmed |  |
-| `8009EA30` | `8009EA48` | 24 | data | PopupGlyphTables | asm-data | byte-identical | Confirmed |  |
-| `8009EA48` | `8009EA54` | 12 | data | PopupWordWidth | asm-data | byte-identical | Confirmed |  |
-| `8009EA54` | `8009EA5C` | 8 | data | PopupSpacing_Type0to2 | asm-data | byte-identical | Confirmed |  |
-| `8009EA5C` | `8009EA64` | 8 | data | PopupSpacing_Type3 | asm-data | byte-identical | Confirmed |  |
-| `8009EA64` | `8009EA6C` | 8 | data | PopupSpacing_Type4 | asm-data | byte-identical | Confirmed |  |
-| `8009EA6C` | `8009EA74` | 8 | data | PopupSpacing_Type5 | asm-data | byte-identical | Confirmed |  |
-| `8009EA74` | `8009EA8C` | 24 | data | PopupSpacing | asm-data | byte-identical | Confirmed |  |
-| `8009EA8C` | `8009EA94` | 8 | data | PopupSpacingSum | asm-data | byte-identical | Confirmed |  |
-| `8009EA94` | `8009EA9C` | 8 | data | PopupNextState | asm-data | byte-identical | Confirmed |  |
-| `8009EA9C` | `8009EAA4` | 8 | data | PopupJitterFns | asm-data | byte-identical | Confirmed |  |
-| `8009EAA4` | `8009EAAC` | 8 | data | HudWord_Delays_A | asm-data | byte-identical | Likely |  |
-| `8009EAAC` | `8009EAB4` | 8 | data | HudWord_Delays_B | asm-data | byte-identical | Likely |  |
-| `8009EAB4` | `8009EABC` | 8 | data | HudWord_Delays_C | asm-data | byte-identical | Likely |  |
-| `8009EABC` | `8009EAD4` | 24 | data | HudWord_LetterDelays | asm-data | byte-identical | Confirmed |  |
-| `8009EAD4` | `8009EB0C` | 56 | data | JitterWord_Glyphs | asm-data | byte-identical | Confirmed |  |
-| `8009EB0C` | `8009EB18` | 12 | data | JitterWord_XAdjust | asm-data | byte-identical | Confirmed |  |
-| `8009EB18` | `8009EB20` | 8 | data | LampMeter_Handlers | asm-data | byte-identical | Confirmed |  |
-| `8009EB20` | `8009EBF8` | 216 | data | NameLabel_Records | asm-data | byte-identical | Confirmed |  |
-| `8009EBF8` | `8009EBFC` | 4 | data | NameLabel_AnchorX | asm-data | byte-identical | Confirmed |  |
-| `8009EBFC` | `8009EC00` | 4 | data | NameLabel_ClutRowByMode | asm-data | byte-identical | Confirmed |  |
-| `8009EC00` | `8009EC14` | 20 | data | ScoreColor_Left | asm-data | byte-identical | Likely |  |
-| `8009EC14` | `8009EC28` | 20 | data | ScoreColor_Right | asm-data | byte-identical | Likely |  |
-| `8009EC28` | `8009EC2C` | 4 | data | StockIdle_PaletteBase | asm-data | byte-identical | Likely |  |
-| `8009EC2C` | `8009EC34` | 8 | data | StockIdle_PaletteCycle | asm-data | byte-identical | Likely |  |
-| `8009EC34` | `8009EC38` | 4 | data | StockIdle_FrameCount | asm-data | byte-identical | Likely |  |
-| `8009EC38` | `8009EC39` | 1 | data | Stock_U | asm-data | byte-identical | Likely |  |
-| `8009EC39` | `8009EC3C` | 3 | gap | gap_8009EC39 | asm-data | byte-identical |  | unlabelled bytes |
-| `8009EC3C` | `8009EC40` | 4 | data | StockLose_PaletteBase | asm-data | byte-identical | Likely |  |
-| `8009EC40` | `8009EC44` | 4 | data | StockLose_Steps | asm-data | byte-identical | Likely |  |
-| `8009EC44` | `8009EC64` | 32 | data | ButtonGlowColor | asm-data | byte-identical | Likely |  |
-| `8009EC64` | `8009EC68` | 4 | data | ButtonPopup_X | asm-data | byte-identical | Confirmed |  |
-| `8009EC68` | `8009EC70` | 8 | data | RetryMenu_Palette | asm-data | byte-identical | Likely |  |
-| `8009EC70` | `8009EC74` | 4 | data | Route_SecretCharacterByRoute | asm-data | byte-identical | Confirmed |  |
-| `8009EC74` | `8009EC80` | 12 | data | Retail_SecretOf | asm-data | byte-identical | Confirmed |  |
-| `8009EC80` | `8009EC98` | 24 | data | Route_BranchTable | asm-data | byte-identical | Confirmed |  |
-| `8009EC98` | `8009ECBE` | 38 | data | Cmd_BothTurnPairTable | asm-data | byte-identical | Likely |  |
-| `8009ECBE` | `8009ECF0` | 50 | gap | gap_8009ECBE | asm-data | byte-identical |  | unlabelled bytes |
-| `8009ECF0` | `8009ED10` | 32 | data | D_8009ECF0 | asm-data | byte-identical |  |  |
-| `8009ED10` | `8009ED14` | 4 | data | TimingGauge_ColorTimeMarker | asm-data | byte-identical | Likely |  |
-| `8009ED14` | `8009ED18` | 4 | data | TimingGauge_ColorInputMarker | asm-data | byte-identical | Likely |  |
-| `8009ED18` | `8009ED1C` | 4 | data | TimingGauge_ColorWindow | asm-data | byte-identical | Likely |  |
-| `8009ED1C` | `8009ED20` | 4 | data | TimingGauge_ColorWindowFlash | asm-data | byte-identical | Likely |  |
-| `8009ED20` | `8009ED24` | 4 | data | TimingGauge_ColorBase | asm-data | byte-identical | Likely |  |
-| `8009ED24` | `8009ED2C` | 8 | data | MatchEnd_WinnerPoseFlags | asm-data | byte-identical | Confirmed |  |
-| `8009ED2C` | `8009ED34` | 8 | data | CpuTiming_Len2 | asm-data | byte-identical | Likely |  |
-| `8009ED34` | `8009ED44` | 16 | data | CpuTiming_Len3 | asm-data | byte-identical | Likely |  |
-| `8009ED44` | `8009ED4C` | 8 | data | CpuTiming_Len4 | asm-data | byte-identical | Likely |  |
-| `8009ED4C` | `8009ED64` | 24 | data | CpuTiming_Len5 | asm-data | byte-identical | Likely |  |
-| `8009ED64` | `8009ED84` | 32 | data | CpuTiming_Len6 | asm-data | byte-identical | Likely |  |
-| `8009ED84` | `8009ED8E` | 10 | data | CpuTiming_Len7 | asm-data | byte-identical | Likely |  |
-| `8009ED8E` | `8009ED90` | 2 | gap | gap_8009ED8E | asm-data | byte-identical |  | unlabelled bytes |
-| `8009ED90` | `8009ED98` | 8 | data | D_8009ED90 | asm-data | byte-identical |  |  |
-| `8009ED98` | `8009ED9E` | 6 | data | Voice_BigMoveB | asm-data | byte-identical | Likely |  |
-| `8009ED9E` | `8009EDA0` | 2 | data | D_8009ED9E | asm-data | byte-identical |  |  |
-| `8009EDA0` | `8009EDA8` | 8 | data | Voice_BigMoveA_Group1 | asm-data | byte-identical | Likely |  |
-| `8009EDA8` | `8009EDAE` | 6 | data | Voice_BigMoveA_Other | asm-data | byte-identical | Likely |  |
-| `8009EDAE` | `8009EDB0` | 2 | data | D_8009EDAE | asm-data | byte-identical |  |  |
-| `8009EDB0` | `8009EDB8` | 8 | data | Hype_Threshold | asm-data | byte-identical | Likely |  |
-| `8009EDB8` | `8009EDE4` | 44 | data | SpecialClipMap | asm-data | byte-identical | Confirmed |  |
-| `8009EDE4` | `8009EDF0` | 12 | data | HudIndicator_CountFoldedBase | asm-data | byte-identical | Likely |  |
-| `8009EDF0` | `8009EDF4` | 4 | data | ReadyGo_SfxTime | asm-data | byte-identical | Likely |  |
-| `8009EDF4` | `8009EDF8` | 4 | data | ReadyGo_SfxId | asm-data | byte-identical | Likely |  |
-| `8009EDF8` | `8009EDFA` | 2 | data | Practice_HudColumnX | asm-data | byte-identical | Likely |  |
-| `8009EDFA` | `8009EDFB` | 1 | data | D_8009EDFA | asm-data | byte-identical |  |  |
-| `8009EDFB` | `8009EDFC` | 1 | gap | gap_8009EDFB | asm-data | byte-identical |  | unlabelled bytes |
+| `8009D7B8` | `8009D824` | 108 | function | VsMatch_Init | C | differential 13 captured | Likely |  |
+| `8009D824` | `8009DB04` | 736 | function | Practice_LoadScene | asm | asm relocated, checked 1 | Likely |  |
+| `8009DB04` | `8009DD08` | 516 | function | Practice_DrawHud | asm | asm relocated, checked 1 | Likely |  |
+| `8009DD08` | `8009DDB4` | 172 | function | PracticeResult_StartReplayMusic | C | differential 13 captured | Likely |  |
+| `8009DDB4` | `8009DDC0` | 12 | function | PracticeResult_ResetChoice | C | differential 13 captured | Likely |  |
+| `8009DDC0` | `8009E2D0` | 1296 | function | PracticeResult_DrawAndInput | asm | asm relocated, checked 1 | Likely |  |
+| `8009E2D0` | `8009E548` | 632 | function | PracticeResult_Update | asm | asm relocated, checked 1 | Likely |  |
+| `8009E548` | `8009E5B0` | 104 | function | Practice_ExitToMenu | C | differential 26 synthetic | Likely |  |
+| `8009E5B0` | `8009E5D0` | 32 | gap | gap_8009E5B0 | asm-data | none |  | unlabelled bytes |
+| `8009E5D0` | `8009E8AC` | 732 | function | Practice_Update | asm | asm relocated, checked 1 | Likely |  |
+| `8009E8AC` | `8009E920` | 116 | function | Practice_Init | C | differential 13 captured | Likely |  |
+| `8009E920` | `8009E928` | 8 | data | LampFlyoffDir | asm-data | none | Confirmed |  |
+| `8009E928` | `8009E93A` | 18 | data | LampFinaleDelay | asm-data | none | Confirmed |  |
+| `8009E93A` | `8009E93C` | 2 | gap | gap_8009E93A | asm-data | none |  | zero padding |
+| `8009E93C` | `8009E944` | 8 | data | PopupGlyphCount | asm-data | none | Confirmed |  |
+| `8009E944` | `8009E968` | 36 | data | PopupGlyphDefs | asm-data | none | Confirmed |  |
+| `8009E968` | `8009E98C` | 36 | data | PopupGlyphs_Type1 | asm-data | none | Confirmed |  |
+| `8009E98C` | `8009E9B0` | 36 | data | PopupGlyphs_Type2 | asm-data | none | Confirmed |  |
+| `8009E9B0` | `8009E9D0` | 32 | data | PopupGlyphs_Type3 | asm-data | none | Confirmed |  |
+| `8009E9D0` | `8009EA00` | 48 | data | PopupGlyphs_Type4 | asm-data | none | Confirmed |  |
+| `8009EA00` | `8009EA30` | 48 | data | PopupGlyphs_Type5 | asm-data | none | Confirmed |  |
+| `8009EA30` | `8009EA48` | 24 | data | PopupGlyphTables | asm-data | none | Confirmed |  |
+| `8009EA48` | `8009EA54` | 12 | data | PopupWordWidth | asm-data | none | Confirmed |  |
+| `8009EA54` | `8009EA5C` | 8 | data | PopupSpacing_Type0to2 | asm-data | none | Confirmed |  |
+| `8009EA5C` | `8009EA64` | 8 | data | PopupSpacing_Type3 | asm-data | none | Confirmed |  |
+| `8009EA64` | `8009EA6C` | 8 | data | PopupSpacing_Type4 | asm-data | none | Confirmed |  |
+| `8009EA6C` | `8009EA74` | 8 | data | PopupSpacing_Type5 | asm-data | none | Confirmed |  |
+| `8009EA74` | `8009EA8C` | 24 | data | PopupSpacing | asm-data | none | Confirmed |  |
+| `8009EA8C` | `8009EA94` | 8 | data | PopupSpacingSum | asm-data | none | Confirmed |  |
+| `8009EA94` | `8009EA9C` | 8 | data | PopupNextState | asm-data | none | Confirmed |  |
+| `8009EA9C` | `8009EAA4` | 8 | data | PopupJitterFns | asm-data | none | Confirmed |  |
+| `8009EAA4` | `8009EAAC` | 8 | data | HudWord_Delays_A | asm-data | none | Likely |  |
+| `8009EAAC` | `8009EAB4` | 8 | data | HudWord_Delays_B | asm-data | none | Likely |  |
+| `8009EAB4` | `8009EABC` | 8 | data | HudWord_Delays_C | asm-data | none | Likely |  |
+| `8009EABC` | `8009EAD4` | 24 | data | HudWord_LetterDelays | asm-data | none | Confirmed |  |
+| `8009EAD4` | `8009EB0C` | 56 | data | JitterWord_Glyphs | asm-data | none | Confirmed |  |
+| `8009EB0C` | `8009EB18` | 12 | data | JitterWord_XAdjust | asm-data | none | Confirmed |  |
+| `8009EB18` | `8009EB20` | 8 | data | LampMeter_Handlers | asm-data | none | Confirmed |  |
+| `8009EB20` | `8009EBF8` | 216 | data | NameLabel_Records | asm-data | none | Confirmed |  |
+| `8009EBF8` | `8009EBFC` | 4 | data | NameLabel_AnchorX | asm-data | none | Confirmed |  |
+| `8009EBFC` | `8009EC00` | 4 | data | NameLabel_ClutRowByMode | asm-data | none | Confirmed |  |
+| `8009EC00` | `8009EC14` | 20 | data | ScoreColor_Left | asm-data | none | Likely |  |
+| `8009EC14` | `8009EC28` | 20 | data | ScoreColor_Right | asm-data | none | Likely |  |
+| `8009EC28` | `8009EC2C` | 4 | data | StockIdle_PaletteBase | asm-data | none | Likely |  |
+| `8009EC2C` | `8009EC34` | 8 | data | StockIdle_PaletteCycle | asm-data | none | Likely |  |
+| `8009EC34` | `8009EC38` | 4 | data | StockIdle_FrameCount | asm-data | none | Likely |  |
+| `8009EC38` | `8009EC39` | 1 | data | Stock_U | asm-data | none | Likely |  |
+| `8009EC39` | `8009EC3C` | 3 | gap | gap_8009EC39 | asm-data | none |  | unlabelled bytes |
+| `8009EC3C` | `8009EC40` | 4 | data | StockLose_PaletteBase | asm-data | none | Likely |  |
+| `8009EC40` | `8009EC44` | 4 | data | StockLose_Steps | asm-data | none | Likely |  |
+| `8009EC44` | `8009EC64` | 32 | data | ButtonGlowColor | asm-data | none | Likely |  |
+| `8009EC64` | `8009EC68` | 4 | data | ButtonPopup_X | asm-data | none | Confirmed |  |
+| `8009EC68` | `8009EC70` | 8 | data | RetryMenu_Palette | asm-data | none | Likely |  |
+| `8009EC70` | `8009EC74` | 4 | data | Route_SecretCharacterByRoute | asm-data | none | Confirmed |  |
+| `8009EC74` | `8009EC80` | 12 | data | Retail_SecretOf | asm-data | none | Confirmed |  |
+| `8009EC80` | `8009EC98` | 24 | data | Route_BranchTable | asm-data | none | Confirmed |  |
+| `8009EC98` | `8009ECBE` | 38 | data | Cmd_BothTurnPairTable | asm-data | none | Likely |  |
+| `8009ECBE` | `8009ECF0` | 50 | gap | gap_8009ECBE | asm-data | none |  | unlabelled bytes |
+| `8009ECF0` | `8009ED10` | 32 | data | D_8009ECF0 | asm-data | none |  |  |
+| `8009ED10` | `8009ED14` | 4 | data | TimingGauge_ColorTimeMarker | asm-data | none | Likely |  |
+| `8009ED14` | `8009ED18` | 4 | data | TimingGauge_ColorInputMarker | asm-data | none | Likely |  |
+| `8009ED18` | `8009ED1C` | 4 | data | TimingGauge_ColorWindow | asm-data | none | Likely |  |
+| `8009ED1C` | `8009ED20` | 4 | data | TimingGauge_ColorWindowFlash | asm-data | none | Likely |  |
+| `8009ED20` | `8009ED24` | 4 | data | TimingGauge_ColorBase | asm-data | none | Likely |  |
+| `8009ED24` | `8009ED2C` | 8 | data | MatchEnd_WinnerPoseFlags | asm-data | none | Confirmed |  |
+| `8009ED2C` | `8009ED34` | 8 | data | CpuTiming_Len2 | asm-data | none | Likely |  |
+| `8009ED34` | `8009ED44` | 16 | data | CpuTiming_Len3 | asm-data | none | Likely |  |
+| `8009ED44` | `8009ED4C` | 8 | data | CpuTiming_Len4 | asm-data | none | Likely |  |
+| `8009ED4C` | `8009ED64` | 24 | data | CpuTiming_Len5 | asm-data | none | Likely |  |
+| `8009ED64` | `8009ED84` | 32 | data | CpuTiming_Len6 | asm-data | none | Likely |  |
+| `8009ED84` | `8009ED8E` | 10 | data | CpuTiming_Len7 | asm-data | none | Likely |  |
+| `8009ED8E` | `8009ED90` | 2 | gap | gap_8009ED8E | asm-data | none |  | unlabelled bytes |
+| `8009ED90` | `8009ED98` | 8 | data | D_8009ED90 | asm-data | none |  |  |
+| `8009ED98` | `8009ED9E` | 6 | data | Voice_BigMoveB | asm-data | none | Likely |  |
+| `8009ED9E` | `8009EDA0` | 2 | data | D_8009ED9E | asm-data | none |  |  |
+| `8009EDA0` | `8009EDA8` | 8 | data | Voice_BigMoveA_Group1 | asm-data | none | Likely |  |
+| `8009EDA8` | `8009EDAE` | 6 | data | Voice_BigMoveA_Other | asm-data | none | Likely |  |
+| `8009EDAE` | `8009EDB0` | 2 | data | D_8009EDAE | asm-data | none |  |  |
+| `8009EDB0` | `8009EDB8` | 8 | data | Hype_Threshold | asm-data | none | Likely |  |
+| `8009EDB8` | `8009EDE4` | 44 | data | SpecialClipMap | asm-data | none | Confirmed |  |
+| `8009EDE4` | `8009EDF0` | 12 | data | HudIndicator_CountFoldedBase | asm-data | none | Likely |  |
+| `8009EDF0` | `8009EDF4` | 4 | data | ReadyGo_SfxTime | asm-data | none | Likely |  |
+| `8009EDF4` | `8009EDF8` | 4 | data | ReadyGo_SfxId | asm-data | none | Likely |  |
+| `8009EDF8` | `8009EDFA` | 2 | data | Practice_HudColumnX | asm-data | none | Likely |  |
+| `8009EDFA` | `8009EDFB` | 1 | data | D_8009EDFA | asm-data | none |  |  |
+| `8009EDFB` | `8009EDFC` | 1 | gap | gap_8009EDFB | asm-data | none |  | unlabelled bytes |
 | `8009EDFC` | `8009EE00` | 4 | bss | D_8009EDFC | asm-data | none |  |  |
 | `8009EE00` | `8009EE10` | 16 | bss | D_8009EE00 | asm-data | none |  |  |
 | `8009EE10` | `8009EE40` | 48 | bss | D_8009EE10 | asm-data | none |  |  |

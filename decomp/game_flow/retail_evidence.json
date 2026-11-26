@@ -1,1 +1,674 @@
-{}
+{
+ "Chart_Load": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Command_SelectNext": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Continue_DrawCountdown": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Continue_DrawGameOver": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Cpu_AdvanceCommandInput": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Dancer_StartVibration": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "FeverTime_Begin": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "GameFlow_FinishMatch": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "GameFlow_Init": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "GameFlow_Update": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hiro_PlayVoice": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_DrawGlyph": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_DrawGlyphs": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_DrawMissText": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_DrawSpinningGlyph": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_InitGlyphs": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_JitterGlyph": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_JitterNone": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "HudPopup_LayoutGlyphs": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_ResetSide": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_Spawn": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_StartMissText": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "HudPopup_UpdateGlyphs": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "HudPopup_UpdateSide": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_AddResetDrawMode": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Hud_AnimateAttackStock": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawAttackStockP1": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawAttackStockP2": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawBanner_80092A10": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawBanner_80092B28": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawBothSides": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Hud_DrawButtonPopup": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawCommandFrame": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawCommandRow": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawMatchOverlay": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawNameLabel": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawScore": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawScorePanelP1": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawScorePanelP2": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_DrawStageNumber": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_ResetMatchState": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_ScoreColorForScore": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Hud_UpdateScorePanelColors": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "LampMeter_Init": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "LampMeter_Update": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "LoopSfx_FadeDown": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_FadeSwell": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_FadeUp": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_StartPair": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "LoopSfx_UpdateFade": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "MatchEnd_DecideWinner": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "MatchEnd_WaitIdleAndBranch": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_Prepare": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_ResetState": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_SetExitPhase": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Match_StartMusic": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_StopAudio": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_Update": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_UpdateFrame": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Match_WaitBeatIndex": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_WaitBeatPassed": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Match_WaitIntroTime": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Pad_ReadPressedCheckConnected": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Pause_CheckOpen": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Pause_UpdateMenu": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyFT4_DrawRotScaledCentered": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyFT4_DrawScaledCenteredY85": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyGT4_DrawGradientRect": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PolyGT4_DrawGradientRectMirrored": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PracticeResult_DrawAndInput": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PracticeResult_ResetChoice": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "PracticeResult_StartReplayMusic": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "PracticeResult_Update": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "PracticeResult_WaitReplayEnd": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Practice_DrawHud": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Practice_ExitToMenu": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "Practice_Init": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Practice_LoadScene": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Practice_Update": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Result_DrawDraw": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Result_DrawLose1P": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "RetryMenu_Draw": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "Score_UpdateTier": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "Sfx_PlayQueuedOnBeat": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "TimingGauge_BuildTimes": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "TimingGauge_Draw": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "TimingGauge_ScaleToPixels": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "TimingGauge_TimeToX": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "VsMatch_Exit": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "VsMatch_Init": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  }
+ },
+ "VsMatch_LoadScene": {
+  "relocation_check": {
+   "cases": 1,
+   "result": "pass"
+  }
+ },
+ "func_800962EC": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "func_800976D4": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ },
+ "func_800976DC": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
+  }
+ }
+}

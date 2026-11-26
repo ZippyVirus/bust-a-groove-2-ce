@@ -89,7 +89,17 @@ PROGRAMS = {
         symbols=['decomp/game_flow/symbols.csv'],
         entries=[dict(name='game_flow', archive_entry=4, header=12, size=0xF73B, vram=0x8008F6C0, bss=0x5C1,
                       components=['Game Flow'], text=[(0x1A4, 0xF260)])],
-        movable=['game_flow'], function_sections=True),
+        movable=['game_flow'], function_sections=True,
+        # closer to the retail compiler's block layout (GCC 2.95 keeps one epilogue): bodies fit their slots
+        cflags=('-fno-reorder-blocks',),
+        # Entries used from outside the overlay keep their retail addresses (2026-11-25 scan of the USA executable
+        # and every retail DBI_: state table 8004F778 states 14/15/18/19/22/23, executable jal sites, and 72
+        # character-overlay copies calling Dancer_StartVibration). Everything else links where it fits.
+        pin_functions=('GameFlow_Init', 'GameFlow_Update', 'VsMatch_Init', 'VsMatch_Update', 'Practice_Init',
+                       'Practice_Update', 'Chart_Load', 'Hud_ResetMatchState', 'LoopSfx_StartPair',
+                       'LoopSfx_UpdateFade', 'Match_ResetState', 'Match_UpdateFrame', 'Dancer_StartVibration'),
+        # data tables + BSS stay at their retail addresses (own splat segment): raw references to them are fine
+        pinned_sections=('.game_flow_data', '.game_flow_data_bss')),
 }
 
 GCC_FLAGS = ['-march=r3000', '-mtune=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0',
@@ -412,7 +422,7 @@ def run_splat(program, config, passes=4):
             data_text = ''.join(p.read_text(encoding='utf-8') for p in files if 'asm/data' in p.as_posix())
             code_text = ''.join(p.read_text(encoding='utf-8') for p in files if 'asm/data' not in p.as_posix())
             cases = [a for a in local_funcs if f'.L{a}' in data_text and
-                     not re.search(rf'(?:jal|jalr)\s+\.L{a}', code_text)]
+                     not re.search(rf'(?:jal|jalr)\s+\.L{a}\b', code_text)]
             if cases:
                 with open(out / 'symbol_addrs.txt', 'a', encoding='utf-8') as f:
                     for a in cases:
@@ -547,6 +557,7 @@ def build(program, require_match=False):
         if source.suffix == '.c':
             command = [str(tools['gcc']), *GCC_FLAGS,
                        *(['-ffunction-sections'] if PROGRAMS[program].get('function_sections') else []),
+                       *PROGRAMS[program].get('cflags', ()),
                        '-I', str(ROOT / 'include'), '-I', str(out),
                        '-c', str(source), '-o', str(target)]
         elif source.suffix == '.s':
@@ -775,6 +786,27 @@ def write_bindings(program, replaced):
     (out / 'ce_c_bindings.ld').write_text('\n'.join(lines) + '\n', encoding='utf-8')
 
 
+def pinned_starts(program):
+    """name -> retail start address of every routine in the split (symbol_addrs type:func plus splat's own
+    function labels in the assembly)."""
+    out = {}
+    for line in (work(program) / 'symbol_addrs.txt').read_text(encoding='utf-8').splitlines():
+        m = re.match(r'^(\w+) = 0x([0-9A-Fa-f]+); // .*type:func', line)
+        if m and inside(program, int(m.group(2), 16)):
+            out[m.group(1)] = int(m.group(2), 16)
+    for path in (work(program) / 'asm/nonmatchings').glob('*/*.s'):
+        m = re.search(r'/\* [0-9A-F]+ ([0-9A-F]{8}) ', path.read_text(encoding='utf-8'))
+        if m and path.stem not in out:
+            out[path.stem] = int(m.group(1), 16)
+    wanted = PROGRAMS[program].get('pin_functions')
+    if isinstance(wanted, (tuple, list)):
+        missing = set(wanted) - set(out)
+        if missing:
+            raise SystemExit(f'{program}: pinned routines not in the split: {sorted(missing)}')
+        out = {n: a for n, a in out.items() if n in wanted}
+    return out
+
+
 C_FUNCTION = re.compile(r'^(?:static\s+)?[A-Za-z_][\w \t\*]*?\b([A-Za-z_]\w*)\s*\([^;{}]*\)\s*\{', re.M)
 
 
@@ -785,6 +817,68 @@ def source_order(text):
               if m.group(1) not in ('if', 'for', 'while', 'switch', 'return', 'sizeof') and
               not text[m.start():m.end()].lstrip().startswith(('static inline', 'inline'))]
     return [name for _pos, name in sorted(found)]
+
+
+def section_sizes(obj):
+    """section name -> (size, alignment) of an object file."""
+    listing = subprocess.run([str(toolchain()['objdump']), '-h', str(obj)], capture_output=True, text=True,
+                             check=True).stdout
+    out = {}
+    for line in listing.splitlines():
+        p = line.split()
+        if len(p) >= 7 and p[0].isdigit():
+            out[p[1]] = (int(p[2], 16), 2 ** int(p[6].split('**')[1]))
+    return out
+
+
+def pinned_layout(program, obj, names, pins, base, sect):
+    """Linker lines: each pinned routine at its retail address; the others in source order into the gaps
+    between pins (a routine that does not fit moves to the next gap). Fails when the code (plus the C rodata
+    that follows it) no longer fits before the pinned data segment."""
+    sizes = section_sizes(obj)
+    data_start = min(e['vram'] + t[1] for e in PROGRAMS[program]['entries'] for t in e['text'][-1:])
+    text_lo = PROGRAMS[program]['entries'][0]['vram'] + PROGRAMS[program]['entries'][0]['text'][0][0]
+    rodata = sum(-(-s // 4) * 4 for n, (s, _a) in sizes.items() if n.startswith('.rodata.'))
+    order = sorted(pins.items(), key=lambda kv: kv[1])
+    bounds = [text_lo] + [a for _n, a in order] + [data_start - rodata]
+    gaps = []                                    # [start, end, [names]] for each gap; gap k>0 starts with pin k-1
+    for k in range(len(bounds) - 1):
+        start = bounds[k]
+        if k:
+            n = order[k - 1][0]
+            start += -(-sizes[f'.text.{n}'][0] // 4) * 4
+        gaps.append([start, bounds[k + 1], []])
+    size = lambda n: -(-sizes.get(f'.text.{n}', (0, 4))[0] // 4) * 4
+    k = 0
+    for n in names:                          # natural placement: each routine in the gap it has in retail
+        if n in pins:
+            k = [p for p, _a in order].index(n) + 1
+            continue
+        gaps[k][2].append(n)
+        gaps[k][0] += size(n)
+    # An over-full gap gives up routines (its smallest first that cures it, else its last) to any gap with room.
+    for g in gaps:
+        while g[0] > g[1]:
+            over = g[0] - g[1]
+            candidates = sorted(g[2], key=size)
+            pick = next((m for m in candidates if size(m) >= over), candidates[-1] if candidates else None)
+            if pick is None:
+                raise SystemExit(f'{program}: a pinned routine alone overruns its gap')
+            home = next((h for h in gaps if h is not g and h[0] + size(pick) <= h[1]), None)
+            if home is None:
+                raise SystemExit(f'{program}: {pick} does not fit anywhere before the pinned data at '
+                                 f'{data_start:08X} (code + {rodata:#x} bytes of C rodata)')
+            g[2].remove(pick); g[0] -= size(pick)
+            home[2].append(pick); home[0] += size(pick)
+    lines = []
+    for k, (_s, _e, members) in enumerate(gaps):
+        if k:
+            n = order[k - 1][0]
+            off = order[k - 1][1] - base
+            lines += [f'ASSERT(. <= 0x{off:X}, "{n}: the code before it overruns its retail address");',
+                      f'. = 0x{off:X};', sect(n)]
+        lines += [sect(m) for m in members]
+    return lines
 
 
 def linker_script(program, ld, replaced=None, swallowed=()):
@@ -804,12 +898,22 @@ def linker_script(program, ld, replaced=None, swallowed=()):
             # .text.<name> section with -ffunction-sections) is the link order.
             listing = ROOT / 'src' / program / Path(obj).name[:-2]
         names = source_order(listing.read_text(encoding='utf-8')) if listing.exists() else []
-        lines = [f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced else f'{obj}(.text.{n});'
-                 for n in names if n not in swallowed]
-        return '\n        '.join(lines + [f'{obj}(.text .text.*);'])
+        pins = pinned_starts(program) if PROGRAMS[program].get('pin_functions') else {}
+        base = PROGRAMS[program]['entries'][0]['vram']
+        names = [n for n in names if n not in swallowed]
+        sect = lambda n: (f'{replaced[n][0].relative_to(ROOT).as_posix()}(.text.{n});' if n in replaced
+                          else f'{obj}(.text.{n});')
+        if not pins:
+            return '\n        '.join([sect(n) for n in names] + [f'{obj}(.text .text.*);'])
+        return '\n        '.join(pinned_layout(program, ROOT / obj, names, pins, base, sect) +
+                                 [f'{obj}(.text .text.*);',
+                                  f'{obj}(.rodata.* .rodata.str*);   /* C jump tables and strings: after the code */'])
 
     ld = re.sub(r'(\S+?\.c\.o)\(\.text\);', expand_text, ld)
-    ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
+    if PROGRAMS[program].get('pin_functions'):
+        pass                                   # retail rodata (.rodata) stays first; C's .rodata.* follows the code
+    else:
+        ld = re.sub(r'(\S+?\.c\.o)\(\.rodata\);', r'\1(.rodata .rodata.*);', ld)
     late = PROGRAMS[program].get('text_after_data', [])
 
     def fix_block(match):
@@ -862,8 +966,9 @@ def relocation_audit(program, elf, sections):
     # Only targets that can move need relocations: sections of the movable entries. Pinned regions
     # (entries 40/43 for now) stay at their addresses, so raw references to them remain valid.
     movable = PROGRAMS[program].get('movable')
+    pinned = PROGRAMS[program].get('pinned_sections', ())
     built_ranges = [(start, start + size) for _n, start, size in sections
-                    if movable is None or owner(program, start)['name'] in movable]
+                    if (movable is None or owner(program, start)['name'] in movable) and _n not in pinned]
 
     def in_group(address):
         return any(lo <= address < hi for lo, hi in built_ranges)

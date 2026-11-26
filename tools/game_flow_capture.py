@@ -30,6 +30,7 @@ ap.add_argument('--cue', default=None)
 ap.add_argument('--out', default=str(ROOT / 'BAG2_build/decomp/game_flow_retail/captures'))
 ap.add_argument('--per-function', type=int, default=3)
 ap.add_argument('--every', type=int, default=40)
+ap.add_argument('--rearm', type=int, default=600, help='frames before a captured routine is armed again')
 ap.add_argument('--minutes', type=float, default=30)
 ap.add_argument('--speed', type=float, default=2)
 ap.add_argument('--attach', action='store_true')
@@ -86,7 +87,7 @@ T0 = time.monotonic()
 def capture(pc, name):
     folder = OUT / name
     folder.mkdir(exist_ok=True)
-    n = saved.get(name, 0)
+    n = taken.get(name, len(list(folder.glob('*.json'))))     # continue numbering across runs
     regs = call('read_registers', group='all')
     ram = OUT / '_ram.bin'
     call('read_memory', address='0x80000000', size=0x200000, path=str(ram))
@@ -96,21 +97,37 @@ def capture(pc, name):
     meta = dict(name=name, pc=f'{pc:08X}', hit=hits[name], frame=call('get_status')['internal_frame_number'],
                 t=round(time.monotonic() - T0, 1), regs=regs)
     (folder / f'{n}.json').write_text(json.dumps(meta, indent=1), encoding='utf-8')
-    saved[name] = n + 1
+    saved[name] = saved.get(name, 0) + 1
+    taken[name] = n + 1
     log['captures'].append(dict(name=name, n=n, hit=hits[name], frame=meta['frame']))
     print('CAPTURE', name, n, 'hit', hits[name], 'frame', meta['frame'], flush=True)
+    if live:
+        call('breakpoint', action='remove', type='execute', address=hex(pc))
     if saved[name] >= a.per_function:
-        if live:
-            call('breakpoint', action='remove', type='execute', address=hex(pc))
         armed.discard(pc)
+    else:
+        sleeping[pc] = meta['frame'] + a.rearm                # spread samples over the match, no per-frame pauses
 
 
 STATE33, AFTER_LOAD = 0x8002A798, 0x8002A7B8          # mode change: entry, after ModeOverlay_Load
 live = []
 
 
+taken, sleeping = {}, {}
+
+
+def wake():
+    if not live or not sleeping:
+        return
+    now = call('get_status')['internal_frame_number']
+    for pc in [p for p, f in sleeping.items() if f <= now]:
+        del sleeping[pc]
+        if pc in armed:
+            call('breakpoint', action='add', type='execute', address=hex(pc))
+
+
 def arm(on):
-    for pc in sorted(armed):
+    for pc in sorted(p for p in armed if p not in sleeping):
         call('breakpoint', action='add' if on else 'remove', type='execute', address=hex(pc))
     live[:] = [1] if on else []
 
@@ -133,8 +150,7 @@ def on_break():
         return                                           # another overlay's code at this address
     name = FUNCS[pc]
     hits[name] = hits.get(name, 0) + 1
-    if hits[name] == 1 or (hits[name] - 1) % a.every == 0:
-        capture(pc, name)
+    capture(pc, name)
 
 
 QUEUE, ANSWERS = OUT / 'queue.txt', OUT / 'answers.txt'
@@ -187,6 +203,7 @@ try:
     end = time.monotonic() + a.minutes * 60
     while time.monotonic() < end:
         pump()
+        wake()
         if call('get_status')['state'] == 'paused':
             on_break()
             call('continue')
