@@ -44,7 +44,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 RECEIPT = ROOT / 'decomp/game_flow/versus_cpu_pad_check.json'
-SITES = {'Game Flow': 0x80097384, 'Main Executable': 0x80035554}
+# Game Flow's copy (80097384) is compiled C in the combat rebalance pool (decomp/game_flow/match_judge/retry_menu.c
+# Pad_PressedConnected, tools/timing_display.py slot), which carries the same rule since the 2026-11-22 merge: only
+# the executable's copy is rewritten in place here.
+SITES = {'Main Executable': 0x80035554}
 WORDS = 62
 RETAIL_SHA256 = {'Game Flow': '2633d80684f65d97b9f5a57c07c9ea5d227f86cc1d8583a0d238e07a77b64f11',          # 62 words;
                  'Main Executable': '4650f02ba4e10f1439459b811069a8d5f851233ec4b011b66c84923033c501a6'}    # j targets differ

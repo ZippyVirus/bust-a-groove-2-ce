@@ -1,0 +1,1834 @@
+{
+ "mode": "matrix",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2433/mcp",
+ "checks": [
+  {
+   "name": "match dancing",
+   "ok": true,
+   "flow": 3
+  },
+  {
+   "name": "the game keeps running (no hang or crash)",
+   "ok": true,
+   "beat": 0,
+   "flow": 1
+  },
+  {
+   "name": "several cells reached",
+   "ok": true,
+   "outcomes": [
+    "block",
+    "counter",
+    "dodge",
+    "hit",
+    "whiff"
+   ],
+   "count": 20
+  },
+  {
+   "name": "a heavy hit turns off its victim's newest lamp",
+   "ok": true,
+   "cases": 1,
+   "dark": 1
+  },
+  {
+   "name": "no unclassified resolution",
+   "ok": true
+  },
+  {
+   "name": "Block tints the defender blue (guard timer set)",
+   "ok": true
+  },
+  {
+   "name": "a light Jammer that is not Just is a Counter, a heavy one is a hit",
+   "ok": true
+  },
+  {
+   "name": "knockdown turns follow the profile row of the attacker",
+   "ok": true
+  },
+  {
+   "name": "only heavy hits arm the steal",
+   "ok": true
+  }
+ ],
+ "bars": [
+  {
+   "t": 862280.78,
+   "state": 15,
+   "flow": 2,
+   "beat": 0,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    }
+   ],
+   "game_type": 1,
+   "lamps": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "draw": [
+    0,
+    0,
+    1,
+    0,
+    5
+   ],
+   "lottery": [
+    0,
+    0
+   ],
+   "bonus": [
+    0,
+    0
+   ]
+  }
+ ],
+ "characters": [
+  0,
+  13
+ ],
+ "profiles": [
+  0,
+  0
+ ],
+ "shots": [
+  "final6b_matrix_block_light_01_f0.png",
+  "final6b_matrix_block_light_01_f1.png",
+  "final6b_matrix_block_light_01_f2.png",
+  "final6b_matrix_block_light_01_f3.png",
+  "final6b_matrix_block_light_01_f4.png",
+  "final6b_matrix_hit_light_02_f0.png",
+  "final6b_matrix_hit_light_02_f1.png",
+  "final6b_matrix_hit_light_02_f2.png",
+  "final6b_matrix_hit_light_02_f3.png",
+  "final6b_matrix_hit_light_02_f4.png",
+  "final6b_matrix_heavycue_03_f0.png",
+  "final6b_matrix_heavycue_03_f1.png",
+  "final6b_matrix_heavycue_03_f2.png",
+  "final6b_matrix_hit_heavy_03_f0.png",
+  "final6b_matrix_hit_heavy_03_f1.png",
+  "final6b_matrix_hit_heavy_03_f2.png",
+  "final6b_matrix_hit_heavy_03_f3.png",
+  "final6b_matrix_hit_heavy_03_f4.png",
+  "final6b_matrix_heavycue_04_f0.png",
+  "final6b_matrix_heavycue_04_f1.png",
+  "final6b_matrix_heavycue_04_f2.png",
+  "final6b_matrix_hit_light_05_f0.png",
+  "final6b_matrix_hit_light_05_f1.png",
+  "final6b_matrix_hit_light_05_f2.png",
+  "final6b_matrix_hit_light_05_f3.png",
+  "final6b_matrix_hit_light_05_f4.png",
+  "final6b_matrix_block_light_06_f0.png",
+  "final6b_matrix_block_light_06_f1.png",
+  "final6b_matrix_block_light_06_f2.png",
+  "final6b_matrix_block_light_06_f3.png",
+  "final6b_matrix_block_light_06_f4.png",
+  "final6b_matrix_heavycue_07_f0.png",
+  "final6b_matrix_heavycue_07_f1.png",
+  "final6b_matrix_heavycue_07_f2.png",
+  "final6b_matrix_hit_heavy_07_f0.png",
+  "final6b_matrix_hit_heavy_07_f1.png",
+  "final6b_matrix_hit_heavy_07_f2.png",
+  "final6b_matrix_hit_heavy_07_f3.png",
+  "final6b_matrix_hit_heavy_07_f4.png",
+  "final6b_matrix_heavycue_08_f0.png",
+  "final6b_matrix_heavycue_08_f1.png",
+  "final6b_matrix_heavycue_08_f2.png",
+  "final6b_matrix_block_heavy_08_f0.png",
+  "final6b_matrix_block_heavy_08_f1.png",
+  "final6b_matrix_block_heavy_08_f2.png",
+  "final6b_matrix_block_heavy_08_f3.png",
+  "final6b_matrix_block_heavy_08_f4.png",
+  "final6b_matrix_block_heavy_15_f0.png",
+  "final6b_matrix_block_heavy_15_f1.png",
+  "final6b_matrix_block_heavy_15_f2.png",
+  "final6b_matrix_block_heavy_15_f3.png",
+  "final6b_matrix_block_heavy_15_f4.png"
+ ],
+ "resolutions": [
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 107,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     300,
+     0
+    ],
+    [
+     630,
+     0
+    ]
+   ],
+   "meter": [
+    [
+     28672,
+     25600
+    ],
+    [
+     38144,
+     25600
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x7d",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     630,
+     0
+    ],
+    [
+     380,
+     550
+    ]
+   ],
+   "meter": [
+    [
+     38144,
+     25600
+    ],
+    [
+     38144,
+     28672
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x7",
+   "perfect": 0,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     710,
+     910
+    ],
+    [
+     1740,
+     210
+    ]
+   ],
+   "meter": [
+    [
+     42752,
+     33280
+    ],
+    [
+     45824,
+     33280
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "dodge",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     2070,
+     210
+    ],
+    [
+     2070,
+     510
+    ]
+   ],
+   "meter": [
+    [
+     48896,
+     33280
+    ],
+    [
+     51200,
+     36508
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x1",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     2970,
+     510
+    ],
+    [
+     3220,
+     260
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     36508
+    ],
+    [
+     51200,
+     36508
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 107,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     3520,
+     560
+    ],
+    [
+     3520,
+     890
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     39892
+    ],
+    [
+     51200,
+     49640
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x4",
+   "perfect": 0,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     3520,
+     1220
+    ],
+    [
+     4550,
+     520
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 99,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     4910,
+     520
+    ],
+    [
+     4710,
+     1020
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "dodge",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     5070,
+     1350
+    ],
+    [
+     5070,
+     1350
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "counter",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x6e",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     5400,
+     1680
+    ],
+    [
+     5150,
+     1530
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     25600
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "whiff",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x0",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     5150,
+     2430
+    ],
+    [
+     5830,
+     2080
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     38720
+    ],
+    [
+     51200,
+     38720
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xc",
+   "perfect": 0,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     12040,
+     7090
+    ],
+    [
+     11340,
+     8180
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 107,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     11340,
+     8570
+    ],
+    [
+     11730,
+     8570
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "dodge",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     12120,
+     8570
+    ],
+    [
+     12120,
+     8960
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 107,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     13660,
+     8260
+    ],
+    [
+     14310,
+     8060
+    ]
+   ],
+   "meter": [
+    [
+     11520,
+     51200
+    ],
+    [
+     22528,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x12",
+   "perfect": 1,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     18390,
+     10910
+    ],
+    [
+     17690,
+     12030
+    ]
+   ],
+   "meter": [
+    [
+     38912,
+     51200
+    ],
+    [
+     38912,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 106,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     17690,
+     12030
+    ],
+    [
+     18140,
+     12030
+    ]
+   ],
+   "meter": [
+    [
+     38912,
+     51200
+    ],
+    [
+     49920,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "counter",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x6e",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     18590,
+     12420
+    ],
+    [
+     18340,
+     12270
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x12",
+   "perfect": 0,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     18760,
+     12660
+    ],
+    [
+     19910,
+     11960
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 106,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     20390,
+     11960
+    ],
+    [
+     20190,
+     12160
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     0
+    ]
+   ],
+   "lamps": [
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    [
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   ],
+   "draw_open": 0
+  }
+ ],
+ "groove_knocks": [
+  {
+   "victim": 1,
+   "lamp": 0,
+   "before": [
+    1,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "after": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ],
+   "dark": true
+  }
+ ]
+}

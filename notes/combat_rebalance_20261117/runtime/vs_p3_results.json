@@ -1,0 +1,3756 @@
+{
+ "mode": "vs",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2433/mcp",
+ "checks": [
+  {
+   "name": "VS match starts dancing",
+   "ok": true,
+   "flow": 3
+  },
+  {
+   "name": "VS match reaches the song end",
+   "ok": true,
+   "flow": 4,
+   "score": [
+    0,
+    0
+   ]
+  },
+  {
+   "name": "both human sides judged",
+   "ok": true,
+   "dance": [
+    50,
+    50
+   ]
+  }
+ ],
+ "bars": [
+  {
+   "t": 719168.67,
+   "state": 33,
+   "flow": 129,
+   "beat": 0,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719183.12,
+   "state": 19,
+   "flow": 3,
+   "beat": 33,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    0,
+    0
+   ],
+   "turn": 3,
+   "left": 31,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719184.05,
+   "state": 19,
+   "flow": 3,
+   "beat": 37,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    1,
+    1
+   ],
+   "turn": 3,
+   "left": 28,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719185.16,
+   "state": 19,
+   "flow": 3,
+   "beat": 41,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    2,
+    2
+   ],
+   "turn": 3,
+   "left": 24,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719185.89,
+   "state": 19,
+   "flow": 3,
+   "beat": 44,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    3,
+    3
+   ],
+   "turn": 3,
+   "left": 21,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719187.2,
+   "state": 19,
+   "flow": 3,
+   "beat": 49,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    4,
+    4
+   ],
+   "turn": 3,
+   "left": 16,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719188.31,
+   "state": 19,
+   "flow": 3,
+   "beat": 53,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    5,
+    5
+   ],
+   "turn": 3,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719189.03,
+   "state": 19,
+   "flow": 3,
+   "beat": 56,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    6,
+    6
+   ],
+   "turn": 3,
+   "left": 9,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719190.14,
+   "state": 19,
+   "flow": 3,
+   "beat": 60,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    7,
+    7
+   ],
+   "turn": 3,
+   "left": 5,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719191.44,
+   "state": 19,
+   "flow": 3,
+   "beat": 65,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    8,
+    8
+   ],
+   "turn": 1,
+   "left": 16,
+   "s": [
+    {
+     "cmd": 77,
+     "streak": 1,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 4,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719192.19,
+   "state": 19,
+   "flow": 3,
+   "beat": 68,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    9,
+    8
+   ],
+   "turn": 1,
+   "left": 13,
+   "s": [
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 3,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719193.3,
+   "state": 19,
+   "flow": 3,
+   "beat": 72,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    10,
+    8
+   ],
+   "turn": 1,
+   "left": 9,
+   "s": [
+    {
+     "cmd": 63,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 2,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719194.63,
+   "state": 19,
+   "flow": 3,
+   "beat": 77,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    11,
+    8
+   ],
+   "turn": 1,
+   "left": 4,
+   "s": [
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 1,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719195.37,
+   "state": 19,
+   "flow": 3,
+   "beat": 80,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    12,
+    8
+   ],
+   "turn": 1,
+   "left": 1,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719196.48,
+   "state": 19,
+   "flow": 3,
+   "beat": 84,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    12,
+    9
+   ],
+   "turn": 2,
+   "left": 13,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 3,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719197.8,
+   "state": 19,
+   "flow": 3,
+   "beat": 89,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    12,
+    10
+   ],
+   "turn": 2,
+   "left": 7,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 2,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 63,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719198.54,
+   "state": 19,
+   "flow": 3,
+   "beat": 92,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    12,
+    11
+   ],
+   "turn": 2,
+   "left": 5,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 1,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719199.65,
+   "state": 19,
+   "flow": 3,
+   "beat": 96,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    12,
+    12
+   ],
+   "turn": 2,
+   "left": 1,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719200.75,
+   "state": 19,
+   "flow": 3,
+   "beat": 100,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    13,
+    13
+   ],
+   "turn": 3,
+   "left": 60,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719201.68,
+   "state": 19,
+   "flow": 3,
+   "beat": 104,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    14,
+    14
+   ],
+   "turn": 3,
+   "left": 57,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719202.79,
+   "state": 19,
+   "flow": 3,
+   "beat": 108,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    15,
+    15
+   ],
+   "turn": 3,
+   "left": 53,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719203.91,
+   "state": 19,
+   "flow": 3,
+   "beat": 113,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    16,
+    16
+   ],
+   "turn": 3,
+   "left": 48,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719204.85,
+   "state": 19,
+   "flow": 3,
+   "beat": 116,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    17,
+    17
+   ],
+   "turn": 3,
+   "left": 45,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719205.97,
+   "state": 19,
+   "flow": 3,
+   "beat": 120,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    18,
+    18
+   ],
+   "turn": 3,
+   "left": 40,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719207.07,
+   "state": 19,
+   "flow": 3,
+   "beat": 124,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    19,
+    19
+   ],
+   "turn": 3,
+   "left": 36,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719208.37,
+   "state": 19,
+   "flow": 3,
+   "beat": 129,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    20,
+    20
+   ],
+   "turn": 3,
+   "left": 31,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719209.1,
+   "state": 19,
+   "flow": 3,
+   "beat": 132,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    21,
+    21
+   ],
+   "turn": 3,
+   "left": 29,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719210.21,
+   "state": 19,
+   "flow": 3,
+   "beat": 136,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    22,
+    22
+   ],
+   "turn": 3,
+   "left": 24,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719211.32,
+   "state": 19,
+   "flow": 3,
+   "beat": 141,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    23,
+    23
+   ],
+   "turn": 3,
+   "left": 20,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719212.25,
+   "state": 19,
+   "flow": 3,
+   "beat": 144,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    24,
+    24
+   ],
+   "turn": 3,
+   "left": 17,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719213.36,
+   "state": 19,
+   "flow": 3,
+   "beat": 148,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    25,
+    25
+   ],
+   "turn": 3,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719214.47,
+   "state": 19,
+   "flow": 3,
+   "beat": 153,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    26,
+    26
+   ],
+   "turn": 3,
+   "left": 8,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719215.4,
+   "state": 19,
+   "flow": 3,
+   "beat": 156,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    27,
+    27
+   ],
+   "turn": 3,
+   "left": 5,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719216.5,
+   "state": 19,
+   "flow": 3,
+   "beat": 160,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    28,
+    28
+   ],
+   "turn": 3,
+   "left": 16,
+   "s": [
+    {
+     "cmd": 77,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 4,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719217.6,
+   "state": 19,
+   "flow": 3,
+   "beat": 164,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    29,
+    28
+   ],
+   "turn": 1,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 3,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719218.91,
+   "state": 19,
+   "flow": 3,
+   "beat": 169,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    30,
+    28
+   ],
+   "turn": 1,
+   "left": 7,
+   "s": [
+    {
+     "cmd": 63,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 2,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719219.64,
+   "state": 19,
+   "flow": 3,
+   "beat": 172,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    31,
+    28
+   ],
+   "turn": 1,
+   "left": 4,
+   "s": [
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 1,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719220.79,
+   "state": 19,
+   "flow": 3,
+   "beat": 177,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    32,
+    28
+   ],
+   "turn": 2,
+   "left": 16,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 4,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 77,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719221.89,
+   "state": 19,
+   "flow": 3,
+   "beat": 181,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    32,
+    29
+   ],
+   "turn": 2,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 3,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719222.83,
+   "state": 19,
+   "flow": 3,
+   "beat": 184,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    32,
+    30
+   ],
+   "turn": 2,
+   "left": 8,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 2,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 63,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719223.93,
+   "state": 19,
+   "flow": 3,
+   "beat": 189,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    32,
+    31
+   ],
+   "turn": 2,
+   "left": 4,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 1,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719225.06,
+   "state": 19,
+   "flow": 3,
+   "beat": 193,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    32,
+    32
+   ],
+   "turn": 1,
+   "left": 16,
+   "s": [
+    {
+     "cmd": 77,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 4,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719225.99,
+   "state": 19,
+   "flow": 3,
+   "beat": 196,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    33,
+    32
+   ],
+   "turn": 1,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 52,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 3,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719227.1,
+   "state": 19,
+   "flow": 3,
+   "beat": 201,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    34,
+    32
+   ],
+   "turn": 1,
+   "left": 8,
+   "s": [
+    {
+     "cmd": 63,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 2,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719228.2,
+   "state": 19,
+   "flow": 3,
+   "beat": 205,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    35,
+    32
+   ],
+   "turn": 1,
+   "left": 4,
+   "s": [
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 1,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719229.51,
+   "state": 19,
+   "flow": 3,
+   "beat": 210,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    36,
+    32
+   ],
+   "turn": 2,
+   "left": 15,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 4,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 77,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719230.25,
+   "state": 19,
+   "flow": 3,
+   "beat": 213,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    36,
+    33
+   ],
+   "turn": 2,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 3,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719231.35,
+   "state": 19,
+   "flow": 3,
+   "beat": 217,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    36,
+    34
+   ],
+   "turn": 2,
+   "left": 8,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 2,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 63,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719232.46,
+   "state": 19,
+   "flow": 3,
+   "beat": 221,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    36,
+    35
+   ],
+   "turn": 2,
+   "left": 4,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 1,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 52,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719233.38,
+   "state": 19,
+   "flow": 3,
+   "beat": 224,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    36,
+    36
+   ],
+   "turn": 3,
+   "left": 56,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719234.49,
+   "state": 19,
+   "flow": 3,
+   "beat": 229,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    37,
+    37
+   ],
+   "turn": 3,
+   "left": 52,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719235.62,
+   "state": 19,
+   "flow": 3,
+   "beat": 233,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    38,
+    38
+   ],
+   "turn": 3,
+   "left": 48,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719236.57,
+   "state": 19,
+   "flow": 3,
+   "beat": 237,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    39,
+    39
+   ],
+   "turn": 3,
+   "left": 44,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719237.67,
+   "state": 19,
+   "flow": 3,
+   "beat": 241,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    40,
+    40
+   ],
+   "turn": 3,
+   "left": 40,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719238.8,
+   "state": 19,
+   "flow": 3,
+   "beat": 245,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    41,
+    41
+   ],
+   "turn": 3,
+   "left": 36,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719240.11,
+   "state": 19,
+   "flow": 3,
+   "beat": 250,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    42,
+    42
+   ],
+   "turn": 3,
+   "left": 31,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719240.86,
+   "state": 19,
+   "flow": 3,
+   "beat": 253,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    43,
+    43
+   ],
+   "turn": 3,
+   "left": 28,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719241.99,
+   "state": 19,
+   "flow": 3,
+   "beat": 257,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    44,
+    44
+   ],
+   "turn": 3,
+   "left": 24,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719242.73,
+   "state": 19,
+   "flow": 3,
+   "beat": 260,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    45,
+    45
+   ],
+   "turn": 3,
+   "left": 21,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719244.03,
+   "state": 19,
+   "flow": 3,
+   "beat": 265,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    46,
+    46
+   ],
+   "turn": 3,
+   "left": 16,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719245.14,
+   "state": 19,
+   "flow": 3,
+   "beat": 269,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    47,
+    47
+   ],
+   "turn": 3,
+   "left": 12,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719245.87,
+   "state": 19,
+   "flow": 3,
+   "beat": 272,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    48,
+    48
+   ],
+   "turn": 3,
+   "left": 9,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719247.18,
+   "state": 19,
+   "flow": 3,
+   "beat": 277,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    49,
+    49
+   ],
+   "turn": 3,
+   "left": 4,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 1,
+     "last": 124,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 1,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  },
+  {
+   "t": 719248.31,
+   "state": 19,
+   "flow": 4,
+   "beat": 281,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    50,
+    50
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  }
+ ],
+ "shots": [
+  "p3_vs_end.png"
+ ],
+ "summary": {
+  "records": 64,
+  "judged": 62,
+  "stocks": [
+   [
+    0,
+    0
+   ],
+   [
+    1,
+    1
+   ]
+  ],
+  "launches": 0,
+  "hit_bars": 0,
+  "reflect_bars": 0,
+  "final": {
+   "t": 719248.31,
+   "state": 19,
+   "flow": 4,
+   "beat": 281,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    50,
+    50
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 2
+  }
+ }
+}

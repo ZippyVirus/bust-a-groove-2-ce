@@ -125,13 +125,40 @@ def chart_for_address():
     return M.BLOCKS['C'][0]
 
 
+CHART_LOAD = 0x8009999C
+
+
+def compiled_chart_load_calls_chart_for(body, base):
+    """Chart_Load compiled as C (combat rebalance, decomp/game_flow/match_judge/match_setup.c Chart_Read): its native
+    entry is a `j` veneer, and the body it jumps to calls ChartFor before its first `jr ra`. Returns the body's
+    address, or None when Chart_Load is not the compiled one."""
+    w = struct.unpack_from('<I', body, CHART_LOAD - base)[0]
+    if w >> 26 != 2:
+        return None
+    at = (CHART_LOAD & 0xF0000000) | (w & 0x3FFFFFF) << 2
+    call = 0x0C000000 | (chart_for_address() >> 2) & 0x3FFFFFF
+    for k in range(0, 0x400, 4):
+        if not 0 <= at + k - base < len(body) - 3:
+            return None
+        v = struct.unpack_from('<I', body, at + k - base)[0]
+        if v == call:
+            return at
+        if v == 0x03E00008:
+            return None
+    return None
+
+
 def patch_chart_load(bodies, bases):
-    """Rewrite Chart_Load's table read in the relinked Game Flow body (guarded)."""
+    """Rewrite Chart_Load's table read in the relinked Game Flow body (guarded). When Chart_Load is the compiled C
+    (combat rebalance), it already calls ChartFor: checked, nothing to patch."""
     base = bases[GAME_FLOW]
     body = bytearray(bodies[GAME_FLOW])
     o = PATCH_AT - base
     if struct.unpack_from('<9I', body, o) != OLD_WORDS:
-        raise ValueError(f'{PATCH_AT:08X}: not retail Chart_Load\'s table read')
+        if compiled_chart_load_calls_chart_for(bytes(body), base) is not None:
+            return
+        raise ValueError(f'{PATCH_AT:08X}: not retail Chart_Load\'s table read, nor a compiled Chart_Load that '
+                         'calls ChartFor')
     struct.pack_into('<9I', body, o, *NEW_WORDS(chart_for_address()))
     bodies[GAME_FLOW] = bytes(body)
 

@@ -300,8 +300,10 @@ costume changes one TIM; Hamm's changes one TIM **and** the model geometry.
 - Clips: map by role (`build_frida_model.ROLE`/`SLOT`); BAG2 indices 84-100
   are used (idle 89), so alias rather than leave empty clips.
 - Clip events: type 2 sounds need the character's own unique SFX id range
-  (`1Cxx` Frida, `1Dxx` Hamm), because BAG2 resolves the first matching id in
-  load order. Type 0x10 events call the attack routine with
+  (`2Exx` Frida, `2Fxx` Hamm since 2026-11-24; they were `1Cxx` / `1Dxx`), because
+  BAG2 resolves the first matching id in load order (one flat table,
+  `decomp/main_executable/readable/sfx_lookup.c`). The whole native range
+  0x1000..0x21FF is off limits: see "Shared Fever block" below. Type 0x10 events call the attack routine with
   `(char, event value, duration)`; keep every value the BAG1 attack uses
   (Hamm: 1 = take burger, 2 = throw).
 - TIM placement: header positions are replaced at load by the character
@@ -311,6 +313,72 @@ costume changes one TIM; Hamm's changes one TIM **and** the model geometry.
   package for ids 3,4,5,8-12,14,16 (one object) and 7,15 (two) into
   `80060E20` (P1) / `80060E28` (P2). Heat's id 0 is not in the list; the hook
   at `80031104` adds "id 0 with costume >= 4". BAG1 used `80069380/88`.
+
+### VERSUS announcer lines: name calls and the winner call (shared, 2026-11-24)
+
+User report: "Hamm's 2 player voice when winning does not play. Ensure all BAG1 character ports have their 2nd
+player announcer lines from the first game." "2 player" is VERSUS (game type 2). BAG2 speaks three per-character
+lines there, each through `Sfx_PlayInSlot` (Main 8002D050), which plays the FIRST `g_SfxTable` entry with the id
+(tables of every open bank, in open order; readable C `decomp/main_executable/readable/sfx_lookup.c`):
+
+- **Intro name calls** (Scene_LoadStep 80034DEC..80034F4C): P1's `LoadNameVoice[id][0]`, "vs" 0x3130, P2's
+  `LoadNameVoice[id][1]`. BAG2 keeps them apart by side: a P1 overlay row's name SEDT holds only 0x3n00 (+ 0x3130), a
+  P2 row's only 0x3n01. Ports keep that: `build_frida_model.name_bank(row's SEDT, NAME_VOICE + side, BAG1 bank,
+  BAG1 80059B78[id][side])` swaps in BAG1's P1 take in P1 rows and BAG1's P2 take in P2 rows. All 12 ports + Pinky
+  were already right (Hiro (1G) uses the JPN disc's takes, by user rule).
+- **Winner call** (Game Flow `MatchEnd_DecideWinner` step 3, VERSUS only,
+  `decomp/game_flow/readable/game_flow/match_end_vs_practice.c`): `Sfx_PlayInSlot(14, WinnerVoiceId[winner's id])`,
+  then "wins" 0x100. The id must be in the winner's own character SFX bank. BAG1's is table 80054E3C[bag1 id]
+  (Hamm 0x1307, Frida 0x1104), renumbered with the bank. **Frida and Hamm had kept Heat's 0x1007** (registry
+  `winner_voice` was optional, default the template's), which is in neither bank: their VS win call was silent on
+  either side. Frida's remap (Main 8002D868, 0x1000..0x1007 -> +0xC00) only runs when `g_SfxSide` is set (clip
+  events), and the winner call runs with 0. Fixed: `winner_voice` 0x2E07 (Frida) / 0x2F07 (Hamm, after the bank moves
+  below); the registry field is now required (`native_tables.character_overrides` raises without it).
+- **Gate**: `tools/test_port_voices.py` (in `check_port_compatibility.py`) checks, for every gated port and Pinky,
+  both sides and both costumes, that the winner id and the side's name-call id resolve in that side's overlay row to
+  BAG1's own sample (USA or JPN disc), and that P1 rows hold no 0x3n01 / P2 rows no 0x3n00. A new port gets this for
+  free once it is in `bag1_ports.json` `ports`.
+- **Shared Fever block (user report "Hamm's sfx plays over and over again when he got a fever time", 2026-11-24)**:
+  `CharAnimBlock[id][1]` is the second Fever child, rows 33..50 (one near-identical copy per native). Its routines,
+  danced when both dancers are in Fever (`g_FeverMode` 2: both above the threshold within 1000 points), carry sound
+  events naming EVERY native's 0xNN00 / 0xNN01 (Columbo 0x1C04 / 0x1C05) on the same frame; only the dancer whose bank
+  holds an id is heard. Hamm's bank was 0x1Dxx (= Sushi Boy's) and Frida's 0x1Cxx (= Columbo's), so Hamm's 0x1D00 /
+  0x1D01 played 25 / 33 times in one Fever (runtime trace: Sfx_Play from the clip-event player, return 8002AE68, both
+  sides; 1,025 calls, nearly all misses). The same overlap made the earlier-opened bank answer both characters' ids
+  against Sushi Boy / Columbo. Fix: Hamm 0x2Fxx (`hamm_assets.HAMM_SFX`, burger `SFX_LAND` 0x2F06), Frida 0x2Exx
+  (`FRIDA_SFX`, `frida_fx.SFX` 0x2E06, Main 8002D868 remap +0x1E00), the three code immediates as Studio edits in
+  `patches/ghidra/edits.json` (9 bytes; canonical Studio import pending). No bank or code used 0x2E / 0x2F.
+  Rule (gate `test_port_sfx_ids_are_their_own`): a port's SFX ids lie outside 0x1000..0x21FF and belong to no other
+  character. Ports therefore play no step sound in the shared routines (natives hear their own); not changed.
+
+### VS portraits, win poses and the paused countdown (shared, 2026-11-25)
+
+User reports (VERSUS, Hiro (1G) P1 v Robo-Z (1G) P2): "robo z first groove has their versus sprite facing the wrong
+direction (right) ... as well, when hiro 1g won, he did not play his victory animation, only his idle shuffle"; and
+"when pausing on 1st groove stage (right at the beginning), the ready, go text still appear over the pause menu".
+
+- **VS portrait of a slot on Robo-Z Gold's / Capoeira's rows.** Most characters' P1 and P2 portrait rows hold the
+  same art and the VS screen draws P2 mirrored. Bi-O (P2 row 52), Capoeira (54) and Robo-Z Gold (78) have their own
+  left-facing P2 art, which Scene_LoadStep draws as is when the P2 packed id is 9..11 (80033AE8); Robo-Z Gold also
+  gets extra sprites (load 800333D0 / 8003343C for ids 11 / 13, draw 80033600 / 800339EC for id 11). A roster slot
+  fails every id test, so Robo-Z (1G) and Capoeira (1G) as P2 had their art mirrored back to facing right.
+  `tools/vs_presentation.py install_portrait_rows` (link time) makes all seven tests ask which row the side loaded:
+  the nops after the CE row helpers save it in RESERVED `VsPortraitRows` (P1 the row, P2 row >> 1, distinct mod 32 for
+  every P2 row, so the 6-word mirror test is a mask test: lui/lhu/lui/ori/sllv/bgez). The draw's Sushi Boy tests
+  (800336FC / 80033A60) stay retail: no port uses his rows. Readable outline:
+  `decomp/main_executable/readable/vs_portraits.c`. Lesson: a template's art can carry id tests anywhere its screen
+  is drawn; check every `li`/range compare against the template ids, not just tables.
+- **Win poses.** Logical 140 + rand() % WinPoseCount[id] = physical 94..; the shared policy fills only 94..96 with BAG1
+  victories (`bag1_animation_policy.WIN_SLOTS`). A port inherited its template's count; BAG2 Hiro has 4, so Hiro (1G)
+  could reach 97, which the frozen role map fills with BAG1 clip 0 (his basic step). `native_tables.character_overrides`
+  now writes WIN_POSES (3) for every port; gate `test_end_pose_count.test_ports_win_poses_are_their_bag1_victories`.
+- **READY/GO under the pause menu.** The BAG1 banners are drawn by the stage callback (`camera.c` ->
+  Bag1Stage_ReadyGoDraw), which keeps running while `g_PauseActive` (8005FC07) is set; retail draws them from
+  Match_UpdateFrame, which then only runs Pause_UpdateMenu. `camera.c` skips the draw while paused. The menu has no
+  continue (RETRY / QUIT), so there is no mid-countdown resume. The check is in camera.c, not the helper: Hamm's helper
+  copy (801DBBF8) has 4 bytes of room. Frida's and Hamm's camera copies are Studio code: updated offline in
+  `patches/ghidra/edits.json` (ce_c compile + `notes/arcade_songs_20261118/c_import_offline.py`, Hamm's block like
+  `tools/hamm_camera_import.py`); canonical Studio import pending.
 
 ## 4. Character code (overlay clone of Heat)
 
@@ -563,6 +631,13 @@ BAG1 `RotMatrix 8004BCEC` is BAG2 `800465CC` (both start like `8004633C`).
   BaseCharacter template's row. A scan of all native character overlays found no other such table.
 - New native-side code that needs a port's "body" should use BaseCharacter[id] (template for ids >= 18; roster
   records write the slots' rows). Test a native attacker against a port, not only a port's attack on a native.
+- Per-id count tables used as divisors must not be 0 for a port's id (2026-11-22). `g_EndPoseCount` (exe 80052B48,
+  u8[20], not relocated by `tools/native_tables.py`) held 0 for ids 18/19: Frida's end-of-section pose
+  (`match_judge.c end_pose`, on a two-bar move or a perfect final command at a section end) divided by 0, the pool
+  (built without zero-division traps) gave a garbage clip, and the game stopped in the clip routine 8002AA5C. Fixed
+  by Frida's own entry (`tools/frida_hamm_ids.py` edit 7) and a guard in `end_pose`. A new native id below 20 needs
+  its entry; ids 20+ read the old WinPoseCount bytes after it (3). Watch a side's `SideAnim.next_clip` with a write
+  watchpoint (`notes/combat_rebalance_20261117/runtime/clip_watch.py`) to find who requests an impossible clip.
 
 ### Parry reflect: a countered attack comes back (shared, 2026-11-12)
 
@@ -980,7 +1055,11 @@ Selection_ApplyMirrorCostume uses visual object groups, bounds the native
 18-entry table, and groups Burger Dog with its Hamm gameplay alias. New ports
 must audit BOTH the select and campaign mirror paths. The mandatory gate runs
 test_visual_identity.py against actual candidate instructions with R3000 load
-and branch delays. Also cold-boot Heat versus each port in both orientations,
+and branch delays. Since 2026-11-19 (combat rebalance branch) the 1P load
+(Match_Prepare 800962F4) can be compiled C: decomp/game_flow/match_judge/
+match_load.c pick_opponent makes the same rule in C, and the gate then runs
+that compiled code from the candidate (unicorn) over every character, costume,
+opponent and side. A port that changes the rule changes it there. Also cold-boot Heat versus each port in both orientations,
 and a native Heat mirror as a control.
 
 DEBUG > STAGE SELECT uses CE_DebugSelect_Update at 800A8C00 in CE Select Assets
@@ -1025,7 +1104,9 @@ Section 7a's recipe for real, on Heat (BAG1)'s tools (`tools/bdog_assets.py`, `b
   `PropClass` (native_tables RESERVED, 8 bytes): Gas-O 7, ids 23/24 none, and each slot the class its
   record writes (registry `prop`: objects in model child 2). A record always writes its slot's byte.
 - **Sound ids collide across ports.** BAG1 Burger Dog's 0x1D00..0x1D09 equal CE Hamm's renumbered bank:
-  his are 0x27xx (winner 0x2705). Check every new bank against all registered ranges.
+  his are 0x27xx (winner 0x2705). Check every new bank against all registered ranges, and keep it out of the native
+  range 0x1000..0x21FF (2026-11-24: Hamm, then 0x1Dxx, collided with Sushi Boy and the shared Fever block; he is
+  0x2Fxx now). `tools/test_port_voices.py` enforces both.
 - **The gate reads roster rows from the record.** `roster.bound_bytes` (what a record writes in a slot
   when it binds) backs `check_attacks` and `test_port_identity` for ids >= 32.
 - **Variant package room:** 44 bytes were left after his Dance View guard (`apply_identities` returns in
@@ -1160,6 +1241,17 @@ The first port of a character BAG2 already has. Per-port log: `notes/heat1_port/
   it owns HitReactionClip's and WinnerVoiceId's old slots, so those two must stay data-area tables. Remaining free vacated space is tiny (VsNames tail
   80052820..8005283F; 17/18-byte old u8 slots). Widescreen owns WinnerVoiceId/HitReactionClip old slots,
   CharDanceBytes' tail 8004F4C8.., and the CharOverlay/ModelRows old slots.
+- **EndPoseCount (80052B48), missed by the scope scans (found 2026-11-24):** Match_UpdateFrame D6e picks the
+  end-of-section pose as clip 0x65 + rand() % EndPoseCount[id] (Game Flow 8009BD40 / 8009BF30, Mode 1 8008F998). The
+  retail table has 18 rows, then two zero pad bytes and WinPoseCount's old slot. Frida (id 19) read the pad 0 and
+  divided by zero: `break` at 8009BD60 (cause 9), the game hung near the end of a VERSUS song (VSync clock and XA
+  clock frozen, both dancers' last frame on screen; P2 Frida v Kitty-N (1G) on stage 20 hung 4 of 9 runs, also on
+  the base image). Ids 20..26 read stale WinPoseCount bytes. `native_tables` now grows it in place to
+  ID_MAJOR_CAPACITY rows (new ids copy their template's count) over its pad bytes and WinPoseCount's vacated slot
+  (`extends_into`; the data area had 16 spare bytes and freed RAM is followed by fixed-address blocks and the roster
+  code); gate `test_end_pose_count`. Lesson: any per-id byte
+  table a divide or a clip index reads is a crash for ids >= 18 until it is in TABLES; WinPoseCount, FeverClipCount
+  and this one were all found by a crash, not the scan.
 - **Added-stage list:** a fixed count (`ADDED_STAGES` = 4 entries of 12 B, no terminator) with
   `{marker, identity, row, track, values, u8 stride, pad, u16 call}`. Added stages share the base
   801DB1B8 and Pinky's prefix, so their 14 host values differ only in slot 12 (Main 80013E18, the

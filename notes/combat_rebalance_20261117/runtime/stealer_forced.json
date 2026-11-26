@@ -1,0 +1,13 @@
+{
+ "kind": "forced",
+ "p1": 0,
+ "p2": 8,
+ "disc": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af\\BAG2CE_USA.cue",
+ "forced": "P1 hit_flag_b = 1, recover_bars = 2, P2 hit_flag_b = 0 until the solo",
+ "events": [
+  "boot + match forced",
+  "dancing; solo count 0",
+  "solo 1 stolen turn 2"
+ ],
+ "verdict": "captured 22 frames"
+}

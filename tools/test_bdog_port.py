@@ -79,10 +79,15 @@ class BurgerDogPortTests(unittest.TestCase):
             self.assertEqual(self.game[row], self.retail[row], row)
         sheet = lambda c: c[:4] == b'\x10\0\0\0' and \
             struct.unpack_from('<4H', c, 12 + struct.unpack_from('<I', c, 8)[0])[0] == 960
-        for row in (93, 94, 165, 166):
+        for k, row in enumerate((93, 94, 165, 166)):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             import stage11_view as V                  # the rider-view offset patches are the only change
-            mine = [V.unview(m, r) for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
+            import mix_review as R                    # and the reviewed Mix rebalance (tools/mix_review.py)
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX                   # and his effect module (Phase D, tools/combat/fx_modules.py)
+            base = (0x801CC510, 0x801D3B64)[k % 2]
+            mine = [V.unview(R.unlist(FX.unmodule(m, r, base), r, 0, base) if m[:4] == b'DBI_' else m, r)
+                    for m, r in zip(mine, retail)] if len(mine) == len(retail) else mine
             self.assertEqual([c for c in mine if not sheet(c)], [c for c in retail if not sheet(c)], row)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'WinnerVoiceId', 0))[0], 0x1007)
         self.assertEqual(struct.unpack('<H', exe_row(self.exe, 'CharAnimBlock', 0, 0))[0], 20)
@@ -195,7 +200,9 @@ class BurgerDogPortTests(unittest.TestCase):
         import bdog_overlay as O
         for key, base in (('tex1', O.P1), ('tex2', O.P2), ('alt_tex1', O.P1), ('alt_tex2', O.P2)):
             dbi = next(c for c in f.kids(self.game[ROWS[key]]) if c[:4] == b'DBI_')
-            body = dbi[12:]
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX           # his trap module (P4 group A) moves Setup's first two words
+            body = FX.unmodule_inferred(dbi, base)[12:]
             for off, code in O.compile_side(base).items():
                 self.assertEqual(body[off:off + len(code)], code, (key, hex(off)))
 

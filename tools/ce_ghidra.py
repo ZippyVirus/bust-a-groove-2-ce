@@ -254,7 +254,8 @@ def verified_candidate(m):
         if c['locator']['kind'] == 'packed':
             stream, capacity = packed_layout(files[c['file']], c['locator'])
             owned.append((c['file'], stream, stream+capacity))
-    for c in m['components']:
+    import game_flow_extension as gfx
+    for c in gfx.components(m['components'], files['BUST2.BIN']):     # no extension bytes: nothing to verify
         baseline = Path(c['baseline']).read_bytes()
         if sha(baseline) != c['baseline_sha256']:
             raise ValueError(f"Baseline changed: {c['name']}")
@@ -496,6 +497,11 @@ def apply_edits(region, copies, output):
         filename = component['file']
         if filename not in ('SLUS_011.59', 'BUST2.BIN'):
             raise ValueError('Unsupported Ghidra target file')
+        if component['name'] == 'Game Flow Extension':
+            # Source-owned (tools/game_flow_extension.py, 2026-11-25): Studio holds it for reading and names.
+            raise ValueError('Ghidra byte edits to the Game Flow Extension are not applied: it is compiled from '
+                             'meter_hud.c and decomp/game_flow/extension. Edit the C, then run '
+                             '`python tools/game_flow_extension.py map-workspace`; no exported edits were applied.')
         if filename not in planned:
             path = Path(copies.get(filename, ROOT/'extracted/USA'/filename))
             planned[filename] = bytearray(path.read_bytes())

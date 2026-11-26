@@ -193,7 +193,7 @@ class Package(unittest.TestCase):
         path, doc = sv.load_registry()
         cls.families, cls.variants, _ = sv.resolve(doc, sv.build_facts())
 
-    def machine(self, game_type, state, p1, p2, p1_index, p2_index=0, challenger=0, unlocked=0xFFFFFF):
+    def machine(self, game_type, state, p1, p2, p1_index, p2_index=0, challenger=0, unlocked=0xFFFFFF, fade=16):
         sv, L = self.sv, self.L
         m = Machine()
         m.put(sv.PACKAGE_ADDR, self.blob)
@@ -210,7 +210,8 @@ class Package(unittest.TestCase):
         m.put(font, bytes((0, 0, 14, 0)) + bytes((0, 0, 8)) * 96)
         m.put(L(0x8005F7A8), struct.pack('<4I', font, font, font, font))
         m.put(L(0x8006EE74), struct.pack('<I', 0x80180000))
-        m.put(SCREEN, struct.pack('<iiiIII', state, 0, 0, 0, unlocked, unlocked) + bytes(0x10))
+        # +08 fade_timer: the exit fade's black frame (16) by default; VERSUS rolls there since 2026-11-25
+        m.put(SCREEN, struct.pack('<iiiIII', state, 0, fade, 0, unlocked, unlocked) + bytes(0x10))
         for side, (st, index) in enumerate(((p1, p1_index), (p2, p2_index))):
             c = struct.pack('<II', 0x80097000, PANELS + side * 0xC) + bytes(16) + struct.pack('<bbbbBbbb', 99, side, index, index, 0, 0, st, 0)
             m.put(CURSORS + side * 0x20, c)
@@ -335,6 +336,17 @@ class Package(unittest.TestCase):
             ids.add(index)
             self.assertEqual(st[0x17], 1)                             # rolled: P1
         self.assertGreater(len(ids), 8)                               # spread over the dancers
+
+    def test_versus_waits_for_the_black_frame(self):
+        """2026-11-25 (user: picking a random stage "spoils the selected characters portrait"): until the exit fade is
+        black (fade_timer 16) the RANDOM cell keeps cycling and nothing is stored."""
+        for fade in (0, 8, 15):
+            m = self.machine(2, S_EXIT, DECIDED, DECIDED, RANDOM, 5, fade=fade)
+            m.seed = 7
+            self.frame(m)
+            self.assertEqual(m.get(CURSORS + 0x1A, 1)[0], RANDOM, fade)
+            self.assertEqual(struct.unpack('<2i', m.get(self.L(0x8005FB90), 8))[0], 0, fade)
+            self.assertEqual(self.state(m)[0x17], 0, fade)
 
     def test_versus_mirror_rule_for_two_equal_rolls(self):
         for seed in range(1, 200):

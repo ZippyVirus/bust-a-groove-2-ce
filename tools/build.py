@@ -254,6 +254,17 @@ def main():
         with open(os.path.join(a.out, 'HUD_HINTS.json'), 'w') as stream:
             json.dump(hint_receipt, stream, indent=2)
         print('  added action hints in native HUD name lettering')
+        # NEW CE 2026-11-26: SHOW STEALER! letters on the combo-word sheet (child 3, same size). Only its Game Flow
+        # Extension code (meter_hud.c, CE_GFX_EXTENSION) draws them, so builds without the extension stay unchanged.
+        if os.environ.get('BAG2CE_GF_EXTENSION') == '1':
+            from show_stealer import install as add_show_stealer
+            with open(copies['BUST2.BIN'], 'rb') as stream:
+                stealer_archive, stealer_receipt = add_show_stealer(stream.read())
+            with open(copies['BUST2.BIN'], 'wb') as stream:
+                stream.write(stealer_archive)
+            with open(os.path.join(a.out, 'SHOW_STEALER.json'), 'w') as stream:
+                json.dump(stealer_receipt, stream, indent=2)
+            print('  added SHOW STEALER! lettering to the combo-word sheet')
         # After hud_hints (same pack, same-size sheet edit) and before the relink's compaction.
         from song_title import install as add_song_title
         with open(copies['BUST2.BIN'], 'rb') as stream:
@@ -292,6 +303,17 @@ def main():
                                                  log=lambda text: print('  stage_overlay_limit:', text))
         with open(copies['BUST2.BIN'], 'wb') as stream:
             stream.write(limit_archive)
+        # Combat rebalance Phase D (2026-11-21): character effect modules after the overlays' bss, in their load
+        # windows; after hiro_jp (Hiro's smoke code is appended first), before the relink (prelink layout).
+        sys.path.insert(0, os.path.join(PROJECT, 'tools', 'combat'))
+        from fx_modules import install as add_fx_modules
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            fx_archive = stream.read()
+        with open(copies['SLUS_011.59'], 'rb') as stream:
+            fx_archive = add_fx_modules(fx_archive, stream.read(), log=lambda text: print('  fx_modules:', text))
+        with open(copies['BUST2.BIN'], 'wb') as stream:
+            stream.write(fx_archive)
+        print('  added the character effect modules (combat rebalance Phase D)')
     relinked = False
     if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
         # Final link step: move the executable's globals to make room for larger tables
@@ -299,6 +321,15 @@ def main():
         # The unrelinked files stay in prelink/: the port and integration checks read them in that
         # (Studio) layout; check_port_compatibility verifies files/ is exactly their relink.
         import relayout
+        # Game Flow Extension (NEW CE 2026-11-23; default on the combat line, ce_build.py --no-gf-extension turns it
+        # off): the timing pool variant that moves meter_hud.c out and the extension itself (its registered Studio
+        # component, at Studio addresses; 2026-11-25) go in before the relink, so the relink translates them with
+        # the program and the prelink checks see them.
+        gf_extension = os.environ.get('BAG2CE_GF_EXTENSION') == '1'
+        if gf_extension:
+            import game_flow_extension
+            game_flow_extension.install_pool(dict(copies))
+            game_flow_extension.install(dict(copies))
         prelink = os.path.join(a.out, 'prelink')
         os.makedirs(prelink, exist_ok=True)
         for name in ('SLUS_011.59', 'BUST2.BIN'):
@@ -311,6 +342,9 @@ def main():
             import bag2_decomp
             bag2_decomp.install(dict(copies), os.environ['BAG2CE_DECOMP'],
                                 receipt=os.path.join(a.out, 'DECOMP_INSTALL.json'))
+        # ... and the check that the relinked extension equals the same code linked at final addresses.
+        if gf_extension:
+            game_flow_extension.install_extension(dict(copies), prelink, a.out)
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
     write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml, slim=region == 'USA' and not a.no_patches)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
@@ -328,6 +362,7 @@ def main():
         if ghidra_digest:
             m.write(f'  - Ghidra workspace edits [patches/ghidra/edits.json] sha256 {ghidra_digest}\n')
             m.write('  - Hiro JPN model, textures, attack and select icons, cigarette smoke [tools/hiro_jp.py]\n')
+            m.write('  - character effect modules in the overlay load windows [tools/combat/fx_modules.py]\n')
             m.write('  - Song title lettering and arcade music note in the HUD pack [tools/song_title.py]\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')

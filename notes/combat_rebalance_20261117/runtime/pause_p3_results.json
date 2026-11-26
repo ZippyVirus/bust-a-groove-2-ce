@@ -1,0 +1,223 @@
+{
+ "mode": "pause",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2433/mcp",
+ "checks": [
+  {
+   "name": "1P match starts dancing",
+   "ok": true,
+   "flow": 3,
+   "state": 15
+  },
+  {
+   "name": "Start opens the pause menu",
+   "ok": true,
+   "paused": 1
+  },
+  {
+   "name": "Down selects QUIT",
+   "ok": true,
+   "choice": 1
+  },
+  {
+   "name": "Up selects RETRY",
+   "ok": true,
+   "choice": 0
+  },
+  {
+   "name": "RETRY restarts the match",
+   "ok": true,
+   "flow": 3,
+   "retry": 0
+  },
+  {
+   "name": "Start on pad 2 starts the challenger banner",
+   "ok": true,
+   "flag": 61
+  },
+  {
+   "name": "the challenger leaves the 1P match for VS",
+   "ok": true,
+   "state": 13
+  }
+ ],
+ "bars": [
+  {
+   "t": 720025.04,
+   "state": 15,
+   "flow": 2,
+   "beat": 0,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    }
+   ],
+   "game_type": 1
+  },
+  {
+   "t": 720048.5,
+   "state": 15,
+   "flow": 1,
+   "beat": 0,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 1
+  },
+  {
+   "t": 720053.69,
+   "state": 15,
+   "flow": 3,
+   "beat": 5,
+   "score": [
+    0,
+    300
+   ],
+   "dance": [
+    1,
+    1
+   ],
+   "turn": 3,
+   "left": 60,
+   "s": [
+    {
+     "cmd": 1,
+     "streak": 0,
+     "last": 0,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    },
+    {
+     "cmd": 2,
+     "streak": 1,
+     "last": 1,
+     "stock": 1,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 1,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 255,
+     "cpu": 0
+    }
+   ],
+   "game_type": 1
+  }
+ ],
+ "shots": [
+  "p3_pause_pause_menu.png",
+  "p3_pause_pause_retry.png",
+  "p3_pause_challenger.png",
+  "p3_pause_after_challenger.png"
+ ]
+}

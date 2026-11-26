@@ -232,7 +232,10 @@ static COMPACT GAP("c") void vs_save(void)
 {
     if (SCREEN.exiting && SCREEN.fade_timer >= 16 && !st.saved) {
         st.saved = 1;
-        if (TAIL[SONG_CPU_LEVEL] != st.snapshot[SONG_CPU_LEVEL])
+        /* 2026-11-25 (user: the difficulty "persists through the game like the previous selected character and cpu
+         * difficulty"): any of the VERSUS bytes (CPU level 52, last dancers 53/54, difficulties 55), not the level alone;
+         * one word (TAIL + 52 is Song_Ram + 56, and the snapshot is word aligned) */
+        if (*(const u32 *)&TAIL[SONG_CPU_LEVEL] != *(const u32 *)&st.snapshot[SONG_CPU_LEVEL])
             save();
     }
 }
@@ -263,6 +266,19 @@ static COMPACT GAP("e") void vs_keep(SelectCursor *c)
 }
 
 /* o: the CPU LEVEL override bytes (800527FC: [0] P1, [1] P2; 0xFF = OFF), from versus_cpu.c. */
+/* NEW CE 2026-11-25 (user: picking a random stage "spoils the selected characters portrait and stage, de render stage
+ * preview only when random stage is selected"): once the RANDOM stage is chosen (the stage cursor decided on the ring's
+ * RANDOM slot) StageCursor_Input stops cycling and the preview would show the real stage until the screen is black.
+ * The preview's sprite record gets height 0 then (StagePanel_DrawPreview draws no picture; its border lines meet in one
+ * pulsing line), and its own 60 otherwise (the 186 x 60 slot; the record is select-overlay data, reloaded with every
+ * select). Versus_Update runs every VERSUS frame before CharacterSelect_Update draws the preview. No room for a drawn
+ * cover in the gaps (2026-11-25). */
+static COMPACT GAP("t") void stage_cover(int state)
+{
+    const SelectCursor *c = &CURSORS[2];
+    ((TimSprite *)PREVIEW_SPRITE)->h = (u8)c->index == STAGE_RING_RANDOM_SLOT && (c->state == C_DECIDED || state == 5) ? 0 : 60;
+}
+
 COMPACT __attribute__((noinline, section(".text.gap.s.first"))) void Versus_Update(u8 *o)
 {
     SelectCursor *c = CURSORS;
@@ -283,6 +299,7 @@ COMPACT __attribute__((noinline, section(".text.gap.s.first"))) void Versus_Upda
     }
     if (state == SELECT_STAGE)
         vs_keep(c);
+    stage_cover(state);                               /* 2026-11-25: no stage preview under a chosen RANDOM */
     p = PADW(side);
     k = PAD_STATUS(side);
     if ((mode & 1) && p[1] && !(k & 0xFF) && (0x90 >> (k >> 12) & 1)) {

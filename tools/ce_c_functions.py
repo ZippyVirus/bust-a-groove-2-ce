@@ -719,7 +719,12 @@ def plan_functions(previous, components, images):
     # Both ordinary o32 Scene_LoadStep call sites in Match_Prepare. The
     # complete native loader is a binding; no jump into its interior occurs.
     target = symbols['CE_DebugScene_LoadStep']['address']
+    import timing_display
     for address in (0x80096574,0x80096584):
+        # Since 2026-11-19 Match_Prepare is compiled C (match_load.c OnePlayer_Load, a timing_display slot), which
+        # calls CE_DebugScene_LoadStep itself (SceneLoadDifferential); these native call sites are gone.
+        if any(a <= address < a + n for _, a, n in timing_display.SLOTS):
+            continue
         regions[f'DebugSceneCall_{address:08X}'] = dict(component='Game Flow',
             address=f'{address:08X}',bytes=struct.pack('<I',0x0c000000 | (target>>2 & 0x3ffffff)).hex())
     for name, (component, address) in POINTER_HOOKS.items():

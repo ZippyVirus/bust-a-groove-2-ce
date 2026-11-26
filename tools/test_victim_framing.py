@@ -67,7 +67,8 @@ def run(body, base, victim_id, partner_on, game=2, focus=0, frames=40, side=0):
     m.put(FOCUS_SIDE, focus, 1)
     m.hooks[STAGE_CALL] = 'stage'
     off = 0 if p1 else -0x408
-    bss = slice((base + len(body)) & 0x1FFFFF, (base + len(body) + VF.BSS) & 0x1FFFFF)
+    at = base + VF.retail_bss(body)              # inside the body when it carries the effect module (2026-11-22)
+    bss = slice(at & 0x1FFFFF, (at + VF.BSS) & 0x1FFFFF)
     m.run(base + ATTACK + off, OWN, frames, 0)
     first = bytes(m.mem[bss])
     m.run(base + REFRAME + off, OWN)
@@ -122,8 +123,9 @@ class Built(unittest.TestCase):
             body = got[name]
             words = struct.unpack_from(f'<{len(VF.GET_ACTORS)}I', body, getactors)
             self.assertEqual(list(words), VF.get_actors(words[0] & 0xFFFF, words[2] & 0xFFFF, framing,
-                                                        VF.scratch(base, len(body))), name)
-            self.assertEqual(headers[name][2], VF.NEW_BSS, name)
+                                                        VF.scratch(base, body)), name)
+            # an overlay with Tsutomu's effect module (2026-11-22) has its bss in the body: 0 -> 4 for g_FramingH
+            self.assertEqual(headers[name][2], 4 if VF.has_module(body) else VF.NEW_BSS, name)
 
     def test_base_character_rows(self):
         import native_tables as N

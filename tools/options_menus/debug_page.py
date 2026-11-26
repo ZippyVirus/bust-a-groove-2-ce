@@ -14,7 +14,8 @@ Edits (each guarded by its current bytes; a repeat run changes nothing):
   CE Options Pages 8009E5E8..8009E5FB  DEBUG label pointers rows 0..4 -> the empty string (the C draws every row)
   Game Flow        8009732C..8009735F  GameFlow_Init clear-flag loop: STAGE SKIP byte 800527FE set -> keep
                                        g_StageSkipEnabled = 1 (retail loop otherwise, see flow_pause_sound_gauge.c)
-Resident byte: tools/native_tables.py STRINGS installs FF FF 00 at 800527FC (CPU LEVEL P1/P2 OFF, STAGE SKIP OFF).
+Resident byte: tools/native_tables.py STRINGS installs FF FF 00 00 at 800527FC (CPU LEVEL P1/P2 OFF, STAGE SKIP OFF,
+COMBAT RULES REBALANCE; the last since 2026-11-20, the combat rebalance's switch on page 2).
 
     python tools/options_menus/debug_page.py             # compile and plan, print sizes
     python tools/options_menus/debug_page.py --offline   # write into this checkout's patches/ghidra/edits.json
@@ -144,7 +145,16 @@ def _target(p, a):
 
 
 def remap_entries():
-    """Controller Remap's current update/dispatch entries (its importer's symbols), or None."""
+    """Controller Remap's current update/dispatch entries, or None: from its committed receipt
+    (decomp/controller_remapping/imported.json symbols), else its importer's generated symbols. 2026-11-20: the
+    generated BAG2_build/generated/controller_remapping/symbols.json of a worktree whose generated folder was copied
+    from an older checkout still held the pre-candidate entries (800A2338 / 800A2C48 instead of 800A2360 /
+    800A2C6C); the DEBUG page then chained to the middle of Remap's code and Options crashed on entry."""
+    try:
+        symbols = json.loads((ROOT / 'decomp/controller_remapping/imported.json').read_text())['symbols']['menu']
+        return dict(PreviousUpdate=symbols['CE_RemapUpdate'], PreviousDispatch=symbols['CE_RemapDispatch'])
+    except (OSError, KeyError, ValueError):
+        pass
     try:
         import controller_remapping as CR
         menu = json.loads((CR.WORK / 'symbols.json').read_text())['menu']
@@ -162,8 +172,9 @@ def plan(work=WORK, p=None):
     old = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else None
 
     # Resident bytes and the chain this page sits in.
-    if N.STRINGS.get(0x800527FC) != b'\xff\xff\x00':
-        raise ValueError('native_tables.STRINGS must install FF FF 00 at 800527FC (CPU LEVEL OFF x2, STAGE SKIP OFF)')
+    if N.STRINGS.get(0x800527FC) != b'\xff\xff\x00\x00':
+        raise ValueError('native_tables.STRINGS must install FF FF 00 00 at 800527FC (CPU LEVEL OFF x2, STAGE SKIP OFF, '
+                         'COMBAT RULES REBALANCE)')
     cpu_level.check_storage()
     ws = json.loads((ROOT / 'decomp/widescreen/menu_import.json').read_text())
     if ws['previous'] != dict(PreviousUpdate=UPDATE, PreviousDispatch=DISPATCH):
@@ -194,7 +205,12 @@ def plan(work=WORK, p=None):
         previous = follow
     if not all(REMAP_RANGE[0] <= v < REMAP_RANGE[1] for v in previous.values()):
         raise ValueError(f'DEBUG page predecessors {previous} are not Controller Remap\'s entries; reconcile')
-    for edit in cpu['studio_edits'][FLOW]:                # the CPU LEVEL Game Flow edits stay as imported
+    import timing_display as TD                           # compiled C makes the edits inside its slots (2026-11-18)
+    compiled = [(a, a + n) for _, a, n in TD.SLOTS]
+    for edit in cpu.get('studio_edits', {}).get(FLOW, []):   # the CPU LEVEL Game Flow edits stay as imported (none
+                                                          # left on the combat rebalance branch: compiled C)
+        if any(s <= int(edit['address'], 16) < e for s, e in compiled):
+            continue
         if p.get(FLOW, int(edit['address'], 16), len(edit['new']) // 2).hex() != edit['new']:
             raise ValueError(f'Game Flow {edit["address"]}: CPU LEVEL edit missing; run cpu_level.py first')
 

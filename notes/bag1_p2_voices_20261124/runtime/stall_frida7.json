@@ -1,0 +1,1023 @@
+{
+ "mode": "debug",
+ "args": [
+  "7",
+  "2",
+  "18",
+  "0",
+  "20",
+  "force"
+ ],
+ "image": "C:/Bust a Groove 2 CE/.claude/worktrees/hungry-cerf-0fa17f/BAG2_build/tests/p2voices-2",
+ "endpoint": "http://127.0.0.1:2471/mcp",
+ "packed": [
+  0,
+  0
+ ],
+ "game_type": 2,
+ "cpu_override": "505a",
+ "table_match": {
+  "count": 69,
+  "runs": [
+   [
+    0,
+    "0x0",
+    "0x18",
+    25
+   ],
+   [
+    1,
+    "0x100",
+    "0x111",
+    18
+   ],
+   [
+    2,
+    "0x2b00",
+    "0x2b09",
+    10
+   ],
+   [
+    3,
+    "0x5000",
+    "0x5007",
+    8
+   ],
+   [
+    4,
+    "0x4000",
+    "0x4000",
+    1
+   ],
+   [
+    5,
+    "0x2e00",
+    "0x2e06",
+    7
+   ]
+  ]
+ },
+ "_last_frame": 26221,
+ "table_match2": {
+  "count": 69,
+  "runs": [
+   [
+    0,
+    "0x0",
+    "0x18",
+    25
+   ],
+   [
+    1,
+    "0x100",
+    "0x111",
+    18
+   ],
+   [
+    2,
+    "0x2b00",
+    "0x2b09",
+    10
+   ],
+   [
+    3,
+    "0x5000",
+    "0x5007",
+    8
+   ],
+   [
+    4,
+    "0x4000",
+    "0x4000",
+    1
+   ],
+   [
+    5,
+    "0x2e00",
+    "0x2e06",
+    7
+   ]
+  ]
+ },
+ "stall": {
+  "t": 90.04,
+  "scores": [
+   22800,
+   27900
+  ],
+  "sub": 32,
+  "pc": {
+   "state": "running",
+   "game_serial": "SLUS-01159",
+   "game_title": "Bust A Groove 2",
+   "frame_number": 26938,
+   "internal_frame_number": 14034,
+   "global_tick_counter": 15251816053
+  },
+  "regs": {
+   "zero": 0,
+   "at": 0,
+   "v0": 2684412560,
+   "v1": 2684411944,
+   "a0": 4026531856,
+   "a1": 4096,
+   "a2": 4,
+   "a3": 0,
+   "t0": 3217086688,
+   "t1": 64,
+   "t2": 160,
+   "t3": 1,
+   "t4": 2147822408,
+   "t5": 144,
+   "t6": 616,
+   "t7": 22,
+   "s0": 0,
+   "s1": 6656,
+   "s2": 36,
+   "s3": 2684411908,
+   "s4": 2684411940,
+   "s5": 1,
+   "s6": 28072,
+   "s7": 29,
+   "t8": 616,
+   "t9": 0,
+   "k0": 2684412580,
+   "k1": 25624,
+   "gp": 62544,
+   "sp": 34240,
+   "fp": 34264,
+   "ra": 6928,
+   "hi": 0,
+   "lo": 22,
+   "pc": 160,
+   "cop0_sr": 1073742852,
+   "cop0_cause": 1060,
+   "cop0_epc": 2148121952,
+   "cop0_badvaddr": 0,
+   "v0_xy": 5792,
+   "v0_z": 4294961504,
+   "v1_xy": 7568,
+   "v1_z": 4294964162,
+   "v2_xy": 5792,
+   "v2_z": 4294961504,
+   "rgbc": 4484026,
+   "otz": 0,
+   "ir0": 0,
+   "ir1": 523,
+   "ir2": 862,
+   "ir3": 3802,
+   "sxy0": 13566260,
+   "sxy1": 13762867,
+   "sxy2": 13566260,
+   "sxyp": 0,
+   "sz0": 3893,
+   "sz1": 3802,
+   "sz2": 3719,
+   "sz3": 3802,
+   "rgb0": 2175860,
+   "rgb1": 859880,
+   "rgb2": 1057505,
+   "res1": 0,
+   "mac0": 4145184768,
+   "mac1": 523,
+   "mac2": 862,
+   "mac3": 3802,
+   "irgb": 0,
+   "orgb": 0,
+   "lzcs": 15545630,
+   "lzcr": 8,
+   "rt_0": 96,
+   "rt_1": 1572769,
+   "rt_2": 917375,
+   "rt_3": 4293001114,
+   "rt_4": 4294967237,
+   "trx": 253,
+   "try": 848,
+   "trz": 3863,
+   "llm_0": 210500122,
+   "llm_1": 98957274,
+   "llm_2": 136704884,
+   "llm_3": 4069852271,
+   "llm_4": 4294965335,
+   "rbk": 2560,
+   "gbk": 2176,
+   "bbk": 2176,
+   "lcm_0": 4288679488,
+   "lcm_1": 146804992,
+   "lcm_2": 141619088,
+   "lcm_3": 4093644032,
+   "lcm_4": 512,
+   "rfc": 0,
+   "gfc": 0,
+   "bfc": 0,
+   "ofx": 16777216,
+   "ofy": 7864320,
+   "h": 384,
+   "dqa": 4294934528,
+   "dqb": 67108864,
+   "zsf3": 341,
+   "zsf4": 256,
+   "flag": 4096
+  },
+  "cdrom": {
+   "has_media": true,
+   "disc_region": "NTSC-U",
+   "is_ps1_disc": true,
+   "is_audio_cd": false,
+   "current_sub_image": 0,
+   "status_register": "0x00000038",
+   "current_lba": 147775,
+   "current_track": 1,
+   "track_count": 1,
+   "media_path": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\BAG2_build\\tests\\p2voices-2\\BAG2CE_USA.cue"
+  },
+  "probe": [
+   {
+    "frame": 26944,
+    "vsync_count": 18978,
+    "xa_clock": 7162,
+    "xa_track": 16,
+    "fade": 0
+   },
+   {
+    "frame": 27133,
+    "vsync_count": 18978,
+    "xa_clock": 7162,
+    "xa_track": 16,
+    "fade": 0
+   },
+   {
+    "frame": 27322,
+    "vsync_count": 18978,
+    "xa_clock": 7162,
+    "xa_track": 16,
+    "fade": 0
+   }
+  ],
+  "epc_code": "060062140680033c0680023c58104380000000001f02a3160680033c88f762240680053cb810a3248000a48f7c00ac8f7800a58f5c00a0af21a08200219883017800a38f0680043c2110a3032000428cc01815005800a2afd0228224211862002110a5030000768c1800528c2a00032411004312280002240f004212240002240d0042121e0002240b004212160002240900421210000224070042120a0002240500421204000224030042128100022472004216ffff42260680033ce80f628400000000040042281000401002000224772d010c160080a605800c3c0400c392482b8c2521186c0000006490000000001a004400102800000200801400000000cd010000d56f0208ffff57260f000424ffff0524ffff0624ffff07245800a2af01000224280062a25800a38f0880023c220063a6200063a68cb4000c161b55a40680033c7800a48f70106324211883000000628c2a0004240100422406004416000062ac100102240680053c620ca2a4ff6f0208290017242800022405004212",
+  "epc_dis": [
+   {
+    "address": "0x8009BD20",
+    "bytes": "0x00000000",
+    "instruction": "sll zero, zero, 0",
+    "comment": "zero=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD24",
+    "bytes": "0x28420004",
+    "instruction": "slti v0, v0, 4",
+    "comment": "v0=0xa000e290, v0=0xa000e290"
+   },
+   {
+    "address": "0x8009BD28",
+    "bytes": "0x10400010",
+    "instruction": "beq v0, zero, 0x8009bd6c",
+    "comment": "v0=0xa000e290, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD2C",
+    "bytes": "0x24020002",
+    "instruction": "addiu v0, zero, 2",
+    "comment": "v0=0xa000e290, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD30",
+    "bytes": "0x0C012D77",
+    "instruction": "jal 0x8004b5dc",
+    "comment": ""
+   },
+   {
+    "address": "0x8009BD34",
+    "bytes": "0xA6800016",
+    "instruction": "sh zero, 0x16(s4)",
+    "comment": "zero=0x00000000, addr=0xa000e03a"
+   },
+   {
+    "address": "0x8009BD38",
+    "bytes": "0x3C0C8005",
+    "instruction": "lui t4, 0x8005",
+    "comment": "t4=0x80052b48"
+   },
+   {
+    "address": "0x8009BD3C",
+    "bytes": "0x92C30004",
+    "instruction": "lbu v1, 0x4(s6)",
+    "comment": "v1=0xa000e028, addr=0x00006dac[0x00]"
+   },
+   {
+    "address": "0x8009BD40",
+    "bytes": "0x258C2B48",
+    "instruction": "addiu t4, t4, 11080",
+    "comment": "t4=0x80052b48, t4=0x80052b48"
+   },
+   {
+    "address": "0x8009BD44",
+    "bytes": "0x006C1821",
+    "instruction": "addu v1, v1, t4",
+    "comment": "v1=0xa000e028, v1=0xa000e028, t4=0x80052b48"
+   },
+   {
+    "address": "0x8009BD48",
+    "bytes": "0x90640000",
+    "instruction": "lbu a0, 0x0(v1)",
+    "comment": "a0=0xf0000010, addr=0xa000e028[0x02]"
+   },
+   {
+    "address": "0x8009BD4C",
+    "bytes": "0x00000000",
+    "instruction": "sll zero, zero, 0",
+    "comment": "zero=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD50",
+    "bytes": "0x0044001A",
+    "instruction": "div v0, a0",
+    "comment": "v0=0xa000e290, a0=0xf0000010"
+   },
+   {
+    "address": "0x8009BD54",
+    "bytes": "0x00002810",
+    "instruction": "mfhi a1",
+    "comment": "a1=0x00001000"
+   },
+   {
+    "address": "0x8009BD58",
+    "bytes": "0x14800002",
+    "instruction": "bne a0, zero, 0x8009bd64",
+    "comment": "a0=0xf0000010, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD5C",
+    "bytes": "0x00000000",
+    "instruction": "sll zero, zero, 0",
+    "comment": "zero=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD60",
+    "bytes": "0x000001CD",
+    "instruction": "break",
+    "comment": ""
+   },
+   {
+    "address": "0x8009BD64",
+    "bytes": "0x08026FD5",
+    "instruction": "j 0x8009bf54",
+    "comment": ""
+   },
+   {
+    "address": "0x8009BD68",
+    "bytes": "0x2657FFFF",
+    "instruction": "addiu s7, s2, -1",
+    "comment": "s7=0x0000001d, s2=0x00000024"
+   },
+   {
+    "address": "0x8009BD6C",
+    "bytes": "0x2404000F",
+    "instruction": "addiu a0, zero, 15",
+    "comment": "a0=0xf0000010, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD70",
+    "bytes": "0x2405FFFF",
+    "instruction": "addiu a1, zero, -1",
+    "comment": "a1=0x00001000, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD74",
+    "bytes": "0x2406FFFF",
+    "instruction": "addiu a2, zero, -1",
+    "comment": "a2=0x00000004, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD78",
+    "bytes": "0x2407FFFF",
+    "instruction": "addiu a3, zero, -1",
+    "comment": "a3=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD7C",
+    "bytes": "0xAFA20058",
+    "instruction": "sw v0, 0x58(sp)",
+    "comment": "v0=0xa000e290, addr=0x00008618"
+   },
+   {
+    "address": "0x8009BD80",
+    "bytes": "0x24020001",
+    "instruction": "addiu v0, zero, 1",
+    "comment": "v0=0xa000e290, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BD84",
+    "bytes": "0xA2620028",
+    "instruction": "sb v0, 0x28(s3)",
+    "comment": "v0=0xa000e290, addr=0xa000e02c"
+   },
+   {
+    "address": "0x8009BD88",
+    "bytes": "0x8FA30058",
+    "instruction": "lw v1, 0x58(sp)",
+    "comment": "v1=0xa000e028, addr=0x00008618[0x00000000]"
+   },
+   {
+    "address": "0x8009BD8C",
+    "bytes": "0x3C028008",
+    "instruction": "lui v0, 0x8008",
+    "comment": "v0=0xa000e290"
+   },
+   {
+    "address": "0x8009BD90",
+    "bytes": "0xA6630022",
+    "instruction": "sh v1, 0x22(s3)",
+    "comment": "v1=0xa000e028, addr=0xa000e026"
+   },
+   {
+    "address": "0x8009BD94",
+    "bytes": "0xA6630020",
+    "instruction": "sh v1, 0x20(s3)",
+    "comment": "v1=0xa000e028, addr=0xa000e024"
+   },
+   {
+    "address": "0x8009BD98",
+    "bytes": "0x0C00B48C",
+    "instruction": "jal 0x8002d230",
+    "comment": ""
+   },
+   {
+    "address": "0x8009BD9C",
+    "bytes": "0xA4551B16",
+    "instruction": "sh s5, 0x1b16(v0)",
+    "comment": "s5=0x00000001, addr=0xa000fda6"
+   },
+   {
+    "address": "0x8009BDA0",
+    "bytes": "0x3C038006",
+    "instruction": "lui v1, 0x8006",
+    "comment": "v1=0xa000e028"
+   },
+   {
+    "address": "0x8009BDA4",
+    "bytes": "0x8FA40078",
+    "instruction": "lw a0, 0x78(sp)",
+    "comment": "a0=0xf0000010, addr=0x00008638[0x00000000]"
+   },
+   {
+    "address": "0x8009BDA8",
+    "bytes": "0x24631070",
+    "instruction": "addiu v1, v1, 4208",
+    "comment": "v1=0xa000e028, v1=0xa000e028"
+   },
+   {
+    "address": "0x8009BDAC",
+    "bytes": "0x00831821",
+    "instruction": "addu v1, a0, v1",
+    "comment": "v1=0xa000e028, a0=0xf0000010, v1=0xa000e028"
+   },
+   {
+    "address": "0x8009BDB0",
+    "bytes": "0x8C620000",
+    "instruction": "lw v0, 0x0(v1)",
+    "comment": "v0=0xa000e290, addr=0xa000e028[0xf2000002]"
+   },
+   {
+    "address": "0x8009BDB4",
+    "bytes": "0x2404002A",
+    "instruction": "addiu a0, zero, 42",
+    "comment": "a0=0xf0000010, zero=0x00000000"
+   },
+   {
+    "address": "0x8009BDB8",
+    "bytes": "0x24420001",
+    "instruction": "addiu v0, v0, 1",
+    "comment": "v0=0xa000e290, v0=0xa000e290"
+   },
+   {
+    "address": "0x8009BDBC",
+    "bytes": "0x16440006",
+    "instruction": "bne s2, a0, 0x8009bdd8",
+    "comment": "s2=0x00000024, a0=0xf0000010"
+   }
+  ],
+  "xa_clock_writes": []
+ },
+ "spu": [],
+ "clock": [
+  {
+   "t": 4.87,
+   "beat": 0,
+   "total": 0,
+   "first": 0,
+   "xa_pos": "0xffffffff",
+   "xa_track": 65535,
+   "xa_clock": 315,
+   "xa_start": "0xffffffff",
+   "wait": 1,
+   "started": 0,
+   "sub": 0
+  },
+  {
+   "t": 9.88,
+   "beat": 0,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 163,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 13.3,
+   "beat": 7,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 777,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 16.82,
+   "beat": 25,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 1409,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 20.34,
+   "beat": 43,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 2041,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 23.85,
+   "beat": 62,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 2670,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 27.33,
+   "beat": 80,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 3295,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 30.79,
+   "beat": 98,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 3915,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 34.25,
+   "beat": 116,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 4536,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 37.79,
+   "beat": 134,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 5171,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 41.28,
+   "beat": 152,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 5799,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 44.75,
+   "beat": 170,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 6421,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 48.19,
+   "beat": 188,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7039,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 51.61,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 55.03,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 58.45,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 61.89,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 65.36,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 68.78,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 72.22,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 75.67,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 79.09,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 82.54,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 86.0,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  },
+  {
+   "t": 89.44,
+   "beat": 192,
+   "total": 192,
+   "first": 558,
+   "xa_pos": "0x244338",
+   "xa_track": 16,
+   "xa_clock": 7162,
+   "xa_start": "0x244335",
+   "wait": 0,
+   "started": 1,
+   "sub": 32
+  }
+ ],
+ "states": [
+  [
+   0.0,
+   19
+  ]
+ ],
+ "fever": [
+  [
+   0.2,
+   19,
+   0,
+   0,
+   0
+  ],
+  [
+   8.4,
+   19,
+   0,
+   0,
+   3
+  ],
+  [
+   8.6,
+   19,
+   0,
+   0,
+   17
+  ],
+  [
+   8.8,
+   19,
+   0,
+   0,
+   29
+  ],
+  [
+   9.1,
+   19,
+   0,
+   0,
+   32
+  ]
+ ],
+ "last_scores": [
+  [
+   22800,
+   27900
+  ],
+  [
+   22800,
+   27900
+  ],
+  [
+   22800,
+   27900
+  ],
+  [
+   22800,
+   27900
+  ],
+  [
+   22800,
+   27900
+  ]
+ ],
+ "ended": null,
+ "events": [
+  {
+   "t": 2.66,
+   "f": 12043,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3070",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700260,
+   "side": 0
+  },
+  {
+   "t": 2.66,
+   "f": 12043,
+   "tag": "match",
+   "at": "miss",
+   "id": "0x3070"
+  },
+  {
+   "t": 4.87,
+   "f": 12171,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3070",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700260,
+   "side": 0
+  },
+  {
+   "t": 4.87,
+   "f": 12171,
+   "tag": "match",
+   "at": "found",
+   "id": "0x3070"
+  },
+  {
+   "t": 6.04,
+   "f": 12234,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3130",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700336,
+   "side": 0
+  },
+  {
+   "t": 6.04,
+   "f": 12234,
+   "tag": "match",
+   "at": "found",
+   "id": "0x3130"
+  },
+  {
+   "t": 7.05,
+   "f": 12288,
+   "tag": "match",
+   "at": "call",
+   "slot": 0,
+   "id": "0x3001",
+   "ra": "0x8002d2cc",
+   "sp_ra": 2147700444,
+   "side": 0
+  },
+  {
+   "t": 7.05,
+   "f": 12288,
+   "tag": "match",
+   "at": "found",
+   "id": "0x3001"
+  },
+  {
+   "t": 8.26,
+   "f": 12353,
+   "tag": "match",
+   "at": "call",
+   "slot": 15,
+   "id": "0xc",
+   "ra": "0x8009774c",
+   "sp_ra": null,
+   "side": 0
+  },
+  {
+   "t": 8.26,
+   "f": 12353,
+   "tag": "match",
+   "at": "found",
+   "id": "0xc"
+  },
+  {
+   "t": 8.26,
+   "f": 12353,
+   "tag": "match",
+   "at": "call",
+   "slot": 16,
+   "id": "0xd",
+   "ra": "0x80097764",
+   "sp_ra": null,
+   "side": 0
+  },
+  {
+   "t": 8.26,
+   "f": 12353,
+   "tag": "match",
+   "at": "found",
+   "id": "0xd"
+  }
+ ],
+ "call_counts": {
+  "0x3070": 2,
+  "0x3130": 1,
+  "0x3001": 1,
+  "0xc": 1,
+  "0xd": 1
+ },
+ "misses": [
+  {
+   "t": 2.66,
+   "f": 12043,
+   "tag": "match",
+   "at": "miss",
+   "id": "0x3070"
+  }
+ ],
+ "result_phase": []
+}

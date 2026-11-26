@@ -18,6 +18,17 @@ from unicorn import UC_HOOK_CODE
 from unicorn.mips_const import UC_MIPS_REG_A0, UC_MIPS_REG_A1, UC_MIPS_REG_S2, UC_MIPS_REG_T1, UC_MIPS_REG_V0
 
 BLOCK, RESUME = T.INTRO_BLOCK[0], T.INTRO_BLOCK[1] + 4      # both retail exits pass 8009CD80
+# The rebuilt image has no intro block since Match_UpdateFrame became compiled C (2026-11-18, match_frame.c
+# calls CE_IntroHud(t) at the same point): it runs the old four-word block, placed off the image.
+TRAMPOLINE = 0x80170200
+
+
+def intro_hud():
+    """CE_IntroHud's address in the rebuilt image (the compile that filled H.TimingTests.blobs)."""
+    for owner in (SongTitleTests, RewriteTests, H.TimingTests):   # whichever compiled the rebuilt image
+        if getattr(owner, 'symbols', None):
+            return owner.symbols['CE_IntroHud']
+    raise RuntimeError('no compiled symbols yet')
 BOX_MODE = 0xE1000640                                       # the name box's subtractive mode
 FONT_TABLE, STATE_PAD = 0x801C4000, 0
 GLYPHS = {c: (8 * i, 40, 9 + i % 3) for i, c in enumerate('STAGE0123456789')}
@@ -27,6 +38,11 @@ STAGE_Y = 0x18
 class Machine(H.Machine):
     def __init__(self, patched=False):
         super().__init__(patched)
+        self.block = BLOCK
+        if patched:
+            self.block = TRAMPOLINE
+            self.write(TRAMPOLINE, struct.pack('<4I', 0x0C000000 | (intro_hud() >> 2) & 0x3FFFFFF,
+                                               0x02402021, 0x08000000 | (RESUME >> 2) & 0x3FFFFFF, 0))
         table = bytearray(b'SF' + bytes((10, 0)) + b'\xff\0\0' * 96)
         for c, record in GLYPHS.items():
             at = 4 + (ord(c) - 0x20) * 3
@@ -57,7 +73,7 @@ class Machine(H.Machine):
         self.put(0x8005FB61, cleared, 'B'); self.put(0x8006EE8C, step)
         self.u.reg_write(UC_MIPS_REG_S2, t & 0xffffffff)
         start = len(self.packets())
-        self.u.emu_start(BLOCK, RESUME, count=500000)
+        self.u.emu_start(self.block, RESUME, count=500000)
         assert self.get(0x801EF010, 'I') == 0xC0DEF00D, 'Write beyond four-entry HUD OT'
         return self.packets()[start:]
 
@@ -505,6 +521,7 @@ class RewriteTests(unittest.TestCase):
         if not H.TimingTests.__dict__.get('blobs'):
             blobs, symbols = T.compile_code()
             H.TimingTests.blobs = {**blobs, **T.hooks(symbols)}
+            cls.symbols = symbols
 
     def both(self, entry, *args, setup=None, calls=1):
         out = []

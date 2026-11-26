@@ -7,7 +7,8 @@
  *                                      and the yellow selector arrows show beside the number; Cross/Start,
  *                                      Triangle or Up/Down disarm it.
  *   1..4   items           y 90..174
- * Page 1: ENDING VIEWER, P1 CPU LEVEL, P2 CPU LEVEL, UNLOCK ALL. Page 2: STAGE SKIP. (STAGE SELECT, the first item until
+ * Page 1: ENDING VIEWER, P1 CPU LEVEL, P2 CPU LEVEL, UNLOCK ALL. Page 2: STAGE SKIP, COMBAT RULES (2026-11-20, the
+ * combat rebalance's switch, moved here from the retired cpu_level.c row). (STAGE SELECT, the first item until
  * 2026-11-19, was removed at the user's request: VERSUS now runs without a second controller, P1 steering a CPU P2.)
  *
  * The packed controller (CE Options Pages) keeps the two launches it owns: Cross on its DEBUG row 0 starts
@@ -17,12 +18,14 @@
  * It also keeps running the STAGE SKIP box like WIDESCREEN's (widescreen_menu.c): Up/Down choice in state
  * byte 3, Triangle cancel, Cross close; its DEBUG bit table is zero, so its own store is a no-op.
  *
- * RAM-only bytes (resident exe, vacated VsNames slot; tools/native_tables.py STRINGS installs FF FF 00):
+ * RAM-only bytes (resident exe, vacated VsNames slot; tools/native_tables.py STRINGS installs FF FF 00 00):
  *   800527FC/FD  P1/P2 CPU LEVEL, 0xFF = OFF, else 0..100 (Game Flow Match_ResetState/Match_UpdateFrame);
  *   800527FE     STAGE SKIP, 0 = OFF (retail rule), 1 = ON. Game Flow GameFlow_Init (800972BC) then keeps
  *                g_StageSkipEnabled (801CC4D4) set without checking the 18 clear flags, so the retail
  *                L2 + Start skip works in every 1P match (decomp/game_flow/readable/game_flow/
  *                flow_pause_sound_gauge.c).
+ *   800527FF     COMBAT RULES, 0 = REBALANCE (shown REVISED), 1 = CLASSIC: Game Flow combat.c Combat_Classic
+ *                (decomp/game_flow/match_judge/). Left/Right toggles it.
  * Addressed from 0x80052840 (see overrides()).
  *
  * UNLOCK ALL (an action, not a setting) writes the save block the way finishing the game does: the eight
@@ -57,7 +60,7 @@ enum { LABEL_X = 94, VALUE_X = OPTIONS_VALUE_X, ARROW_LEFT_X = 288, ARROW_RIGHT_
 enum { PAD_UP = 0x1000, PAD_RIGHT = 0x2000, PAD_DOWN = 0x4000, PAD_LEFT = 0x8000,
        PAD_BACK = 0x0010, PAD_OK = 0x0840 /* Cross | Start */ };
 enum { OFF = 0xFF, MAX_LEVEL = 100, STEP = 10 };
-enum { ENDING_VIEWER, P1_CPU_LEVEL, P2_CPU_LEVEL, UNLOCK_ALL, STAGE_SKIP, ITEMS };
+enum { ENDING_VIEWER, P1_CPU_LEVEL, P2_CPU_LEVEL, UNLOCK_ALL, STAGE_SKIP, COMBAT_RULES, ITEMS };
 /* The packed controller's DEBUG rows: 0 launches STAGE SELECT (no longer offered), any other ENDING VIEWER. */
 enum { PACKED_ENDING_VIEWER = 1 };
 /* g_Save offsets, expanded layout (tools/save_block.py). */
@@ -74,10 +77,11 @@ extern const char CE_DebugEndingViewer[];
 extern const u8 CE_SelectorArrowTim[];   /* CE Options Menus 800A3600 */
 
 static const char *const labels[ITEMS] = {
-    CE_DebugEndingViewer, "P1 CPU LEVEL", "P2 CPU LEVEL", "UNLOCK ALL", "STAGE SKIP"
+    CE_DebugEndingViewer, "P1 CPU LEVEL", "P2 CPU LEVEL", "UNLOCK ALL", "STAGE SKIP", "COMBAT RULES"
 };
 enum { PAGES = (ITEMS + PER_PAGE - 1) / PER_PAGE };
 static const char *const value[2] = { "OFF", "ON" };
+static const char *const rules[2] = { "REVISED", "CLASSIC" };   /* COMBAT RULES; "REBALANCE" runs past the panel edge */
 static const char page_label[] = "PAGE";
 static char page_digit[2] = "1";
 /* Font 1 widths of '1'..'9' (glyph table 800522BC): the digit is centred between the arrows. */
@@ -91,7 +95,7 @@ static signed char restore_row = -1;
  * VsNames reader and retargets it to the relocated table; 0x80052840 is in no character table and below
  * the moved BSS, so the relinker leaves it unchanged. The constant is built inside the asm so GCC can
  * neither fold the offset back into the lui/lo pair nor share this unmoved lui 0x8005 with the moved pad
- * words 0x8005FD62/6A (relink would fail). [0] [1] CPU LEVEL P1/P2, [2] STAGE SKIP. */
+ * words 0x8005FD62/6A (relink would fail). [0] [1] CPU LEVEL P1/P2, [2] STAGE SKIP, [3] COMBAT RULES. */
 static NOINLINE volatile u8 *overrides(void)
 {
     u32 end;
@@ -154,6 +158,11 @@ static NOINLINE void navigate(u16 keys, int row)
         if (dir) {
             int side = item - P1_CPU_LEVEL;
             ram[side] = cpu_step(ram[side], dir);
+            sound(0x200);
+        }
+    } else if (item == COMBAT_RULES) {
+        if (keys & (PAD_LEFT | PAD_RIGHT)) {
+            ram[3] ^= 1;                              /* the byte only ever holds 0 or 1 */
             sound(0x200);
         }
     } else if (keys & PAD_OK) {
@@ -241,6 +250,8 @@ static NOINLINE void draw_value(int item, int row, int selected)
             return;
         }
         s = value[ram[2] != 0];
+    } else if (item == COMBAT_RULES) {
+        s = rules[ram[3] & 1];
     }
     if (s) text(VALUE_X, y, selected, s);
 }

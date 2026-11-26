@@ -183,7 +183,13 @@ half-imported program. Preserve prior analysis and all independent edits.
 
 ce_build.py now holds an OS build lock across generation, packing, gates, receipts
 and synchronization/publication. It is shared across Git worktrees and released
-on process exit. A busy build fails before doing work; retry later. Never delete
+on process exit. A busy build fails before doing work; retry later. Exception
+(2026-11-18): an isolated worktree build takes locks scoped to its checkout
+instead (tools/multi_llm.py isolated_build_scope: `build --out` outside the
+shared candidate, a linked worktree, a real local BAG2_build/generated, and
+BAG2CE_MAIN set to that worktree), because it reads only its own export and
+writes only its own folders. Publication and Studio transactions keep the
+shared locks. Never delete
 lock files or wrap ce_build.py in a second build lock. Direct low-level generators
 and tools/build.py can bypass this protection and must not be used concurrently.
 Studio byte transactions and builds must not overlap. Keep source edits frozen

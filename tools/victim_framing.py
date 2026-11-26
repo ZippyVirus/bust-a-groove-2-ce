@@ -19,6 +19,10 @@ CE change (native re-layout, no new data area, no cave):
   in place (lhu stays lhu); instructions between them are untouched.
 - g_FramingH is a new halfword after the overlay's bss: the DBI_ header's bss grows 0x3F8 -> 0x3FC (the P1 slot runs
   to the P2 base 801D3B64, P2 to the stage overlay; Gas-O/Bi-O grow their bss the same way).
+- Since 2026-11-22 (combat rebalance P4 group A) Tsutomu's overlays carry an effect module (tools/combat/fx_modules.py):
+  their bss is then explicit zeros inside the body, the stub and the module follow, and the header's bss is 0.
+  g_FramingH then follows the module (bss 0 -> 4). In P2 that is past 801D8000, so its upper half differs from
+  FRAMING's: the compacted Tsutomu_GetActors then loads hi(g_FramingH) itself in one of its two spare words.
 Applied after the global-data relink (relayout.apply), so Studio keeps the retail bytes; every word is guarded.
 
     python tools/victim_framing.py      # print the planned edits
@@ -68,9 +72,30 @@ def base_character():
     return next(t for t in N.TABLES if t.name == 'BaseCharacter').new
 
 
-def scratch(base, size):
-    """g_FramingH: the halfword after the retail bss."""
-    return base + size + BSS
+TSUTOMU_FX_TAG = 0xCEF10003           # fx_modules: CB_FX_TAG | Tsutomu's id, the module header's first word
+
+
+def module_header(body):
+    """The offset of Tsutomu's effect-module header when the body ends in one (fx_modules.grown: bss made explicit,
+    an 8-word stub, the module), else None."""
+    tail = len(body) // 4 * 4
+    return next((o for o in range(max(32, tail - 0x1000), tail, 4)
+                 if struct.unpack_from('<I', body, o)[0] == TSUTOMU_FX_TAG), None)
+
+
+def has_module(body):
+    return module_header(body) is not None
+
+
+def retail_bss(body):
+    """Offset of the retail bss: after the body, or, with an effect module, the explicit zeros before its stub."""
+    h = module_header(body)
+    return len(body) if h is None else h - 32 - BSS
+
+
+def scratch(base, body):
+    """g_FramingH: the halfword after the overlay's bss (the retail bss, or the end of an effect module)."""
+    return base + (len(body) + 3 & ~3 if has_module(body) else len(body) + BSS)
 
 
 def get_actors(act_hi, act_lo, framing, h):
@@ -78,8 +103,6 @@ def get_actors(act_hi, act_lo, framing, h):
     bc_hi, bc_lo = hi_lo(base_character())
     tab_hi, tab_lo = hi_lo(framing)
     h_hi, h_lo = hi_lo(h)
-    if tab_hi != h_hi:
-        raise ValueError('FRAMING and g_FramingH need the same upper half')
     code = [
         i_type(0x0F, 0, A2, act_hi),              # lui   a2, hi(g_Actor)
         i_type(0x24, A0, V0, 5),                  # lbu   v0, 5(a0)          side
@@ -113,6 +136,11 @@ def get_actors(act_hi, act_lo, framing, h):
         NOP,
         NOP,
     ]
+    if tab_hi != h_hi:                            # g_FramingH after an effect module, past a 64 KB boundary
+        code[27:29] = [i_type(0x0F, 0, A3, h_hi), # lui   a3, hi(g_FramingH)   (the lh's load delay slot)
+                       0x03E00008,                # jr    ra
+                       i_type(0x29, A3, V0, h_lo)]   # sh v0, lo(g_FramingH)(a3)
+        del code[30]
     assert len(code) == len(GET_ACTORS)
     return code
 
@@ -156,7 +184,7 @@ def patch_body(name, base, getactors, framing, count, body):
         mask = RELINKED.get(k, 0xFFFFFFFF)
         if words[g + k] & mask != want & mask:
             raise ValueError(f'{name} +{getactors + 4 * k:#x}: expected {want:08X}, found {words[g + k]:08X}')
-    h = scratch(base, len(body))
+    h = scratch(base, body)
     words[g:g + len(GET_ACTORS)] = get_actors(words[g] & 0xFFFF, words[g + 2] & 0xFFFF, framing, h)
     lo, hi = READ_RANGES[base]
     found = reads(words, lo // 4, hi // 4, framing & 0xFFFF)
@@ -189,9 +217,10 @@ def patch_headers(archive, manifest_components, orig):
             continue
         off, size = g.span(orig, c['locator'])
         magic, body_size, bss = struct.unpack_from('<4sII', archive, off - 12)
-        if magic != b'DBI_' or body_size != size or bss != BSS:
+        module = has_module(archive[off:off + size])
+        if magic != b'DBI_' or body_size != size or bss != (0 if module else BSS):
             raise ValueError(f"{c['name']}: DBI_ header {magic} {body_size} {bss:#x}")
-        struct.pack_into('<I', archive, off - 4, NEW_BSS)
+        struct.pack_into('<I', archive, off - 4, (size + 3 & ~3) - size + 4 if module else NEW_BSS)
 
 
 if __name__ == '__main__':

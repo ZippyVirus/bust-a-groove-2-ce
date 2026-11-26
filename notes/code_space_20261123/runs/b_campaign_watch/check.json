@@ -1,0 +1,1147 @@
+{
+ "scenario": "campaign",
+ "args": {
+  "build": "BAG2_build/tests/gfx-b",
+  "out": "notes/code_space_20261123/runs/b_campaign_watch",
+  "scenario": "campaign",
+  "rest": [],
+  "costume": 0,
+  "rules": "revised",
+  "retry": false,
+  "requeue": false,
+  "full": false,
+  "cpu": 80,
+  "minutes": 14.0,
+  "speed": 3,
+  "cpu_vs": false,
+  "watch": "0x801FEDF0"
+ },
+ "build": "C:\\workspace\\code-space-20261123\\BAG2_build\\tests\\gfx-b",
+ "receipt_image": "104576663fb0bd656fb0996e893176d429456d3719b6d38a6aff95cda1d52b05",
+ "samples": [
+  {
+   "label": "campaign state 15",
+   "t": 52.2,
+   "frame": 9288,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 72.7,
+   "frame": 12956,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 93.1,
+   "frame": 16619,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 113.6,
+   "frame": 20288,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 134.1,
+   "frame": 23958,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 154.5,
+   "frame": 27624,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 175.0,
+   "frame": 31289,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 195.5,
+   "frame": 34960,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 215.9,
+   "frame": 38630,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 236.4,
+   "frame": 42295,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 256.9,
+   "frame": 45962,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 277.3,
+   "frame": 49630,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 297.8,
+   "frame": 53298,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 318.3,
+   "frame": 56964,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 338.7,
+   "frame": 60625,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 359.2,
+   "frame": 64292,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 379.6,
+   "frame": 67960,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 400.0,
+   "frame": 71621,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 420.5,
+   "frame": 75282,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 440.9,
+   "frame": 78950,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 461.4,
+   "frame": 82620,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 481.9,
+   "frame": 86292,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 502.4,
+   "frame": 89954,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 522.9,
+   "frame": 93627,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 543.3,
+   "frame": 97293,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 563.8,
+   "frame": 100960,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 584.2,
+   "frame": 104625,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 604.7,
+   "frame": 108290,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 625.1,
+   "frame": 111953,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 645.6,
+   "frame": 115616,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 666.0,
+   "frame": 119277,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 686.5,
+   "frame": 122949,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 706.9,
+   "frame": 126614,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 727.4,
+   "frame": 130287,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 747.9,
+   "frame": 133950,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 768.4,
+   "frame": 137622,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 788.9,
+   "frame": 141297,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 809.3,
+   "frame": 144962,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 829.8,
+   "frame": 148626,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  },
+  {
+   "label": "campaign state 15",
+   "t": 850.2,
+   "frame": 152287,
+   "state": 15,
+   "flow": [
+    1,
+    1
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 2,
+    "band_high": "801F5000",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FF000",
+    "image_bad": 0,
+    "checksum": "03A359BB",
+    "arena_max": "800DA7DC",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 0
+   }
+  }
+ ],
+ "watch_hits": [],
+ "states_seen": [
+  15
+ ]
+}

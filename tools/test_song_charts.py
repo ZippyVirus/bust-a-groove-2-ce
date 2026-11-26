@@ -87,6 +87,8 @@ class Image(unittest.TestCase):
         import relayout
         _, _, mods = relayout.load(ce_paths.CANDIDATE)
         base, body = next((b, d) for n, b, d in mods if n == C.GAME_FLOW)
+        if C.compiled_chart_load_calls_chart_for(body, base) is not None:
+            return                    # combat rebalance: Chart_Load is compiled C that calls ChartFor itself
         self.assertEqual(struct.unpack_from('<9I', body, C.PATCH_AT - base), C.NEW_WORDS(C.chart_for_address()))
 
     def test_row_and_code(self):

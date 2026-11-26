@@ -1,0 +1,416 @@
+{
+ "summary": {
+  "runs": 4,
+  "draws": 4,
+  "all_ok": true,
+  "opened_at": [
+   0.65,
+   0.651,
+   0.65,
+   0.521
+  ],
+  "winner_vs_share": [
+   [
+    1,
+    [
+     3,
+     1
+    ]
+   ],
+   [
+    1,
+    [
+     4,
+     1
+    ]
+   ],
+   [
+    2,
+    [
+     1,
+     2
+    ]
+   ],
+   [
+    2,
+    [
+     2,
+     7
+    ]
+   ]
+  ],
+  "knocks": 0
+ },
+ "runs": [
+  {
+   "run": "20261120T000452Z_a4497da6",
+   "scenario": [
+    "accurate",
+    "good"
+   ],
+   "stage": 2,
+   "characters": [
+    0,
+    7
+   ],
+   "mode": 0,
+   "status": "completed",
+   "filled": {
+    "3": 0.369
+   },
+   "opened": {
+    "progress": 0.65,
+    "beat": 208,
+    "total": 320,
+    "lamps": 4,
+    "early": false,
+    "own": [
+     1,
+     1,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "share": [
+     3,
+     1
+    ]
+   },
+   "won": {
+    "winner": 1,
+    "latched": 1,
+    "landing": 0,
+    "own": [
+     1,
+     1,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "owner_of_landing": 1,
+    "progress": 0.659
+   },
+   "paid": {
+    "bonus": [
+     8,
+     0
+    ],
+    "progress": 0.675,
+    "sentinel": -1
+   },
+   "payable_after_win": true,
+   "knocks": [],
+   "final": {
+    "progress": 1.003,
+    "scores": [
+     33060,
+     28020
+    ],
+    "own": [
+     1,
+     1,
+     2,
+     1,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "checks": {
+    "draw_not_early": true,
+    "landing_is_winners": true,
+    "only_winner_paid": true,
+    "paid_after_win": true
+   },
+   "ok": true
+  },
+  {
+   "run": "20261120T000934Z_9d96e81d",
+   "scenario": [
+    "accurate",
+    "beginner"
+   ],
+   "stage": 4,
+   "characters": [
+    0,
+    7
+   ],
+   "mode": 0,
+   "status": "completed",
+   "filled": {
+    "3": 0.596
+   },
+   "opened": {
+    "progress": 0.651,
+    "beat": 190,
+    "total": 292,
+    "lamps": 5,
+    "early": false,
+    "own": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "share": [
+     4,
+     1
+    ]
+   },
+   "won": {
+    "winner": 1,
+    "latched": 1,
+    "landing": 2,
+    "own": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ],
+    "owner_of_landing": 1,
+    "progress": 0.661
+   },
+   "paid": {
+    "bonus": [
+     8,
+     0
+    ],
+    "progress": 0.88,
+    "sentinel": -1
+   },
+   "payable_after_win": true,
+   "knocks": [],
+   "final": {
+    "progress": 1.003,
+    "scores": [
+     34780,
+     9560
+    ],
+    "own": [
+     2,
+     1,
+     1,
+     1,
+     1,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "checks": {
+    "draw_not_early": true,
+    "landing_is_winners": true,
+    "only_winner_paid": true,
+    "paid_after_win": true
+   },
+   "ok": true
+  },
+  {
+   "run": "20261120T001407Z_26af6da0",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "stage": 2,
+   "characters": [
+    10,
+    16
+   ],
+   "mode": 1,
+   "status": "completed",
+   "filled": {
+    "3": 0.394
+   },
+   "opened": {
+    "progress": 0.65,
+    "beat": 208,
+    "total": 320,
+    "lamps": 3,
+    "early": false,
+    "own": [
+     1,
+     2,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "share": [
+     1,
+     2
+    ]
+   },
+   "won": {
+    "winner": 2,
+    "latched": 2,
+    "landing": 2,
+    "own": [
+     1,
+     2,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ],
+    "owner_of_landing": 2,
+    "progress": 0.659
+   },
+   "paid": {
+    "bonus": [
+     0,
+     8
+    ],
+    "progress": 0.75,
+    "sentinel": -1
+   },
+   "payable_after_win": true,
+   "knocks": [],
+   "final": {
+    "progress": 1.003,
+    "scores": [
+     25650,
+     25920
+    ],
+    "own": [
+     1,
+     2,
+     2,
+     0,
+     0,
+     0,
+     0,
+     0,
+     0
+    ]
+   },
+   "checks": {
+    "draw_not_early": true,
+    "landing_is_winners": true,
+    "only_winner_paid": true,
+    "paid_after_win": true
+   },
+   "ok": true
+  },
+  {
+   "run": "20261120T001858Z_304f5bfe",
+   "scenario": [
+    "accurate",
+    "accurate"
+   ],
+   "stage": 0,
+   "characters": [
+    0,
+    7
+   ],
+   "mode": 0,
+   "status": "completed",
+   "filled": {
+    "3": 0.446,
+    "6": 0.475,
+    "9": 0.518
+   },
+   "opened": {
+    "progress": 0.521,
+    "beat": 146,
+    "total": 280,
+    "lamps": 9,
+    "early": false,
+    "own": [
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1
+    ],
+    "share": [
+     2,
+     7
+    ]
+   },
+   "won": {
+    "winner": 2,
+    "latched": 2,
+    "landing": 7,
+    "own": [
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1
+    ],
+    "owner_of_landing": 2,
+    "progress": 0.539
+   },
+   "paid": {
+    "bonus": [
+     0,
+     8
+    ],
+    "progress": 0.546,
+    "sentinel": -1
+   },
+   "payable_after_win": true,
+   "knocks": [],
+   "final": {
+    "progress": 1.004,
+    "scores": [
+     28920,
+     31050
+    ],
+    "own": [
+     1,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     2,
+     1
+    ]
+   },
+   "checks": {
+    "draw_not_early": true,
+    "landing_is_winners": true,
+    "only_winner_paid": true,
+    "paid_after_win": true
+   },
+   "ok": true
+  }
+ ]
+}

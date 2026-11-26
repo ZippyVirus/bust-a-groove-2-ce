@@ -1,0 +1,122 @@
+/*
+ * Mode overlay loading and the scene arena (retail USA BAG2 logic; CE values noted).
+ *
+ * Reconstructed 2026-11-23 for the code-space investigation (notes/code_space_20261123/HANDOFF.md), from the
+ * prelink Main Executable of image combat-rebalance-n (3c36fd5). Readable C, not compiled: every statement is
+ * checked against the instructions at the address given. Nothing here is new CE code.
+ *
+ * Why it matters: these routines decide where the Game Flow overlay ends and what follows it, which is why the
+ * compiled Game Flow pool cannot simply grow (HANDOFF.md, "Root cause").
+ */
+#include "../../game_flow/readable/bag2_game_flow_types.h"
+
+/* --- globals (prelink addresses; the global-data relink moves exe BSS by +0x14A0) ---------------------------- */
+extern const u16 g_ModeEntry[6];          /* 80052CBC  BUST2.BIN entry per mode: {4,6,5,3,2,0}; mode 0 = Game Flow */
+extern u8 *g_OverlayBase;                 /* 80010E50  0x8008F6C0, shared by every top-level overlay              */
+extern u8 *g_CharOverlayP1, *g_CharOverlayP2, *g_StageOverlay;   /* 80010E54/58/5C  801CC510 / 801D3B64 / 801DB1B8 */
+extern u8 *g_SceneParam304;               /* 8008A304  stage arena base: 0x8009F3C0 (set by OnePlayer_Load / VS / Practice
+                                             load in match_load.c, and by the exe attract-demo setup at 8001E2C0)  */
+extern u8 *g_SceneParam310;               /* 8008A310  0x800DDF98: archive staging, then the P1 package           */
+extern u8 *g_SceneParam314;               /* 8008A314  0x80155234: the P2 package; its window ends 0x7729C later   */
+extern u8 *g_StageObject;                 /* 8008A2C8  stage object, built at the arena base                      */
+extern u8 *g_ArenaEnd;                    /* 8008A2CC  end of everything allocated in the arena (bump cursor)      */
+extern u8 *g_StageWorkBase;               /* 8008A300  cursor handed to the stage overlay's INIT                  */
+typedef u8 *(*StageInit)(u8 *cursor);
+extern StageInit g_StageInitTable[];      /* 80055F98  by stage kind (first byte of the stage object)             */
+
+extern int  Archive_LoadEntry(int entry, void *dest);       /* 8001F6C0: CdRead of ceil(size/2048) whole sectors */
+extern int  IsBpeMagic(const void *p);                      /* 8001F89C */
+extern void *Memcpy_Fast(void *d, const void *s, u32 n);    /* 8001F038 */
+extern void Bpe_Decompress(const void *src, void *dst, void *work);   /* 80035DC4 */
+extern int  DrawSync(int mode);                             /* 80047F88 */
+extern void EnterCriticalSection(void), ExitCriticalSection(void);    /* 8004B6DC, 8004B6EC */
+extern void FlushCache(void);                               /* 8004B60C (BIOS A(44h)) */
+
+/* 8001F884  IsDbiMagic: *p == 'DBI_' (lui 0x5F49 / ori 0x4244, xor, sltiu). Pair of IsBpeMagic / IsDfsMagic. */
+int IsDbiMagic(const u32 *p) { return *p == 0x5F494244; }
+
+/* 8001F7E0  Overlay_Install(dbi, dest): DBI_ = {"DBI_", body size, BSS count}. Copies the body and byte-zeroes
+ * BSS count bytes after it. Used for the top-level overlays (Mode_LoadOverlay) and for the character and stage
+ * overlays (800323B0, 8003255C, 80032734 with g_CharOverlayP1/P2 / g_StageOverlay). It never checks a size: the
+ * header alone decides how far it writes. Game Flow's header: body 0xF73B, BSS 0x12D70E, so the zeroed extent
+ * runs from 0x8009EDFB to 0x801CC509, one word short of the P1 character overlay window. */
+void Overlay_Install(const u32 *dbi, u8 *dest)
+{
+    u32 body = dbi[1];
+    u32 bss = dbi[2];
+    u32 i;
+
+    Memcpy_Fast(dest, (const u8 *)dbi + 12, body);
+    dest += body;
+    for (i = 0; i < bss; i++)
+        *dest++ = 0;
+    DrawSync(0);
+    EnterCriticalSection();
+    FlushCache();
+    ExitCriticalSection();
+}
+
+/* 8002A6C0  Mode_LoadOverlay(mode): stages the mode's DBI_ entry ON ITS OWN STACK FRAME, then installs it at
+ * 0x8008F6C0. The frame is 0x19068 bytes in CE (a Studio edit; retail 0x15068: tools/build_options_menus.py), so
+ * a top-level overlay entry can be at most 50 sectors (Archive_LoadEntry writes whole sectors; 50 * 2048 + 16 <=
+ * 0x19068 - 16). Title/Options is already 100,684 bytes (50 sectors); Game Flow is 63,303 (31 sectors).
+ * At the call the stack pointer is near 0x801FFFxx, so the frame spans about 0x801E6F00..0x801FFFxx: harmless,
+ * because the previous mode's data there is dead and the next mode has not loaded anything yet. */
+void Mode_LoadOverlay(u32 mode)
+{
+    u8 frame[0x19068 - 0x10];                 /* sp+0x10.. ; ra/s0..s2 at the frame's top                   */
+    u8 *staged = frame;                       /* sp+0x10                                                    */
+
+    if (mode < 5) {
+        do
+            Archive_LoadEntry(g_ModeEntry[mode], staged);
+        while (!IsDbiMagic((const u32 *)staged));
+    } else {
+        u8 *packed = frame + 0xA830 - 0x10;   /* sp+0xA830                                                  */
+        do
+            Archive_LoadEntry(g_ModeEntry[mode], packed);
+        while (!IsBpeMagic(packed));
+        Bpe_Decompress(packed, staged, frame + 0x15050 - 0x10);
+    }
+    Overlay_Install((const u32 *)staged, g_OverlayBase);
+}
+
+/* 80031DE0  Stage_RunInit(cursor): the stage overlay's INIT allocates its working memory (GPU packet buffers and
+ * the like) upward from `cursor` and returns its new end; the size is returned. No limit is passed or checked. */
+extern void Stage_PrepareInit(void);          /* 80031C1C (unnamed; called first)                         */
+extern void Stage_BindObject(u8 *stage);      /* 8002F0E8 (unnamed)                                       */
+u32 Stage_RunInit(u8 *cursor)
+{
+    u8 *end;
+
+    g_StageWorkBase = cursor;
+    Stage_PrepareInit();
+    Stage_BindObject(g_StageObject);
+    end = g_StageInitTable[*g_StageObject](cursor);
+    return end - cursor;
+}
+
+/* 800328A4..800328C4 (inside the stage install 800326F8): the stage model and its camera data are built at the
+ * arena base and the bump cursor starts after them.
+ *     g_ArenaEnd = g_SceneParam304 + Stage_BuildModel(g_SceneStage, g_SceneParam304, &g_StageObject, dfs);
+ * 80032A98..80032AB0 (tail of 800329B4, after both dancers are loaded):
+ *     g_ArenaEnd += Stage_RunInit(g_ArenaEnd);
+ * So the arena's high-water mark is g_ArenaEnd, decided by the stage alone. Measured on every VS stage
+ * (notes/code_space_20261123/RAM_MAP.md): Tsutomu (stage 3) ends at exactly 0x800DDF88, Bi-O (9) 3,580 bytes short,
+ * Robo-Z (11) 8,040 short. Nothing checks it against 0x800DDF88, where the shared-archive record and the P1 package
+ * begin. */
+
+/* Two big stack frames own high RAM during Game Flow (both reach down to about 0x801EA290):
+ *
+ * 800302CC  TimTable_DecompressUpload(table, archive, start): a 0x15058-byte frame; the decompression buffer is
+ * sp+0x10 (86,080 bytes). TimTable_LoadCore (8002FF80) decompresses a record into it only when the record's flag
+ * byte (+4) is 1 (Bpe_Decompress, no size check); other records upload straight from the archive. Scene loads only.
+ *
+ * 80029F04  Stage_DrawNodeList (readable/mesh_draw.c): a 0x15068-byte frame holding the per-object draw work area
+ * (seam xy at +0, seam z at +0x7800, the model-wide lit-colour table at +0xB400). EVERY FRAME. A write watchpoint on
+ * 0x801F7000 (2026-11-23) stopped in Mesh_LightNormals (store at 800360A0, sp 801EA5D8, caller Mesh_Draw 80029624):
+ * the lit table's used part is what reaches highest. Measured over all 24 VS stages, two dancer pairs and a whole
+ * match, nothing in either frame was written above 0x801F7A3F; the frame's nominal top is near 0x801FF2D0. The
+ * lit table's reach grows with the largest normal index of a drawn model (decomp: Mesh.x98 + its normals), so that
+ * unused top is free only while models stay within today's sizes (largest dancer: 1,778 lit entries, Hiro costume
+ * 2, entry 203). This is the region the code-space proof of concept uses (notes/code_space_20261123/HANDOFF.md). */

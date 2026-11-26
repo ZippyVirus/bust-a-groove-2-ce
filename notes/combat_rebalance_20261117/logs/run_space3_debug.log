@@ -1,0 +1,7 @@
+PASS debug match starts dancing {'flow': 3}
+PASS debug match reaches the song end (FlowStep >= 4) {'flow': 4, 'score': [28480, 15350]}
+PASS both sides judged through the song {'dance': [46, 48]}
+summary {'records': 63, 'judged': 62, 'stocks': [(0, 0), (1, 2), (2, 2)], 'launches': 1, 'hit_bars': 1, 'reflect_bars': 0}
+PASS both CPU sides spent attack stock {'launches': 1, 'stocks': [(0, 0), (1, 2), (2, 2)]}
+PASS debug route returns to Options after the song {'state': 21, 'path': [(15, 7), (33, 0), (20, 0)]}
+ALL PASS []

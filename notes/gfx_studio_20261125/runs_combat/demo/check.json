@@ -1,0 +1,180 @@
+{
+ "scenario": "demo",
+ "args": {
+  "build": "BAG2_build/tests/gfx-combat-a",
+  "out": "demo System.Object[]/demo",
+  "scenario": "demo",
+  "rest": [],
+  "costume": 0,
+  "rules": null,
+  "retry": false,
+  "requeue": false,
+  "full": false,
+  "cpu": 80,
+  "minutes": 25,
+  "speed": 3,
+  "cpu_vs": false,
+  "watch": null,
+  "no_random": false,
+  "skip": false
+ },
+ "build": "C:\\workspace\\gfx-studio-20261125\\BAG2_build\\tests\\gfx-combat-a",
+ "receipt_image": "6f5950ec267b25ba02b3ed78b52351d410069dae8cd6a44f71bd815717790393",
+ "samples": [
+  {
+   "label": "title",
+   "t": 10.0,
+   "frame": 1719,
+   "state": 7,
+   "flow": [
+    333,
+    361
+   ],
+   "installed": false,
+   "code_words_differing": 1797,
+   "first_bad": [
+    "801FA000",
+    "801FA004",
+    "801FA008",
+    "801FA00C"
+   ],
+   "diag": {
+    "magic": "999EFFFF",
+    "frames": 4290354633,
+    "band_high": "98799BFF",
+    "guard_hits": 3472883706,
+    "guard_high": "00048999",
+    "stack_hits": 0,
+    "stack_low": "96000000",
+    "image_bad": 4294967209,
+    "checksum": "000799BF",
+    "arena_max": "EEDA9970",
+    "arena_over": 2631707036,
+    "last_buffer": 2231933419,
+    "checks": 3990661529
+   }
+  },
+  {
+   "label": "demo 0",
+   "t": 26.2,
+   "frame": 4616,
+   "state": 11,
+   "flow": [
+    1,
+    3
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 603,
+    "band_high": "801F7A78",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FEC00",
+    "image_bad": 0,
+    "checksum": "F4B2475F",
+    "arena_max": "800DBE3C",
+    "arena_over": 0,
+    "last_buffer": 0,
+    "checks": 9
+   }
+  },
+  {
+   "label": "demo 1",
+   "t": 36.5,
+   "frame": 6426,
+   "state": 11,
+   "flow": [
+    1,
+    3
+   ],
+   "installed": true,
+   "code_words_differing": 0,
+   "first_bad": [],
+   "diag": {
+    "magic": "47414944",
+    "frames": 1508,
+    "band_high": "801F7A78",
+    "guard_hits": 0,
+    "guard_high": "00000000",
+    "stack_hits": 0,
+    "stack_low": "801FEC00",
+    "image_bad": 0,
+    "checksum": "F4B2475F",
+    "arena_max": "800DBE3C",
+    "arena_over": 0,
+    "last_buffer": 1,
+    "checks": 23
+   }
+  },
+  {
+   "label": "demo 2",
+   "t": 46.7,
+   "frame": 8235,
+   "state": 5,
+   "flow": [
+    0,
+    0
+   ],
+   "installed": false,
+   "code_words_differing": 1797,
+   "first_bad": [
+    "801FA000",
+    "801FA004",
+    "801FA008",
+    "801FA00C"
+   ],
+   "diag": {
+    "magic": "999EFFFF",
+    "frames": 4290354633,
+    "band_high": "98799BFF",
+    "guard_hits": 3472883706,
+    "guard_high": "00048999",
+    "stack_hits": 0,
+    "stack_low": "96000000",
+    "image_bad": 4294967209,
+    "checksum": "000799BF",
+    "arena_max": "EEDA9970",
+    "arena_over": 2631707036,
+    "last_buffer": 2231933419,
+    "checks": 3990661529
+   }
+  },
+  {
+   "label": "demo 3",
+   "t": 57.0,
+   "frame": 10044,
+   "state": 5,
+   "flow": [
+    0,
+    0
+   ],
+   "installed": false,
+   "code_words_differing": 1797,
+   "first_bad": [
+    "801FA000",
+    "801FA004",
+    "801FA008",
+    "801FA00C"
+   ],
+   "diag": {
+    "magic": "999EFFFF",
+    "frames": 4290354633,
+    "band_high": "98799BFF",
+    "guard_hits": 3472883706,
+    "guard_high": "00048999",
+    "stack_hits": 0,
+    "stack_low": "96000000",
+    "image_bad": 4294967209,
+    "checksum": "000799BF",
+    "arena_max": "EEDA9970",
+    "arena_over": 2631707036,
+    "last_buffer": 2231933419,
+    "checks": 3990661529
+   }
+  }
+ ]
+}

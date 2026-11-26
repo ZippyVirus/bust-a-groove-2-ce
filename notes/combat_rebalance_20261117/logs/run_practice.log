@@ -1,0 +1,5 @@
+PASS Practice starts dancing {'flow': 3}
+PASS Practice judges the active side {'dance': [42, 0]}
+FAIL Practice never spends stock {'stocks': [0, 2]}
+summary {'records': 44, 'judged': 43, 'stocks': [(0, 0), (2, 2)], 'launches': 0, 'hit_bars': 0, 'reflect_bars': 0}
+FAILED: ['Practice never spends stock']

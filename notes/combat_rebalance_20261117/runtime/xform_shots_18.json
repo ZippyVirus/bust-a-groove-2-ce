@@ -1,0 +1,92 @@
+{
+ "obj": 18,
+ "characters": [
+  0,
+  19
+ ],
+ "shots": [
+  "xform_shot_18_1_0.png",
+  "xform_shot_18_1_1.png",
+  "xform_shot_18_2_0.png",
+  "xform_shot_18_2_1.png",
+  "xform_shot_18_2_2.png"
+ ],
+ "ram_writes": "CE_Combat[0] status 7 / level / 4 commands / owner P2 / fx 2, progress 200 (test-only)",
+ "log": [
+  {
+   "level": 1,
+   "command": 8,
+   "replaced": 23,
+   "state": {
+    "status": 7,
+    "level": 1,
+    "count": 0,
+    "purify": 1,
+    "fx": 2,
+    "kd": 0,
+    "key": 23,
+    "meter": 25600
+   }
+  },
+  {
+   "level": 1,
+   "command": 8,
+   "replaced": 23,
+   "state": {
+    "status": 7,
+    "level": 1,
+    "count": 0,
+    "purify": 1,
+    "fx": 2,
+    "kd": 0,
+    "key": 23,
+    "meter": 25600
+   }
+  },
+  {
+   "level": 2,
+   "command": 8,
+   "replaced": 23,
+   "state": {
+    "status": 7,
+    "level": 2,
+    "count": 3,
+    "purify": 1,
+    "fx": 2,
+    "kd": 0,
+    "key": 23,
+    "meter": 25600
+   }
+  },
+  {
+   "level": 2,
+   "command": 8,
+   "replaced": 23,
+   "state": {
+    "status": 7,
+    "level": 2,
+    "count": 3,
+    "purify": 1,
+    "fx": 2,
+    "kd": 0,
+    "key": 23,
+    "meter": 25600
+   }
+  },
+  {
+   "level": 2,
+   "command": 9,
+   "replaced": 23,
+   "state": {
+    "status": 7,
+    "level": 2,
+    "count": 2,
+    "purify": 1,
+    "fx": 2,
+    "kd": 0,
+    "key": 23,
+    "meter": 25600
+   }
+  }
+ ]
+}

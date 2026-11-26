@@ -1,0 +1,33 @@
+match loading {'mode': 'debug', 'args': ['7', '2', '18', '0', '20', 'force'], 'image': 'C:/Bust a Groove 2 CE/.claude/worktrees/hungry-cerf-0fa17f/BAG2_build/tests/p2voices-2', 'endpoint': 'http://127.0.0.1:2471/mcp', 'packed': [0, 0], 'game_type': 2, 'cpu_override': '505a'}
+state 19 0.0
+phase (0.2, 19, 0, 0, 0)
+clock {'t': 4.87, 'beat': 0, 'total': 0, 'first': 0, 'xa_pos': '0xffffffff', 'xa_track': 65535, 'xa_clock': 305, 'xa_start': '0xffffffff', 'wait': 1, 'started': 0, 'sub': 0}
+table {'count': 65, 'runs': [[0, '0x0', '0x18', 25], [1, '0x100', '0x111', 18], [2, '0x2b00', '0x2b09', 10], [3, '0x5000', '0x5007', 8], [4, '0x4000', '0x4000', 1], [5, '0x3070', '0x3130', 2], [6, '0x3001', '0x3001', 1]]}
+phase (8.6, 19, 0, 0, 3)
+phase (8.8, 19, 0, 0, 17)
+phase (9.0, 19, 0, 0, 29)
+intro traced 9.06
+phase (9.2, 19, 0, 0, 32)
+state 0 18.16
+phase (19.2, 0, 0, 0, 0)
+tracing from 20.62 0
+capture {'status': 'started', 'path': 'C:\\workspace\\ds_p2voices_20261124\\captures\\7_2_18_0_20_force_1795635277.mp4', 'capturing_audio': True, 'capturing_video': True}
+state 1 24.73
+phase (25.5, 1, 0, 0, 0)
+state 33 26.47
+phase (27.2, 33, 0, 0, 0)
+state 2 28.17
+phase (28.9, 2, 0, 0, 0)
+state 3 29.01
+phase (29.7, 3, 0, 0, 16)
+state 4 29.84
+phase (30.6, 4, 0, 0, 0)
+state 6 31.55
+phase (31.7, 6, 0, 0, 0)
+clock {'t': 31.55, 'beat': 0, 'total': 0, 'first': 0, 'xa_pos': '0xffffffff', 'xa_track': 65535, 'xa_clock': 167, 'xa_start': '0xffffffff', 'wait': 0, 'started': 0, 'sub': 0}
+state 7 32.6
+phase (33.3, 7, 0, 0, 0)
+calls {'0x3070': 2, '0x3130': 1, '0x3001': 1, '0xc': 1, '0xd': 1}
+misses [{'t': 2.86, 'f': 8474, 'tag': 'match', 'at': 'miss', 'id': '0x3070'}]
+result phase []
+fever [(0.2, 19, 0, 0, 0), (8.6, 19, 0, 0, 3), (8.8, 19, 0, 0, 17), (9.0, 19, 0, 0, 29), (9.2, 19, 0, 0, 32), (19.2, 0, 0, 0, 0), (25.5, 1, 0, 0, 0), (27.2, 33, 0, 0, 0), (28.9, 2, 0, 0, 0), (29.7, 3, 0, 0, 16), (30.6, 4, 0, 0, 0), (31.7, 6, 0, 0, 0), (33.3, 7, 0, 0, 0)]

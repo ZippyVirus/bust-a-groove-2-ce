@@ -200,7 +200,9 @@ class KittyNBag1PortTests(unittest.TestCase):
         import kittyn1_overlay as O
         for key, base in (('tex1', O.P1), ('tex2', O.P2), ('alt_tex1', O.P1), ('alt_tex2', O.P2)):
             dbi = next(c for c in f.kids(self.game[ROWS[key]]) if c[:4] == b'DBI_')
-            body = dbi[12:]
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX           # the 1G effect module (amendment s9) moves Setup's first two words
+            body = FX.unmodule_inferred(dbi, base)[12:]
             for off, code in O.compile_side(base).items():
                 self.assertEqual(body[off:off + len(code)], code, (key, hex(off)))
 

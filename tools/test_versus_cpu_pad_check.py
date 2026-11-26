@@ -12,6 +12,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+sys.path.insert(0, str(ROOT / 'tools' / 'combat'))
 import versus_cpu_pad_check as v
 
 BASES = {'Game Flow': 0x8008F6C0, 'Main Executable': 0x80010000}
@@ -76,6 +77,30 @@ class PadCheck(unittest.TestCase):
             ins = list(md.disasm(code, site))
             luis = [i for i in ins if i.mnemonic == 'lui']
             self.assertEqual(len(luis), 5, name)       # g_GameType, g_ActiveSide, VERSUS_CPU, g_Pad, g_PadStatus
+
+
+class CompiledGameFlowCopy(unittest.TestCase):
+    """Game Flow's copy is compiled C on the combat rebalance branch (decomp/game_flow/match_judge/retry_menu.c
+    Pad_PressedConnected, 2026-11-22 merge): it gives the executable copy's new results in every case."""
+    @classmethod
+    def setUpClass(cls):
+        import tempfile
+        import test_match_judge_decomp as M
+        cls.M = M
+        _, cls.gf, cls.main = M.images(Path(tempfile.mkdtemp(prefix='padcheck_')))
+
+    def test_same_as_the_executable_copy(self):
+        M, site = self.M, v.SITES['Main Executable']
+        new = v.code(site)
+        for game_type, side, cpu, s0, s1 in PadCheck.cases(None):
+            want = run(new, site, game_type, side, cpu, s0, s1)
+            m = M.Machine(self.gf, self.main, entry=M.SYMBOLS['Pad_PressedConnected'], stop=M.RET)
+            m.run(dict(mem=[(GAME_TYPE, game_type, 2), (ACTIVE_SIDE, side, 1), (PADS + 2, 0x0040, 2),
+                            (PADS + 10, 0x0800, 2), (PAD_STATUS, s0, 2), (PAD_STATUS + 2, s1, 2), (VERSUS_CPU, cpu, 1),
+                            (OUT, 0xAAAAAAAA, 4)],
+                       regs={M.R.UC_MIPS_REG_A0: OUT}), [])
+            got = (m.uc.reg_read(M.R.UC_MIPS_REG_V0), m.r(OUT, 4))
+            self.assertEqual(got, want, (game_type, side, cpu, hex(s0), hex(s1)))
 
 
 if __name__ == '__main__':

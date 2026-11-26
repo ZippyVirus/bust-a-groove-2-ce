@@ -1,0 +1,6 @@
+PASS Practice starts dancing {'flow': 3}
+PASS Practice reaches the result screen (flow phase 2) {'phase': 2}
+PASS Right selects QUIT {'choice': 1}
+PASS QUIT leaves Practice {'state': 7}
+summary {'records': 64, 'judged': 63, 'stocks': [(0, 0), (2, 2)], 'launches': 0, 'hit_bars': 0, 'reflect_bars': 0}
+ALL PASS []

@@ -2,6 +2,9 @@
  * match_update_frame.c -- Game Flow: the per-frame match update 8009A058.
  * Component: Game Flow (BUST2.BIN entry 4, RAM 0x8008F6C0..0x8009EDFA).
  *
+ * 2026-11-18: the routine is now compiled C, differential-tested against these native bytes:
+ * decomp/game_flow/match_judge/match_frame.c (all but D6) and match_judge.c (D6). Section letters match.
+ *
  * MANUALLY MAINTAINED readable representation. NOT compilable source and not
  * guaranteed behaviour-equivalent: delay slots, register reuse and some integer
  * widths are summarised. Unsigned comparisons that the decompiler printed as
@@ -45,6 +48,8 @@
 #define HitReactionClip(ch)  RAM(u8, 0x800527D0 + (ch) * 2)  /* clip played when hit by char ch */
 #define HitReaction(ch)      RAM(u8, 0x800527D1 + (ch) * 2)  /* Actor_StartEffect id, 0 none */
 #define EndPoseCount    ((u8 *)0x80052B48)   /* [char] number of end-of-section poses (clips 0x65+) */
+/* CE (2026-11-24): retail 18 rows; the relink grows the table in place to capacity 27 (tools/native_tables.py
+ * EndPoseCount, over the pad and WinPoseCount's vacated slot). Unmoved, id 19 read a zero pad byte and the rand() % below divided by zero (break, game hung). */
 #define FeverClipCount  ((u8 *)0x80052B70)   /* [char] number of Fever routine clips (0xA0+) */
 #define SpecialStartIds ((u8 *)0x8004ED94)   /* [24] specials that restart the streak at 1
                                                 (inside the region of g_CmdByLevel 0x8004ED8C) */
@@ -265,7 +270,9 @@ void Match_UpdateFrame(void)
                     else goto after_store;   /* type >= 3: the original skips the store
                                                 (values would be unchanged anyway) */
                 }
-            store_sitout:                    /* LAB_8009a72c; practice path D2a also lands here */
+            store_sitout:                    /* (the native code stores sit-outs only on the solo/none/both
+                                                path; the Practice path D2a and the terminator jump straight
+                                                to 8009A72C = after_store, checked 2026-11-18) */
                 g_MatchSide[1].sitout_bars = sit1;
                 g_MatchSide[0].sitout_bars = sit0;
             after_store:

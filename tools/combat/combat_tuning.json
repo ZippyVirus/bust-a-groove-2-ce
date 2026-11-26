@@ -1,0 +1,966 @@
+{
+  "_doc": "Combat rebalance tuning (NEW CE, 2026-11-18). The only place values are typed: tools/combat/gen_tuning.py emits decomp/game_flow/match_judge/combat_tuning.h; the simulator and the harness read this file. Defaults from docs/BAG2CE_COMBAT_REBALANCE_IMPLEMENTATION_PLAN.md sections 5 to 10. Meter points are whole points; the game keeps them in Q8 (x256).",
+  "meter": {
+    "_doc_full_sound": "full_sfx: common-bank sound when the meter reaches two circles, at full_volume (0..127; the table's own is 120). 4 is the top step of the soft rising 0..4 series (user 2026-11-20: the finisher flash, 0x0F, was overwhelming next to combo finishers).",
+    "full_sfx": 4,
+    "full_volume": 64,
+    "circle": 100,
+    "capacity": 200,
+    "start": 100,
+    "classic_start": 200,
+    "light_cost": 100,
+    "heavy_cost": 200,
+    "_doc_burn": "burn (profiles): meter points taken from the victim on a landed hit, per strength, in steps of burn_step (2026-11-20, Heat)",
+    "burn_step": 10
+  },
+  "gain": {
+    "good": 12,
+    "just": 18,
+    "two_bar_factor": 2,
+    "two_bar_ids": [
+      4,
+      10,
+      16,
+      22,
+      30,
+      36,
+      40,
+      42
+    ],
+    "streak_bonus": {
+      "6": 4,
+      "7": 6,
+      "8": 8
+    },
+    "solo_q8": 128
+  },
+  "comeback": {
+    "deficit": 10000,
+    "slope_q8": 102
+  },
+  "launch": {
+    "just_refund": 15
+  },
+  "defence": {
+    "block_refund": 25,
+    "block_heavy_transfer": 300,
+    "dodge_reward": 10,
+    "counter_defender_loss": 250,
+    "counter_attacker_loss": 150,
+    "counter_reward": 20,
+    "reflect_transfer_step": 100,
+    "leader_bonus_q8": 128,
+    "block_light_transfer": 100,
+    "block_heavy_meter_loss": 15,
+    "_doc_block_20261123": "User amendment 2026-11-23 (CPUs defend too well; R2 Good was nearly free): a Good Block of a light still passes block_light_transfer points to the attacker (was 0), and of a heavy block_heavy_transfer (was 200) and costs the defender block_heavy_meter_loss meter. No knockdown, no solo theft. Provisional values, retuned from measurement.",
+    "counter_heavy_defender_loss": 400,
+    "counter_heavy_reward": 30,
+    "_doc_defence_table_20261123": "User defence table 2026-11-23 (supersedes the same day's guard crack/break and finisher refunds): a Just launch pierces a Good Guard (R2 Good) or a Good Counter (R1 Good) as the attacker's own full light / heavy hit, no multiplier; Just Dodge and Just Reflect beat everything. Unpierced, Guard passes block_light_transfer / block_heavy_transfer (refund to the sender, heavy Guard meter cost as before); Counter absorbs a light (counter_defender_loss, counter_reward meter) and now a heavy (counter_heavy_defender_loss, counter_heavy_reward); counter_attacker_loss as before. A combo finisher counts as a Good Guard. Every score loss shakes the score slightly. Values unsettled, to tune."
+  },
+  "pose_guard_heavy": 1,
+  "cpu": {
+    "launch_base_in_32": 1,
+    "launch_double_when_trailing": 1,
+    "heavy_level_div": 128,
+    "defence_switch_level_div": 128,
+    "gravity_slip_pct": [
+      35,
+      60
+    ],
+    "trap_slip": 96,
+    "_doc_trap_slip": "P4 group A (2026-11-22): a CPU victim springs an armed trap with chance (trap_slip - level) / 256, at least 8: about 22% at level 40, 6% at 80, 3% at 100",
+    "transform_slip_pct": [
+      15,
+      30
+    ],
+    "_doc_transform_slip": "P4 group B (2026-11-22): a CPU victim cannot read a transformed command; like Gravity (gravity_slip_pct) it slips with about this chance per bar on one, per strength",
+    "interfere_slip_pct": [
+      10,
+      20
+    ],
+    "_doc_interfere_slip": "P4 group C (2026-11-22): a CPU victim is not misled by a picture; like Gravity it slips with about this chance per bar on a command shown with interference, per strength",
+    "answer_add": 20,
+    "_doc_answer_add": "User amendment 2026-11-23: a CPU answers an incoming attack with chance (level + answer_add) / 200 under REVISED rules (retail and CLASSIC: + 60, i.e. 80% at level 100). The retail rate was set when a Good answer still lost 200+ points; with a free Block and Counter it made level-100 CPUs avoid about 80% of attacks. Its Just rate and dancing are unchanged."
+  },
+  "progress": {
+    "good": 2,
+    "just": 3,
+    "finisher_bonus": 4,
+    "miss": -1,
+    "thresholds": [
+      16,
+      32,
+      48,
+      64
+    ]
+  },
+  "groove": {
+    "_doc": "Groove bar under REBALANCE (user decisions 2026-11-19): a word lights 'values' lamps (COOL, CHILLIN', FREEZE) owned by its player; a full bar of 'lamps' opens the draw once the song has passed earliest_q8 / 256 of its beats, and (because FREEZE and the other streak words come late in a song, user 2026-11-19) a bar with deadline_lamps or more opens it from deadline_q8 / 256; a landed heavy knocks 'heavy_knocks' of the victim's lamps off. A lamp is drawn with its owner's lamp palette ('clut': 0 green, 1 purple, 2 blue, the HUD's column palettes) times 'tint' / 128: P1 a warm purple, P2 green, like the score panels.",
+    "values": [
+      2,
+      3,
+      4
+    ],
+    "lamps": 9,
+    "earliest_q8": 102,
+    "deadline_q8": 166,
+    "deadline_lamps": 0,
+    "open_lamps": 5,
+    "left_beats": 48,
+    "_doc_2026_11_25": "user, 2026-11-25: 'the lottery system should be way more even in terms of odds ... the rich shouldnt get richer ... perhaps it should tie into players reaching high level inputs faster'. The winner is drawn first: P1's chance in 256 is 128 + lamp_q8 x (P1's lamps - P2's) + catchup_q8 x (P2's lead share - P1's) / 256 (lead share: the lead over the comeback deficit, 0..256), clamped to [min_q8, 256 - min_q8]; the roulette then stops on one of the winner's lamps. The prize under REBALANCE is one command level (to at most L4, the chain restarting there) and prize_bars double bars (was 8); CLASSIC keeps the retail lottery and its 8 bars. The heavy-hit lamp knock (heavy_knocks, Groove_Knock) was removed the same day for pool space (user choice): a lamp is now worth about 1.6 % of the odds.",
+    "lamp_q8": 4,
+    "catchup_q8": 64,
+    "min_q8": 77,
+    "prize_bars": 4,
+    "_doc_2026_11_21": "user amendment s4 (2026-11-21): the draw must happen more often than vanilla but never be certain; the late shortcut (deadline_lamps 3 from deadline_q8 65%, which made a draw near-certain) is off (0). Chosen from 19 measured runs replayed under every rule (notes/combat_rebalance_20261117/LOTTERY.md): words light 2/3/4 lamps (was 1/2/3; still COOL < CHILLIN' < FREEZE, and one streak to FREEZE fills the bar), open_lamps 5 (two words of one or both players) from earliest_q8 40%, and only while left_beats 48 are left so the whole 8-bar prize fits: 12 of 19 runs drew (63%), every prize complete, the leader's chance 76%; matches with fewer than two words (beginners, low CPU levels) end without one",
+    "clut": {
+      "p1": 1,
+      "p2": 2
+    },
+    "step_frames": 4,
+    "sfx": {
+      "step": 24,
+      "step_volume": 56,
+      "stop": 23,
+      "stop_volume": 110
+    },
+    "tint": {
+      "p1": [
+        176,
+        96,
+        96
+      ],
+      "p2": [
+        128,
+        128,
+        128
+      ]
+    }
+  },
+  "status": {
+    "siphon": {
+      "share_pct": [
+        15,
+        25
+      ],
+      "awards": [
+        3,
+        6
+      ],
+      "cap": [
+        400,
+        1200
+      ],
+      "_doc_2026_11_20": "user spec Part IX s33: Hiro steals the spotlight; a light now steals a little (15% of the next 3 successful awards, at most 400) instead of moving 450 at once"
+    },
+    "curse": {
+      "share_pct": [
+        10,
+        25
+      ],
+      "purify": [
+        2,
+        4
+      ],
+      "cap": [
+        600,
+        1500
+      ],
+      "bars": [
+        8,
+        16
+      ]
+    },
+    "gravity": {
+      "commands": [
+        2,
+        1
+      ],
+      "_doc_2026_11_20": "user spec s36: the strongest Gravity (rotated, timing feedback hidden) is shorter (3 -> 2 commands); the light (mirrored) keeps 2",
+      "_doc_2026_11_23": "user 2026-11-23: Pander's heavy now knocks down 3 turns, so its Gravity (rotated, timing feedback hidden) starts with one eligible affected command after recovery (was 2)"
+    },
+    "drain": {
+      "bars": [
+        6,
+        8
+      ],
+      "_doc": "user spec s40/s43 (2026-11-20): Gas-O and Heat cut the victim's meter gain by the attacker profile's effect_arg percent per strength for `bars` judged bars, counted only once the victim is up again (a heavy: after recovery); `just_exempt` keeps a Just award at full value"
+    },
+    "copy": {
+      "awards": [
+        4,
+        6
+      ],
+      "cap": [
+        500,
+        1200
+      ],
+      "_doc": "user spec s48 (2026-11-20): Columbo copies the profile's effect_arg percent of the victim's next `awards` successful awards, at most `cap`; the victim keeps its points (a copy of 500 is a 500 swing; Hiro's Siphon of 500 is a 1,000 swing)"
+    },
+    "trap": {
+      "penalty": [
+        120,
+        200
+      ],
+      "_doc": "P4 group A (2026-11-22, spec Part XI s52, amendment s8): a trap marks one button the victim must not press during its next `commands` (profile, per strength) commands shown once it is up. A press takes `penalty` points (per strength; not below 0) and the profile's meter_penalty x burn_step meter, at most once per command. The marked button is never in the command, never R1/R2, and always one the command mode reads; a command with no such button is not trapped or counted."
+    },
+    "transform": {
+      "_doc": "P4 group B (2026-11-22, spec s42/s46/s49/s53, amendment s8 group B): a transformation acts on the victim's next `commands` (profile, per strength) commands offered once it is up. Kinds per strength (profile `transform`): swap = another command of the victim's own list with as many buttons; paint = the nearest other command of the same length (fewest changed steps, the final button kept when it can; the heavy up to one step further; changed 2026-11-22 after xform_coverage.py); wobble = the icons wobble (input unchanged); shrink = the icons at 3/4 size (input unchanged). Only normal one-bar moves are changed; specials and two-bar moves are offered unchanged and not counted."
+    },
+    "interfere": {
+      "_doc": "P4 group C (2026-11-22, spec s41/s45/s50/s51, amendment s8 group C): visual and timing interference on the victim's next `commands` (profile, per strength) commands shown once it is up. Kinds per strength (profile `interfere`): dazzle = pink afterimages behind the icons; false_cue = a hollow ring pulses on the 4th-beat box between beats 3 and 4 (the heavy: also between 2 and 3, with a row shake); blood = translucent splats over one (heavy: two) earlier icons, never the final button, and every Just takes one command off the count. The input, the timing and the music are unchanged; the real icons and the real 4th-beat cue always stay readable. A trap profile with false_cue (Tsutomu's Pop Quiz) adds the false pulse to its trapped commands."
+    }
+  },
+  "profiles": [
+    {
+      "name": "generic",
+      "ids": [],
+      "rate": 1.0,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        700
+      ],
+      "effect": "none",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "balanced",
+        "balanced"
+      ]
+    },
+    {
+      "name": "hiro",
+      "ids": [
+        8,
+        35
+      ],
+      "rate": 1.1,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        500
+      ],
+      "effect": "siphon",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "trickster",
+        "rushdown"
+      ]
+    },
+    {
+      "name": "hamm",
+      "ids": [
+        20
+      ],
+      "rate": 0.95,
+      "kd": [
+        2,
+        3
+      ],
+      "transfer": [
+        300,
+        850
+      ],
+      "effect": "none",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "power",
+        "balanced"
+      ]
+    },
+    {
+      "name": "pinky",
+      "ids": [
+        21
+      ],
+      "rate": 0.95,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        150,
+        400
+      ],
+      "effect": "curse",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "trickster"
+      ]
+    },
+    {
+      "name": "pander",
+      "ids": [
+        6
+      ],
+      "rate": 0.9,
+      "kd": [
+        2,
+        3
+      ],
+      "transfer": [
+        350,
+        850
+      ],
+      "effect": "gravity",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "control",
+        "power"
+      ]
+    },
+    {
+      "name": "robo",
+      "ids": [
+        11
+      ],
+      "rate": 0.95,
+      "kd": [
+        2,
+        3
+      ],
+      "transfer": [
+        300,
+        950
+      ],
+      "effect": "none",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "power",
+        "control"
+      ]
+    },
+    {
+      "name": "robo1",
+      "ids": [
+        38
+      ],
+      "rate": 0.95,
+      "kd": [
+        2,
+        3
+      ],
+      "transfer": [
+        400,
+        850
+      ],
+      "effect": "none",
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "power",
+        "balanced"
+      ]
+    },
+    {
+      "name": "gaso",
+      "ids": [
+        22
+      ],
+      "rate": 0.95,
+      "kd": [
+        0,
+        1
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "drain",
+      "effect_arg": [
+        40,
+        60
+      ],
+      "just_exempt": [
+        1,
+        0
+      ],
+      "burn": [
+        0,
+        0
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "control",
+        "balanced"
+      ],
+      "_doc": "Toxic Gas / Containment: light -40% meter on Good awards (Just keeps full value) for 6 bars; heavy -60% on every award for 8 bars after recovery"
+    },
+    {
+      "name": "heat",
+      "ids": [
+        0
+      ],
+      "rate": 0.95,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "drain",
+      "effect_arg": [
+        25,
+        35
+      ],
+      "just_exempt": [
+        0,
+        0
+      ],
+      "burn": [
+        1,
+        3
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "power",
+        "control"
+      ],
+      "_doc": "Heat Haze / Overheat (2nd Groove fire spiral): a landed hit burns 10 / 30 meter, then -25% / -35% meter gain for 6 / 8 bars"
+    },
+    {
+      "name": "columbo",
+      "ids": [
+        12
+      ],
+      "rate": 1.2,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        150,
+        500
+      ],
+      "effect": "copy",
+      "effect_arg": [
+        20,
+        30
+      ],
+      "just_exempt": [
+        0,
+        0
+      ],
+      "burn": [
+        0,
+        0
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "trickster",
+        "rushdown"
+      ],
+      "_doc": "Copycat / Imitation: copies 20% / 30% of the victim's next 4 / 6 awards, at most 500 / 1,200"
+    },
+    {
+      "name": "strike",
+      "ids": [
+        1,
+        24
+      ],
+      "rate": 0.9,
+      "kd": [
+        1,
+        3
+      ],
+      "transfer": [
+        250,
+        750
+      ],
+      "effect": "trap",
+      "trap_kind": "arrow",
+      "commands": [
+        2,
+        0
+      ],
+      "meter_penalty": 0,
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "power",
+        "trap"
+      ],
+      "_doc": "spec s44: Foot Trap (a marked arrow, limited penalty, moderate pressure); Suppressing Fire: strong knockdown (2 turns), more points, no status"
+    },
+    {
+      "name": "tsutomu",
+      "ids": [
+        3
+      ],
+      "rate": 1.2,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "trap",
+      "trap_kind": "any",
+      "commands": [
+        2,
+        2
+      ],
+      "meter_penalty": 0,
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trap"
+      ],
+      "_doc": "spec s50: Pop Quiz (any button the mode reads, small penalty); Bucket Prank: 1-turn knockdown, then a slightly stronger trick (2 commands at the heavy penalty). The false 4th-beat cue half of Pop Quiz belongs to the timing-cue family (group C)",
+      "false_cue": 1
+    },
+    {
+      "name": "shorty",
+      "ids": [
+        5
+      ],
+      "rate": 1.2,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "trap",
+      "trap_kind": "face",
+      "commands": [
+        2,
+        1
+      ],
+      "meter_penalty": 1,
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trickster"
+      ],
+      "_doc": "spec s39: Candy Trap (a marked face button; a small score and meter penalty, low damage); Cake Crush: 1-turn knockdown, a short candy trap (1 command) after recovery"
+    },
+    {
+      "name": "bdog",
+      "ids": [
+        32
+      ],
+      "rate": 1.25,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        200,
+        550
+      ],
+      "effect": "trap",
+      "trap_kind": "mirror",
+      "commands": [
+        2,
+        1
+      ],
+      "meter_penalty": 0,
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trickster"
+      ],
+      "_doc": "spec (Burger Dog): Grease Trap (the mirror of an arrow the command uses: deceptive but marked; small score penalty); Burger Slam: 1-turn knockdown, a modest trap (1 command); weaker than Hamm (300/850, kd 1/2)"
+    },
+    {
+      "name": "frida",
+      "ids": [
+        19
+      ],
+      "rate": 1.0,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "transform",
+      "transform": [
+        "paint",
+        "paint"
+      ],
+      "commands": [
+        1,
+        2
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "trickster",
+        "hybrid"
+      ],
+      "_doc": "spec s42: Wet Paint (the next command becomes the nearest other command of the same length, shown first; low knockdown); Wolf Hunt: 1-turn knockdown, then two commands up to one step further than the nearest"
+    },
+    {
+      "name": "comet",
+      "ids": [
+        2,
+        13
+      ],
+      "rate": 1.0,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "transform",
+      "transform": [
+        "swap",
+        "swap"
+      ],
+      "commands": [
+        1,
+        2
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "trickster",
+        "transformation"
+      ],
+      "_doc": "spec s49 (Comet, Sushi Boy): Transmutation (the next command replaced by another valid command of the same length, shown before it starts); Transformation: 1-turn knockdown, then two commands replaced"
+    },
+    {
+      "name": "capoeira",
+      "ids": [
+        10,
+        14
+      ],
+      "rate": 1.05,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "transform",
+      "transform": [
+        "wobble",
+        "shrink"
+      ],
+      "commands": [
+        2,
+        2
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "hybrid"
+      ],
+      "_doc": "spec s46 (Capoeira, Chichi & Sally): Alien Transmission (the next two commands' icons wobble; timing and input unchanged); Shrink Ray: 1-turn knockdown, then two commands with icons at 3/4 size (readable). Capoeira (1G) keeps the generic row until its own design (amendment s9)"
+    },
+    {
+      "name": "kitty",
+      "ids": [
+        7,
+        15
+      ],
+      "rate": 1.1,
+      "kd": [
+        1,
+        3
+      ],
+      "transfer": [
+        250,
+        700
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "dazzle",
+        "dazzle"
+      ],
+      "commands": [
+        3,
+        0
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "power"
+      ],
+      "_doc": "spec s41 (Kitty-N, Michael Doi): Dazzle (pink afterimages of the next three commands' icons drift beside them, behind the real icons; the input is unchanged); Claw Drop: a stronger knockdown (2 turns), no lingering status"
+    },
+    {
+      "name": "kelly",
+      "ids": [
+        4,
+        16,
+        33
+      ],
+      "rate": 1.15,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "false_cue",
+        "false_cue"
+      ],
+      "commands": [
+        2,
+        2
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "trickster"
+      ],
+      "_doc": "spec s45 (Kelly, McLoad): False Alarm (a hollow red ring pulses on the 4th-beat box halfway between beats 3 and 4 of the next two commands; the real cue and timing are unchanged); Sonic Shock: 1-turn knockdown, then two commands with false pulses before beats 3 and 4 and a short row shake at each"
+    },
+    {
+      "name": "bio",
+      "ids": [
+        9
+      ],
+      "rate": 1.0,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "blood",
+        "blood"
+      ],
+      "commands": [
+        3,
+        4
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "control"
+      ],
+      "_doc": "spec s51 (Bi-O): Blood Veil (a translucent blood splat over the lower part of one earlier icon of the next three commands, never the final button); Infection: 1-turn knockdown, then four commands with two splats; every Just takes one command off the count"
+    },
+    {
+      "name": "heat1",
+      "ids": [
+        23
+      ],
+      "rate": 0.95,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "drain",
+      "effect_arg": [
+        15,
+        25
+      ],
+      "just_exempt": [
+        0,
+        0
+      ],
+      "burn": [
+        2,
+        3
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "power",
+        "control"
+      ],
+      "_doc": "Heat (1G), amendment s9 / spec s43 (a large flame falls on the opponent; 2G is the fire spiral): Flame Drop burns 20 / 30 meter at once, then a shorter-felt drain of -15% / -25% meter gain (Heat 2G: burn 10 / 30, then -25% / -35%)"
+    },
+    {
+      "name": "shorty1",
+      "ids": [
+        34
+      ],
+      "rate": 1.2,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        200,
+        600
+      ],
+      "effect": "trap",
+      "trap_kind": "face",
+      "commands": [
+        2,
+        2
+      ],
+      "meter_penalty": 1,
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "rushdown",
+        "trickster"
+      ],
+      "_doc": "Shorty (1G), amendment s9 / spec s39 (1G: candy falls on the opponent; no cake): Candy Trap on both strengths, the heavy a 1-turn knockdown and two trapped commands (Shorty 2G: Cake Crush, one)"
+    },
+    {
+      "name": "kitty1",
+      "ids": [
+        36
+      ],
+      "rate": 1.1,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "interfere",
+      "interfere": [
+        "dazzle",
+        "dazzle"
+      ],
+      "commands": [
+        3,
+        4
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "trickster"
+      ],
+      "_doc": "Kitty-N (1G), amendment s9 / spec s41 (1G: a pink boomerang of light dazzles the opponent; no claw): Dazzle on both strengths, the heavy a 1-turn knockdown and four dazzled commands (Kitty-N 2G / Michael Doi: Claw Drop, a 2-turn knockdown and no status)"
+    },
+    {
+      "name": "capoeira1",
+      "ids": [
+        37
+      ],
+      "rate": 1.05,
+      "kd": [
+        1,
+        2
+      ],
+      "transfer": [
+        250,
+        650
+      ],
+      "effect": "transform",
+      "transform": [
+        "wobble",
+        "wobble"
+      ],
+      "commands": [
+        2,
+        3
+      ],
+      "steal": [
+        1,
+        1
+      ],
+      "category": [
+        "disruptor",
+        "hybrid"
+      ],
+      "_doc": "Capoeira (1G), amendment s9 / spec s46 (1G: an energy wave; no shrink ray): Alien Transmission on both strengths, the heavy a 1-turn knockdown and three wobbling commands (2G / Chichi & Sally: Shrink Ray)"
+    }
+  ],
+  "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy.",
+  "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo.",
+  "_doc_profiles_p4a": "2026-11-22 (P4 group A): Strike, Tsutomu, Shorty and Burger Dog get the forbidden-input trap (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses. Their 1st Groove versions (Strike 24, Shorty 34) keep the generic row until their own designs (amendment s9).",
+  "_doc_profiles_p4b": "2026-11-22 (P4 group B): Frida, Comet / Sushi Boy and Capoeira / Chichi & Sally get the command transformations (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses.",
+  "_doc_profiles_p4c": "2026-11-22 (P4 group C): Kitty-N / Michael Doi, Kelly / McLoad and Bi-O get the visual and timing interference (decomp/combat_fx/combat_fx_module.c), rates from the spec's initial hypotheses; Tsutomu's Pop Quiz adds the false 4th-beat pulse.",
+  "_doc_profiles_1g": "2026-11-22 (amendment s9): 1st Groove versions. Strike (1G) 24, Kelly (1G) 33 and Hiro (1G) 35 have their BAG2 counterpart's attack concept and share its profile; Heat (1G), Shorty (1G), Kitty-N (1G) and Capoeira (1G) get their own rows where the 1G Jammer differs; Robo-Z (1G) keeps its Power row; Hustle Kong stays standard.",
+  "_doc_profiles_20261123": "User trial knockdowns 2026-11-23 (supersede the same day's blanket one-turn light knockdown): kd = full command opportunities denied (0 = a stagger, no command lost). Measured on image p (runtime/denied_report.py): engine kd 1 denied exactly 1 offered command in 23 of 24 hits, so kd is the opportunity count itself (3 = three commands, not four). Trial values, to measure. Before (2026-11-22): generic 0/1, hiro 0/1, hamm 1/2, pinky 0/1, pander 1/2, robo 1/2, robo1 1/2, gaso 0/1, heat 0/1, columbo 0/1, strike 0/2, tsutomu 0/1, shorty 0/1, bdog 0/1, frida 0/1, comet 0/1, capoeira 0/1, kitty 0/2, kelly 0/1, bio 0/1, heat1 0/1, shorty1 0/1, kitty1 0/1, capoeira1 0/1",
+  "_doc_pose_guard_heavy": "Not read since 2026-11-23: a combo finisher counts as a Good Guard (see defence._doc_defence_table_20261123).",
+  "_doc_steal_2026_11_25": "user, 2026-11-25: 'ensure that light attacks can still steal solos': every profile's steal is [1, 1] (a landed light or heavy hit before a solo hands it over, hit_flag_b); since 2026-11-19 only heavies did."
+}

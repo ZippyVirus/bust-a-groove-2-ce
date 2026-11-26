@@ -1,0 +1,28 @@
+{
+ "obj": 0,
+ "frames": 90,
+ "step": 2,
+ "clips": [
+  {
+   "name": "Dodge (R2 Just)",
+   "clip": "0xaa",
+   "bar": 36
+  },
+  {
+   "name": "Block (R2 Good)",
+   "clip": "0xab",
+   "bar": 40
+  },
+  {
+   "name": "Counter (R1 Good): Rebel's Guard",
+   "clip": "0xab",
+   "bar": 44
+  },
+  {
+   "name": "Reflect (R1 Just)",
+   "clip": "0xac",
+   "bar": 48
+  }
+ ],
+ "ram_writes": "P1 SideAnim.next_clip / clip_param after a judgement; CombatSide[0].tint as Combat_Resolve sets it; P2 meter 0 every frame"
+}

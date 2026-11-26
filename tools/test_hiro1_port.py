@@ -93,7 +93,11 @@ class HiroBag1PortTests(unittest.TestCase):
         for row, child, base in hiro_jp.OVERLAYS:
             import stage11_view as V              # the rider-view offset patches are kept under the smoke code
             want = hiro_jp.smoke_overlay(f.kids(self.retail[row])[child], base)
-            self.assertEqual(V.unview(f.kids(self.game[row])[child], want), want, row)
+            import mix_review as R                # and the reviewed Mix rebalance (tools/mix_review.py)
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX               # and his effect module after the smoke code (Phase D)
+            mine = FX.unmodule(f.kids(self.game[row])[child], want, base)
+            self.assertEqual(V.unview(R.unlist(mine, want, 8, base), want), want, row)
         for row in (95, 96, 167, 168):
             mine, retail = f.kids(self.game[row]), f.kids(self.retail[row])
             self.assertEqual(len(mine), len(retail), row)
@@ -174,7 +178,9 @@ class HiroBag1PortTests(unittest.TestCase):
         import hiro1_overlay as O
         for key, base in (('tex1', O.P1), ('tex2', O.P2), ('alt_tex1', O.P1), ('alt_tex2', O.P2)):
             dbi = next(c for c in f.kids(self.game[ROWS[key]]) if c[:4] == b'DBI_')
-            body = dbi[12:]
+            sys.path.insert(0, str(Path(__file__).resolve().parent / 'combat'))
+            import fx_modules as FX           # the 1G effect module (amendment s9) moves Setup's first two words
+            body = FX.unmodule_inferred(dbi, base)[12:]
             for off, code in O.compile_side(base).items():
                 self.assertEqual(body[off:off + len(code)], code, (key, hex(off)))
 

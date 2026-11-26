@@ -1,0 +1,66 @@
+{
+ "obj": 4,
+ "level": 2,
+ "ram_writes": "CE_Combat[0] status 8 (test-only)",
+ "shots": [
+  {
+   "file": "pulse_shot_4_2_0.png",
+   "clock": 1209,
+   "pulse": 1208,
+   "beats": [
+    1161,
+    1193,
+    1224,
+    1256
+   ],
+   "kind": "false"
+  },
+  {
+   "file": "pulse_shot_4_2_1.png",
+   "clock": 1210,
+   "pulse": 1208,
+   "beats": [
+    1161,
+    1193,
+    1224,
+    1256
+   ],
+   "kind": "false"
+  },
+  {
+   "file": "pulse_shot_4_2_2.png",
+   "clock": 1211,
+   "pulse": 1208,
+   "beats": [
+    1161,
+    1193,
+    1224,
+    1256
+   ],
+   "kind": "false"
+  },
+  {
+   "file": "pulse_shot_4_2_3.png",
+   "clock": 1212,
+   "pulse": 1208,
+   "beats": [
+    1161,
+    1193,
+    1224,
+    1256
+   ],
+   "kind": "false"
+  },
+  {
+   "file": "pulse_shot_4_2_real.png",
+   "clock": 1256,
+   "beats": [
+    1161,
+    1193,
+    1224,
+    1256
+   ],
+   "kind": "real 4th beat"
+  }
+ ]
+}

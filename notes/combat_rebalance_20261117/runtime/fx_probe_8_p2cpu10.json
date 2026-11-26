@@ -1,0 +1,288 @@
+{
+ "obj": 8,
+ "mode": "VERSUS CPU 80 vs CPU 10",
+ "at_start": [
+  {
+   "side": 0,
+   "character": 8,
+   "module": "hiro",
+   "fxmod": "801D17C4",
+   "tag": "CEF10008",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x5294..+0x5468"
+  },
+  {
+   "side": 1,
+   "character": 26,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ],
+ "statuses": [
+  {
+   "t": 0.1,
+   "score": [
+    330,
+    0
+   ],
+   "meter": [
+    30676,
+    25600
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  },
+  {
+   "t": 10.7,
+   "score": [
+    3640,
+    1160
+   ],
+   "meter": [
+    31584,
+    39808
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 1,
+     "level": 1,
+     "count": 3,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 400
+    }
+   ]
+  },
+  {
+   "t": 12.8,
+   "score": [
+    3689,
+    1441
+   ],
+   "meter": [
+    31584,
+    44830
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 1,
+     "level": 1,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 351
+    }
+   ]
+  },
+  {
+   "t": 15.0,
+   "score": [
+    3738,
+    1722
+   ],
+   "meter": [
+    9824,
+    48154
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 1,
+     "level": 1,
+     "count": 1,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 302
+    }
+   ]
+  },
+  {
+   "t": 17.0,
+   "score": [
+    4318,
+    1472
+   ],
+   "meter": [
+    13208,
+    48154
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 1,
+     "level": 1,
+     "count": 3,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 400
+    }
+   ]
+  },
+  {
+   "t": 21.2,
+   "score": [
+    5117,
+    1753
+   ],
+   "meter": [
+    21668,
+    51200
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 1,
+     "level": 1,
+     "count": 2,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 351
+    }
+   ]
+  },
+  {
+   "t": 25.4,
+   "score": [
+    5946,
+    2034
+   ],
+   "meter": [
+    28436,
+    51200
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 1,
+     "level": 1,
+     "count": 1,
+     "fx": 1,
+     "owner": 0,
+     "kd": 0,
+     "budget": 302
+    }
+   ]
+  },
+  {
+   "t": 27.4,
+   "score": [
+    7530,
+    2340
+   ],
+   "meter": [
+    39716,
+    51200
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 1,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 248
+    }
+   ]
+  }
+ ],
+ "after_play": [
+  {
+   "side": 0,
+   "character": 8,
+   "module": "hiro",
+   "fxmod": "801D17C4",
+   "tag": "CEF10008",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x5294..+0x5468"
+  },
+  {
+   "side": 1,
+   "character": 26,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ]
+}

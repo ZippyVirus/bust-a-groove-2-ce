@@ -1,0 +1,38 @@
+match loading {'mode': 'debug', 'args': ['7', '2', '18', '0', '20', 'force'], 'image': 'C:/Bust a Groove 2 CE/.claude/worktrees/hungry-cerf-0fa17f/BAG2_build/tests/p2voices-2', 'endpoint': 'http://127.0.0.1:2471/mcp', 'packed': [0, 0], 'game_type': 2, 'cpu_override': '505a'}
+state 19 0.0
+phase (0.2, 19, 0, 0, 0)
+clock {'t': 4.86, 'beat': 0, 'total': 0, 'first': 0, 'xa_pos': '0xffffffff', 'xa_track': 65535, 'xa_clock': 306, 'xa_start': '0xffffffff', 'wait': 1, 'started': 0, 'sub': 0}
+table {'count': 65, 'runs': [[0, '0x0', '0x18', 25], [1, '0x100', '0x111', 18], [2, '0x2b00', '0x2b09', 10], [3, '0x5000', '0x5007', 8], [4, '0x4000', '0x4000', 1], [5, '0x3070', '0x3130', 2], [6, '0x3001', '0x3001', 1]]}
+phase (8.6, 19, 0, 0, 3)
+phase (8.8, 19, 0, 0, 15)
+phase (9.0, 19, 0, 0, 26)
+intro traced 9.09
+phase (9.3, 19, 0, 0, 32)
+clock {'t': 20.17, 'beat': 42, 'total': 192, 'first': 558, 'xa_pos': '0x244338', 'xa_track': 19, 'xa_clock': 1977, 'xa_start': '0x244335', 'wait': 0, 'started': 1, 'sub': 32}
+table 25s {'count': 69, 'runs': [[0, '0x0', '0x18', 25], [1, '0x100', '0x111', 18], [2, '0x2b00', '0x2b09', 10], [3, '0x5000', '0x5007', 8], [4, '0x4000', '0x4000', 1], [5, '0x2e00', '0x2e06', 7]]}
+clock {'t': 33.96, 'beat': 113, 'total': 192, 'first': 558, 'xa_pos': '0x244338', 'xa_track': 19, 'xa_clock': 4452, 'xa_start': '0x244335', 'wait': 0, 'started': 1, 'sub': 32}
+clock {'t': 47.71, 'beat': 185, 'total': 192, 'first': 558, 'xa_pos': '0x244338', 'xa_track': 19, 'xa_clock': 6920, 'xa_start': '0x244335', 'wait': 0, 'started': 1, 'sub': 32}
+tracing from 49.28 1
+capture {'status': 'started', 'path': 'C:\\workspace\\ds_p2voices_20261124\\captures\\7_2_18_0_20_force_1795634568.mp4', 'capturing_audio': True, 'capturing_video': True}
+phase (49.6, 19, 0, 0, 1)
+table at result {'count': 69, 'runs': [[0, '0x0', '0x18', 25], [1, '0x100', '0x111', 18], [2, '0x2b00', '0x2b09', 10], [3, '0x5000', '0x5007', 8], [4, '0x4000', '0x4000', 1], [5, '0x2e00', '0x2e06', 7]]}
+phase (51.5, 19, 1, 2, 4)
+phase (52.6, 19, 1, 2, 5)
+phase (54.4, 19, 1, 2, 6)
+phase (59.2, 19, 1, 2, 1)
+phase (59.8, 19, 1, 2, 2)
+phase (60.5, 19, 1, 2, 0)
+phase (62.6, 19, 1, 2, 3)
+clock {'t': 70.27, 'beat': 16, 'total': 32, 'first': 113, 'xa_pos': '0x383651', 'xa_track': 22, 'xa_clock': 558, 'xa_start': '0x383648', 'wait': 0, 'started': 1, 'sub': 3}
+phase (78.6, 19, 1, 2, 4)
+phase (78.8, 19, 1, 2, 5)
+state 33 81.61
+phase (81.7, 33, 1, 2, 5)
+state 16 82.53
+phase (82.6, 16, 1, 2, 5)
+state 13 88.53
+phase (88.7, 13, 1, 2, 5)
+calls {'0x3070': 2, '0x3130': 1, '0x3001': 1, '0xc': 1, '0xd': 1, '0x2e07': 1, '0x100': 1, '0x2e00': 1, '0x2e05': 12, '0x0': 1, '0x8': 1, '0x2': 1}
+misses [{'t': 2.86, 'f': 8460, 'tag': 'match', 'at': 'miss', 'id': '0x3070'}]
+result phase [{'t': 52.35, 'f': 16160, 'tag': 'st19_win2_fever1_sub4', 'at': 'call', 'slot': 14, 'id': '0x100', 'ra': '0x80098eb4', 'sp_ra': None, 'side': 0}, {'t': 52.35, 'f': 16160, 'tag': 'st19_win2_fever1_sub4', 'at': 'found', 'id': '0x100'}, {'t': 55.48, 'f': 16324, 'tag': 'st19_win2_fever1_sub6', 'at': 'call', 'slot': 0, 'id': '0x2e00', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 55.48, 'f': 16324, 'tag': 'st19_win2_fever1_sub6', 'at': 'found', 'id': '0x2e00'}, {'t': 56.11, 'f': 16352, 'tag': 'st19_win2_fever1_sub6', 'at': 'call', 'slot': 1, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 56.11, 'f': 16352, 'tag': 'st19_win2_fever1_sub6', 'at': 'found', 'id': '0x2e05'}, {'t': 57.0, 'f': 16406, 'tag': 'st19_win2_fever1_sub6', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 57.0, 'f': 16406, 'tag': 'st19_win2_fever1_sub6', 'at': 'found', 'id': '0x2e05'}, {'t': 58.06, 'f': 16460, 'tag': 'st19_win2_fever1_sub6', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 58.06, 'f': 16460, 'tag': 'st19_win2_fever1_sub6', 'at': 'found', 'id': '0x2e05'}, {'t': 63.07, 'f': 16733, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 63.07, 'f': 16733, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 64.14, 'f': 16787, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 64.14, 'f': 16787, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 66.04, 'f': 16893, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x0', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 66.04, 'f': 16893, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x0'}, {'t': 66.67, 'f': 16929, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 66.67, 'f': 16929, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 72.35, 'f': 17263, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 72.35, 'f': 17263, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 74.22, 'f': 17375, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x8', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 74.22, 'f': 17375, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x8'}, {'t': 74.22, 'f': 17375, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 1, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 74.22, 'f': 17375, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 74.7, 'f': 17401, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 74.7, 'f': 17401, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 75.77, 'f': 17457, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 75.77, 'f': 17457, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 76.83, 'f': 17511, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 76.83, 'f': 17511, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}, {'t': 77.27, 'f': 17535, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 77.27, 'f': 17535, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2'}, {'t': 78.49, 'f': 17601, 'tag': 'st19_win2_fever1_sub3', 'at': 'call', 'slot': 0, 'id': '0x2e05', 'ra': '0x8002d2cc', 'sp_ra': 2147659368, 'side': 1}, {'t': 78.49, 'f': 17601, 'tag': 'st19_win2_fever1_sub3', 'at': 'found', 'id': '0x2e05'}]
+fever [(0.2, 19, 0, 0, 0), (8.6, 19, 0, 0, 3), (8.8, 19, 0, 0, 15), (9.0, 19, 0, 0, 26), (9.3, 19, 0, 0, 32), (49.6, 19, 0, 0, 1), (51.5, 19, 1, 2, 4), (52.6, 19, 1, 2, 5), (54.4, 19, 1, 2, 6), (59.2, 19, 1, 2, 1), (59.8, 19, 1, 2, 2), (60.5, 19, 1, 2, 0), (62.6, 19, 1, 2, 3), (78.6, 19, 1, 2, 4), (78.8, 19, 1, 2, 5), (81.7, 33, 1, 2, 5), (82.6, 16, 1, 2, 5), (88.7, 13, 1, 2, 5)]

@@ -89,6 +89,7 @@ extern u32 TimingGauge_TimeToX(int t);
 extern void Command_SelectNext(void);
 extern void TimingGauge_ScaleToPixels(int centre);
 extern void PolyFT4_DrawScaledCentered_Exe(u8,u8,u8,s16,s16,u8,u8,u16,s16,s16,u16,int,int,void*);
+extern void Meter_HintLabel(int side,int word,int button,int alpha,int scale); /* meter_hud.c */
 extern Rgb4 ButtonGlowColor[8];
 extern s16 ButtonPopup_X[2];
 
@@ -141,7 +142,7 @@ static __attribute__((noinline)) u8 *hint_save(void)
  * texture page and OT semantics are identical to the original score/stock.
  * slot = top-OT entry | g_HudSprites index << 4 for the texture page (score,
  * stock and command icons use sheet 0; the result banners sheets 2 and 8). */
-static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int slot)
+__attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int slot)
 {
     u32 *p=g_PrimNext,*ot=(u32*)g_OrderingTableTop+(slot&15);g_PrimNext=p+7;
     p[0]=0x01000000|((u32)(p+2)&0xffffff);p[1]=0xE1000600|g_HudSprites[slot>>4].tpage;
@@ -150,13 +151,8 @@ static __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rg
 }
 #define XY(x,y) ((u16)(x)|((u32)(u16)(y)<<16))
 #define UVC(u,v,c) ((u8)(u)|((u32)(u8)(v)<<8)|((u32)(u16)(c)<<16))
-/* New CE sheet rectangles from tools/hud_hints.py. The seven-row letters are
- * the exact retail name-label pixels, using the native blue name CLUT row 12.
- * L1/L2/CIRCLE are 2 px narrower since 2026-11-05: L is cut where KELLY's L
- * starts, without the preceding E's arm tips. */
-static const u8 hint_rgb[2][3]={{128,128,128},{173,56,34}}; /* neutral; Dodge's red */
-static const u8 hint_words[9][3]={{0,224,21},{28,224,27},{60,224,24},{90,224,30},
-    {0,232,78},{84,232,71},{124,224,99},{156,232,75},{0,240,76}};
+/* The hint words' sheet rectangles and colours (tools/hud_hints.py) moved to meter_hud.c with the drawing,
+ * 2026-11-22. */
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
 static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void action_label(int side,int word,u8 alpha,int bounce)
@@ -164,8 +160,7 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
     unsigned profile=ce_remap_profile(save[at]|((unsigned)save[at+1]<<8)),mode=g_PlayerCommandMode[side];
     int dodge=word==7; unsigned priorities=dodge?0x9C:0xC6; /* low two bits first: L1/R2/L2/R1 or R1/L2/L1/R2 */
-    const u8 *red=hint_rgb[dodge];
-    int i,row=-1,button,cx=214+side*255,half,age,scale=3072,action=2+dodge,y=141-dodge*37;
+    int i,row=-1,button,age,scale=3072,action=2+dodge;
 
     for(i=4;i--;priorities>>=2) {
         unsigned r=priorities&3,id=(profile>>(r*4))&15;
@@ -174,34 +169,18 @@ static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void a
     }
     if(row<0 && mode<2)return;
     button=row<0?action+2:row;
-    /* Shared binding center: the bright timing window is x=214/469.
-     * Keep it fixed for Attack, Parry, Dodge and remapped bindings. Words end
-     * at one fixed right edge (the widest shoulder binding's half, 11), so the
-     * stacked Dodge and Attack/Parry rows align whatever their bindings are
-     * (2026-11-05). Wider Circle/Cross fallbacks keep their 10 px gap. */
-    half=(hint_words[button][2]*3u/4)/2; if(half<11)half=11;
     /* The JUST button popup's pop (Hud_DrawButtonPopup, 12 ticks of half a sine):
      * on the fourth beat the binding grows from its 0.75x rest to 1.75x, about
      * the popup's own on-screen size, and settles back (user, 2026-11-05). */
     age=g_XaClock-g_BeatTimes[g_BarBeat+3];
     if(bounce && (unsigned)age<12)scale+=g_SinTable[(age<<11)/12];
-    /* Name gray row4 ends at RGB5(23,23,23). This modulation produces
-     * RGB5(31,10,6), the Circle icon's bright red ink (palette index7);
-     * Dodge fades by scaling that red with its own alpha. */
-
-    for(i=2;i--;) {
-        const u8 *d=hint_words[i?word:button];
-        /* The native fourth-box renderer expands around a fixed center. Keep
-         * the word at 0.75x; pulse only the binding around that smaller base. */
-        PolyFT4_DrawScaledCentered_Exe(red[0]*alpha>>7,red[1]*alpha>>7,red[2]*alpha>>7,
-            i?cx-half-10-(d[2]*3u/4+1)/2:cx,y,
-            g_HudSprites[0].u+d[0],g_HudSprites[0].v+d[1],
-            g_HudSprites[1].clut+(12-dodge*8)*0x40,d[2],7,
-            g_HudSprites[0].tpage,i?3072:scale,0,OT_TOP_SLOT(0));
-    }
+    /* The word and its binding: meter_hud.c Meter_HintLabel (moved there 2026-11-22 with the glow it gained, as
+     * this unit's slots were full). */
+    Meter_HintLabel(side,word,button,alpha,scale);
 }
 /* Which hints are available this frame: the Attack/Parry word (6/8, 0 none)
  * plus 16 while Dodge is. Early returns keep one shared fade tail below. */
+extern u8 CE_CombatBytes[32] __asm__("CE_Combat");   /* combat.c CombatSide[2], read as bytes here */
 static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) int hint_word(int side,ActionHint *h)
 {
     MatchSide *m=&g_MatchSide[side],*other=&g_MatchSide[side^1],*source=0;
@@ -234,8 +213,10 @@ static __attribute__((noinline)) __attribute__((optimize("no-thread-jumps"))) in
          * +0x1B; only D6d's launch does), so Parry shows with an empty stock. */
         if(end-g_BarBeat-(g_BarJudged?4:0)<8)return dodge;
         power=8;
-    } else if(m->attack_state || !m->attack_stock)return 0;
-    else power=6;
+    } else if(m->attack_state || !m->attack_stock || CE_CombatBytes[16*(side^1)+9])return 0;
+    else power=6;   /* NEW CE 2026-11-24 (user: the JAMMER hint "should be gone when no attacks are available"): not while
+                     * the opponent is knocked down (CombatSide.kd_bars, +9), where D6d refuses a launch (match_judge.c);
+                     * 0 under CLASSIC, which never sets it */
     /* The section clock leads by four ticks; use the actual chart timestamp.
      * Eight fade ticks plus four for the native buffered display. D6d launches
      * only while g_SectionBeatsLeft > 3 at the bar judge, so an attack entered
@@ -308,7 +289,8 @@ void Hud_DrawGo(void){banner(0x1A);}
  * D6b's miss test is |offset| > Good), judged against the nearest 4th beat: the
  * window opens 5 ticks after the previous judge, so a press more than half a bar
  * (g_BarFrames / 2) before this bar's 4th beat came after the previous one: LATE. A wrong command inside the window, and
- * every CPU miss (CPU offsets are only ever the Good or Just window), keeps MISS. */
+ * every CPU miss (CPU offsets are only ever the Good or Just window), keeps MISS. NEW CE 2026-11-25: a miss caused by
+ * a Just attack piercing the side's Guard, Counter or combo finisher says PIERCED (combat.c CE_Pierced). */
 #undef g_HudPopups
 extern HudPopupSide g_HudPopups[2]; /* @0x8009EF70 */
 #undef g_ChallengerTextSets
@@ -319,7 +301,8 @@ extern u8 g_TextSetIndex; /* @0x8005E6A6 */
 extern s8 g_JudgeWindowGood; /* @0x8005FBF1 */
 /* Drawn from MISS's left edge (font 2 advances, retail glyph table 800524A0:
  * MISS 38, EARLY 48, LATE 39 pixels). */
-static const char miss_words[2][8]={"EARLY","LATE"};
+static const char miss_words[3][8]={"EARLY","LATE","PIERCED"};
+extern u8 CE_Pierced[2];   /* combat.c: the defence was pierced (NEW CE 2026-11-25) */
 void HudPopup_DrawMissText(HudPopup *p)
 {
     const char *text=*g_ChallengerTextSets[g_TextSetIndex];
@@ -329,11 +312,13 @@ void HudPopup_DrawMissText(HudPopup *p)
      * reads as more than half a bar early: it was late for the beat before. */
     if(off+(g_BarFrames>>1)<0||off>good) w=2;
     else if(off+good<0) w=1;
+    if(CE_Pierced[p>=g_HudPopups[1].popup]) w=3;   /* a pierced Guard / Counter / finisher (user, 2026-11-25) */
     if(w) text=miss_words[w-1];
     Font_DrawText(0x80,0x80,0x80,p->text_x,p->text_y,13,0,2,text);
     /* int sum: the s16 timer never nears 32767 (duration 3/4 bar) */
     if((p->text_timer=w=p->text_timer+g_FrameStep),w>=p->text_duration) {
         p->text_timer=p->text_duration=0;
+        CE_Pierced[p>=g_HudPopups[1].popup]=0;
         if(p->type<0) p->state=0;
     }
 }
@@ -700,7 +685,7 @@ __attribute__((optimize("no-tree-dominator-opts"))) void Hud_ScoreColorForScore(
     }
 }
 
-static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy);
+__attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy);
 __attribute__((optimize("no-tree-fre"))) void Hud_DrawScore(s16 x,s16 y,int target,ScoreCounter *c,int side)
 {
     s16 dx,dy; int v,digit;
@@ -755,9 +740,8 @@ void PolyGT4_DrawGradientRectMirrored(PANEL_ARGS)
 /* Compact equivalents of the native stock/panel constructors, reconciled with
  * hud_score_and_match_setup.c and hud_words_banners_panels.c. Their shared
  * arithmetic frees the bounded space used by the new hints above. */
-extern void Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a);
 extern void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right);
-static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
+__attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
 {
     ScorePanelFx *fx=&g_ScorePanelFx[side];int a,left;
     *dx=*dy=0;
@@ -766,27 +750,9 @@ static __attribute__((noinline)) void hud_shake(int side,s16 *dx,s16 *dy)
     *dx=((left>>3)*g_SinTable[a])>>12;
     *dy=((left>>4)*g_SinTable[a+0x400])>>12;
 }
-static __attribute__((noinline)) void attack_stock(int side)
-{
-    s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[side];u32 *p;int u,v;
-    hud_shake(side,&dx,&dy);Hud_AnimateAttackStock(g_MatchSide[side].attack_stock,a);
-    u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
-    if(!side) {
-        hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080,0);
-        return;
-    }
-    p=g_PrimNext;g_PrimNext=p+10;
-    p[0]=0x09000000;p[1]=0x2C808080;
-    p[2]=XY(465+dx,205+dy);p[4]=XY(489+dx,205+dy);
-    p[6]=p[2]+(14u<<16);p[8]=p[4]+(14u<<16);
-    p[3]=UVC(u+25,v,g_HudSprites[6].clut+a->palette*0x40);
-    p[5]=UVC(u+1,v,g_HudSprites[0].tpage);
-    *(u16*)(p+7)=(u8)(u+25)|((u8)(v+14)<<8);
-    *(u16*)(p+9)=(u8)(u+1)|((u8)(v+14)<<8);
-    OT_LINK((u32*)g_OrderingTableTop,p);
-}
-void Hud_DrawAttackStockP1(void){attack_stock(0);}
-void Hud_DrawAttackStockP2(void){attack_stock(1);}
+/* attack_stock(), Hud_DrawAttackStockP1/P2 and Hud_AnimateAttackStock moved 2026-11-18 to
+ * decomp/game_flow/match_judge/meter_hud.c with the combat meter display (packet-identical under
+ * Classic rules: tools/test_timing_display.py). */
 static __attribute__((noinline)) __attribute__((optimize("O2"))) void hud_panel(int side)
 {
     s16 dx,dy;ScorePanelFx *fx=&g_ScorePanelFx[side];u32 left,right;
@@ -804,7 +770,9 @@ void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
     ScorePanelFx *fx=&g_ScorePanelFx[side];int s,t,i,a;u8 *out,*current;
     Hud_ScoreColorForScore(g_Score[side],left,right);
     if(g_ScoreFlashRequest[side]) {fx->effect=1;fx->timer=0;g_ScoreFlashRequest[side]=0;}
-    if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=0;g_ScoreShakeRequest[side]=0;}
+    /* NEW CE (2026-11-23): request 2 is a slight shake, the same shake begun 64 of its 96 frames in (about 4 px for
+     * 32 frames instead of 12 px for 96), for a guard chip, a Counter's cost or a trap penalty; retail only asks 1 */
+    if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=(g_ScoreShakeRequest[side]-1)*64;g_ScoreShakeRequest[side]=0;}
     if(fx->effect==1) {
         s=g_SinTable[(fx->timer*165)&4095];t=s+4096;
         left->g=right->g=(t*16)>>13;
@@ -824,25 +792,6 @@ void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
         right->r=128-(u8)((s*127)>>12);right->g=128-(u8)((t*-127)>>12);
         right->b=128-(u8)((s*-127)>>12);left->r=right->g;left->g=right->b;
         left->b=128-(u8)((t*127)>>12);
-    }
-}
-void __attribute__((optimize("O2"))) Hud_AnimateAttackStock(u8 stock,AttackStockAnim *a)
-{
-    int shown=a->shown;
-    if(shown==stock) {
-        a->u=CE_StockTables[16+shown];a->palette=CE_StockTables[shown]+CE_StockTables[4+a->frame];
-        a->idle_timer+=(u8)g_FrameStep;
-        if(a->idle_timer>11) {a->frame=(a->frame+1)%CE_StockTables[12+shown];a->idle_timer=0;}
-    } else {
-        a->u=CE_StockTables[17];a->palette=CE_StockTables[19+shown]+a->lose_step;
-        a->lose_timer+=(u8)g_FrameStep;
-        if(a->lose_timer>11) {
-            a->lose_step++;
-            if(a->lose_step>=CE_StockTables[23+shown]) {
-                a->lose_step=a->frame=a->idle_timer=0;a->shown=shown-1;
-            }
-            a->lose_timer=0;
-        }
     }
 }
 
@@ -1173,4 +1122,41 @@ void RetryMenu_Draw(u8 selection)
         PolyFT4_DrawScaledCentered_Exe(0x00,0x14,0x8F,0x100,0x87,t[0].u,t[0].v+0xC0,t[4].clut+0x80,
             0x58,0x20,t[0].tpage,0x1F80,1,OT_TOP_SLOT(1));
     } else hud_sprite(XY(0xD4,0x68),UVC(t[0].u,t[0].v+0xC0,t[4].clut+0x80),XY(0x58,0x20),0x02AFA800,1);
+}
+
+/* ---- The groove-bar draw's odds and prize (NEW CE 2026-11-25) ------------------------------------------------------
+ * Logically combat.c / lamp_meter.c code (the REBALANCE groove bar); compiled in this unit only for pool space: in
+ * the 2026-11-25 fair-lottery round the match units' slots were full while this unit's own slots had room.
+ *
+ * Groove_OddsP1 (lamp_meter.c groove_draw; user: "the lottery system should be way more even in terms of odds ... the
+ * rich shouldnt get richer, and the poor shouldnt get poorer"): P1's chance of the draw in 256. Even, CB_GROOVE_LAMP_Q8
+ * per lamp of difference, and tilted toward the trailing side by up to CB_GROOVE_CATCHUP_Q8 (reached at an 8,192-point
+ * deficit; a shift, not combat.c's song-scaled lead_q8, for pool space); clamped so each side keeps at least
+ * CB_GROOVE_MIN_Q8. */
+#include "../game_flow/match_judge/combat_tuning.h"
+extern int Combat_Classic(void);     /* combat.c */
+extern u8 CE_LevelUp[2];             /* combat.c */
+int Groove_OddsP1(int lamps1,int lamps2)
+{
+    int f=(g_Score[1]-g_Score[0])>>5,q;          /* P2's lead in 32-point steps: the full tilt at 8,192 points */
+    if(f>256) f=256; else if(f<-256) f=-256;
+    q=128+CB_GROOVE_LAMP_Q8*(lamps1-lamps2)+(CB_GROOVE_CATCHUP_Q8*f>>8);
+    return q<CB_GROOVE_MIN_Q8?CB_GROOVE_MIN_Q8:q>256-CB_GROOVE_MIN_Q8?256-CB_GROOVE_MIN_Q8:q;
+}
+
+/* Groove_Latch: the x2 bonus latch's prize (match_frame.c section C, once per song). Retail (and CLASSIC): 8 double
+ * bars for each matched side. Under REBALANCE (user decision 2026-11-25: a level boost): the draw's one winner gets
+ * CB_GROOVE_PRIZE_BARS double bars (was 8) and one command level, to at most L4, its chain restarting there
+ * (CE_LevelUp, Command_SelectNext). */
+void Groove_Latch(int matched)
+{
+    int w;
+    if(Combat_Classic()) {
+        for(w=0;w<2;w++) if(matched>>w&1) g_BonusBars[w]=8;
+        return;
+    }
+    w=matched>>1&1;
+    g_BonusBars[w]=CB_GROOVE_PRIZE_BARS;
+    CE_LevelUp[w]=1;
+    {MatchSide *S=g_MatchSide+w; S->level+=S->level<4;}
 }

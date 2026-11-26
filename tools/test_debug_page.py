@@ -53,7 +53,7 @@ class Page(unittest.TestCase):
         plan = hs.Plan()
         cls.pages = plan.get(D.PAGES, 0x8009E590, 0x8009E705 - 0x8009E590)
 
-    def machine(self, row=0, keys=0, page=0, armed=0, popup=0, choice=0, ram=b'\xff\xff\x00', save=None):
+    def machine(self, row=0, keys=0, page=0, armed=0, popup=0, choice=0, ram=b'\xff\xff\x00\x00', save=None):
         m = Machine()
         m.calls = Spy(m)
         m.blob(D.BODY, self.body)
@@ -115,7 +115,21 @@ class Page(unittest.TestCase):
         self.assertEqual(after, expected, 'only unlocks, cleared[0..17] and route cleared change')
         self.assertIn((312, Y[4], 6, 'DONE'), texts(m, self.dispatch(m)))
         m = self.machine(row=1, page=1)
-        self.assertEqual(texts(m, self.dispatch(m))[2:], [(94, Y[1], 6, 'STAGE SKIP'), (312, Y[1], 6, 'OFF')])
+        self.assertEqual(texts(m, self.dispatch(m))[2:4], [(94, Y[1], 6, 'STAGE SKIP'), (312, Y[1], 6, 'OFF')])
+
+    def test_combat_rules_toggle(self):
+        """Page 2 row 2 (2026-11-20, moved from the retired cpu_level.c): COMBAT RULES, byte 800527FF, 0 REVISED
+        (= REBALANCE), 1 CLASSIC; Left or Right toggles it, STAGE SKIP's byte is untouched."""
+        m = self.machine(row=2, page=1)
+        shown = texts(m, self.dispatch(m))
+        self.assertIn((94, Y[2], 6, 'COMBAT RULES'), shown)
+        self.assertIn((312, Y[2], 6, 'REVISED'), shown)
+        for keys, want in ((RIGHT, 1), (LEFT, 0), (RIGHT, 1)):
+            m.put(PADS[0], keys, 2)
+            self.assertEqual(effects(self.update(m)), [0x200], keys)
+            self.assertEqual(m.get(RAM + 3, 1), want, keys)
+            self.assertEqual(m.get(RAM + 2, 1), 0, 'STAGE SKIP unchanged')
+        self.assertIn((312, Y[2], 6, 'CLASSIC'), texts(m, self.dispatch(m)))
 
     def test_paging_wraps_and_navigation_stays_on_page(self):
         m = self.machine(row=0, armed=1, keys=RIGHT)
@@ -129,7 +143,8 @@ class Page(unittest.TestCase):
         self.assertEqual(m.get(self.sym['page'], 1), 1)
         m.put(PADS[0], UP, 2)
         self.update(m)
-        self.assertEqual((m.get(ROW, 1), m.get(self.sym['armed'], 1)), (1, 0), 'Up from PAGE wraps to page 2 row 1')
+        self.assertEqual((m.get(ROW, 1), m.get(self.sym['armed'], 1)), (2, 0),
+                         'Up from PAGE wraps to page 2 row 2 (COMBAT RULES since 2026-11-20)')
         m.put(PADS[0], DOWN, 2)
         self.update(m)
         self.assertEqual(m.get(ROW, 1), 0)
@@ -172,8 +187,8 @@ class Page(unittest.TestCase):
         self.assertEqual((m.get(STATE + 1, 1), m.get(STATE + 3, 1)), (1, 0))
         for choice in (0, 1):
             m.put(STATE + 3, choice, 1)
-            self.assertEqual(texts(m, self.dispatch(m))[-2:], [(312, Y[1] + 3, 6 if choice else 5, 'ON'),
-                                                               (312, Y[1] + 14, 5 if choice else 6, 'OFF')])
+            box = [t for t in texts(m, self.dispatch(m)) if t[1] in (Y[1] + 3, Y[1] + 14)]   # COMBAT RULES follows
+            self.assertEqual(box, [(312, Y[1] + 3, 6 if choice else 5, 'ON'), (312, Y[1] + 14, 5 if choice else 6, 'OFF')])
         m.put(PADS[0], CROSS, 2)
         calls = self.update(m)
         self.assertEqual((m.get(RAM + 2, 1), calls[-1][2]['pad']), (1, CROSS), 'stored; packed closes the box')
@@ -197,3 +212,21 @@ class Page(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class Chain(unittest.TestCase):
+    """The DEBUG page wraps Controller Remap's update / dispatch entries: its receipt and the built entry bytes
+    must call the entries Remap's committed receipt records (2026-11-20: a stale generated symbols file made the
+    page call 800A2338 instead of 800A2360, and Options crashed on entry)."""
+    def test_predecessors_are_remaps_entries(self):
+        import json
+        root = Path(__file__).resolve().parents[1]
+        remap = json.loads((root / 'decomp/controller_remapping/imported.json').read_text())['symbols']['menu']
+        page = json.loads(D.RECEIPT.read_text())['previous']
+        self.assertEqual({k: int(v, 16) for k, v in page.items()},
+                         dict(PreviousUpdate=remap['CE_RemapUpdate'], PreviousDispatch=remap['CE_RemapDispatch']))
+        import hamm_studio as hs
+        p = hs.Plan()
+        update = p.get(D.MENUS, D.UPDATE, 0x170)
+        calls = {(w & 0x3FFFFFF) * 4 | 0x80000000 for w in struct.unpack(f'<{len(update) // 4}I', update) if w >> 26 == 3}
+        self.assertIn(remap['CE_RemapUpdate'], calls, 'CE_DebugPageUpdate calls Remap\'s update')

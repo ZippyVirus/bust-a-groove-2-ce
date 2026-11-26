@@ -1,0 +1,284 @@
+<title>BAG2CE Combat Rebalance</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column with a sticky section index on wide screens; tables scroll in their own boxes. */
+:root {
+  --bg: #f5f6fa;          /* paper, faint blue bias */
+  --surface: #ffffff;
+  --ink: #171a24;
+  --muted: #5a6072;
+  --rule: #d9dce6;
+  --accent: #3b47d6;      /* the stock circles' blue */
+  --p1: #d02b43;          /* P1 lamps */
+  --p2: #2d5fd8;          /* P2 lamps */
+  --ok: #1d7f4e; --warn: #a76100; --crit: #b42335;
+  --chip: #eceef6;
+  --font-display: "Chakra Petch", "Segoe UI", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12141b; --surface: #1a1d27; --ink: #e8eaf2; --muted: #a2a8ba; --rule: #2e3242;
+  --accent: #8c96ff; --p1: #ff6b7d; --p2: #6f97ff; --ok: #4fc68b; --warn: #f0a63a; --crit: #ff7083; --chip: #262a38;
+  color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12141b; --surface: #1a1d27; --ink: #e8eaf2; --muted: #a2a8ba; --rule: #2e3242;
+  --accent: #8c96ff; --p1: #ff6b7d; --p2: #6f97ff; --ok: #4fc68b; --warn: #f0a63a; --crit: #ff7083; --chip: #262a38;
+  color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font: 15px/1.6 var(--font-body); }
+.wrap { max-width: 1120px; margin: 0 auto; padding-block: 40px 80px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+@media (max-width: 880px) { .wrap { grid-template-columns: minmax(0, 1fr); gap: 24px; } nav.toc { position: static; } }
+nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 24px); align-self: start; font-size: 13px; }
+nav.toc ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+nav.toc a { color: var(--muted); text-decoration: none; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); }
+.eyebrow { font: 600 12px/1 var(--font-display); letter-spacing: .12em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 40px/1.1 var(--font-display); margin: 10px 0 12px; text-wrap: balance; }
+h2 { font: 600 24px/1.2 var(--font-display); margin: 56px 0 14px; padding-top: 18px; border-top: 1px solid var(--rule); text-wrap: balance; }
+h3 { font: 600 17px/1.3 var(--font-display); margin: 30px 0 8px; }
+p, li { max-width: 72ch; }
+main > p.lede { font-size: 17px; color: var(--muted); }
+code, .mono { font-family: var(--font-mono); font-size: .88em; }
+code { background: var(--chip); padding: 1px 5px; border-radius: 4px; }
+a { color: var(--accent); }
+.status { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 24px 0 8px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: 8px; padding: 14px 16px; min-width: 0; }
+.card h4 { margin: 0 0 6px; font: 600 14px/1.3 var(--font-display); display: flex; gap: 8px; align-items: center; }
+.card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+.pill { font: 600 11px/1 var(--font-body); letter-spacing: .04em; text-transform: uppercase; padding: 4px 7px; border-radius: 99px; color: #fff; }
+.pill.ok { background: var(--ok); } .pill.warn { background: var(--warn); } .pill.crit { background: var(--crit); }
+.tbl { overflow-x: auto; margin: 12px 0 4px; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 12px/1.3 var(--font-display); letter-spacing: .05em; text-transform: uppercase; color: var(--muted); background: var(--chip); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--font-mono); white-space: nowrap; }
+.btn { display: inline-block; font: 600 11px/1 var(--font-mono); border: 1px solid var(--rule); border-radius: 4px; padding: 3px 5px; background: var(--chip); }
+.lamps { display: inline-grid; grid-template-columns: repeat(3, 18px); gap: 4px; padding: 8px; background: var(--chip); border-radius: 6px; vertical-align: middle; }
+.lamps i { width: 18px; height: 8px; border-radius: 2px; background: var(--rule); }
+.lamps i.a { background: var(--p1); } .lamps i.b { background: var(--p2); }
+.figure { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin: 12px 0; }
+.figure p { margin: 0; font-size: 13.5px; color: var(--muted); max-width: 52ch; }
+.note { border-left: 3px solid var(--warn); padding: 8px 14px; background: var(--surface); border-radius: 0 6px 6px 0; margin: 14px 0; font-size: 14px; }
+ul.tight li { margin: 4px 0; }
+.small { font-size: 13px; color: var(--muted); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; } }
+html { scroll-behavior: smooth; }
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Sections">
+  <ol>
+    <li><a href="#status">Where it stands</a></li>
+    <li><a href="#switch">Rule switch</a></li>
+    <li><a href="#meter">Attack meter</a></li>
+    <li><a href="#attacks">Attacks and defence</a></li>
+    <li><a href="#profiles">Character profiles</a></li>
+    <li><a href="#cpu">CPU players</a></li>
+    <li><a href="#level">Command level</a></li>
+    <li><a href="#mix">Mix commands</a></li>
+    <li><a href="#groove">Groove bar</a></li>
+    <li><a href="#ui">HUD cues and sounds</a></li>
+    <li><a href="#decisions">Decision log</a></li>
+    <li><a href="#engineering">Engineering work</a></li>
+    <li><a href="#evidence">Test evidence</a></li>
+    <li><a href="#open">Open items</a></li>
+  </ol>
+</nav>
+
+<main>
+<div class="eyebrow">Bust a Groove 2 CE · combat rebalance · export of 2026-11-20</div>
+<h1>BAG2CE Combat Rebalance</h1>
+<p class="lede">Everything built on the combat rebalance branch since 2026-11-17: the new battle rules, the character profiles, the rebalanced Mix commands, the groove bar, the HUD and sound work, and the engineering that made room for it. The original battle is still one switch away (COMBAT RULES = CLASSIC).</p>
+
+<h2 id="status">Where it stands</h2>
+<div class="status">
+  <div class="card"><h4><span class="pill ok">Committed</span>Candidate merge and fixes</h4>
+    <p>Merge commit <code>be86ee2</code> (local, not pushed): all 65 candidate commits, Mix recalibration, Phase C profiles, HUD fixes, Options crash and Heat spiral fixes. Image <code>ED3DC2B5</code>: 945 gate tests, cold boots pass.</p></div>
+  <div class="card"><h4><span class="pill ok">Verified in play</span>2026-11-20 HUD fixes</h4>
+    <p>Glow centred, spikes removed, effects behind the command bar (slot 3; slot 4 hung the GPU), Gravity band with its row, soft meter-full chime, P1 red / P2 blue lamps.</p></div>
+  <div class="card"><h4><span class="pill warn">Written, does not fit</span>Phase D group 1</h4>
+    <p>Gas-O drain, Heat drain + burn, Columbo copy: code saved as a patch; needs about 220 more bytes of match code space.</p></div>
+  <div class="card"><h4><span class="pill crit">Not built</span>Rest of the roster, CLASSIC Mix, solos, cards</h4>
+    <p>Designed in BALANCE_TABLE.md; blocked by match RAM / code space (details in Open items).</p></div>
+</div>
+
+<h2 id="switch">Rule switch</h2>
+<p>Options &gt; DEBUG, page 2: <strong>COMBAT RULES</strong>, Left/Right toggles <strong>REVISED</strong> (the new rules, default on this branch) and <strong>CLASSIC</strong> (the original battle rules; the Mix command lists stay rebalanced in both settings, see Open items). It is a RAM-only byte (<code>800527FF</code>; it moved from <code>800527FE</code> on 2026-11-20 because the candidate's STAGE SKIP took that byte). Nothing is saved to the memory card. Practice ignores the new meter and level rules.</p>
+
+<h2 id="meter">Attack meter</h2>
+<ul class="tight">
+  <li><strong>Size:</strong> one meter per side, two circles (100 points each). Every match starts with one full circle. The HUD's stock circles show it; a filling circle is darker and does not glow, a full one glows.</li>
+  <li><strong>Earning:</strong> a completed command gives 12 points (Good) or 18 (Just), doubled for two-bar moves, plus 4 / 6 / 8 when the streak word COOL / CHILLIN' / FREEZE appears. Solos earn half.</li>
+  <li><strong>Character rate:</strong> each profile scales its gains (for example Hiro 1.10×, Hamm 0.85×).</li>
+  <li><strong>Rubber band:</strong> a trailing player's gains grow linearly with the score gap, from 1.00× to 1.40× at a gap of 10,000 × N / 256 points (N = the song's scoring beats; about 11,400 on a typical song). Confirmed in play on 2026-11-19: every dance-award gain of two scripted matches matched the formula, up to 1.398×.</li>
+  <li><strong>Display:</strong> the liquid level rises in the filling circle with a wavy surface; gains fly in as orbs from the dancer's chest with a soft blue glow around the dancer; each arrival shakes the circles; two full circles play a soft chime.</li>
+</ul>
+
+<h2 id="attacks">Attacks and defence</h2>
+<h3>Launching</h3>
+<ul class="tight">
+  <li><strong>Light:</strong> <span class="btn">R1</span> in a shared section. Costs one circle.</li>
+  <li><strong>Heavy:</strong> enter every arrow of the offered command, then <span class="btn">R1</span> instead of its final button (commands of 3+ buttons, two circles needed). Costs two circles and plays the finisher flash.</li>
+  <li>A Just launch refunds 15 points. No launch while the opponent is knocked down (the JAMMER hint hides then).</li>
+</ul>
+<h3>Defence, against an attack arriving this bar</h3>
+<div class="tbl"><table>
+  <thead><tr><th>Defender</th><th>Against a light</th><th>Against a heavy</th></tr></thead>
+  <tbody>
+    <tr><td><span class="btn">R2</span> Good: <strong>Block</strong></td><td>No damage; the defender turns blue (Rebel's Guard look); the attacker gets +25 meter</td><td>Same, and 200 points pass to the attacker</td></tr>
+    <tr><td><span class="btn">R2</span> Just: <strong>Dodge</strong></td><td>Nothing lost; defender +10 meter (up to 1.5× when leading)</td><td>Same</td></tr>
+    <tr><td><span class="btn">R1</span> Good: <strong>Counter</strong></td><td>No damage; defender −250, attacker −150 points; defender +20 meter</td><td>Fails: a full heavy hit</td></tr>
+    <tr><td><span class="btn">R1</span> Just: <strong>Reflect</strong></td><td>Sent back with its strength and owner; power +1</td><td>Same</td></tr>
+    <tr><td>Anything else</td><td>Hit</td><td>Hit</td></tr>
+    <tr><td>Knocked down</td><td>Whiff</td><td>Whiff</td></tr>
+    <tr><td>Second bar of a two-bar move</td><td>Whiff</td><td>Guard break: half the transfer, no knockdown, no status</td></tr>
+  </tbody>
+</table></div>
+<h3>A hit</h3>
+<p>The attacker's profile sets the points moved from victim to attacker (+100 per reflect) and the knockdown turns. With 0 turns (most lights) the victim staggers on one foot (miss clip <code>0x7C</code>); with 1 or more the victim sits out that many bars after the hit bar (vanilla was 2). Only a heavy hands the victim's next solo to the attacker. The original game's "autohit" quirk for Pander, Kitty-N and Michael Doi is gone under REVISED.</p>
+<p class="small">Why a light matters for the generic cast: it moves 250 points, it breaks the victim's streak (in test matches with attacks, streak words came at about half the rate), and it forces an answer, since a Block still pays the attacker meter. Lights from Pander, Pinky, Hiro, Hamm and Robo-Z do more (below).</p>
+
+<h2 id="profiles">Character profiles</h2>
+<div class="tbl"><table>
+  <thead><tr><th>Profile</th><th>Who</th><th>Meter rate</th><th>Knockdown light / heavy</th><th>Points light / heavy</th><th>Signature effect</th></tr></thead>
+  <tbody>
+    <tr><td>Generic</td><td>Everyone else, alternate versions included</td><td class="num">1.00×</td><td class="num">0 / 1</td><td class="num">250 / 700</td><td>None</td></tr>
+    <tr><td>Hiro</td><td>Hiro (id 8)</td><td class="num">1.10×</td><td class="num">0 / 1</td><td class="num">450 / 500</td><td><strong>Siphon</strong> (heavy): 25% of the victim's next 6 successful awards go to Hiro, at most 1,200</td></tr>
+    <tr><td>Hamm</td><td>Hamm (id 20 since the merge; was Heat costume 4/5)</td><td class="num">0.85×</td><td class="num">1 / 2</td><td class="num">200 / 600</td><td>Power: knocks down even with a light</td></tr>
+    <tr><td>Pinky</td><td>Pinky (id 21)</td><td class="num">0.95×</td><td class="num">0 / 1</td><td class="num">150 / 400</td><td><strong>Curse</strong>: light 10% for 8 judged bars (at most 600, two Justs cleanse); heavy 25% for 16 bars (at most 1,500, four Justs)</td></tr>
+    <tr><td>Pander</td><td>Pander (id 6)</td><td class="num">1.00×</td><td class="num">1 / 2</td><td class="num">350 / 850</td><td><strong>Gravity</strong>: once the victim is up, its next 2 (light) or 3 (heavy) commands are drawn mirrored, or rotated with the timing feedback hidden; accepted inputs never change</td></tr>
+    <tr><td>Robo-Z</td><td>Robo-Z Gold (11), Robo-Z (1G) (38)</td><td class="num">1.00×</td><td class="num">1 / 2</td><td class="num">350 / 900</td><td>Power</td></tr>
+  </tbody>
+</table></div>
+<p class="small">Pander and Robo-Z keep the hardest Mix commands, so they hit hardest (user, 2026-11-19). One status per side; a new one replaces a weaker or equal one. A diamond beside the circles shows it: gold Siphon, violet Curse, green Gravity.</p>
+
+<h2 id="cpu">CPU players</h2>
+<ul class="tight">
+  <li>Launch on (1 + full circles) in 32 per shared bar, doubled while trailing by more than half the rubber-band gap; never at a downed opponent.</li>
+  <li>Choose a heavy with probability level / 128, doubled while the opponent owns more groove-bar lamps (a heavy knocks one off).</li>
+  <li>Against a heavy, a non-Just Jammer answer becomes a Dodge with probability level / 128.</li>
+  <li>Earn meter, groove points and lamps by the same code as players. Natural CPU-vs-CPU matches (level 80) used lights, heavies, Blocks and lamp knocks, and reached the groove draw.</li>
+</ul>
+
+<h2 id="level">Command level from groove points</h2>
+<p>The level that picks the offered commands no longer follows the score. Every completed move earns groove points (Good 2, Just 3, two-bar move +4; a miss costs 1), and the level is how many of {16, 32, 48, 64} × N / 256 were reached. It never falls, so stolen points and curses can't lock a player out of harder commands. Score still decides the winner, Fever, hype and the panel colours. Scripted Accurate players reached level 4 at about 44–51% of the song.</p>
+
+<h2 id="mix">Mix commands</h2>
+<ul class="tight">
+  <li><strong>Goal:</strong> every character's Mix commands closer to Robo-Z and Pander, who stay unchanged as the reference (user, 2026-11-19).</li>
+  <li><strong>Target:</strong> 85% of their pace in inputs per second at each character's own tempo (Capoeira 77%, his list space). At most 7 steps up to 140 BPM, 6 up to 165.</li>
+  <li><strong>Personality kept:</strong> every original command stays inside its new version with its final button; inserted arrows and buttons follow the character's own habits. Each level's face-button share is moved into 25–80%.</li>
+  <li><strong>New Mix lists</strong> (from each character's own BAG1 moves): Frida (a quick tag button leads, S and T), Hamm (doubled stomps, O and X), Pinky (arrow and button take turns, T and O), Gas-O (a doubled puff, T and S). Burger Dog dances Hamm's.</li>
+  <li><strong>1st Groove versions</strong> take their counterpart's lists, with 15 of 73 commands varied by one step. Original Mix lists are fully replaced; BAG1 ports keep none.</li>
+  <li><strong>The chart:</strong> every Mix command, old and new, in magazine flowchart style: <a href="https://claude.ai/artifact/WNAP8NhQY3J5U1A948dyGn">BAG2CE Mix Chart</a>.</li>
+</ul>
+<div class="tbl"><table>
+  <thead><tr><th>Character</th><th>BPM</th><th>Mean steps</th><th>Face-button share</th></tr></thead>
+  <tbody>
+    <tr><td>Heat</td><td class="num">114</td><td class="num">4.74 → 5.93</td><td class="num">23 → 38%</td></tr>
+    <tr><td>Strike</td><td class="num">114</td><td class="num">4.21 → 5.75</td><td class="num">50 → 46%</td></tr>
+    <tr><td>Kelly</td><td class="num">100</td><td class="num">4.30 → 6.08</td><td class="num">32 → 38%</td></tr>
+    <tr><td>Hiro</td><td class="num">123</td><td class="num">4.75 → 5.58</td><td class="num">22 → 39%</td></tr>
+    <tr><td>Capoeira</td><td class="num">123</td><td class="num">3.51 → 5.03</td><td class="num">100 → 84%</td></tr>
+    <tr><td>Pander (reference)</td><td class="num">160</td><td class="num">4.89</td><td class="num">52%</td></tr>
+    <tr><td>Robo-Z Gold (reference)</td><td class="num">140</td><td class="num">5.90</td><td class="num">58%</td></tr>
+    <tr><td>Hamm (new)</td><td class="num">110</td><td class="num">3.41 → 5.88</td><td class="num">29 → 38%</td></tr>
+    <tr><td>Gas-O (new)</td><td class="num">140</td><td class="num">3.51 → 4.86</td><td class="num">29 → 40%</td></tr>
+  </tbody>
+</table></div>
+<p class="small">A sample of the full table in <code>notes/combat_rebalance_20261117/MIX_REBALANCE.md</code>.</p>
+
+<h2 id="groove">Groove bar</h2>
+<p>The original lamp lottery let both players push the same three columns, so who won the double bars was mostly luck: only 4 of 11 scripted matches reached it at all. Under REVISED it becomes a bar you earn.</p>
+<div class="figure">
+  <span class="lamps" aria-label="Example bar: P1 owns four lamps, P2 three">
+    <i class="a"></i><i class="b"></i><i></i><i class="a"></i><i class="b"></i><i class="b"></i><i class="a"></i><i class="a"></i><i></i>
+  </span>
+  <p>Nine lamps between the score panels, in the owner's colour (P1 red, P2 blue). This example bar holds 4 red and 3 blue lamps, so a draw now would give P1 a 4-in-7 chance.</p>
+</div>
+<ul class="tight">
+  <li><strong>Lighting:</strong> COOL lights 1 lamp, CHILLIN' 2, FREEZE 3. Each word fills its own column first (as on the original meter), and its letters fly to the lamp they light.</li>
+  <li><strong>Contest:</strong> a word that finds the bar full takes over the opponent's oldest lamps. A landed heavy turns off the victim's newest lamp.</li>
+  <li><strong>The draw:</strong> when the bar is full and 40% of the song has passed, or from 65% with at least 3 lamps lit, a roulette hops over the lit lamps, slows down and stops on one. Its owner wins. Each lamp is one ticket.</li>
+  <li><strong>The prize:</strong> the original one: double points for 8 bars, the hype call, the stage event and the campaign route. Once per song. The bar then shrinks away.</li>
+  <li><strong>Measured:</strong> without attacks the draw opened at 40–56% of the song; with both sides attacking, the 65% rule opens it at 65% and every scripted match paid out.</li>
+</ul>
+
+<h2 id="ui">HUD cues and sounds</h2>
+<ul class="tight">
+  <li><strong>Hints:</strong> JAMMER replaces ATTACK and hides 4 beats before a solo; PARRY stays shown against a heavy (a Just parry beats it); an orange band behind DODGE warns of a heavy; a green band tints a Gravity victim's command row (since 2026-11-20 only while that row is on screen).</li>
+  <li><strong>Block:</strong> the blocking clip tinted blue.</li>
+  <li><strong>Effects layer:</strong> orbs, the glow and the cue shapes draw behind the command bar (2026-11-20).</li>
+  <li><strong>Roulette sound:</strong> each step plays the game's own menu cursor click (<code>0x18</code>) at about half volume; the stop plays its decide sound (<code>0x17</code>). The common sound bank was decoded and measured to choose them; no custom sound was needed.</li>
+  <li><strong>Meter full:</strong> a soft chime (<code>0x04</code>, volume 64) instead of the combo finisher's flash, which stacked up with real finishers (2026-11-20).</li>
+</ul>
+
+<h2 id="decisions">Decision log</h2>
+<div class="tbl"><table>
+  <thead><tr><th>Date</th><th>Decision</th></tr></thead>
+  <tbody>
+    <tr><td class="num">11-17</td><td>Heavy = the offered command's arrows, then R1 (no hold-and-release).</td></tr>
+    <tr><td class="num">11-17</td><td>Generic heavy knockdown 1 turn; a no-knockdown hit plays the one-foot stagger (clip <code>0x7C</code>, picked from captures).</td></tr>
+    <tr><td class="num">11-17</td><td>Alternate versions (1st Groove) get their own effects, not their counterpart's.</td></tr>
+    <tr><td class="num">11-17</td><td>Rubber-band gap scales with song length (N / 256).</td></tr>
+    <tr><td class="num">11-17</td><td>Pander: mirrored commands for a light, rotated with hidden guidance for a heavy; display only.</td></tr>
+    <tr><td class="num">11-17</td><td>Rule switch RAM-only in DEBUG; autohit quirk removed under REVISED; half meter in solos; counter values as starting points.</td></tr>
+    <tr><td class="num">11-18</td><td>Start with one circle; liquid fill; orbs in the stock circles' glow; Block tinted blue; only full circles glow.</td></tr>
+    <tr><td class="num">11-18</td><td>Aura on the dancer collecting orbs (flame wisps removed on 11-20 at the user's request).</td></tr>
+    <tr><td class="num">11-19</td><td>A heavy fails against a Good parry and is reflected by a Just parry; PARRY stays shown.</td></tr>
+    <tr><td class="num">11-19</td><td>Mix: balance everyone toward Robo-Z and Pander, keep personality, new lists for Frida / Hamm / Pinky / Gas-O, 1st Groove inherit with slight variation, originals replaced.</td></tr>
+    <tr><td class="num">11-19</td><td>Groove bar: owned lamps and a weighted draw; words worth 1 / 2 / 3; once per song, never very early; a heavy knocks a lamp; draw by 65% because late FREEZEs made the bar fill too late.</td></tr>
+    <tr><td class="num">11-19</td><td>Robo-Z and Pander keep the hardest commands but hit harder.</td></tr>
+    <tr><td class="num">11-19</td><td>CPU players use the new rules; the 10,000-point rubber band stays; the roulette uses non-distracting in-game sounds; visuals match the game's look.</td></tr>
+    <tr><td class="num">11-20</td><td>Merge all candidate changes; centre the glow and remove the spikes; effects behind the command bar; P1 red, P2 blue lamps; a quieter meter-full sound; fix the Gravity band staying on screen.</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="engineering">Engineering work</h2>
+<p>The match code had almost no free space, so most of the work was rebuilding original game routines as smaller, readable C. Each is checked against the original machine code under CLASSIC.</p>
+<ul class="tight">
+  <li><strong>Rebuilt as C:</strong> the bar judgement and the whole per-frame match update, the lamp meter, the word pop-ups and their letter flights, match flow and match end, the pause menu, Practice screens, match setup and chart loading, the VS / Practice / 1P scene loading (with the 1P opponent pick).</li>
+  <li><strong>Space:</strong> the pool grew from 148 bytes free to room for every phase. Today it holds 58,756 of 58,924 bytes (168 free after the 11-20 fixes).</li>
+  <li><strong>New C modules:</strong> <code>combat.c</code> (rules, profiles, statuses, CPU policy), <code>meter_hud.c</code> (circles, liquid, orbs, glow, cues), the groove bar in <code>lamp_meter.c</code>.</li>
+  <li><strong>Tools:</strong> one tuning file (<code>tools/combat/combat_tuning.json</code>) feeds the code; the Mix generator and chart; a balance harness that plays scripted matches; reports for the groove bar, the rubber band and CPU behaviour.</li>
+</ul>
+<div class="tbl"><table>
+  <thead><tr><th>Commit</th><th>What</th></tr></thead>
+  <tbody>
+    <tr><td class="num">fc30e8c, 4290822</td><td>Plan and the recorded design decisions</td></tr>
+    <tr><td class="num">b9f83a6 … 504c6bf</td><td>Phase 0: rebuild match code as C for space</td></tr>
+    <tr><td class="num">812b2b6</td><td>Phase 1: rechargeable meter, its display, the rule switch</td></tr>
+    <tr><td class="num">e729614, 6abe999</td><td>More space; VS / Practice scene load; Phase 2 cues</td></tr>
+    <tr><td class="num">96943a8, e55a3a1</td><td>Phase 2: light / heavy, defence matrix, knockdown, blue Block; profiles, statuses, CPU</td></tr>
+    <tr><td class="num">096fb73</td><td>PARRY against a heavy; command level from groove points</td></tr>
+    <tr><td class="num">10c3bff, dd4cfb4, 2eddec5</td><td>Mix audit, rebalance, new lists, 1st Groove variation</td></tr>
+    <tr><td class="num">9c2416a</td><td>Groove bar; Robo-Z and Pander hit harder</td></tr>
+    <tr><td class="num">480a6b7</td><td>CPU lamp play, menu-sound roulette, retail-style columns; rubber band verified</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="evidence">Test evidence</h2>
+<p>For the committed state (image <code>0CA99DE6</code>): 842 port-compatibility tests, 43 combat rule tests, 93 differential tests against the original code, 6 relinked-image differentials and 9 Mix-list checks pass. Cold boots pass for 1P to CONTINUE, VS, Practice, CLASSIC, the attract demo, pause / RETRY / challenger and the attack matrix. Scripted and CPU matches confirmed the groove draw, the payout and the rubber band.</p>
+<p>For the merge in progress: 116 quick tests pass (rules, DEBUG page, timing HUD with EARLY/LATE, Frida/Hamm ids); the 93-test differential run is in progress; no disc has been built yet.</p>
+
+<h2 id="open">Open items</h2>
+<div class="note"><strong>Space is the blocker:</strong> the match code pool has 120 bytes free. Phase D group 1 needs 339. The best next source, moving GameFlow_FinishMatch into the pool (about +150 to 270 bytes), changes the character-select C pipeline, so its sync receipt needs your decision or a sync with Studio open. The larger effect families (traps, command transformations, presentation, timing cues) need per-character code hosted in each attacker's own data, or several more space rounds.</div>
+<ul class="tight">
+  <li>Mix lists recalibrated 2026-11-20: gradual curve (L0 2.5 to L4 5.6 inputs at 120 BPM), Pander and Robo-Z still hardest; the chart PDF shows original, 11-19 and current commands.</li>
+  <li>CLASSIC restores the battle rules but not the original Mix lists (they do not fit the characters' list regions).</li>
+  <li>Frame cost: REVISED stays at 30 fps in accurate emulation (max 91% of the frame budget); not measured on hardware.</li>
+  <li>Special solo routes, character info cards and roster-wide balance simulations are not started.</li>
+  <li>Whether to keep the original Mix lists as a selectable option (not built; waiting for a decision).</li>
+  <li>Frame time with the size-saving compiler options is not yet measured.</li>
+  <li>The attack-matrix test sometimes reaches only three defence outcomes (random CPU timing); a larger sample would settle it.</li>
+  <li>Canonical Studio still lacks this branch's compiled code and Mix edits; they are imported when the branch is integrated.</li>
+</ul>
+<p class="small">Sources in the branch: <code>decomp/game_flow/BATTLE.md</code> §11 (rules), <code>docs/BAG2CE_COMBAT_REBALANCE_IMPLEMENTATION_PLAN.md</code> (plan and decisions), <code>notes/combat_rebalance_20261117/HANDOFF.md</code> (implementation and evidence), <code>MIX_REBALANCE.md</code>, <code>SPACE.md</code>.</p>
+</main>
+</div>

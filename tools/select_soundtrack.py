@@ -155,8 +155,12 @@ def title_records():
 # the VERSUS stage select and the SOUNDTRACK screen, notes/arcade_songs_20261118/runtime/vs_vram_check.py). Rows
 # 240..255 (the last rows of the upper texture pages, drawn through the same TWIN_ROWS window as title band A) are unused
 # on both screens in these word ranges; a title never crosses a texture page (u wraps).
+# 2026-11-25: the middle span ended at 946, so the titles' last two words per row landed on x 944-945, entries 0-1 of the
+# resident font sheet 1 palettes (VRAM 944,240..255; font palettes 16+, loaded once at boot): after any visit to these
+# screens the font's transparent colour became title ink, the purple behind DEMONSTRATION, the memory-card YES/NO and
+# the campaign save text (user, 2026-11-25). Words 912..943 are the HUD's own palettes, which every match re-uploads.
 KOREAN_Y = 240
-KOREAN_SPANS = ((783, 896), (912, 946), (960, 1024))
+KOREAN_SPANS = ((783, 896), (912, 944), (960, 1024))
 
 
 def korean_layout():
@@ -499,6 +503,8 @@ def compile_package(doc=None, work=WORK):
     (work / 'soundtrack_data.h').write_text(data_header(doc), encoding='utf-8', newline='\n')
     (work / 'soundtrack_preload_data.h').write_text(preload_header(), encoding='utf-8', newline='\n')   # hint pieces
     defines = [f'-D{k}=0x{relayout.linked(v):08X}u' for k, v in GLOBALS.items()]
+    import port_registry
+    defines.append(f'-DSTAGE_RING_RANDOM_SLOT={len(port_registry.STAGE_RING) - 1}')   # 2026-11-25: versus_players.c stage_cover
     obj, elf, code = work / 'select_soundtrack.o', work / 'select_soundtrack.elf', work / 'select_soundtrack.bin'
     subprocess.run([str(tools['gcc']), *FLAGS, *defines, '-I', str(work), '-I', str(SOURCE_DIR),
                     '-c', str(SOURCE_DIR / 'select_soundtrack.c'), '-o', str(obj)], check=True)

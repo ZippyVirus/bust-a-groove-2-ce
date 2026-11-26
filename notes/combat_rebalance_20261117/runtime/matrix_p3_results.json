@@ -1,0 +1,768 @@
+{
+ "mode": "matrix",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2433/mcp",
+ "checks": [
+  {
+   "name": "match dancing",
+   "ok": true,
+   "flow": 3
+  },
+  {
+   "name": "the game keeps running (no hang or crash)",
+   "ok": true,
+   "beat": 281,
+   "flow": 0
+  },
+  {
+   "name": "several cells reached",
+   "ok": true,
+   "outcomes": [
+    "block",
+    "dodge",
+    "hit",
+    "reflect"
+   ],
+   "count": 16
+  },
+  {
+   "name": "no unclassified resolution",
+   "ok": true
+  },
+  {
+   "name": "Block tints the defender blue (guard timer set)",
+   "ok": true
+  },
+  {
+   "name": "a light Jammer that is not Just is a Counter, a heavy one is a hit",
+   "ok": true
+  },
+  {
+   "name": "knockdown turns follow the profile row of the attacker",
+   "ok": true
+  },
+  {
+   "name": "only heavy hits arm the steal",
+   "ok": true
+  }
+ ],
+ "bars": [
+  {
+   "t": 720111.88,
+   "state": 33,
+   "flow": 0,
+   "beat": 0,
+   "score": [
+    0,
+    0
+   ],
+   "dance": [
+    0,
+    0
+   ],
+   "turn": 0,
+   "left": 0,
+   "s": [
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    },
+    {
+     "cmd": 0,
+     "streak": 0,
+     "last": 0,
+     "stock": 0,
+     "level": 0,
+     "sitout": 0,
+     "recover": 0,
+     "power": 0,
+     "big": 0,
+     "miss": 0,
+     "kind": 0,
+     "perfect": 0,
+     "state": 0,
+     "hit_a": 0,
+     "hit_b": 0,
+     "attacker": 0,
+     "cpu": 0
+    }
+   ],
+   "game_type": 1
+  }
+ ],
+ "characters": [
+  0,
+  2
+ ],
+ "profiles": [
+  0,
+  0
+ ],
+ "shots": [
+  "p3_matrix_hit_light_01_f0.png",
+  "p3_matrix_hit_light_01_f1.png",
+  "p3_matrix_hit_light_01_f2.png",
+  "p3_matrix_hit_light_01_f3.png",
+  "p3_matrix_hit_light_01_f4.png",
+  "p3_matrix_block_light_02_f0.png",
+  "p3_matrix_block_light_02_f1.png",
+  "p3_matrix_block_light_02_f2.png",
+  "p3_matrix_block_light_02_f3.png",
+  "p3_matrix_block_light_02_f4.png",
+  "p3_matrix_heavycue_03_f0.png",
+  "p3_matrix_heavycue_03_f1.png",
+  "p3_matrix_heavycue_03_f2.png",
+  "p3_matrix_heavycue_03_f3.png",
+  "p3_matrix_hit_heavy_03_f0.png",
+  "p3_matrix_hit_heavy_03_f1.png",
+  "p3_matrix_hit_heavy_03_f2.png",
+  "p3_matrix_hit_heavy_03_f3.png",
+  "p3_matrix_hit_heavy_03_f4.png",
+  "p3_matrix_heavycue_04_f0.png",
+  "p3_matrix_heavycue_04_f1.png",
+  "p3_matrix_heavycue_04_f2.png",
+  "p3_matrix_heavycue_04_f3.png",
+  "p3_matrix_hit_heavy_04_f0.png",
+  "p3_matrix_hit_heavy_04_f1.png",
+  "p3_matrix_hit_heavy_04_f2.png",
+  "p3_matrix_hit_heavy_04_f3.png",
+  "p3_matrix_hit_heavy_04_f4.png",
+  "p3_matrix_hit_light_05_f0.png",
+  "p3_matrix_hit_light_05_f1.png",
+  "p3_matrix_hit_light_05_f2.png",
+  "p3_matrix_hit_light_05_f3.png",
+  "p3_matrix_hit_light_05_f4.png",
+  "p3_matrix_block_light_06_f0.png",
+  "p3_matrix_block_light_06_f1.png",
+  "p3_matrix_block_light_06_f2.png",
+  "p3_matrix_block_light_06_f3.png",
+  "p3_matrix_block_light_06_f4.png",
+  "p3_matrix_heavycue_07_f0.png",
+  "p3_matrix_heavycue_07_f1.png",
+  "p3_matrix_heavycue_07_f2.png",
+  "p3_matrix_heavycue_07_f3.png",
+  "p3_matrix_heavycue_08_f0.png",
+  "p3_matrix_heavycue_08_f1.png",
+  "p3_matrix_heavycue_08_f2.png",
+  "p3_matrix_heavycue_08_f3.png",
+  "p3_matrix_block_heavy_12_f0.png",
+  "p3_matrix_block_heavy_12_f1.png",
+  "p3_matrix_block_heavy_12_f2.png",
+  "p3_matrix_block_heavy_12_f3.png",
+  "p3_matrix_block_heavy_12_f4.png",
+  "p3_matrix_block_heavy_15_f0.png",
+  "p3_matrix_block_heavy_15_f1.png",
+  "p3_matrix_block_heavy_15_f2.png",
+  "p3_matrix_block_heavy_15_f3.png",
+  "p3_matrix_block_heavy_15_f4.png"
+ ],
+ "resolutions": [
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x7d",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     300,
+     0
+    ],
+    [
+     660,
+     0
+    ]
+   ],
+   "meter": [
+    [
+     28672,
+     25600
+    ],
+    [
+     33280,
+     25600
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 118,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     1020,
+     0
+    ],
+    [
+     1020,
+     0
+    ]
+   ],
+   "meter": [
+    [
+     36352,
+     25600
+    ],
+    [
+     36352,
+     32000
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x1",
+   "perfect": 0,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     1410,
+     0
+    ],
+    [
+     1410,
+     0
+    ]
+   ],
+   "meter": [
+    [
+     39424,
+     32000
+    ],
+    [
+     39424,
+     32000
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x5",
+   "perfect": 0,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     4800,
+     2430
+    ],
+    [
+     4100,
+     3460
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     43856
+    ],
+    [
+     51200,
+     47000
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x7d",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     4100,
+     3460
+    ],
+    [
+     4710,
+     3210
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     47000
+    ],
+    [
+     51200,
+     47000
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 118,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     5070,
+     3510
+    ],
+    [
+     5070,
+     3510
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     50264
+    ],
+    [
+     51200,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x1",
+   "perfect": 1,
+   "kd": 1,
+   "tint": 0,
+   "hit_b": 1,
+   "sitout": 1,
+   "score": [
+    [
+     5430,
+     3510
+    ],
+    [
+     6550,
+     2810
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "dodge",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     7000,
+     2810
+    ],
+    [
+     7000,
+     2810
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     25600
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x1",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     7000,
+     2810
+    ],
+    [
+     8900,
+     2560
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     25600
+    ],
+    [
+     51200,
+     25600
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "dodge",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     8900,
+     2860
+    ],
+    [
+     8900,
+     3220
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     29428
+    ],
+    [
+     51200,
+     35098
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "dodge",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     14270,
+     6220
+    ],
+    [
+     14720,
+     6220
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 118,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     15170,
+     6580
+    ],
+    [
+     14970,
+     7140
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x7c",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     15450,
+     7530
+    ],
+    [
+     16180,
+     7280
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 0,
+   "out": "hit",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x7c",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     16690,
+     7280
+    ],
+    [
+     16440,
+     7860
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     51200,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 0,
+   "heavy": 1,
+   "out": "block",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0xaa",
+   "perfect": 0,
+   "kd": 0,
+   "tint": 118,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     16830,
+     7860
+    ],
+    [
+     17030,
+     7660
+    ]
+   ],
+   "meter": [
+    [
+     51200,
+     51200
+    ],
+    [
+     3840,
+     51200
+    ]
+   ]
+  },
+  {
+   "attacker": 1,
+   "heavy": 1,
+   "out": "reflect",
+   "status": [
+    0,
+    0,
+    0,
+    0
+   ],
+   "defender_cmd": "0x6e",
+   "perfect": 1,
+   "kd": 0,
+   "tint": 0,
+   "hit_b": 0,
+   "sitout": 0,
+   "score": [
+    [
+     18570,
+     6960
+    ],
+    [
+     18570,
+     6960
+    ]
+   ],
+   "meter": [
+    [
+     9984,
+     51200
+    ],
+    [
+     9984,
+     51200
+    ]
+   ]
+  }
+ ]
+}

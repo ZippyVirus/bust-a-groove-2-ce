@@ -55,12 +55,14 @@ class Edits(unittest.TestCase):
         self.assertEqual((r(0x80093488), r(0x8009348C) & 0xFFFF0000), (0x24020004, 0x14620000))
 
     def test_nothing_enters_the_cave(self):
+        stage_base = plan().data[E.STAGE_PLAY][0]
         for name, (base, data) in plan().data.items():
-            # Another overlay at the cave's own addresses branches into its own code there, never into Stage Play's:
-            # Mode 1 (its branch at 800922CC), Character Select (CharacterSelect_LoadUnlocks' loop at 800927A8 since
-            # 2026-11-21's RANDOM cell).
-            if name == 'Mode 1' or (name != E.STAGE_PLAY and base <= E.CAVE and E.CAVE_END <= base + len(data)
-                                    and name != 'Main Executable'):
+            # Overlays loaded into Stage Play's own slot (Mode 1, Game Flow, Title and Options, Character Select)
+            # are never resident with it, so their words at the cave's addresses are their own code (Mode 1's
+            # branch at 800922CC; the combat rebalance's compiled Game Flow branch at 8009268C, 2026-11-20;
+            # CharacterSelect_LoadUnlocks' loop at 800927A8 since 2026-11-21's RANDOM cell).
+            if name != E.STAGE_PLAY and (base == stage_base or name == 'Mode 1' or (
+                    base <= E.CAVE and E.CAVE_END <= base + len(data) and name != 'Main Executable')):
                 continue
             if name == E.STAGE_PLAY:
                 data = bytearray(data)

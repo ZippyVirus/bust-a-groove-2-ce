@@ -88,6 +88,9 @@ def validate_publication(receipt, promoted):
     """Experimental publication needs an explicit, exact named promotion."""
     if receipt.get('costumes'):
         raise ValueError('Costume test candidates cannot be published.')
+    if receipt.get('gf_extension'):
+        raise ValueError('Game Flow Extension builds cannot be published yet (no real-hardware run); '
+                         'build with --no-gf-extension to publish.')
     actual = set(normalize_experiments(receipt.get('experiments', [])))
     promoted = normalize_experiments(promoted)
     if actual != set(promoted):
@@ -116,7 +119,19 @@ def main():
     parser.add_argument('--out', help='build only: write a test build here instead of BAG2_build/candidate '
                              '(same gate, no OneDrive copy, never published)')
     parser.add_argument('--release-id', help='publish only: version label stored in the publication receipt')
+    # The 16 KB Game Flow Extension (tools/game_flow_extension.py) is a registered Studio component and on by default
+    # on the combat line since 2026-11-25; --gf-extension is kept as an accepted no-op for older command lines.
+    parser.add_argument('--gf-extension', dest='gf_extension', action='store_true', default=True,
+                        help='build only: the 16 KB Game Flow Extension in high RAM (default)')
+    parser.add_argument('--no-gf-extension', dest='gf_extension', action='store_false',
+                        help='build only: without the Game Flow Extension (byte-identical to the pre-extension '
+                             'layout); needed to publish')
     args = parser.parse_args()
+    os.environ.pop('BAG2CE_GF_EXTENSION', None)       # only the build option turns it on
+    if args.command != 'build':
+        args.gf_extension = False
+    if args.gf_extension:
+        os.environ['BAG2CE_GF_EXTENSION'] = '1'
     args.experiment = normalize_experiments(args.experiment)
     args.promote_experiment = normalize_experiments(args.promote_experiment)
     if args.command != 'publish' and (args.promote_experiment or args.release_id):
@@ -165,6 +180,9 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_stage_speed.py')], check=True)
             # Hamm's stage floor (tools/hamm_floor.py, Hamm - Stage edits): near tiles clipped, none from below.
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_hamm_floor.py')], check=True)
+        if args.gf_extension:
+            # The Game Flow Extension as a Studio component: carry layout, locators, refused Ghidra edits (2026-11-25).
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_game_flow_extension_studio.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_debug_menu.py')], check=True)
         subprocess.run([sys.executable, str(PROJECT / 'tools/build_random_rivals.py')], check=True)
         extra = []
@@ -225,6 +243,8 @@ def main():
             receipt['ghidra_edits'] = digest(EDITS)
         if args.experiment:
             receipt['experiments'] = args.experiment
+        if args.gf_extension:
+            receipt['gf_extension'] = digest(out_dir / 'GFX_INSTALL.json')
         if os.environ.get('BAG2CE_PORT_FIXTURE'):
             receipt['test_fixture'] = os.environ['BAG2CE_PORT_FIXTURE']
         if args.costume:

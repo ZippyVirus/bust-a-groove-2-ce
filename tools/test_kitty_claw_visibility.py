@@ -76,6 +76,12 @@ class ClawVisibility(unittest.TestCase):
     if e['component']==name:
      at=int(e['address'],16)-load;new=bytes.fromhex(e['new']);expected[at:at+len(new)]=new
    import stage11_view as V  # the rider-view offset patches (stage11_view.py) are reviewed separately
-   self.assertEqual(V.unview(archive[offset:offset+size],bytes(expected)),bytes(expected),name)
+   import mix_review as R  # and the reviewed Mix rebalance lists (tools/mix_review.py)
+   body=archive[offset:offset+size]
+   # her effect module (P4 group C, tools/combat/fx_modules.py): undone exactly, the bss zeros before it checked
+   import sys,struct;sys.path.insert(0,str(Path(__file__).resolve().parent/'combat'));import fx_modules as FX
+   d=FX.unmodule_inferred(b'DBI_'+struct.pack('<II',len(body),0)+body,load)
+   if d[12:]!=body and not any(d[12+len(expected):]):body=d[12:12+len(expected)]
+   self.assertEqual(V.unview(R.unlist(body,bytes(expected),7,load),bytes(expected)),bytes(expected),name)
 
 if __name__=='__main__':unittest.main()

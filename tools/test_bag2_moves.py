@@ -62,7 +62,33 @@ class Moves(unittest.TestCase):
                     expected = original[:-1] + [int(heat['1']['cmds'][key]['raw'][0], 16)]
                 else:
                     expected = original[:-1] or [int(t, 16) for t in heat['2']['cmds'][key]['raw']][::-1]
+                if mode == 'normal' and row['id'] < 50:
+                    # NORMAL ids 1-42 are BAG1's branching tree since 2026-10-28 (user request; Studio edits by
+                    # tools/frida_tree_commands.py), not the earlier proposal
+                    import build_frida_model
+                    expected = build_frida_model.bag1_tree_commands()[row['id']]
                 self.assertEqual([m.BUTTONS[t] for t in row['variants'][0]['inputs']], expected)
+
+    def test_audit_covers_every_fielded_character(self):
+        """Combat rebalance plan 10.3 step 1: the 18 retail ids, Frida, Hamm and every registered port, all
+        three modes and 73 ids each; the audit's Heat lists equal the catalog's; tempos from the charts."""
+        import port_registry
+        rows, summary = m.audit()
+        names = list(dict.fromkeys(r['character'] for r in rows))
+        self.assertEqual(names, m.NAMES + ['Frida', 'Hamm'] + [p['name'] for p in port_registry.characters()])
+        for name in names:
+            for mode in m.MODES:
+                ids = {r['id'] for r in rows if r['character'] == name and r['mode'] == mode}
+                self.assertEqual(sorted(ids), m.IDS, (name, mode))
+        inverse = {'up': 'U', 'right': 'R', 'down': 'D', 'left': 'L', 'circle': 'O', 'cross': 'X', 'triangle': 'T', 'square': 'S'}
+        for mode in m.MODES:
+            for row in self.doc['characters'][0]['modes'][mode]:
+                got = [r['inputs'] for r in rows if r['character'] == 'Heat' and r['mode'] == mode and r['id'] == row['id']]
+                self.assertEqual(got, [' '.join(inverse[t] for t in row['variants'][0]['inputs'])])
+        bpm = {s['character']: s['bpm'] for s in summary}
+        self.assertEqual((round(bpm['Heat']), round(bpm['Kelly']), round(bpm['Pander']), round(bpm['Robo-Z Gold'])),
+                         (114, 100, 160, 140))                    # plan 3.9, decoded from the retail charts
+        self.assertTrue(all(b for b in bpm.values()), 'every character has a tempo')
 
     def test_reject_bad_sequence_data(self):
         for data, offset in [(bytes(4), 0), (b'\x01\x00\x00\x00', 0), (b'\x00\x10'*20, 0), (b'\x00\x10', -2)]:

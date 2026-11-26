@@ -1,0 +1,784 @@
+{
+ "verdict": {
+  "hang": true,
+  "beat": 148,
+  "cause": "INT",
+  "epc": "0x80035F7C",
+  "regs": {
+   "zero": "0x00000000",
+   "at": "0xFFFF0000",
+   "v0": "0x00000000",
+   "v1": "0x00000000",
+   "a0": "0x00002D00",
+   "a1": "0x1F801680",
+   "a2": "0x801EBC80",
+   "a3": "0x00A6385F",
+   "t0": "0x000005A0",
+   "t1": "0x00000001",
+   "t2": "0x8FA5002C",
+   "t3": "0x8D090028",
+   "t4": "0x8FA60030",
+   "t5": "0x0120F809",
+   "t6": "0x0000000F",
+   "t7": "0x0000FC09",
+   "s0": "0x8009F814",
+   "s1": "0x801EA600",
+   "s2": "0x801FAE70",
+   "s3": "0x801F6270",
+   "s4": "0x801F2670",
+   "s5": "0x1F800000",
+   "s6": "0x801EAE70",
+   "s7": "0x800C42C0",
+   "t8": "0xFF790088",
+   "t9": "0x00000005",
+   "k0": "0x80035F7C",
+   "k1": "0x00006418",
+   "gp": "0x8005F780",
+   "sp": "0x801EA5E0",
+   "fp": "0x8004F778",
+   "ra": "0x80029608",
+   "hi": "0x00000000",
+   "lo": "0x017ECC00",
+   "pc": "0x80035F7C"
+  },
+  "stack": "d60d0000aa0d0000d20d0000ae0d0000c60d0000d20d0000cb0d0000bc0d0000510c0000470f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f00006b0f0000630f0000630f0000550a0000470f0000630f0000630f0000fd0b00005a0f0000f70b00005a0f0000ef0b00005a0f0000630f0000630f0000630f0000630f0000630f0000630f00007511000091110000d6100000630f0000e7100000630f0000630f0000630f0000ab0a0000630f00004c120000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f0000630f000059060000de0500005f0500001a040000800100006e0900001f090000bf08000054080000850a000079060000c00600007b060000520600003806000014060000e5050000b9050000ee070000890c0000c10b00003f08000013080000a30a0000b4060000360b000083070000c30a0000320b00007f00000077010000800b00000902000077040000f90100002a040000f9030000d9030000aa030000431d0000ce010000c21900009f2e00000000000000000000d5220000cb1c000000000000000000009c2c00008e260000ae25000058240000e72300003222000027220000",
+  "ra_code": [
+   {
+    "address": "0x800295C8",
+    "bytes": "0x8FB3085C",
+    "instruction": "lw s3, 0x85c(sp)",
+    "comment": "s3=0x801f6270, addr=0x801eae3c[0x00000bcf]"
+   },
+   {
+    "address": "0x800295CC",
+    "bytes": "0x8E040004",
+    "instruction": "lw a0, 0x4(s0)",
+    "comment": "a0=0x00002d00, addr=0x8009f818[0x00000000]"
+   },
+   {
+    "address": "0x800295D0",
+    "bytes": "0x00431021",
+    "instruction": "addu v0, v0, v1",
+    "comment": "v0=0x00000000, v0=0x00000000, v1=0x00000000"
+   },
+   {
+    "address": "0x800295D4",
+    "bytes": "0x28420081",
+    "instruction": "slti v0, v0, 129",
+    "comment": "v0=0x00000000, v0=0x00000000"
+   },
+   {
+    "address": "0x800295D8",
+    "bytes": "0xAFA60844",
+    "instruction": "sw a2, 0x844(sp)",
+    "comment": "a2=0x801ebc80, addr=0x801eae24"
+   },
+   {
+    "address": "0x800295DC",
+    "bytes": "0x3C151F80",
+    "instruction": "lui s5, 0x1f80",
+    "comment": "s5=0x1f800000"
+   },
+   {
+    "address": "0x800295E0",
+    "bytes": "0x14400002",
+    "instruction": "bne v0, zero, 0x800295ec",
+    "comment": "v0=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x800295E4",
+    "bytes": "0x36B10200",
+    "instruction": "ori s1, s5, 0x0200",
+    "comment": "s1=0x801ea600, s5=0x1f800000"
+   },
+   {
+    "address": "0x800295E8",
+    "bytes": "0x27B10020",
+    "instruction": "addiu s1, sp, 32",
+    "comment": "s1=0x801ea600, sp=0x801ea5e0"
+   },
+   {
+    "address": "0x800295EC",
+    "bytes": "0x02203021",
+    "instruction": "addu a2, s1, zero",
+    "comment": "a2=0x801ebc80, s1=0x801ea600, zero=0x00000000"
+   },
+   {
+    "address": "0x800295F0",
+    "bytes": "0x00000000",
+    "instruction": "sll zero, zero, 0",
+    "comment": "zero=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x800295F4",
+    "bytes": "0x00000000",
+    "instruction": "sll zero, zero, 0",
+    "comment": "zero=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x800295F8",
+    "bytes": "0x00000000",
+    "instruction": "sll zero, zero, 0",
+    "comment": "zero=0x00000000, zero=0x00000000"
+   },
+   {
+    "address": "0x800295FC",
+    "bytes": "0x8E070094",
+    "instruction": "lw a3, 0x94(s0)",
+    "comment": "a3=0x00a6385f, addr=0x8009f8a8[0x00a63861]"
+   },
+   {
+    "address": "0x80029600",
+    "bytes": "0x0C00D7D8",
+    "instruction": "jal 0x80035f60",
+    "comment": ""
+   },
+   {
+    "address": "0x80029604",
+    "bytes": "0x3C051F80",
+    "instruction": "lui a1, 0x1f80",
+    "comment": "a1=0x1f801680"
+   },
+   {
+    "address": "0x80029608",
+    "bytes": "0x8E040008",
+    "instruction": "lw a0, 0x8(s0)",
+    "comment": "a0=0x00002d00, addr=0x8009f81c[0x8009fb24]"
+   },
+   {
+    "address": "0x8002960C",
+    "bytes": "0x8E06009C",
+    "instruction": "lw a2, 0x9c(s0)",
+    "comment": "a2=0x801ebc80, addr=0x8009f8b0[0x00000000]"
+   },
+   {
+    "address": "0x80029610",
+    "bytes": "0x8E050098",
+    "instruction": "lw a1, 0x98(s0)",
+    "comment": "a1=0x1f801680, addr=0x8009f8ac[0x00a63861]"
+   },
+   {
+    "address": "0x80029614",
+    "bytes": "0x8E0700A0",
+    "instruction": "lw a3, 0xa0(s0)",
+    "comment": "a3=0x00a6385f, addr=0x8009f8b4[0x00000000]"
+   },
+   {
+    "address": "0x80029618",
+    "bytes": "0x00052880",
+    "instruction": "sll a1, a1, 2",
+    "comment": "a1=0x1f801680, a1=0x1f801680"
+   },
+   {
+    "address": "0x8002961C",
+    "bytes": "0x0C00D80B",
+    "instruction": "jal 0x8003602c",
+    "comment": ""
+   },
+   {
+    "address": "0x80029620",
+    "bytes": "0x02652821",
+    "instruction": "addu a1, s3, a1",
+    "comment": "a1=0x1f801680, s3=0x801f6270, a1=0x1f801680"
+   },
+   {
+    "address": "0x80029624",
+    "bytes": "0x3C128007",
+    "instruction": "lui s2, 0x8007",
+    "comment": "s2=0x801fae70"
+   }
+  ]
+ },
+ "last": [
+  {
+   "t": "20:23:20",
+   "internal": 4929,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 110,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 13
+   }
+  },
+  {
+   "t": "20:23:22",
+   "internal": 4985,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 114,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 14
+   }
+  },
+  {
+   "t": "20:23:24",
+   "internal": 5040,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 117,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 21
+   }
+  },
+  {
+   "t": "20:23:26",
+   "internal": 5095,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 121,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 11
+   }
+  },
+  {
+   "t": "20:23:28",
+   "internal": 5151,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 124,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 12
+   }
+  },
+  {
+   "t": "20:23:29",
+   "internal": 5206,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 128,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 1,
+    "sitout": 0,
+    "att_state": 1,
+    "att_power": 1,
+    "last_attacker": 255,
+    "cmd": 12
+   }
+  },
+  {
+   "t": "20:23:31",
+   "internal": 5262,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 131,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 7,
+    "cmd": 0
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 19
+   }
+  },
+  {
+   "t": "20:23:33",
+   "internal": 5317,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 135,
+   "p1": {
+    "kd": 1,
+    "status": 8,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 7,
+    "cmd": 0
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 20
+   }
+  },
+  {
+   "t": "20:23:35",
+   "internal": 5373,
+   "step": 3,
+   "draw": [
+    0,
+    0,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 139,
+   "p1": {
+    "kd": 0,
+    "status": 8,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 20
+   }
+  },
+  {
+   "t": "20:23:37",
+   "internal": 5428,
+   "step": 3,
+   "draw": [
+    1,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 142,
+   "p1": {
+    "kd": 0,
+    "status": 8,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 21
+   }
+  },
+  {
+   "t": "20:23:39",
+   "internal": 5484,
+   "step": 3,
+   "draw": [
+    255,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 146,
+   "p1": {
+    "kd": 0,
+    "status": 8,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 1
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 22
+   }
+  },
+  {
+   "t": "20:23:41",
+   "internal": 5523,
+   "step": 3,
+   "draw": [
+    255,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 148,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 5
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 1,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 0
+   }
+  },
+  {
+   "t": "20:23:42",
+   "internal": 5523,
+   "step": 3,
+   "draw": [
+    255,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 148,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 5
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 1,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 0
+   }
+  },
+  {
+   "t": "20:23:44",
+   "internal": 5523,
+   "step": 3,
+   "draw": [
+    255,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 148,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 5
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 1,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 0
+   }
+  },
+  {
+   "t": "20:23:46",
+   "internal": 5523,
+   "step": 3,
+   "draw": [
+    255,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "beat": 148,
+   "p1": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 0,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 5
+   },
+   "p2": {
+    "kd": 0,
+    "status": 0,
+    "recover": 0,
+    "sitout": 1,
+    "att_state": 0,
+    "att_power": 0,
+    "last_attacker": 255,
+    "cmd": 0
+   }
+  }
+ ],
+ "p1": 0,
+ "p2": 7,
+ "changed": {
+  "arena_rec": {
+   "beat": 148,
+   "t": "20:23:41",
+   "draw": [
+    255,
+    1,
+    [
+     0,
+     0
+    ]
+   ],
+   "words": 39,
+   "first": [
+    [
+     "0x8009f804",
+     "ffffffff",
+     "ffff000f"
+    ],
+    [
+     "0x8009f808",
+     "ffffffff",
+     "8733a600"
+    ],
+    [
+     "0x8009f80c",
+     "ffffffff",
+     "8733a600"
+    ],
+    [
+     "0x8009f810",
+     "ffffffff",
+     "00000000"
+    ],
+    [
+     "0x8009f818",
+     "34f90980",
+     "00000000"
+    ],
+    [
+     "0x8009f824",
+     "24fb0980",
+     "24fb4010"
+    ],
+    [
+     "0x8009f828",
+     "24fb0980",
+     "f234a500"
+    ],
+    [
+     "0x8009f82c",
+     "24fb0980",
+     "f234a600"
+    ],
+    [
+     "0x8009f830",
+     "24fb0980",
+     "00000000"
+    ],
+    [
+     "0x8009f834",
+     "24fb0980",
+     "24fb0000"
+    ],
+    [
+     "0x8009f838",
+     "24fb0980",
+     "00000000"
+    ],
+    [
+     "0x8009f844",
+     "24fb0980",
+     "24fb4011"
+    ]
+   ],
+   "last": "0x8009f8ec"
+  }
+ }
+}

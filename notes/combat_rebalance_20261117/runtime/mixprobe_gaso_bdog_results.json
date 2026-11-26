@@ -1,0 +1,42 @@
+{
+ "characters": [
+  "Gas-O",
+  "Burger Dog"
+ ],
+ "stage": 4,
+ "checks": [
+  {
+   "side": 1,
+   "character": "Gas-O",
+   "ids": 73,
+   "differ": [],
+   "ok": true,
+   "lists_match": [
+    "Gas-O"
+   ],
+   "samples": {},
+   "table": "0x8005ec38",
+   "packed_byte": 22
+  },
+  {
+   "side": 2,
+   "character": "Burger Dog",
+   "ids": 73,
+   "differ": [],
+   "ok": true,
+   "lists_match": [
+    "Burger Dog",
+    "Hamm"
+   ],
+   "samples": {},
+   "table": "0x8005ecbc",
+   "packed_byte": 26
+  }
+ ],
+ "frames_to_play": 660,
+ "command_modes": [
+  1,
+  1
+ ],
+ "ok": true
+}

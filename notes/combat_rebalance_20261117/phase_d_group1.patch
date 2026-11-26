@@ -1,0 +1,412 @@
+diff --git a/decomp/game_flow/match_judge/combat.c b/decomp/game_flow/match_judge/combat.c
+index e88794e..fec3e65 100644
+--- a/decomp/game_flow/match_judge/combat.c
++++ b/decomp/game_flow/match_judge/combat.c
+@@ -40,13 +40,15 @@ static void sync(MatchSide *S, CombatSide *C) { S->attack_stock = C->meter >= 2
+  * difficult, their attack powers can just be stronger") Robo-Z Gold 11 and Robo-Z (1G) 38, whose Mix lists
+  * are the reference pace. Everyone else, roster slots 25/26 and the other alternate versions (Hiro (1G) is
+  * roster id 35) included, uses the generic row (decision 4). */
++static const u8 ProfileById[CB_ID_COUNT] = { CB_PROFILE_BY_ID };   /* from combat_tuning.json profiles[].ids */
++
++/* 2026-11-20: a byte table (combat_tuning.json `ids`) instead of the compare chain, which grew with every profile
++ * (Robo-Z (1G) 38 apart from Robo-Z Gold 11; Phase D group 1: Gas-O 22, Heat 0, Columbo 12). */
+ static int profile_for(int s)
+ {
+     MATCH_BSS;
+     u8 ch = g_Actors[s].actor[4];
+-    /* 2026-11-20 (user spec s37): Robo-Z (1G, 38: the beam) has its own row, apart from Robo-Z Gold's missiles */
+-    return ch == 8 ? CB_PROFILE_HIRO : ch == 6 ? CB_PROFILE_PANDER : ch == 21 ? CB_PROFILE_PINKY :
+-           ch == 11 ? CB_PROFILE_ROBO : ch == 38 ? CB_PROFILE_ROBO1 : ch == 20 ? CB_PROFILE_HAMM : CB_PROFILE_GENERIC;
++    return ch < CB_ID_COUNT ? ProfileById[ch] : CB_PROFILE_GENERIC;
+ }
+ 
+ void Combat_Reset(void)
+@@ -139,25 +141,29 @@ int Combat_GainQ8(int side, int base)
+ }
+ 
+ /* Status lengths and caps per strength (plan 6.1, 6.3, 6.4): [effect - 1][heavy] */
+-static const u8  StatusBars[3][2] = { {CB_SIPHON_AWARDS_0, CB_SIPHON_AWARDS_1}, {CB_CURSE_BARS_0, CB_CURSE_BARS_1},
+-                                      {CB_GRAVITY_COMMANDS_0, CB_GRAVITY_COMMANDS_1} };
+-static const u16 StatusBudget[2][2] = { {CB_SIPHON_CAP_0, CB_SIPHON_CAP_1}, {CB_CURSE_CAP_0, CB_CURSE_CAP_1} };
++static const u8  StatusBars[5][2] = { {CB_SIPHON_AWARDS_0, CB_SIPHON_AWARDS_1}, {CB_CURSE_BARS_0, CB_CURSE_BARS_1},
++                                      {CB_GRAVITY_COMMANDS_0, CB_GRAVITY_COMMANDS_1}, {CB_DRAIN_BARS_0, CB_DRAIN_BARS_1},
++                                      {CB_COPY_AWARDS_0, CB_COPY_AWARDS_1} };
++static const u16 StatusBudget[5][2] = { {CB_SIPHON_CAP_0, CB_SIPHON_CAP_1}, {CB_CURSE_CAP_0, CB_CURSE_CAP_1}, {0, 0},
++                                        {0, 0}, {CB_COPY_CAP_0, CB_COPY_CAP_1} };
+ static const u8  StatusPct[2][2] = { {CB_SIPHON_PCT_0, CB_SIPHON_PCT_1}, {CB_CURSE_PCT_0, CB_CURSE_PCT_1} };
+ 
+ /* One status per side: a new one replaces a weaker or equal one and restarts its counters; a weaker one is
+  * ignored while a stronger is active (plan 6.3). Since 2026-11-20 Hiro's light also siphons (a smaller share, fewer
+  * awards, a lower cap); a strength whose bar count is 0 applies nothing. */
+-static void apply_status(CombatSide *D, int effect, int heavy, int owner)
++/* Phase D (2026-11-20): drain and copy are set up here once, from the sender's profile row: purify holds the cut in
++ * 1/256 (effect_arg, generated from percent), and for a drain status_budget holds the Just-exempt flag (copy: its cap). */
++static void apply_status(CombatSide *D, const CombatProfile *P, int heavy, int owner)
+ {
+-    int bars = StatusBars[effect - 1][heavy];
++    int effect = P->effect, bars = StatusBars[effect - 1][heavy];
+     if (!bars || (D->status && D->status_level > heavy + 1))
+         return;
+     D->status = effect;
+     D->status_level = heavy + 1;
+     D->status_owner = owner;
+     D->status_bars = bars;
+-    D->status_budget = effect < CB_GRAVITY ? StatusBudget[effect - 1][heavy] : 0;
+-    D->purify = heavy ? CB_CURSE_PURIFY_1 : CB_CURSE_PURIFY_0;
++    D->status_budget = effect == CB_DRAIN ? P->flags >> (2 + heavy) & 1 : StatusBudget[effect - 1][heavy];
++    D->purify = effect >= CB_DRAIN ? P->effect_arg[heavy] : heavy ? CB_CURSE_PURIFY_1 : CB_CURSE_PURIFY_0;
+ }
+ 
+ /* D6e, after bonus doubling (plan 8.4): a curse removes its share of each judged bar's award (cleansed by
+@@ -167,17 +173,18 @@ int Combat_Points(int side, int points, int cmd)
+ {
+     MATCH_BSS;
+     CombatSide *D = &CE_Combat[side];
+-    int completed = (u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31, cut;
+-    if (D->status != CB_CURSE && D->status != CB_SIPHON)
++    int completed = (u32)(cmd - 1) < 42 || (u32)(cmd - 50) < 31, cut, st = D->status;
++    if (st != CB_CURSE && st != CB_SIPHON && st != CB_COPY)
+         return points;
+-    if (!completed && !(D->status == CB_CURSE && (u32)(cmd - 0x7C) < 6))
++    if (!completed && !(st == CB_CURSE && (u32)(cmd - 0x7C) < 6))
+         return points;                            /* only judged bars count (a miss does, for a curse) */
+-    cut = points * StatusPct[D->status - 1][D->status_level - 1] / 100;
++    cut = st == CB_COPY ? points * D->purify >> 8 : points * StatusPct[st - 1][D->status_level - 1] / 100;
+     if (cut > D->status_budget)
+         cut = D->status_budget;
+     D->status_budget -= cut;
+-    points -= cut;
+-    if (D->status == CB_SIPHON)
++    if (st != CB_COPY)                            /* a copy leaves the victim's points (Phase D, 2026-11-20) */
++        points -= cut;
++    if (st != CB_CURSE)
+         g_Score[D->status_owner] += cut;
+     else if (completed && g_MatchSide[side].perfect && !--D->purify)
+         D->status_bars = 1;                       /* cleansed: ends below */
+@@ -311,7 +318,9 @@ int Combat_Resolve(int side, int owner, int *result, int *bars)
+                 Actor_StartEffect(victim, g_HitReactionClip[ch][1]);
+         }
+         if (P->effect)
+-            apply_status(D, P->effect, heavy, side ^ 1);
++            apply_status(D, P, heavy, side ^ 1);
++        if ((t = P->flags >> (4 + 2 * heavy) & 3))   /* Phase D: a meter burn on a landed hit (Heat, 2026-11-20) */
++            add_meter(side, -t * CB_BURN_STEP * 256);
+         if (heavy)                                /* user, 2026-11-19: a heavy knocks a groove lamp off */
+             Groove_Knock(side);
+         g_BonusBars[side] = 0;
+@@ -365,8 +374,8 @@ void Combat_EndBar(void)
+     int s;
+     for (s = 0; s < 2; s++) {
+         CombatSide *C = &CE_Combat[s];
+-        if (Combat_Gravity(s) && !--C->status_bars)  /* one affected command per bar shown */
+-            C->status = 0;
++        if ((Combat_Gravity(s) || (C->status == CB_DRAIN && !C->kd_bars)) && !--C->status_bars)
++            C->status = 0;                        /* Gravity: one command per bar shown; drain: bars once up again */
+         if (C->kd_bars)
+             C->kd_bars--;
+     }
+@@ -395,7 +404,10 @@ void Combat_OnAward(int side, int cmd)
+     base = S->perfect ? CB_GAIN_JUST : CB_GAIN_GOOD;
+     if (two) base *= CB_TWO_BAR_FACTOR;
+     if ((u32)(S->streak - 6) < 3) base += StreakBonus[S->streak - 6];   /* the pop-up words 6..8 */
+-    m = C->meter + Combat_GainQ8(side, base);
++    m = Combat_GainQ8(side, base);
++    if (C->status == CB_DRAIN && !(S->perfect && C->status_budget))   /* Phase D: Gas-O / Heat cut the gain */
++        m -= m * C->purify >> 8;
++    m += C->meter;
+     if (m > CB_CAPACITY_Q8) m = CB_CAPACITY_Q8;
+     C->meter = m;
+     sync(S, C);
+diff --git a/decomp/game_flow/match_judge/combat.h b/decomp/game_flow/match_judge/combat.h
+index d084563..f310aeb 100644
+--- a/decomp/game_flow/match_judge/combat.h
++++ b/decomp/game_flow/match_judge/combat.h
+@@ -53,7 +53,7 @@ int  Combat_CpuLaunch(int side);            /* plan 7.3: launch chance in 32 for
+ int  Combat_HeavyIncoming(int side);        /* 1 while a heavy attack is on its way to this side */
+ 
+ /* statuses (plan 6) */
+-enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY };
++enum { CB_SIPHON = 1, CB_CURSE, CB_GRAVITY, CB_DRAIN, CB_COPY };   /* drain, copy: Phase D group 1, 2026-11-20 */
+ 
+ /* Phase 2 outcome of an incoming attack (plan 7.2, 9.1, 9.5) */
+ enum { CB_HIT = 1, CB_BLOCK, CB_DODGE, CB_COUNTER, CB_REFLECT, CB_WHIFF, CB_GUARD_BREAK };
+diff --git a/decomp/game_flow/match_judge/combat_tuning.h b/decomp/game_flow/match_judge/combat_tuning.h
+index 7ff2e90..196e2f5 100644
+--- a/decomp/game_flow/match_judge/combat_tuning.h
++++ b/decomp/game_flow/match_judge/combat_tuning.h
+@@ -70,15 +70,22 @@
+ #define CB_CURSE_CAP_0               600
+ #define CB_CURSE_BARS_0              8
+ #define CB_GRAVITY_COMMANDS_0        2
++#define CB_DRAIN_BARS_0              6
++#define CB_COPY_AWARDS_0             4
++#define CB_COPY_CAP_0                500
+ #define CB_SIPHON_PCT_1              25
+ #define CB_CURSE_PCT_1               25
+ #define CB_CURSE_PURIFY_1            4
+ #define CB_CURSE_CAP_1               1500
+ #define CB_CURSE_BARS_1              16
+ #define CB_GRAVITY_COMMANDS_1        2
++#define CB_DRAIN_BARS_1              8
++#define CB_COPY_AWARDS_1             6
++#define CB_COPY_CAP_1                1200
++#define CB_BURN_STEP                 10
+ 
+ /* Profile rows: {rate_q7, category, {kd light, kd heavy}, {transfer light, heavy}, effect, flags} */
+-#define CB_PROFILE_COUNT 7
++#define CB_PROFILE_COUNT 10
+ #define CB_PROFILE_GENERIC 0
+ #define CB_PROFILE_HIRO 1
+ #define CB_PROFILE_HAMM 2
+@@ -86,6 +93,9 @@
+ #define CB_PROFILE_PANDER 4
+ #define CB_PROFILE_ROBO 5
+ #define CB_PROFILE_ROBO1 6
++#define CB_PROFILE_GASO 7
++#define CB_PROFILE_HEAT 8
++#define CB_PROFILE_COLUMBO 9
+ #define CB_PROFILE_ROWS \
+     {128, 0x66, {0, 1}, {250, 700}, 0, {0, 0}, 2}, /* generic */ \
+     {141, 0x52, {0, 1}, {250, 500}, 1, {0, 0}, 2}, /* hiro */ \
+@@ -94,5 +104,11 @@
+     {115, 0x14, {1, 2}, {350, 850}, 3, {0, 0}, 2}, /* pander */ \
+     {122, 0x41, {1, 2}, {300, 950}, 0, {0, 0}, 2}, /* robo */ \
+     {122, 0x61, {1, 2}, {400, 850}, 0, {0, 0}, 2}, /* robo1 */ \
++    {122, 0x64, {0, 1}, {200, 600}, 4, {102, 154}, 6}, /* gaso */ \
++    {122, 0x41, {0, 1}, {250, 650}, 4, {64, 90}, 210}, /* heat */ \
++    {154, 0x52, {0, 1}, {150, 500}, 5, {51, 77}, 2}, /* columbo */ \
++
++#define CB_ID_COUNT 40
++#define CB_PROFILE_BY_ID 8, 0, 0, 0, 0, 0, 4, 0, 1, 0, 0, 5, 9, 0, 0, 0, 0, 0, 0, 0, 2, 3, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 6, 0
+ 
+ #endif
+diff --git a/decomp/game_flow/match_judge/meter_hud.c b/decomp/game_flow/match_judge/meter_hud.c
+index 5a8be5f..03a11ae 100644
+--- a/decomp/game_flow/match_judge/meter_hud.c
++++ b/decomp/game_flow/match_judge/meter_hud.c
+@@ -241,7 +241,7 @@ static void band(int x0, int y0, int x1, int y1, u32 c)
+ static __attribute__((noinline)) void cues(int s, int wave)
+ {
+     MATCH_BSS;
+-    static const u32 hue[3] = {0x20B0E0, 0xD020A0, 0x60E030};
++    static const u32 hue[5] = {0x20B0E0, 0xD020A0, 0x60E030, 0x2060E0, 0xE0C020};   /* + drain ember, copy cyan */
+     CombatSide *C = &CE_Combat[s];
+     int x = s ? 456 : 56, y = 212, d = (sn(wave * 64) >> 10) + 5, pulse = (sn(wave * 96) >> 7) + 40, hv;
+     u32 *mode;
+diff --git a/tools/combat/combat_tuning.json b/tools/combat/combat_tuning.json
+index 15cf73a..3813e61 100644
+--- a/tools/combat/combat_tuning.json
++++ b/tools/combat/combat_tuning.json
+@@ -9,7 +9,9 @@
+     "start": 100,
+     "classic_start": 200,
+     "light_cost": 100,
+-    "heavy_cost": 200
++    "heavy_cost": 200,
++    "_doc_burn": "burn (profiles): meter points taken from the victim on a landed hit, per strength, in steps of burn_step (2026-11-20, Heat)",
++    "burn_step": 10
+   },
+   "gain": {
+     "good": 12,
+@@ -148,6 +150,24 @@
+         2
+       ],
+       "_doc_2026_11_20": "user spec s36: the strongest Gravity (rotated, timing feedback hidden) is shorter (3 -> 2 commands); the light (mirrored) keeps 2"
++    },
++    "drain": {
++      "bars": [
++        6,
++        8
++      ],
++      "_doc": "user spec s40/s43 (2026-11-20): Gas-O and Heat cut the victim's meter gain by the attacker profile's effect_arg percent per strength for `bars` judged bars, counted only once the victim is up again (a heavy: after recovery); `just_exempt` keeps a Just award at full value"
++    },
++    "copy": {
++      "awards": [
++        4,
++        6
++      ],
++      "cap": [
++        500,
++        1200
++      ],
++      "_doc": "user spec s48 (2026-11-20): Columbo copies the profile's effect_arg percent of the victim's next `awards` successful awards, at most `cap`; the victim keeps its points (a copy of 500 is a 500 swing; Hiro's Siphon of 500 is a 1,000 swing)"
+     }
+   },
+   "profiles": [
+@@ -316,7 +336,119 @@
+         "power",
+         "balanced"
+       ]
++    },
++    {
++      "name": "gaso",
++      "ids": [
++        22
++      ],
++      "rate": 0.95,
++      "kd": [
++        0,
++        1
++      ],
++      "transfer": [
++        200,
++        600
++      ],
++      "effect": "drain",
++      "effect_arg": [
++        40,
++        60
++      ],
++      "just_exempt": [
++        1,
++        0
++      ],
++      "burn": [
++        0,
++        0
++      ],
++      "steal": [
++        0,
++        1
++      ],
++      "category": [
++        "control",
++        "balanced"
++      ],
++      "_doc": "Toxic Gas / Containment: light -40% meter on Good awards (Just keeps full value) for 6 bars; heavy -60% on every award for 8 bars after recovery"
++    },
++    {
++      "name": "heat",
++      "ids": [
++        0
++      ],
++      "rate": 0.95,
++      "kd": [
++        0,
++        1
++      ],
++      "transfer": [
++        250,
++        650
++      ],
++      "effect": "drain",
++      "effect_arg": [
++        25,
++        35
++      ],
++      "just_exempt": [
++        0,
++        0
++      ],
++      "burn": [
++        1,
++        3
++      ],
++      "steal": [
++        0,
++        1
++      ],
++      "category": [
++        "power",
++        "control"
++      ],
++      "_doc": "Heat Haze / Overheat (2nd Groove fire spiral): a landed hit burns 10 / 30 meter, then -25% / -35% meter gain for 6 / 8 bars"
++    },
++    {
++      "name": "columbo",
++      "ids": [
++        12
++      ],
++      "rate": 1.2,
++      "kd": [
++        0,
++        1
++      ],
++      "transfer": [
++        150,
++        500
++      ],
++      "effect": "copy",
++      "effect_arg": [
++        20,
++        30
++      ],
++      "just_exempt": [
++        0,
++        0
++      ],
++      "burn": [
++        0,
++        0
++      ],
++      "steal": [
++        0,
++        1
++      ],
++      "category": [
++        "trickster",
++        "rushdown"
++      ],
++      "_doc": "Copycat / Imitation: copies 20% / 30% of the victim's next 4 / 6 awards, at most 500 / 1,200"
+     }
+   ],
+-  "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy."
++  "_doc_profiles_2026_11_20": "User spec 2026-11-20 Part IX (Phase C). Hiro: light transfer 450 -> 250 with a light Siphon (point theft is his identity, not one large transfer). Hamm: rate 0.85 -> 0.95, transfers 200/600 -> 300/850 (he trailed Pander in every category; simplicity stays his strength: no status). Pander: rate 1.00 -> 0.90 and the heavy Gravity 3 -> 2 commands (high ceiling, real tradeoffs). Robo-Z Gold (2G missile cannon): rate 0.95, 300/950, the strongest heavy. Robo-Z (1G, beam): its own row, rate 0.95, 400/850, a stronger light and a lighter heavy.",
++  "_doc_profiles_phase_d1": "2026-11-20 Phase D group 1 (spec Part X, resource and scoring effects): Gas-O, Heat (BAG2, id 0; Heat (1G) keeps the generic row until his own effect), Columbo."
+ }
+diff --git a/tools/combat/gen_tuning.py b/tools/combat/gen_tuning.py
+index 560827a..50dbb0a 100644
+--- a/tools/combat/gen_tuning.py
++++ b/tools/combat/gen_tuning.py
+@@ -14,7 +14,7 @@ from pathlib import Path
+ ROOT = Path(__file__).resolve().parents[2]
+ SOURCE = Path(__file__).with_name('combat_tuning.json')
+ HEADER = ROOT / 'decomp/game_flow/match_judge/combat_tuning.h'
+-EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3}
++EFFECTS = {'none': 0, 'siphon': 1, 'curse': 2, 'gravity': 3, 'drain': 4, 'copy': 5}   # drain, copy: 2026-11-20
+ CATEGORIES = {'power': 1, 'trickster': 2, 'disruptor': 3, 'control': 4, 'rushdown': 5, 'balanced': 6}
+ 
+ 
+@@ -110,6 +110,10 @@ def build(t):
+         out[f'CB_CURSE_CAP_{i}'] = rng(st['curse']['cap'][i], 0, 30000, 'status.curse.cap')
+         out[f'CB_CURSE_BARS_{i}'] = rng(st['curse']['bars'][i], 1, 64, 'status.curse.bars')
+         out[f'CB_GRAVITY_COMMANDS_{i}'] = rng(st['gravity']['commands'][i], 0, 8, 'status.gravity.commands')
++        out[f'CB_DRAIN_BARS_{i}'] = rng(st['drain']['bars'][i], 0, 32, 'status.drain.bars')
++        out[f'CB_COPY_AWARDS_{i}'] = rng(st['copy']['awards'][i], 0, 32, 'status.copy.awards')
++        out[f'CB_COPY_CAP_{i}'] = rng(st['copy']['cap'][i], 0, 30000, 'status.copy.cap')
++    out['CB_BURN_STEP'] = rng(t['meter']['burn_step'], 1, 50, 'meter.burn_step')
+     rows = []
+     for p in t['profiles']:
+         rate = p['rate']
+@@ -119,7 +123,13 @@ def build(t):
+         need(p['effect'] in EFFECTS, f'{p["name"]}: unknown effect {p["effect"]}')
+         steal = [rng(v, 0, 1, f'{p["name"]}.steal') for v in p['steal']]
+         cat = [CATEGORIES[c] for c in p['category']]
+-        rows.append((p['name'], round(rate * 128), cat[0] | cat[1] << 4, kd, tr, EFFECTS[p['effect']], steal[0] | steal[1] << 1))
++        # 2026-11-20: effect_arg = drain / copy percent per strength (emitted as a cut in 1/256); flags bits 2-3
++        # Just-exempt drain, 4-5 / 6-7 burn in burn_step meter points
++        arg = [round(rng(v, 0, 90, f'{p["name"]}.effect_arg') * 256 / 100) for v in p.get('effect_arg', [0, 0])]
++        just = [rng(v, 0, 1, f'{p["name"]}.just_exempt') for v in p.get('just_exempt', [0, 0])]
++        burn = [rng(v, 0, 3, f'{p["name"]}.burn (x burn_step)') for v in p.get('burn', [0, 0])]
++        flags = steal[0] | steal[1] << 1 | just[0] << 2 | just[1] << 3 | burn[0] << 4 | burn[1] << 6
++        rows.append((p['name'], round(rate * 128), cat[0] | cat[1] << 4, kd, tr, EFFECTS[p['effect']], flags, arg, p.get('ids', [])))
+     need(rows and rows[0][0] == 'generic', 'profiles[0] must be the generic row')
+     return out, rows
+ 
+@@ -135,8 +145,15 @@ def render(t):
+     for i, r in enumerate(rows):
+         lines.append(f'#define CB_PROFILE_{r[0].upper()} {i}')
+     lines.append('#define CB_PROFILE_ROWS \\')
+-    lines += [f'    {{{r[1]}, 0x{r[2]:02X}, {{{r[3][0]}, {r[3][1]}}}, {{{r[4][0]}, {r[4][1]}}}, {r[5]}, {{0, 0}}, {r[6]}}}, /* {r[0]} */ \\'
++    lines += [f'    {{{r[1]}, 0x{r[2]:02X}, {{{r[3][0]}, {r[3][1]}}}, {{{r[4][0]}, {r[4][1]}}}, {r[5]}, {{{r[7][0]}, {r[7][1]}}}, {r[6]}}}, /* {r[0]} */ \\'
+               for r in rows]
++    # 2026-11-20: character id -> profile row (ids 0..CB_ID_COUNT-1; unlisted ids: the generic row 0)
++    by_id = [0] * 40
++    for i, r in enumerate(rows):
++        for cid in r[8]:
++            need(0 <= cid < 40 and by_id[cid] == 0, f'{r[0]}: id {cid} out of range or listed twice')
++            by_id[cid] = i
++    lines += ['', '#define CB_ID_COUNT 40', '#define CB_PROFILE_BY_ID ' + ', '.join(map(str, by_id))]
+     lines += ['', '#endif', '']
+     return '\n'.join(lines)
+ 

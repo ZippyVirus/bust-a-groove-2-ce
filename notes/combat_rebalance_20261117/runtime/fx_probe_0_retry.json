@@ -1,0 +1,122 @@
+{
+ "obj": 0,
+ "mode": "1P + RETRY",
+ "at_start": [
+  {
+   "side": 0,
+   "character": 0,
+   "module": "heat",
+   "fxmod": "801D2970",
+   "tag": "CEF10000",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x6440..+0x6600"
+  },
+  {
+   "side": 1,
+   "character": 26,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ],
+ "statuses": [
+  {
+   "t": 0.1,
+   "score": [
+    0,
+    0
+   ],
+   "meter": [
+    25600,
+    25600
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  }
+ ],
+ "after_play": [
+  {
+   "side": 0,
+   "character": 0,
+   "module": "heat",
+   "fxmod": "801D2970",
+   "tag": "CEF10000",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x6440..+0x6600"
+  },
+  {
+   "side": 1,
+   "character": 26,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ],
+ "pause_choice": 0,
+ "after_retry": [
+  {
+   "side": 0,
+   "character": 0,
+   "module": "heat",
+   "fxmod": "801D2970",
+   "tag": "CEF10000",
+   "module_bytes_equal_disc": true,
+   "module_span": "+0x6440..+0x6600"
+  },
+  {
+   "side": 1,
+   "character": 26,
+   "module": null,
+   "fxmod": "00000000"
+  }
+ ],
+ "statuses_after_retry": [
+  {
+   "t": 0.1,
+   "score": [
+    0,
+    7560
+   ],
+   "meter": [
+    25600,
+    51200
+   ],
+   "sides": [
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    },
+    {
+     "status": 0,
+     "level": 0,
+     "count": 0,
+     "fx": 0,
+     "owner": 0,
+     "kd": 0,
+     "budget": 0
+    }
+   ]
+  }
+ ]
+}

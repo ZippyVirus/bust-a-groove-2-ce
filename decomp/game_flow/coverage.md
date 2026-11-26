@@ -67,7 +67,9 @@ authoritative entry list.
     (probably a stage/character overlay). Resolved 2026-11-06 (BATTLE.md, types header):
     `SideAnim` +0x00 window_open, +0x04 last_read_clock, +0x0E just_flash, +0x12 pressed
     final button; `MatchSide` +0x04 is the command's final button; +0x22/+0x2D Likely; +0x30 is CE.
-  - **Lamp meter:** what a lamp-meter "match" does in gameplay (`g_LampMatchPlayers`).
+  - **Lamp meter:** resolved 2026-11-19 (BATTLE.md §9): a match is three equal column counts; it gives the
+    side(s) whose word completed it 8 double-point bars once per song. Still open: the writer of −1 to
+    `g_LampMatchPlayers` (outside Game Flow, the stage overlay).
   - **Main-exe globals:** `g_ScorePanelPulse`, `g_DanceRateTotal`, `g_BigMoveCount`, `g_JustCommandTotal`, `g_SceneParam304/310/314`, the XA driver words `0x8008A34C/58`.
   - **Main-exe routines:** all named on 2026-11-06 (`Match_LoadSharedArchive`,
     `Camera_InitMatch`, `PadJudge_ResetSides`, `PadJudge_OpenWindow`, `Actor_StartEffect`). The
@@ -176,6 +178,13 @@ authoritative entry list.
 | 80099B5C | VsMatch_LoadScene | 612 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 80099DC0 | Cpu_AdvanceCommandInput | 664 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009A058 | Match_UpdateFrame | 13628 | ok | ok | game_flow/match_update_frame.c | Likely |
+| 8009AD30 | (D6 of Match_UpdateFrame) | 6348 | ok | ok | match_judge/match_judge.c (compiled, differential-tested 2026-11-17) | Confirmed |
+| 8008F864, 8008FA3C, 800905B8, 80099280, 8009DB04, 8009DDE0, 80091C00 | LampMeter_Init, LampMeter_Update, LampMeter_UpdateMatchFinale, Command_SelectNext, Practice_DrawHud, PracticeResult_DrawAndInput, HudPopup_JitterGlyph | 11,520 | ok | ok | match_judge/*.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80091128..800919F4, 80091F40..80092814, 80093954..80093D84 | HudPopup_ResetSide, _UpdateSide, _Spawn, _StartMissText, _LayoutGlyphs, _DrawMissText, _DrawGlyphs, _DrawGlyph, _InitGlyphs, _UpdateGlyphs, _DrawSpinningGlyph, Hud_ResetMatchState, Hud_DrawMatchOverlay, Hud_DrawBothSides | 5,596 | ok | ok | match_judge/hud_popups.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80096E04, 800966A4, 800988CC, 80098F04, 80099190, 8009E5D0, 8009E2F0, 80097834 | GameFlow_Update, Match_Update, MatchEnd_DecideWinner, MatchEnd_WaitIdleAndBranch, FeverTime_Update, Practice_Update, PracticeResult_Update, LoopSfx_UpdateFade | 5,792 | ok | ok | match_judge/match_flow.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80097384, 8009747C, 8009752C | Pad_ReadPressedCheckConnected, Pause_CheckOpen, Pause_UpdateMenu | 808 | ok | ok | match_judge/retry_menu.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80096A58, 800976E4..80097833, 80097AAC, 80097B14, 800986A8, 80098740..800988CB, 8009D594..8009D823, 8009DD08..8009DDDF, 8009E568, 80092D88 | Match_StopAudio, LoopSfx_StartPair/FadeSwell/FadeUp/FadeDown, Sfx_PlayQueuedOnBeat, Hiro_PlayVoice, Score_UpdateTier, Match_StartMusic, Match_WaitIntroTime/BeatIndex/BeatPassed, VsMatch_Exit/Update/Init, PracticeResult_StartReplayMusic/WaitReplayEnd/ResetChoice, Practice_ExitToMenu, Continue_DrawCountdown | 2,564 | ok | ok | match_judge/match_flow.c (compiled, differential-tested 2026-11-18) | Confirmed |
+| 80090EA8 | PolyFT4_DrawRotScaledCentered | 640 | ok | ok | match_judge/lamp_meter.c lamp() (folded in, differential-tested 2026-11-18) | Confirmed |
 | 8009D594 | VsMatch_Exit | 200 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009D65C | VsMatch_Update | 348 | ok | ok | game_flow/match_end_vs_practice.c | Likely |
 | 8009D7B8 | VsMatch_Init | 108 | ok | ok | game_flow/match_end_vs_practice.c | Likely |

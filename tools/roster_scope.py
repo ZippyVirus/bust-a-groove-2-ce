@@ -32,7 +32,8 @@ def modules():
     m = json.loads(g.MANIFEST.read_text())
     files = {name: (CAND / name).read_bytes() for name in ('SLUS_011.59', 'BUST2.BIN')}
     out = []
-    for c in m['components']:
+    import game_flow_extension as gfx
+    for c in gfx.components(m['components'], files['BUST2.BIN']):
         data = files[c['file']]
         if c['locator']['kind'] == 'packed':
             body = g.read_packed(data, c['locator'])

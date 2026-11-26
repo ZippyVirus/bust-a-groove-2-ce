@@ -71,7 +71,9 @@ class FridaHammIds(unittest.TestCase):
             text = p['vs_name']['text'].encode() + b'\0'
             self.assertEqual(self.exe[at(p['vs_name']['address']):at(p['vs_name']['address']) + len(text)], text)
             self.assertEqual([self.value('HitReactionClip', i, k) for k in range(2)], [202, 1])
-            self.assertEqual(self.value('WinnerVoiceId', i), self.value('WinnerVoiceId', 0))   # Heat's ids (remap)
+            # their own BAG1 winner calls (2026-11-24; Heat's 0x1007 was in neither bank): tools/test_port_voices.py
+            self.assertEqual(self.value('WinnerVoiceId', i), p['winner_voice'])
+            self.assertEqual(self.value('WinnerVoiceId', i), {FRIDA: 0x2E07, HAMM: 0x2F07}[i])
 
     def test_frida_and_hamm_rows_are_the_old_heat_costume_rows(self):
         """Frida's rows are what Heat's costume 2/3 rows held; Hamm's what the Studio hooks returned (80047DDC: alt
