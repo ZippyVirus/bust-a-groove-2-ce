@@ -587,7 +587,7 @@ def main():
             e['differential'] = dict(result=r['result'], cases=r['cases'], fuzz=a.fuzz, states=r['states'],
                                      failures=r['failures'][:3])
     if a.record:
-        EVIDENCE.write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n', encoding='utf-8')
+        EVIDENCE.write_text(json.dumps(evidence, indent=1, sort_keys=True) + '\n', encoding='utf-8', newline='\n')
     print({k: list(summary.values()).count(k) for k in set(summary.values())})
 
 
