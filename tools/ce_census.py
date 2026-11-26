@@ -121,7 +121,7 @@ def proof_results():
     for p in sorted(OUT.glob('proof_*.json')):
         d = json.loads(p.read_text(encoding='utf-8'))
         mid = d.get('module_id', 'dbi_4')
-        for mode in ('retail', 'ce'):
+        for mode in ('retail', 'ce', 'final'):
             for e, row in d.get(mode, {}).items():
                 out.setdefault((mid, e.upper()), {})[mode] = row['result']
     return out
@@ -248,7 +248,7 @@ def main(image):
             elif 'ce' in ok:
                 r['status'] = 'CE proven'
         # the CE proofs run against prelink/: a routine the final link rewrites is not CE-proven by them
-        if r['status'] == 'proven' and any(h.startswith('final-link rewrite') for h in r['how']):
+        if r['status'] == 'proven' and any(h.startswith('final-link rewrite') for h in r['how'])                 and (pr or {}).get('final') != 'pass':        # prove_exe.py --modes final covers the disc's code
             r['status'] = 'vanilla proven'
             r['open'] = 'CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check'
     out = sorted(merged.values(), key=lambda r: (r['status'] != 'nothing', r['module'], r['entry']))

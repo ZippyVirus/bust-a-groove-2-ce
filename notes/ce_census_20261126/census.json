@@ -11168,7 +11168,8 @@
    "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
+    "ce": "pass",
+    "final": "pass"
    }
   },
   {
@@ -11223,7 +11224,8 @@
    "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
+    "ce": "pass",
+    "final": "pass"
    }
   },
   {
@@ -11414,12 +11416,12 @@
     "test_capoeira1_overlay.py",
     "test_match_judge_decomp.py"
    ],
-   "status": "vanilla proven",
+   "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
-   },
-   "open": "CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check"
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11821,7 +11823,8 @@
    "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
+    "ce": "pass",
+    "final": "pass"
    }
   },
   {
@@ -11886,7 +11889,8 @@
    "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
+    "ce": "pass",
+    "final": "pass"
    }
   },
   {
@@ -12241,7 +12245,8 @@
    "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
+    "ce": "pass",
+    "final": "pass"
    }
   },
   {
@@ -12397,12 +12402,12 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "vanilla proven",
+   "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
-   },
-   "open": "CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check"
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",

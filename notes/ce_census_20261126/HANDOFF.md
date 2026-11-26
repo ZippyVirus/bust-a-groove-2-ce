@@ -97,19 +97,19 @@ Results (`proof_game_flow.json`, 2,000 random states per entry and reference; 20
 
 State realism fixes found by the proof (both recorded in the runner): MatchSide.cpu_variant only 0..4 in retail mode (a random 0x80 indexes the CPU timing table 1.3 KB back into code bytes that differ between the two images); Sound_CloseBanksFrom records one argument (it has one; a1 was a leftover register). In vanilla mode the reference really runs routines the CE hooks bypassed, so Command_SelectNext (own unit), TimingGauge_ScaleToPixels and the CD loader Match_LoadSharedArchive are stubs on both sides in the units that call them.
 
-## Progress against the census (updated 2026-11-26 night, disc combat-rebalance-af, 683 rows)
+## Progress against the census (updated 2026-11-27, disc combat-rebalance-af, 683 rows)
 
 | Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
 |---|---|---|---|---|---|---|---|---|
 | Game Flow | 97 | 36 | 0 | 2 | 32 | 27 | 0 | 0 |
-| Main Executable | 245 | 5 | 2 | 0 | 81 | 42 | 9 | 106 |
+| Main Executable | 245 | 7 | 0 | 0 | 81 | 42 | 9 | 106 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
 | Character overlays (P1/P2 copies) | 240 | 0 | 0 | 0 | 2 | 33 | 6 | 199 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 19 | 0 | 0 | 0 | 9 | 3 | 0 | 7 |
-| **All** | 683 | 41 | 2 | 2 | 136 | 164 | 16 | 322 |
+| **All** | 683 | 43 | 0 | 2 | 136 | 164 | 16 | 322 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -142,10 +142,8 @@ and decompression can be modelled stubs. Unit modules go in tools/proof_units/ (
 
 1,000 states each; mutation checks: the Sfx remap constant and the UV mask are both detected.
 
-**Finding (open, for the port owners):** the shipped Sfx_PlayInSlot remap (CE hand assembly at 8002D868, tools/
-frida_hamm_ids.py site 4) compares the packed player byte & 0xDF with 0x40 (Heat in costume 2, Frida's slot before she
-got her own id 19), not 19 as the notes said. With Frida on id 19 (packed 19 / 0x33) her template sounds 0x1000..0x1007
-are no longer moved to 0x2E00..0x2E07. Not changed here (the proof pins the shipped behaviour); needs a runtime check.
+**Finding withdrawn 2026-11-27:** the prelink Sfx_PlayInSlot remap compares the packed byte with 0x40, but the final
+link (roster.install) rewrites it to 0x13 (Frida's id 19): the disc remaps Frida correctly (see Final link below).
 
 Actor_RequestClip (decompiled by a delegated agent, re-run and mutation-checked here): 2,000 states, retail coverage
 216 of 218 blocks (the two left are divide-by-zero traps), GTE routines stubbed with models, one unreachable combination
@@ -187,7 +185,25 @@ with a final-link rewrite drops to "vanilla proven" (its CE proof ran on prelink
 roster.install, the slot-binding code) and Match_ReplayReset (4 index-edit words, CharOverlay_Setup's row stride).
 Sfx_Play, Sfx_PlayInSlot, Font_DrawText and Font_TextWidth are relocation only there: their proofs stand.
 
-Next for this class: a `final` mode in prove_exe.py (the C with BAG2CE 1, its externs translated with relayout.linked(),
+**Final-image mode (2026-11-27).** `prove_exe.py --modes final` runs the C with `-DBAG2CE=1 -DBAG2CE_LINKED=1`
+against the disc's executable (files/SLUS_011.59): externs, state addresses and word values go through the relink's
+own map (prove_exe.linked: character tables to their new homes with re-strided rows, save blocks, moved BSS); a unit's
+`final_extra(rng, state)` adds CE-only state (roster ids 19..26, link-time tables). BAG2CE_LINKED marks the final-link
+CE code in the C. All 9 executable units pass all three references (1,000 states each):
+- Sfx_PlayInSlot: the final link changes the Frida remap's compare from 0x40 to 0x13 (id 19), so **the disc remaps
+  Frida's own id** (the "open finding" of batch 2 was prelink-only and is withdrawn); `SFX_FRIDA_PACKED` diff.
+- Actor_RequestClip: roster.install's template branches (S3 Shorty companion placement, S4 single mirror body,
+  `g_TemplateBranch` 80028A00) as `BAG2CE_LINKED` C; roster ids 25/26 with templates in the states; removing either
+  diff is detected (S4 at state 0, S3 at state 29). (A first run passed without the diff: the roster id was written
+  in `mem` and overwritten by the actor blob in `bytes`; fixed, recorded here as a harness pitfall.)
+- Match_ReplayReset: CharOverlay_Setup rows 19 -> 32 (`CHAR_ROWS`); a 19-row C is detected.
+- Font, TIM loaders, SharedArchive_LoadEntry8: relocation only; pass unchanged.
+The census counts a routine with a final-link rewrite as proven only with a final pass (record_proofs writes it).
+
+Next for this class: the other final-link rewrites (roster.install 19, xa_track_map 12, widescreen 9, soundtrack_pick 9,
+bag1_soft_clamp 6, archive_dir 3, song_charts 3, added_stages 2, controller_remapping 1, bag1_fever 1 in the
+executable; victim_framing 12 and 139 table-index edits in overlays, which need the overlay harness). Earlier plan:
+a `final` mode in prove_exe.py (the C with BAG2CE 1, its externs translated with relayout.linked(),
 against files/SLUS_011.59), and the C diffs for each producer's rewrite; the producers' own sources (roster.py,
 victim_framing.py, widescreen.py, ...) say what each rewrite does. Building it needs the CRLF mirror (receipts hash
 CRLF sources) and the build's generated inputs (copied into this worktree's git-ignored BAG2_build/generated, 1.3 GB).

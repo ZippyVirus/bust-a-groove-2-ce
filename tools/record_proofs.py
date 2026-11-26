@@ -55,14 +55,15 @@ def main():
                                              evidence=why))
         for f in entries(ann):
             e = (f.get('entry') or f.get('address')).upper()
-            r, c = d.get('retail', {}).get(e), d.get('ce', {}).get(e)
+            r, c, fi = d.get('retail', {}).get(e), d.get('ce', {}).get(e), d.get('final', {}).get(e)
             if not (r or c):
                 continue
             part = lambda row, what: (f"{what}: {row['result']} ({row['states']} states)" if row else f'{what}: not run')
             src = (r or c).get('source', 'decomp/game_flow/match_judge')
             f['proof'] = (f"2026-11-26 {TOOLS.get(mid)} {p.name}, unit {(r or c)['unit']} ({src}); the C with BAG2CE 0 "
                           f"against the USA bytes and BAG2CE 1 against disc {image}. " +
-                          part(r, 'vanilla') + '; ' + part(c, 'CE') + '.')
+                          part(r, 'vanilla') + '; ' + part(c, 'CE') +
+                          (f"; disc executable (files/, BAG2CE_LINKED): {fi['result']} ({fi['states']} states)" if fi else '') + '.')
             if r and c and r['result'] == c['result'] == 'pass':
                 f['confidence'] = 'Confirmed'
             changed += 1

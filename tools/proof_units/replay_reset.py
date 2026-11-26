@@ -25,6 +25,16 @@ ACT, COMP, MODEL, STAGE_OBJ = 0x80100000, 0x80104000, 0x80110000, 0x80120000
 
 STUBS = {'Frame_ResetGraphics': (0x8002CA20, ()), 'Actor_ResetPoseB': (0x80019D18, (32,)),
          'Stage_ResetObjects': (0x80031C1C, ()), 'Stage_ResetObject': (0x8002F0E8, (32,))}
+# the disc's table (tools/native_tables.py: new home, 32 ids per side, CE rows) adds its own targets
+_A = ROOT.parent / 'readme-execution-905386/BAG2_build/tests/combat-rebalance-af/files/SLUS_011.59'
+if _A.exists():
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    import native_tables
+    native_tables.layout()
+    _t = next(t for t in native_tables.TABLES if t.name == 'CharOverlay_Setup')
+    _F = _A.read_bytes()[0x800:]
+    SETUP += [struct.unpack_from('<I', _F, _t.new - 0x80010000 + 4 * i)[0] for i in range(64)]
 for a in sorted({a for a in SETUP if OVERLAY(a)}):
     STUBS[f'CharOverlay_Setup_{a:08X}'] = (a, (32,))
 for a in sorted({a for a in STAGE_INIT if a}):            # 80010D54 (executable) reaches the BIOS: a stub too
@@ -56,4 +66,14 @@ def state(rng):
     return dict(mem=mem, args=[])
 
 
-UNITS = [dict(name='Match_ReplayReset', entry=0x80031E70, source=SRC, ret=0, state=state, stubs=STUBS)]
+def final_extra(rng, st):
+    """Final mode (NEW CE): CE character ids 19..26 (their CharOverlay_Setup rows exist only on the disc)."""
+    st = dict(st, mem=list(st['mem']))
+    for s in range(2):
+        if rng.random() < 0.5:
+            st['mem'].append((ACT + 0x2000 * s + 4, rng.choice(range(19, 27)), 1))
+    return st
+
+
+UNITS = [dict(name='Match_ReplayReset', entry=0x80031E70, source=SRC, ret=0, state=state, stubs=STUBS,
+              final_extra=final_extra)]

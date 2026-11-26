@@ -72,11 +72,16 @@ int Sfx_PlayInSlot(s16 slot, u16 id, s16 volL, s16 volR, s16 pitch)
 #if BAG2CE
     /* CE (2026-10-10, Main 8002D050 -> 8002D868, ghidra/assembly/frida_runtime.s; tools/frida_hamm_ids.py site 4):
      * template sounds 0x1000..0x1007 move to the bank at 0x2E00..0x2E07 (+0xC00 to 0x1Cxx until 2026-11-24), only
-     * for calls that set g_SfxSide (clip events; the VS winner call does not). The shipped bytes (disc af, proven
-     * 2026-11-26 by tools/prove_exe.py) compare the packed byte & 0xDF with 0x40 = character 0 (Heat) in costume
-     * 2: Frida's slot before she got her own id 19 (tools/frida_hamm_ids.py, merged 2026-11-20). Earlier notes said
-     * 19. OPEN: with Frida on id 19 (packed 19 or 0x33) this remap no longer fires for her. */
-    if ((u32)id - 0x1000 < 8 && g_SfxSide != 0 && (g_PackedPlayer[g_SfxSide > 0] & 0xDF) == 0x40)
+     * for calls that set g_SfxSide (clip events; the VS winner call does not), when that side dances as Frida.
+     * Studio / prelink bytes compare the packed byte & 0xDF with 0x40 (Heat in costume 2, Frida's slot before her own
+     * id); the final link (roster.install, 13 words, tools/final_link_census.py) makes it 0x13 = id 19, Frida's own id:
+     * the disc's code. Both proven 2026-11-26 by tools/prove_exe.py (modes ce and final). */
+#if BAG2CE_LINKED
+#define SFX_FRIDA_PACKED 0x13
+#else
+#define SFX_FRIDA_PACKED 0x40
+#endif
+    if ((u32)id - 0x1000 < 8 && g_SfxSide != 0 && (g_PackedPlayer[g_SfxSide > 0] & 0xDF) == SFX_FRIDA_PACKED)
         id += 0x1E00;
 #endif
     for (i = 0; i < g_SfxTableCount; i++) {

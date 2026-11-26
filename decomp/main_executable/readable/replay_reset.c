@@ -24,7 +24,14 @@ typedef void (*StageInitFn)(u32 cursor);
 
 extern u8 *g_DancerObjects[4];          /* 80060E30 {P1, P1 companion, P2, P2 companion} */
 extern u32 g_IdentityRotation[4];       /* 80052030 copied twice into each actor (rest rotation) */
-extern ActorFn CharOverlay_Setup[2][19];/* 800549FC [side byte][character] */
+#if BAG2CE_LINKED
+/* NEW CE (tools/native_tables.py at final link): the character tables hold 32 ids per side at their new home (the
+ * relink rewrites the row stride 19 -> 32 here: 4 index words); ids 19..26 are CE characters and roster slots. */
+#define CHAR_ROWS 32
+#else
+#define CHAR_ROWS 19
+#endif
+extern ActorFn CharOverlay_Setup[2][CHAR_ROWS];   /* 800549FC [side byte][character] */
 extern StageInitFn g_StageInitTable[];  /* 80055F98 [stage kind] */
 extern u8 *g_StageObject;               /* 8008A2C8 byte 0 = stage kind */
 extern u32 g_ArenaCursor;               /* 8008A300 */

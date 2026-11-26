@@ -6,7 +6,11 @@ externs resolve to the address written in the comment of their declaration (the 
 `extern int g_X; /* 8006EE98 */`, `void F(...); /* 8003BD5C */`). It then runs in unicorn beside:
 
   retail  the USA executable (extracted/USA/SLUS_011.59), the C with -DBAG2CE=0;
-  ce      the shipped CE executable (a build's prelink/SLUS_011.59, Studio layout), the C with -DBAG2CE=1.
+  ce      the shipped CE executable (a build's prelink/SLUS_011.59, Studio layout), the C with -DBAG2CE=1;
+  final   the disc's executable (files/SLUS_011.59, after tools/relayout.py), the C with -DBAG2CE=1 -DBAG2CE_LINKED=1:
+          externs, the state's addresses and values, and stub addresses go through the relink's own map (moved BSS
+          +SHIFT, save-block instances, character tables to their new homes with re-strided rows); the C selects the
+          relinked layout (32-row tables) and the final-link code rewrites with BAG2CE_LINKED (NEW CE, 2026-11-26).
 
 Both sides start from the same RAM (executable, Game Flow overlay, the state) and are compared on: every RAM byte
 outside the stack, BLOB and the stub return slots; v0 (masked to the routine's return width); the callee-saved
@@ -71,7 +75,25 @@ def addresses(src_text):
     return out
 
 
-def compile_unit(src, defines, work, extra_symbols=None):
+_TABLES = None
+
+
+def linked(a):
+    """Final (relinked) address of a Studio-layout address: character tables to their new homes (rows re-strided),
+    save-block instances, moved BSS (+SHIFT); anything else unchanged."""
+    global _TABLES
+    if _TABLES is None:
+        import native_tables
+        native_tables.layout()
+        _TABLES = [t for t in native_tables.TABLES if t.new is not None and t.module == 'Main Executable']
+    for t in _TABLES:
+        if t.old <= a < t.old + t.size:
+            return t.new + t.remap_offset(a - t.old)
+    import relayout
+    return relayout.linked(a)
+
+
+def compile_unit(src, defines, work, extra_symbols=None, translate=None):
     """(blob bytes, {symbol: address}) for `src` linked at BLOB."""
     work.mkdir(parents=True, exist_ok=True)
     obj, elf, ld = work / 'u.o', work / 'u.elf', work / 'u.ld'
@@ -85,7 +107,8 @@ def compile_unit(src, defines, work, extra_symbols=None):
     missing = [u for u in undef if u not in table]
     if missing:
         raise SystemExit(f'{src}: no address for {missing} (add an address comment to the declaration)')
-    ld.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'{u} = 0x{table[u]:08X};\n' for u in undef) +
+    tr = translate or (lambda a: a)
+    ld.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'{u} = 0x{tr(table[u]):08X};\n' for u in undef) +
                   f'SECTIONS {{ . = 0x{BLOB:08X}; .text : {{ *(.text*) }} .rodata : {{ *(.rodata*) }} '
                   '.data : { *(.data*) *(.sdata*) } .bss : { *(.bss*) *(.sbss*) *(COMMON) } '
                   '/DISCARD/ : { *(.reginfo .MIPS.abiflags .pdr .comment .note* .gnu.attributes .mdebug*) } }\n')
@@ -211,6 +234,11 @@ def base_image(mode, image_dir):
     if mode == 'retail':
         exe = exe_code((ROOT / 'extracted/USA/SLUS_011.59').read_bytes())
         gf = dbi_code(resolve((ROOT / 'extracted/USA/BUST2.BIN').read_bytes(), [4]))
+    elif mode == 'final':
+        exe = exe_code((image_dir / 'files/SLUS_011.59').read_bytes())
+        body = dbi_code(resolve((image_dir / 'files/BUST2.BIN').read_bytes(), [4]))
+        gf = body[:0xF73B]
+        ram[0x1FA000:0x1FE000] = body[0x8009F3E0 - GF_BASE:0x8009F3E0 - GF_BASE + 0x4000]
     else:
         exe = exe_code((image_dir / 'prelink/SLUS_011.59').read_bytes())
         body = dbi_code(resolve((image_dir / 'prelink/BUST2.BIN').read_bytes(), [4]))
@@ -221,9 +249,29 @@ def base_image(mode, image_dir):
     return ram
 
 
+def translated_state(fn):
+    """The unit's state with every address, and every word value inside RAM, mapped by linked(): the same state goes
+    to both sides, so a value that only looks like an address loses realism, never correctness."""
+    def tv(v, n):
+        return linked(v) if n == 4 and 0x80000000 <= v < 0x80200000 else v
+
+    def inner(rng):
+        st = dict(fn(rng))
+        st['mem'] = [(linked(a), tv(v, n), n) for a, v, n in st['mem']]
+        st['bytes'] = [(linked(a), d) for a, d in st.get('bytes', ())]
+        st['args'] = [tv(v & 0xFFFFFFFF, 4) for v in st.get('args', [])]
+        return st
+    return inner
+
+
 def run_unit(unit, mode, image_dir, states, work):
-    defines = ['-DBAG2CE=0'] if mode == 'retail' else ['-DBAG2CE=1']
-    blob, syms = compile_unit(unit['source'], defines, work / f'{unit["name"]}_{mode}')
+    defines = {'retail': ['-DBAG2CE=0'], 'ce': ['-DBAG2CE=1'], 'final': ['-DBAG2CE=1', '-DBAG2CE_LINKED=1']}[mode]
+    blob, syms = compile_unit(unit['source'], defines, work / f'{unit["name"]}_{mode}',
+                              translate=linked if mode == 'final' else None)
+    if mode == 'final':
+        st = translated_state(unit['state'])
+        extra = unit.get('final_extra')          # CE-only state (roster ids, link-time tables), final addresses
+        unit = dict(unit, state=(lambda rng: extra(rng, st(rng))) if extra else st)
     ram = base_image(mode, image_dir)
     ref_img = bytes(ram)
     ram[BLOB & 0x1FFFFF:(BLOB & 0x1FFFFF) + len(blob)] = blob
@@ -262,7 +310,7 @@ def sfx_state(rng, slot_arg=False):
     add(0x80080BA0, rng.choice([0, 64, 127, rng.randrange(0x10000)]), 2)   # option volume
     add(0x80080676, rng.choice([0, 0, 1, 2, 0xFFFF, rng.randrange(0x10000)]), 2)   # g_SfxSide
     for k in range(2):                                                     # g_PackedPlayer (the CE remap reads it)
-        add(0x8008A318 + k, rng.choice([0x40, 0x60, 0x40, 19, 19 | 0x20, 3, 0x23, rng.randrange(256)]), 1)
+        add(0x8008A318 + k, rng.choice([0x40, 0x60, 0x40, 19, 19 | 0x20, 19, 3, 0x23, rng.randrange(256)]), 1)
     vol = lambda: rng.choice([0xFFFFFFFF, 0, 64, 127, rng.randrange(-200, 200) & 0xFFFFFFFF])
     args = [rng.choice(SFX_IDS + [0x1000 + rng.randrange(9), rng.randrange(0x10000)]), vol(), vol(),
             rng.choice([0xFFFFFFFF, 0x3C00, rng.randrange(0x10000)])]

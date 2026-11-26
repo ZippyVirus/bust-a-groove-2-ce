@@ -233,7 +233,29 @@ STUBS = {
     'Actor_DrawShadow': (0x8002BBB8, (32, 0, 0), draw_shadow),
 }
 
+def final_extra(rng, st):
+    """Final mode (NEW CE): the disc's roster slots. Ids 19..26 exist only in CE; slots 25 / 26 take a template in
+    g_TemplateBranch (80028A00; identity elsewhere, as the disc's executable holds it until a roster scene loads).
+    A roster dancer gets an active companion as often as a native 5 / 6 does (a Shorty or Pander template has one).
+    The actor and dancer tables are 'bytes' entries (written after 'mem'), so they are edited in place."""
+    import relayout
+    st = dict(st, mem=list(st['mem']), bytes=[(a, bytearray(d)) for a, d in st.get('bytes', ())])
+    blobs = {a: d for a, d in st['bytes']}
+    actor = blobs[ACTOR]
+    if rng.random() < 0.6:
+        actor[4] = rng.choice([19, 20, 21, 22, 23, 24, 25, 25, 25, 26, 26, 26])
+        side = actor[5] & 1
+        dancers = blobs[relayout.linked(DANCERS)]
+        if rng.random() < 0.8:                       # the side's companion: the partner, active
+            dancers[4 * (2 * side + 1):4 * (2 * side + 2)] = PARTNER.to_bytes(4, 'little')
+            blobs[PARTNER][0] = 1
+    for slot in (25, 26):
+        st['mem'].append((0x80028A00 + slot, rng.choice([5, 5, 6, 10, 14, 0, 3, slot]), 1))
+    return st
+
+
 UNITS = [
     # void routine: callers never read v0 (match_frame.c / match_flow.c declare it void), so ret=0 masks v0
-    dict(name='Actor_RequestClip', entry=0x80027B10, source=SRC, ret=0, state=state, stubs=STUBS),
+    dict(name='Actor_RequestClip', entry=0x80027B10, source=SRC, ret=0, state=state, stubs=STUBS,
+         final_extra=final_extra),
 ]

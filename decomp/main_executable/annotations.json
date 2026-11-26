@@ -158,7 +158,7 @@
    "name": "TimTable_DecompressUpload",
    "confidence": "Confirmed",
    "evidence": "Calls 8002FF80 with an 86 080-byte stack buffer: per record, Archive_GetChild, Bpe_Decompress into the buffer, LoadImage, GetClut, tpage. Used for UI and label sheets (resident in VRAM). Returns the next child.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_DecompressUpload (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_DecompressUpload (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80030310",
@@ -173,7 +173,7 @@
    "name": "Font_DrawText",
    "confidence": "Confirmed",
    "evidence": "(r,g,b,x,y,palette,semi,font,text): palette < 16 uses font sheet 0x80052048, >= 16 sheet 0x80052078 with palette-16; CLUT row += palette*0x40; max 60 chars; glyph table 0x8005F7A8[font]; links into the top table 0x8006EE74.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_DrawText (decomp/main_executable/readable/font_text.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_DrawText (decomp/main_executable/readable/font_text.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001FD40",
@@ -181,7 +181,7 @@
    "name": "Font_TextWidth",
    "confidence": "Confirmed",
    "evidence": "Sum of glyph widths (+1 per glyph for font 0); unknown glyphs count 9; the accent glyphs ^ ~ ` { | } add no width.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_TextWidth (decomp/main_executable/readable/font_text.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_TextWidth (decomp/main_executable/readable/font_text.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002D230",
@@ -189,7 +189,7 @@
    "name": "Sfx_Play",
    "confidence": "Confirmed",
    "evidence": "Takes the first free of 14 SFX slots (0x8006EEE8, -1 = free) and starts id there via 8002D050. Select ids: 0x200 move, 0x201 decide, 0x202 challenger/VS.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_Play (decomp/main_executable/readable/sfx_lookup.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_Play (decomp/main_executable/readable/sfx_lookup.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002CDF4",
@@ -400,7 +400,7 @@
    "name": "TimTable_LoadCore",
    "confidence": "Confirmed",
    "evidence": "Body of TimTable_DecompressUpload: GetChild, Bpe_Decompress, LoadImage, GetClut, 8004AB0C, 80047F88.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_LoadCore (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_LoadCore (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8004AEAC",
@@ -450,7 +450,7 @@
    "name": "Sfx_PlayInSlot",
    "confidence": "Confirmed",
    "evidence": "(slot, id, volL, volR, pitch); plays the FIRST g_SfxTable (80080678) entry whose id matches (SsUtKeyOnV 8003BD5C) and records it in g_SfxSlots[slot] (0x8006EEE8, +6 id); returns -1 when no loaded bank has the id. No per-side bank choice. Readable C: decomp/main_executable/readable/sfx_lookup.c (2026-11-24). Starts with a CE jump to 8002D868 (Frida 0x1000..0x1007 sound-id remap, only when g_SfxSide is set).",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_PlayInSlot (decomp/main_executable/readable/sfx_lookup.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_PlayInSlot (decomp/main_executable/readable/sfx_lookup.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002D3C0",
@@ -479,7 +479,7 @@
    "name": "Match_ReplayReset",
    "confidence": "Confirmed",
    "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Match_ReplayReset (decomp/main_executable/readable/replay_reset.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Match_ReplayReset (decomp/main_executable/readable/replay_reset.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80022BE4",
@@ -501,7 +501,7 @@
    "name": "Actor_RequestClip",
    "confidence": "Confirmed",
    "evidence": "Likely overall; confirmed dispatch excerpt animation_request_excerpt.c: 80027C60..80027CAC maps logical 0 through 80052B84 to physical 0; mode 0 advances/falls back, not start Neutral. Logical106 maps to physical71 and uses blend steps512/64 at80027D58..80027D78. Match_UpdateFrame J queues through mode1 after camera callback. Zero-intro Frida/Hamm cold boots stayed physical71 until first fourth-beat judgment; native Kitty intro reached physical0 before commands. Full paired/root/clamp routine is not yet fully verified.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_RequestClip (decomp/main_executable/readable/animation_request.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (2000 states); CE: pass (2000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_RequestClip (decomp/main_executable/readable/animation_request.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80029088",
@@ -1186,7 +1186,7 @@
    "name": "SharedArchive_LoadEntry8",
    "confidence": "Confirmed",
    "evidence": "2026-11-06 Studio pseudocode: loads BUST2.BIN entry 8 until DFS magic, copies child 0 to the buffer, builds an index with 800140EC, uploads its TIMs (TimTable_DecompressUpload 0x80055FCC), stores the index pointer, returns bytes used.",
-   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit SharedArchive_LoadEntry8 (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit SharedArchive_LoadEntry8 (decomp/main_executable/readable/tim_table_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80030704",

@@ -172,6 +172,16 @@ extern u8 g_PairStaged[2];                /* 80060CB0 per side: positions set by
 extern StageObject *g_StageObject;        /* 8008A2C8 */
 extern s8 g_Stage11Side;                  /* 801EA08C stage 11 overlay: the side the stage faces */
 extern s16 g_GameType;                    /* 8005E6A4 1 1P, 2 VS, 3 practice, 4 Dance View, 5 ending */
+#if BAG2CE_LINKED
+/* NEW CE (tools/roster_template_branches.py via roster.install, at final link; template_branches.c S3/S4): the
+ * character-id branches of this routine go through a 32-byte table in the code S4 frees: identity for every id,
+ * except the loaded roster slots 25 (P1) and 26 (P2), which a scene load sets to the roster character's template.
+ * Ids 0..24 therefore take exactly the retail paths. The pair code (ids 10 / 14) keeps the raw id. */
+extern u8 g_TemplateBranch[32];           /* 80028A00 */
+#define BRANCH_OF(a) g_TemplateBranch[(a)->kind]
+#else
+#define BRANCH_OF(a) ((a)->kind)
+#endif
 extern s32 g_FrameStep;                   /* 8006EE8C ticks since the previous update */
 extern s32 g_floor_hidden;                /* 8005E53C > 0: the pair code also draws the companion's shadow */
 extern MATRIX g_CameraView;               /* 8005E4D0 */
@@ -282,7 +292,7 @@ void Actor_RequestClip(AnimCtrl *ctrl, int mode, int clip, int speed, s32 clip_p
             g_SideAnimCtrl[actor->side * 2 + 1].root_offset[1] = r1;
             g_SideAnimCtrl[actor->side * 2 + 1].root_offset[2] = r2;
             g_SideAnimCtrl[actor->side * 2 + 1].root_offset[3] = r3;
-            if (actor->kind == 5) {
+            if (BRANCH_OF(actor) == 5) {          /* CE (final link, S3 80027DFC..80027E34): BRANCH[id] */
                 /* 80027E3C..80027EBC: Shorty's companion at her root offset plus the spawn difference */
                 s32 x = actor->root_ofs[0] + (partner->bind_pos[0] - actor->bind_pos[0]);
                 s32 cz = partner->bind_pos[2];
@@ -567,6 +577,17 @@ start:
 
     /* 800289C4..80028B04 (ActorClip_MirrorToCompanion): ids 5 and 6 repeat the request on an active companion;
      * two identical bodies, g_GameType read again before the second (lh) */
+#if BAG2CE_LINKED
+    /* CE (final link, S4 800289C4..80028A1C): one mirror body, Pander by its raw id, Shorty by her template */
+    if (g_GameType != 4 && (actor->kind == 6 || BRANCH_OF(actor) == 5)) {
+        if (actor->side == 0) {
+            if (g_DancerObjects[0][1]->active)
+                Actor_SetClip(&g_SideAnimCtrl[1], mode, phys, speed, clip_param);
+        } else if (g_DancerObjects[1][1]->active) {
+            Actor_SetClip(&g_SideAnimCtrl[3], mode, phys, speed, clip_param);
+        }
+    }
+#else
     if (g_GameType != 4) {
         if (actor->kind == 5) {
             if (actor->side == 0) {
@@ -585,6 +606,7 @@ start:
             }
         }
     }
+#endif
 
     /* 80028B08..80028BC0: id 10's companion plays its own clip */
     if (actor->kind == 10 && !g_PairFollows[actor->side] && partner->active) {

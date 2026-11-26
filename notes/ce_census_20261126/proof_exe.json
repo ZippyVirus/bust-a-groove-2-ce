@@ -63,7 +63,7 @@
   "80027B10": {
    "unit": "Actor_RequestClip",
    "result": "pass",
-   "states": 2000,
+   "states": 1000,
    "source": "decomp/main_executable/readable/animation_request.c",
    "detail": null
   }
@@ -128,8 +128,73 @@
   "80027B10": {
    "unit": "Actor_RequestClip",
    "result": "pass",
-   "states": 2000,
+   "states": 1000,
    "source": "decomp/main_executable/readable/animation_request.c",
+   "detail": null
+  }
+ },
+ "final": {
+  "8002D050": {
+   "unit": "Sfx_PlayInSlot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8002D230": {
+   "unit": "Sfx_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8001F970": {
+   "unit": "Font_DrawText",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8001FD40": {
+   "unit": "Font_TextWidth",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "80027B10": {
+   "unit": "Actor_RequestClip",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/animation_request.c",
+   "detail": null
+  },
+  "8002FF80": {
+   "unit": "TimTable_LoadCore",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "800302CC": {
+   "unit": "TimTable_DecompressUpload",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "8003227C": {
+   "unit": "SharedArchive_LoadEntry8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "80031E70": {
+   "unit": "Match_ReplayReset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/replay_reset.c",
    "detail": null
   }
  }
