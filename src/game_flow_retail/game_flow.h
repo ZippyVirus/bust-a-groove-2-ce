@@ -7,6 +7,7 @@
 #define GAME_FLOW_RETAIL_H
 
 #include "common.h"
+#include "game_flow_types.h"
 
 /* ---- resident executable state ---- */
 extern s32 g_GlobalState;            /* 8005E7B4 */
