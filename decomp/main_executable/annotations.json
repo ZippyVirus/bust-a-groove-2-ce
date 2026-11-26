@@ -1456,14 +1456,14 @@
    "component": "Main Executable",
    "name": "Object_BuildMatrices",
    "confidence": "Confirmed",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: per node world = parent * local (translation scaled by the accumulated scale), light = g_LightSource * world (MulMatrix0), world scaled (8001337C), screen = g_CameraView * world (CompMatrixLV 8004572C); recurses sibling (same parent) and child (unscaled world). Only called for objects that passed visibility (8002F480)."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: per node world = parent * local (translation scaled by the accumulated scale), light = g_LightSource * world (MulMatrix0), world scaled (8001337C), screen = g_CameraView * world (CompMatrixLV 8004572C); recurses sibling (same parent) and child (unscaled world). Only called for objects that passed visibility (8002F480). RETAIL-2026-11-26-RENDER: Ghidra renamed 2026-11-26. Differential test BuildMatrices (60 random trees) passes."
   },
   {
    "address": "8002FC80",
    "component": "Main Executable",
-   "name": "Stage_UpdateTimeline",
+   "name": "StageEvent_Update",
    "confidence": "Likely",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: first call of Exe_FrameUpdateB; per-stage event tables 80052EB0/80052E80 indexed by kind, compared with 8005FBB4 - 8008A2B8; body not decompiled."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: first call of Exe_FrameUpdateB; per-stage event tables 80052EB0/80052E80 indexed by kind, compared with 8005FBB4 - 8008A2B8; body not decompiled. RETAIL-2026-11-26-RENDER: the Studio name StageEvent_Update is kept (an earlier draft here called it Stage_UpdateTimeline). Stage-cue scheduler, not object motion. Interface verified: writes only cue state (8008A2A8.., 8005FB46/64, 8005FBC5, 8005FC00/03/14/82/93, 8005FCA0), no store through *8008A2C8 (listing scan), and from 48 captured retail RAM states x 4 beat positions only cue flags were written (notes/vanilla_stage_render_20261125/static/timeline_writes.json)."
   },
   {
    "address": "8004603C",
@@ -1540,35 +1540,35 @@
    "component": "Main Executable",
    "name": "Matrix_ScaleByVector",
    "confidence": "Likely",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: GPF per row with IR0 = scale[k] (game code)."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: GPF per column k with IR0 = (s16)scale[k], stores MAC as s16: m * diag(scale) (game code; corrected 2026-11-26 by the BuildMatrices differential test). RETAIL-2026-11-26-RENDER: Ghidra renamed 2026-11-26."
   },
   {
    "address": "80036AAC",
    "component": "Main Executable",
    "name": "Render_GT4",
    "confidence": "Confirmed",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C): type 5 renderer, record 0x18, NCLIP on saturated SXY, back faces skipped, slot = ot_base + (z[b]+z[d])>>3 (no range check), colours lo(rec1)->w1 RGB, hi(rec1)->w7, lo(rec2)->w10, hi(rec2)->w4."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C): type 5 renderer, record 0x18, NCLIP on saturated SXY, back faces skipped, slot = ot_base + (z[b]+z[d])>>3 (no range check), colours lo(rec1)->w1 RGB, hi(rec1)->w7, lo(rec2)->w10, hi(rec2)->w4. RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
   },
   {
    "address": "80037D1C",
    "component": "Main Executable",
    "name": "Render_GT4rgb",
    "confidence": "Confirmed",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C), live retail trace notes/vanilla_stage_render_20261125/TRACE.md: type 27 renderer (baked RGB, record 0x20, one-pass busy wait after NCLIP); draws Shorty's tunnel walls (objects 4..7)."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C), live retail trace notes/vanilla_stage_render_20261125/TRACE.md: type 27 renderer (baked RGB, record 0x20, one-pass busy wait after NCLIP); draws Shorty's tunnel walls (objects 4..7). RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
   },
   {
    "address": "80037C68",
    "component": "Main Executable",
    "name": "Render_GT3rgb",
-   "confidence": "Likely",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: type 26 renderer, triangle form of 80037D1C (listing only)."
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: type 26 renderer, triangle form of 80037D1C (listing only). RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
   },
   {
    "address": "80031C1C",
    "component": "Main Executable",
    "name": "Stage_ResetNodes",
    "confidence": "Confirmed",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: clears the per-node OT bias (stage+0x10), copies every node's file transform, sets every per-node draw flag (stage+0x14) to 1, copies the identity 80052000 to stage+0x34, zeroes stage+0x54..0x58, calls 8002F528 (80031C80..80031DBC)."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: clears the per-node OT bias (stage+0x10), copies every node's file transform, sets every per-node draw flag (stage+0x14) to 1, copies the identity 80052000 to stage+0x34, zeroes stage+0x54..0x58, calls 8002F528 (80031C80..80031DBC). RETAIL-2026-11-26-RENDER: Ghidra renamed 2026-11-26."
   },
   {
    "address": "8001ED0C",
@@ -1954,6 +1954,216 @@
    "name": "Display_SetSize",
    "confidence": "Likely",
    "evidence": "RETAIL-2026-11-25-ENDING: Writes (a0, a1) into the w/h fields of both display environments 8005E788 (+4/+6, +0x18/+0x1A) and both draw environments 8005E6D0 (+4/+6, +0x60/+0x62) (8001ED88..8001EDA8). Ending_Init calls it with (0x200, 0xF0) (Stage Play 8009247C). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+  },
+  {
+   "address": "80036230",
+   "component": "Main Executable",
+   "name": "Render_F3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036778",
+   "component": "Main Executable",
+   "name": "Render_F4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036424",
+   "component": "Main Executable",
+   "name": "Render_FT3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "800369B0",
+   "component": "Main Executable",
+   "name": "Render_FT4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036508",
+   "component": "Main Executable",
+   "name": "Render_GT3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036310",
+   "component": "Main Executable",
+   "name": "Render_G3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036874",
+   "component": "Main Executable",
+   "name": "Render_G4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036618",
+   "component": "Main Executable",
+   "name": "Render_G3GT3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036BE8",
+   "component": "Main Executable",
+   "name": "Render_G4GT4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036D90",
+   "component": "Main Executable",
+   "name": "Render_FT3rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036E44",
+   "component": "Main Executable",
+   "name": "Render_FT4rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80036F20",
+   "component": "Main Executable",
+   "name": "Render_G3FT3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "8003703C",
+   "component": "Main Executable",
+   "name": "Render_G4FT4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037188",
+   "component": "Main Executable",
+   "name": "Render_F3FT3",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "8003728C",
+   "component": "Main Executable",
+   "name": "Render_F4FT4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "800373B0",
+   "component": "Main Executable",
+   "name": "Render_F3rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037464",
+   "component": "Main Executable",
+   "name": "Render_F4rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037534",
+   "component": "Main Executable",
+   "name": "Render_F3semi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037614",
+   "component": "Main Executable",
+   "name": "Render_F4semi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037710",
+   "component": "Main Executable",
+   "name": "Render_G3semi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037824",
+   "component": "Main Executable",
+   "name": "Render_G4semi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037960",
+   "component": "Main Executable",
+   "name": "Render_F3rgbSemi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037A14",
+   "component": "Main Executable",
+   "name": "Render_F4rgbSemi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037AE4",
+   "component": "Main Executable",
+   "name": "Render_G3rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037B98",
+   "component": "Main Executable",
+   "name": "Render_G4rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037DF8",
+   "component": "Main Executable",
+   "name": "Render_G3GT3rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037EB8",
+   "component": "Main Executable",
+   "name": "Render_G4GT4rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "80037F98",
+   "component": "Main Executable",
+   "name": "Render_G3rgbSemi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "8003804C",
+   "component": "Main Executable",
+   "name": "Render_G4rgbSemi",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-26-RENDER: primitive renderer (role Confirmed; the primitive kind in the name follows docs/MODEL_FORMAT.md). Layout (record/packet stride, xy and colour words, depth pair, link word) inferred by tools/renderer_spec.py and checked by tools/test_stage_render_retail.py Renderers (random primitives, packets/OT/cursor equal); table in decomp/main_executable/readable/stage_render_retail.c. Ghidra renamed 2026-11-26."
+  },
+  {
+   "address": "8002F6B0",
+   "component": "Main Executable",
+   "name": "StageEvent_QueueRequests",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-26-RENDER: Studio name kept; called by StageEvent_Update 8002FCD4; part of the stage-cue scheduler (same write-set interface check)."
   }
  ],
  "globals": [

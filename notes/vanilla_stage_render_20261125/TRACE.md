@@ -157,14 +157,14 @@ Every analysed frame of run3 also passed the retail re-run check (passes and res
 | Camera_BuildView 80017A50 | yes | D: conditions, call sequence, aspect (200 cases; kind-11 dancer branch excluded) | GTE rotation/translation used live |
 | Exe_FrameUpdateB 8002F1EC | yes | A: 150 random worlds + edges + overrides + H variants; all four branches exercised (depth 2,725 / flag 674 / box 346 / accept 327) | every pass and result, 24+ frames |
 | RotTransPers 800460AC | yes | via A | via the live passes |
-| Object_BuildMatrices 80013430 | yes | – | node screen matrices consumed by the live draw |
+| Object_BuildMatrices 80013430 | yes | G: 60 random trees (world/light/screen per node, call count); PsyQ CompMatrix/MulMatrix0 stubbed with the same maths. Found: Matrix_ScaleByVector scales COLUMNS | node screen matrices consumed by the live draw |
 | Stage_DrawNodeList / Stage_DrawNode | yes | B: 120 random trees (flags, types, OT bias, GTE matrices at each Mesh_Draw) | node flags / OT bias read live |
 | Mesh_Draw 80029588 | yes | C: 2 × 60 random meshes, real vertex transform, real type-5 and type-27 renderers, call order of all 32 | tunnel packets linked |
 | Mesh_TransformVertices 80035F60 | yes | via C | – |
 | Render_GT4 80036AAC / Render_GT4rgb 80037D1C | yes | C: packets, colours, OT links, culled packets untouched | type 27 = tunnel walls |
-| Render_GT3rgb 80037C68, other renderers | listing only | – | – |
-| Mesh_LightNormals 8003602C | listing (unchanged reading of mesh_draw.c) | stubbed in C | – |
-| Stage_UpdateTimeline 8002FC80 | partial | – | – |
+| all 32 renderers 80036230..8003804C | yes | E: layout inferred from marker runs (tools/renderer_spec.py), table model equal to retail on 25 random primitive sets per type (packets, OT links, cursor) | types 26/27 = tunnel walls |
+| Mesh_LightNormals 8003602C | yes | F: 80 random group sets (diffuse NCDT/NCDS, specular MVMVA/SQR/CDP; GTE model extended) | – |
+| StageEvent_Update 8002FC80 + StageEvent_QueueRequests 8002F6B0 (dependency) | interface | write set from 48 captured retail RAM states x 4 beat positions: cue flags only; no store through the stage record (listing scan) | – |
 | Shorty overlay: callbacks, dispatcher step 11/15, node-flag writers | yes (listing) | – | flag set at 801DB5B8, steps 11/12 observed |
 
 Corrections to earlier notes, from retail bytes: 8004603C is SetBackColor (not the far colour); vis[] is 0x60 bytes;
@@ -184,8 +184,9 @@ routine; Camera_BuildView's ApplyMatrixLV writes 0x1F800000.
 ## 8. Unresolved
 
 - Exact-frame determinism from a cold boot (section 4); the save-state replay is the reproducible artefact.
-- Stage_UpdateTimeline 8002FC80 and the stage's own beat-event tables: what moves which object when.
-- Mesh_LightNormals not run in the differential test (stubbed); types other than 5/26/27 not run.
+- StageEvent_Update/QueueRequests: only the interface is verified (writes); their cue logic belongs to the camera /
+  stage-event subsystem (notes/vanilla_camera_20261125).
+- Exact byte matching: not claimed for any routine (all evidence is functional).
 - MAC0-overflow SXY on real hardware (model follows DuckStation).
 - Which Shorty overlay routines run during steps 11-14 besides the dispatcher (node flags 1..5, 24, 28, 30, 31 are
   written by overlay code; their live values were recorded but not interpreted per routine).

@@ -50,7 +50,7 @@ MAIN = [
     ('80045DDC', 'e', 'TransMatrix', 'Confirmed', f'{EV}: m->t = *v.', None),
     ('8004572C', 'e', 'CompMatrix', 'Likely', f'{EV}: MVMVA per column + translation (PsyQ CompMatrixLV shape).', None),
     ('8004561C', 'e', 'MulMatrix0', 'Likely', f'{EV}: MVMVA per column, rotation only (PsyQ MulMatrix0 shape).', None),
-    ('8001337C', 'e', 'Matrix_ScaleByVector', 'Likely', f'{EV}: GPF per row with IR0 = scale[k] (game code).', None),
+    ('8001337C', 'e', 'Matrix_ScaleByVector', 'Likely', f'{EV}: GPF per column k with IR0 = (s16)scale[k], stores MAC as s16: m * diag(scale) (game code).', None),
     ('80036AAC', 'e', 'Render_GT4', 'Confirmed', f'{EV}, {TEST} (C): type 5 renderer, record 0x18, NCLIP on saturated '
      'SXY, back faces skipped, slot = ot_base + (z[b]+z[d])>>3 (no range check), colours lo(rec1)->w1 RGB, hi(rec1)->w7, '
      'lo(rec2)->w10, hi(rec2)->w4.', None),

@@ -9,6 +9,7 @@
  * (CE_MeshBoxCull, the shortened renderer chain, the removed GTE waits, the Hamm stage cull) are documented in
  * mesh_draw.c and stage_visibility.c and are deliberately left out of this file.
  *
+ * Evidence is FUNCTIONAL (behaviour equal on the tested inputs); no exact byte match is claimed for any routine.
  * Status per routine: [I] = read instruction by instruction from retail bytes; [D] = also run against the retail
  * bytes in unicorn (tools/test_stage_render_retail.py); [L] = also observed in the cold-booted retail run
  * (notes/vanilla_stage_render_20261125/TRACE.md). Field names are ours; confidence of a NAME is in annotations.json.
@@ -43,7 +44,8 @@ MATRIX *TransMatrix(MATRIX *m, VECTOR *v);                      /* 80045DDC  m->
 MATRIX *CompMatrix(MATRIX *a, MATRIX *b, MATRIX *r);          /* 8004572C  r = a*b, r.t = a*b.t + a.t        */
 MATRIX *MulMatrix0(MATRIX *a, MATRIX *b, MATRIX *r);            /* 8004561C  rotation part only                */
 void Copy32Bytes(void *dst, void *src);                         /* 8001F0C8  unrolled MATRIX copy (game code)  */
-void Matrix_ScaleByVector(MATRIX *m, s32 *scale);               /* 8001337C  GPF per row, IR0 = scale[k] (game) */
+void Matrix_ScaleByVector(MATRIX *m, s32 *scale);               /* 8001337C  m = m * diag(scale): GPF per COLUMN k
+                                                                   with IR0 = (s16)scale[k]; stores MAC1..3 as s16 (game) */
 
 /* ---- globals (retail addresses; CE relinks BSS by +0x14A0) ------------------------------------------------- */
 extern MATRIX   g_CameraView;           /* 8005E4D0  world -> screen-space camera, X row pre-scaled by 1.6         */
@@ -55,7 +57,7 @@ extern u8       g_CameraDistQuarter;    /* 8005E4C4  nonzero: use g_CameraDistan
 extern s32      g_CameraRoll;           /* 8005E560                                                                */
 extern s32      g_CameraRollShake;      /* 8005E4C0  added to the roll while either 8005FC36 or 8005FC68 is nonzero */
 extern u8      *g_StageObject;          /* 8008A2C8  the live stage record (layout below)                          */
-extern u32      g_StageCullScale[];     /* 80052E1C  per stage kind: 0xC0000, kind 5 (Shorty) 0x240000             */
+extern u32      g_StageCullScale[13];   /* 80052E1C  K per stage kind 0..12: 0xC0000 for all but kind 5 = 0x240000  */
 extern void   (*g_StagePreDraw[])(void);  /* 80052F44 */
 extern void   (*g_StagePostDraw[])(void); /* 80052F78 */
 extern MATRIX  *g_LightSource;          /* 80060CB8  set to stage+0x5C before each object's matrices are built      */
@@ -165,9 +167,15 @@ void Exe_FrameUpdateB(void)
     int i, node_base;
     Node *obj;
 
-    Stage_UpdateTimeline(g_StageObject);                            /* 8002F20C  FUN_8002FC80: beat-driven stage
-                                                                       events (tables 80052EB0/80052E80); objects
-                                                                       move here, before they are tested         */
+    StageEvent_Update(g_StageObject);                               /* 8002F20C  8002FC80 + 8002F6B0: the stage-
+                                                                       cue scheduler (per-kind tables 80052EB0/
+                                                                       80052E80/80052EE0 against the beat position
+                                                                       8005FBB4). A DEPENDENCY of this component,
+                                                                       interface verified: it writes only cue state
+                                                                       (8008A2A8.., 8005FB46/64, 8005FBC5, 8005FC00/03
+                                                                       /14/82/93, 8005FCA0), never through the stage
+                                                                       record (no store via *8008A2C8; 192 runs from
+                                                                       retail RAM states). It moves no object.     */
     SetBackColor(g_StageObject[0x9C], g_StageObject[0x9D], g_StageObject[0x9E]);   /* 8002F228 */
     SetColorMatrix((MATRIX *)(g_StageObject + 0x7C));                              /* 8002F234 */
     g_StagePreDraw[g_StageObject[0]]();                             /* 8002F25C  stage overlay, see shorty below */
@@ -235,7 +243,7 @@ void Exe_FrameUpdateB(void)
  * search of loads from offsets 0xF0..0x11E relative to a mesh pointer: none on the draw path; see TRACE.md).   */
 
 /* ============================================================================================================ */
-/* 80013430 Object_BuildMatrices [I]: recursive; parent matrix and accumulated scale come from the caller.     */
+/* 80013430 Object_BuildMatrices [I][D]: recursive; parent matrix and accumulated scale come from the caller.     */
 /* ============================================================================================================ */
 void Object_BuildMatrices(Node *n, MATRIX *parent, s32 *scale)
 {
@@ -373,8 +381,85 @@ u32 *Mesh_Draw(Mesh *mesh, u32 *packets, MATRIX *unused, u32 *shared_xy, u16 *sh
  * 80036004..8003600C: a three-pass busy wait before reading the RTPS result.                                   */
 void Mesh_TransformVertices(SVECTOR *v, u32 *xy, u32 *z, s32 n);
 
-/* 8003602C Mesh_LightNormals [I] (hand-written): see mesh_draw.c (unchanged in retail apart from the CE wait).  */
-void Mesh_LightNormals(u8 *groups, u32 *lit, s32 groups_a, s32 groups_b);
+/* 8003602C Mesh_LightNormals [I][D] (hand-written). lit[] receives one colour per normal, groups in order.
+ * Group (8 bytes + 8 per normal): u32 colour, u32 n, then n x { s16 x, y, z, pad }.
+ *   groups_a (diffuse): RGBC = colour (its top byte is the GPU code); each normal through NCDS (NCDT for three at a
+ *     time, the same arithmetic): IR = LLM * n (lm: no negatives), BK + LCM * IR, times the colour, then the
+ *     depth-cue blend toward the far colour by IR0 (whatever the last RTPS/RTPT left: this mesh's last vertex).
+ *   groups_b (specular): RGBC = colour & 0xFFFFFF, p = colour >> 24; per normal MVMVA (LLM * n, no translation),
+ *     SQR p times, CDP. The loads are software-pipelined (the next normal is fetched before the current colour
+ *     is stored; reads run up to two normals past a group, writes never do).
+ * Data constraints (hand-written do-while loops): n >= 1 in every group and p >= 1 in every specular group; n = 0
+ * or p = 0 would loop ~2^32 times. */
+void Mesh_LightNormals(u8 *groups, u32 *lit, s32 groups_a, s32 groups_b)
+{
+    for (int k = 0; k < groups_a + groups_b; k++) {
+        u32 colour = ((u32 *)groups)[0], n = ((u32 *)groups)[1];
+        SVECTOR *nv = (SVECTOR *)(groups + 8);
+        gte_ldrgb(k < groups_a ? colour : colour & 0xFFFFFF);
+        for (u32 i = 0; i < n; i++) {
+            gte_ldv0(&nv[i]);
+            if (k < groups_a) {
+                gte_ncds();                                     /* 80036064 NCDT x3 / 8003610C NCDS */
+            } else {
+                gte_mvmva_llm_v0();                             /* 80036180 */
+                for (u32 j = 0; j < colour >> 24; j++)
+                    gte_sqr();                                  /* 80036194 */
+                gte_cdp();                                      /* 800361A8 */
+            }
+            *lit++ = gte_rgb2();
+        }
+        groups += 8 + 8 * n;
+    }
+}
+
+/* ============================================================================================================ */
+/* The 32 primitive renderers 80036230..8003804C [I][D] (tools/renderer_spec.py infers each layout from marker  */
+/* runs; tools/test_stage_render_retail.py Renderers: the table-driven model equals every retail renderer on   */
+/* random primitives, 25 sets each: packet bytes, culled packets untouched, OT links, returned cursor).        */
+/* ============================================================================================================ */
+/* Every renderer: for each record, w0 = indices a,b,c,d (bytes 0..3; triangles use b,c,d), NCLIP(xy[b], xy[c],
+ * xy[d]) on the SATURATED screen xy, skip when MAC0 <= 0 (packet untouched, cursors still advance); else store
+ * the xy and colour words below into the prebuilt packet, then link: the packet's tag word L takes the slot's old
+ * link (low 24 bits; its length byte is kept) and the slot takes the packet START (word 0), whose prebuilt tag
+ * already chains to any later sub-packet (draw mode, decal layer). slot = ot_base + ((z[i] + z[j]) >> 3) entries,
+ * ot_base = g_OrderingTable - 0x60, z = SZ (no range check). Colour "h" = lit[record halfword h after w0] (full
+ * word); "~h" = its low 24 bits under the packet word's own top byte (swl). No near plane, no screen test.
+ *
+ * type addr     rec  pkt  xy (packet word:vertex)              colours (packet word:halfword)         z    L
+ *  0  80036230    8   20  2:b 3:c 4:d                        1:~0                                     b+c  0
+ *  1  80036778    8   24  2:d 3:a 4:c 5:b                    1:~0                                     b+d  0
+ *  2  80036424   16   32  2:b 4:c 6:d                        1:~0                                     b+c  0
+ *  3  800369B0   16   40  2:d 4:a 6:c 8:b                    1:~0                                     b+d  0
+ *  4  80036508   20   40  2:b 5:c 8:d                        1:~0 4:1 7:2                             b+c  0
+ *  5  80036AAC   24   52  2:d 5:a 8:c 11:b                   1:~0 4:3 7:1 10:2                        b+d  0
+ *  6  80036310   12   28  2:b 4:c 6:d                        1:~0 3:1 5:2                             b+c  0
+ *  7  80036874   12   36  2:d 4:a 6:c 8:b                    1:~0 3:3 5:1 7:2                         b+d  0
+ *  8  80036618   24   64  2:b 4:c 6:d 8:b 11:c 14:d          1:~0 3:1 5:2 7:~3 10:4 13:5              b+c  0
+ *  9  80036BE8   32   88  2:d 4:a 6:c 8:b 11:d 14:a 17:c 20:b 1:~0 3:3 5:1 7:2 10:~4 13:7 16:5 19:6    b+d  9
+ * 10  80036D90   16   32  2:b 4:c 6:d                        -                                        b+c  0
+ * 11  80036E44   20   40  2:d 4:a 6:c 8:b                    -                                        b+d  0
+ * 12  80036F20   20   60  2:b 4:c 6:d 9:b 11:c 13:d          1:~0 3:1 5:2                             b+c  7
+ * 13  8003703C   24   76  2:d 4:a 6:c 8:b 11:d 13:a 15:c 17:b 1:~0 3:3 5:1 7:2                         b+d  9
+ * 14  80037188   16   52  2:b 3:c 4:d 7:b 9:c 11:d           1:~0 6:~1                                b+c  5
+ * 15  8003728C   20   64  2:d 3:a 4:c 5:b 8:d 10:a 12:c 14:b 1:~0 7:~1                                b+d  6
+ * 16  800373B0    8   20  2:b 3:c 4:d                        -                                        b+c  0
+ * 17  80037464    8   24  2:d 3:a 4:c 5:b                    -                                        b+d  0
+ * 18  80037534    8   28  4:b 5:c 6:d                        3:~0                                     b+c  2
+ * 19  80037614    8   32  4:d 5:a 6:c 7:b                    3:~0                                     b+d  2
+ * 20  80037710   12   36  4:b 6:c 8:d                        3:~0 5:1 7:2                             b+c  2
+ * 21  80037824   16   44  4:d 6:a 8:c 10:b                   3:~0 5:3 7:1 9:2                         b+d  2
+ * 22  80037960    8   28  4:b 5:c 6:d                        -                                        b+c  2
+ * 23  80037A14    8   32  4:d 5:a 6:c 7:b                    -                                        b+d  2
+ * 24  80037AE4   16   28  2:b 4:c 6:d                        -                                        b+c  0
+ * 25  80037B98   20   36  2:d 4:a 6:c 8:b                    -                                        b+d  0
+ * 26  80037C68   24   40  2:b 5:c 8:d                        -                                        b+c  0
+ * 27  80037D1C   32   52  2:d 5:a 8:c 11:b                   -                                        b+d  0
+ * 28  80037DF8   24   68  2:b 4:c 6:d 9:b 12:c 15:d          -                                        b+c  7
+ * 29  80037EB8   32   88  2:d 4:a 6:c 8:b 11:d 14:a 17:c 20:b -                                        b+d  9
+ * 30  80037F98   16   36  4:b 6:c 8:d                        -                                        b+c  2
+ * 31  8003804C   20   44  4:d 6:a 8:c 10:b                   -                                        b+d  2
+ */
 
 /* ============================================================================================================ */
 /* 80036AAC Render_GT4 (type 5: lit Gouraud-textured quads) [I][D]. Shorty's tunnel walls (objects 4..7, one   */

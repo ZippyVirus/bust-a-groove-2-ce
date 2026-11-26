@@ -616,6 +616,212 @@ class CameraBuildView(unittest.TestCase):
             self.assertEqual(gt, mt)
 
 
+
+
+# ================================================================================================================
+# E. All 32 primitive renderers 80036230..8003804C vs the layout table (tools/renderer_spec.py)
+# ================================================================================================================
+class Renderers(unittest.TestCase):
+    """The layout of each renderer is inferred once from marker inputs; the table-driven model must then reproduce
+    the retail renderer on random primitives: packet bytes (culled packets untouched), OT links and the returned
+    cursor, including back faces, shared ordering-table slots and repeated vertices."""
+
+    def test_all_types_random(self):
+        import renderer_spec as RS
+        for typ in range(32):
+            with self.subTest(type=typ):
+                spec = RS.infer(Machine, typ)
+                rng = random.Random(1000 + typ)
+                for it in range(25):
+                    count = rng.randrange(1, 24)
+                    nv = 40
+                    prims = bytearray()
+                    for _ in range(count):
+                        w0 = sum(rng.randrange(nv) << (8 * k) for k in range(4))
+                        rec = struct.pack('<I', w0) + b''.join(struct.pack('<H', rng.randrange(64))
+                                                              for _ in range((spec['rec'] - 4) // 2))
+                        prims += rec
+                    xy = [((rng.randrange(-1024, 1024) & 0xFFFF) << 16) | (rng.randrange(-1024, 1024) & 0xFFFF)
+                          for _ in range(nv)]
+                    z = [rng.randrange(0, 0x8000) for _ in range(nv)]
+                    lit = [rng.getrandbits(32) for _ in range(64)]
+                    pk = bytes(rng.getrandbits(8) for _ in range(spec['pkt'] * count))
+                    ot = bytes(rng.getrandbits(8) for _ in range(0x10400))
+                    v0, rp, ro, _ = RS.run(Machine, typ, count, bytes(prims), xy, z, lit, pk, ot)
+                    mv0, mp, mo = RS.model(spec, count, bytes(prims), xy, z, lit, pk, ot)
+                    self.assertEqual(v0, mv0)
+                    self.assertEqual(rp, mp)
+                    self.assertEqual(ro, mo)
+
+
+
+# ================================================================================================================
+# F. Mesh_LightNormals 8003602C (hand-written) vs the readable C's per-normal loop
+# ================================================================================================================
+GROUPS, LITOUT = 0x80150000, 0x80158000
+
+
+def model_light_normals(g, groups, ga, gb):
+    """Transliteration of Mesh_LightNormals in stage_render_retail.c. groups: list of (kind, colour_word, normals)."""
+    out = []
+    for kind, colour, normals in groups:
+        if kind == 'a':
+            g.mtc2(6, colour)                          # RGBC = the group's colour word (its top byte is the GPU code)
+            for (x, y, zz) in normals:
+                g.v[0], g.v[1], g.vz[0] = x, y, zz
+                g.command(0x4AE80413)                  # NCDS sf=1 lm=1 (NCDT does three of these)
+                out.append(g.rgb[2])
+        else:
+            g.mtc2(6, colour & 0xFFFFFF)               # RGBC with code 0; top byte = power count
+            power = colour >> 24
+            for (x, y, zz) in normals:
+                g.v[0], g.v[1], g.vz[0] = x, y, zz
+                g.command(0x4A4A6412)                  # MVMVA LLM * V0, no translation, sf=1 lm=1
+                for _ in range(power):
+                    g.command(0x4AA80428)              # SQR
+                g.command(0x4B280414)                  # CDP
+                out.append(g.rgb[2])
+    return out
+
+
+class LightNormals(unittest.TestCase):
+    def test_random_groups(self):
+        rng = random.Random(11)
+        for it in range(80):
+            ga, gb = rng.randrange(0, 5), rng.randrange(0, 4)
+            groups, blob = [], b''
+            for k in range(ga + gb):
+                kind = 'a' if k < ga else 'b'
+                n = rng.randrange(1, 11) if kind == 'a' else rng.randrange(1, 6)
+                colour = rng.getrandbits(24) | (rng.choice((0x30, 0x34, 0x3C)) << 24 if kind == 'a'
+                                                  else rng.randrange(1, 4) << 24)
+                normals = []
+                for _ in range(n):
+                    import math
+                    a, b = rng.uniform(0, 6.283), rng.uniform(-1.5, 1.5)
+                    normals.append((int(4096 * math.cos(a) * math.cos(b)), int(4096 * math.sin(b)),
+                                    int(4096 * math.sin(a) * math.cos(b))))
+                groups.append((kind, colour, normals))
+                blob += struct.pack('<II', colour, n) + b''.join(struct.pack('<hhhh', *v, 0) for v in normals)
+            blob += bytes(64)                          # retail reads a little past the last group (pipelined loads)
+            seed = dict()
+            for r in range(8, 13):
+                seed[r] = rng.getrandbits(32)          # light matrix
+            for r in range(16, 21):
+                seed[r] = rng.getrandbits(32) & 0x0FFF0FFF   # colour matrix (modest gains)
+            bk = [rng.randrange(0, 0x800) for _ in range(3)]
+            fc = [rng.randrange(0, 0x100) for _ in range(3)]
+            ir0 = rng.randrange(0, 0x1001)
+
+            def setup(g):
+                for r, v in seed.items():
+                    g.ctc2(r, v)
+                for i in range(3):
+                    g.ctc2(13 + i, bk[i] << 4); g.ctc2(21 + i, fc[i] << 4)
+                g.ir[0] = ir0
+            g = GTEFlag(); setup(g)
+            m = Machine(g)
+            m.w(GROUPS, blob)
+            m.w(LITOUT, bytes([0xEE]) * 0x400)
+            m.run(0x8003602C, (GROUPS, LITOUT, ga, gb))
+            nout = sum(len(x[2]) for x in groups)
+            got = list(struct.unpack('<%dI' % nout, m.r(LITOUT, 4 * nout)))
+            self.assertEqual(m.r(LITOUT + 4 * nout, 4), bytes([0xEE]) * 4)      # nothing written past the outputs
+            gm = GTEFlag(); setup(gm)
+            self.assertEqual(got, model_light_normals(gm, groups, ga, gb))
+
+
+
+# ================================================================================================================
+# G. Object_BuildMatrices 80013430 (game code) with the PsyQ matrix routines stubbed by the same Python maths
+# ================================================================================================================
+OBJN, LOCALM, PARENTM, SCALEV = 0x80110000, 0x80118000, 0x8011C000, 0x8011C100
+
+
+def mat_read(m, a):
+    b = m.r(a, 0x20)
+    return [list(struct.unpack_from('<3h', b, 6 * i)) for i in range(3)], list(struct.unpack_from('<3i', b, 0x14))
+
+
+def mat_write(m, a, rot, t):
+    put_matrix(m, a, rot, t)
+
+
+def comp(a, b):
+    """PsyQ CompMatrix: r = a*b (rotation >> 12), r.t = a.rot * b.t >> 12 + a.t (model; same maths for both sides)."""
+    (ar, at), (br, bt) = a, b
+    rr = [[S16((sum(ar[i][k] * br[k][j] for k in range(3))) >> 12) for j in range(3)] for i in range(3)]
+    rt = [S32(((sum(ar[i][k] * bt[k] for k in range(3))) >> 12) + at[i]) for i in range(3)]
+    return rr, rt
+
+
+def model_build(nodes, root, parent, scale, cam, light, writes):
+    """Transliteration of Object_BuildMatrices (stage_render_retail.c) over a dict node -> fields."""
+    if root is None:
+        return
+    n = nodes[root]
+    child_scale = [(scale[k] * n['s'][k]) >> 12 for k in range(3)]
+    lr, lt = n['local']
+    wt = [S32((lt[k] * scale[k]) >> 12) for k in range(3)]
+    composed = comp(parent, (lr, wt))
+    world_r = [[S16((composed[0][i][j] * S16(child_scale[j])) >> 12) for j in range(3)] for i in range(3)]   # columns
+    light_r = comp(light, (composed[0], [0, 0, 0]))[0]
+    screen = comp(cam, (world_r, composed[1]))
+    writes.append((root, composed, light_r, (world_r, composed[1]), screen))
+    model_build(nodes, n['sib'], parent, scale, cam, light, writes)
+    model_build(nodes, n['child'], composed, child_scale, cam, light, writes)
+
+
+class BuildMatrices(unittest.TestCase):
+    def test_random_trees(self):
+        rng = random.Random(21)
+        for it in range(60):
+            n = rng.randrange(1, 16)
+            tree = build_tree(rng, n)
+            g = GTEFlag(); m = Machine(g)
+            nodes = {}
+            for i in range(n):
+                a = OBJN + i * 0xB0
+                lr = [[rng.randrange(-4096, 4097) for _ in range(3)] for _ in range(3)]
+                lt = [rng.randrange(-3000, 3000) for _ in range(3)]
+                sc = [rng.choice((4096, 4096, rng.randrange(2048, 8192))) for _ in range(3)]
+                mat_write(m, LOCALM + i * 0x20, lr, lt)
+                m.w(a + 8, struct.pack('<3i', *sc))
+                m.w32(a + 0x28, LOCALM + i * 0x20)
+                m.w32(a + 0x94, OBJN + tree[0][i] * 0xB0 if tree[0][i] is not None else 0)
+                m.w32(a + 0x98, OBJN + tree[1][i] * 0xB0 if tree[1][i] is not None else 0)
+                nodes[a] = dict(local=(lr, lt), s=sc, sib=OBJN + tree[0][i] * 0xB0 if tree[0][i] is not None else None,
+                                child=OBJN + tree[1][i] * 0xB0 if tree[1][i] is not None else None)
+            parent = ([[rng.randrange(-4096, 4097) for _ in range(3)] for _ in range(3)], [rng.randrange(-9000, 9000) for _ in range(3)])
+            cam = (rand_rotation(rng), [rng.randrange(-9000, 9000) for _ in range(3)])
+            light = ([[rng.randrange(-4096, 4097) for _ in range(3)] for _ in range(3)], [0, 0, 0])
+            scale = [rng.choice((4096, rng.randrange(2048, 8192))) for _ in range(3)]
+            mat_write(m, PARENTM, *parent); m.w(SCALEV, struct.pack('<3i', *scale))
+            mat_write(m, 0x8005E4D0, *cam); mat_write(m, 0x80130000, *light); m.w32(0x80060CB8, 0x80130000)
+            calls = []
+
+            def stub_comp(mm):
+                a0, a1, a2 = mm.reg('A0'), mm.reg('A1'), mm.reg('A2')
+                r = comp(mat_read(mm, a0), mat_read(mm, a1))
+                calls.append(('comp', a0, a1, a2)); mat_write(mm, a2, *r)
+
+            def stub_mul0(mm):
+                a0, a1, a2 = mm.reg('A0'), mm.reg('A1'), mm.reg('A2')
+                (ar, _), (br, _) = mat_read(mm, a0), mat_read(mm, a1)
+                rr = comp((ar, [0, 0, 0]), (br, [0, 0, 0]))[0]
+                old_t = mat_read(mm, a2)[1]
+                calls.append(('mul0', a0, a1, a2)); mat_write(mm, a2, rr, old_t)
+            m.stub(0x8004572C, stub_comp); m.stub(0x8004561C, stub_mul0)
+            m.run(0x80013430, (OBJN, PARENTM, SCALEV))
+            writes = []
+            model_build(nodes, OBJN, parent, scale, cam, light, writes)
+            for (a, composed, light_r, world, screen) in writes:
+                self.assertEqual(mat_read(m, a + 0x2C), (world[0], world[1]), hex(a))
+                self.assertEqual(mat_read(m, a + 0x4C)[0], light_r, hex(a))
+                self.assertEqual(mat_read(m, a + 0x6C), (screen[0], screen[1]), hex(a))
+            self.assertEqual(len([c for c in calls if c[0] == 'comp']), 2 * len(writes))
+
+
 if __name__ == '__main__':
     import atexit
     atexit.register(lambda: print('visibility decisions exercised:', STATS))

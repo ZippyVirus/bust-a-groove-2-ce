@@ -117,8 +117,83 @@ class GTEFlag(GTE):
             if self.ir[0] != ir0:
                 self.flag |= 1 << 12
 
+    # ---- lighting (2026-11-26, Mesh_LightNormals): NCDS/NCDT, MVMVA, SQR, CDP per psx-spx, FLAG bits for IR/colour
+    def _mat(self, base):
+        if base == 0:
+            r = self.rot
+            return [r[0:3], r[3:6], r[6:9]]
+        w = [U32(self.c[base + i]) for i in range(5)]
+        v = [S16(w[0]), S16(w[0] >> 16), S16(w[1]), S16(w[1] >> 16), S16(w[2]), S16(w[2] >> 16), S16(w[3]),
+             S16(w[3] >> 16), S16(w[4])]
+        return [v[0:3], v[3:6], v[6:9]]
+
+    def _macir(self, vals, sf, lm):
+        lo = 0 if lm else -0x8000
+        for i, m in enumerate(vals, 1):
+            m >>= 12 * sf
+            self.mac[i] = S32(m)
+            ir = max(lo, min(0x7FFF, m))
+            if ir != m:
+                self.flag |= 1 << (25 - i)
+            self.ir[i] = ir
+
+    def _light_colour(self, sf, lm, depth_cue):
+        """BK + LCM*IR, then the material colour, then (depth_cue) the far-colour blend by IR0; push the FIFO."""
+        bk = [S32(self.c[13]), S32(self.c[14]), S32(self.c[15])]
+        lcm = self._mat(16)
+        ir = self.ir[1:4]
+        self._macir([(bk[i] << 12) + sum(lcm[i][j] * ir[j] for j in range(3)) for i in range(3)], sf, lm)
+        rgbc = U32(self.d[6])
+        col = [rgbc & 0xFF, (rgbc >> 8) & 0xFF, (rgbc >> 16) & 0xFF]
+        macs = [(col[i] * self.ir[i + 1]) << 4 for i in range(3)]
+        if depth_cue:
+            fc = [S32(self.c[21]), S32(self.c[22]), S32(self.c[23])]
+            ir_t = []
+            for i in range(3):
+                t = ((fc[i] << 12) - macs[i]) >> (12 * sf)
+                ir_t.append(max(-0x8000, min(0x7FFF, t)))
+            macs = [ir_t[i] * self.ir[0] + macs[i] for i in range(3)]
+        self._macir(macs, sf, lm)
+        code = (rgbc >> 24) & 0xFF
+        c = []
+        for i in (1, 2, 3):
+            v = self.mac[i] >> 4
+            if not 0 <= v <= 255:
+                self.flag |= 1 << (22 - i)
+            c.append(max(0, min(255, v)))
+        self.rgb = self.rgb[1:] + [c[0] | c[1] << 8 | c[2] << 16 | code << 24]
+
+    def _ncd(self, k, sf, lm):
+        llm = self._mat(8)
+        v = (self.v[2 * k], self.v[2 * k + 1], self.vz[k])
+        self._macir([sum(llm[i][j] * v[j] for j in range(3)) for i in range(3)], sf, lm)
+        self._light_colour(sf, lm, True)
+
     def command(self, word):
         op, sf, lm = word & 0x3F, (word >> 19) & 1, (word >> 10) & 1
+        if op in (0x13, 0x16, 0x12, 0x28, 0x14):
+            self.flag = 0
+            if op == 0x13:
+                self._ncd(0, sf, lm); name = 'NCDS'
+            elif op == 0x16:
+                for k in range(3):
+                    self._ncd(k, sf, lm)
+                name = 'NCDT'
+            elif op == 0x12:
+                mx, vv, cv = (word >> 17) & 3, (word >> 15) & 3, (word >> 13) & 3
+                m = self._mat({0: 0, 1: 8, 2: 16}[mx]) if mx < 3 else None
+                if m is None or vv == 3 or cv == 2:
+                    raise NotImplementedError(f'MVMVA {word:08X} not modelled')
+                vec = (self.v[2 * vv], self.v[2 * vv + 1], self.vz[vv])
+                tr = [0, 0, 0] if cv == 3 else [S32(self.c[{0: 5, 1: 13}[cv] + i]) for i in range(3)]
+                self._macir([(tr[i] << 12) + sum(m[i][j] * vec[j] for j in range(3)) for i in range(3)], sf, lm)
+                name = 'MVMVA'
+            elif op == 0x28:
+                self._macir([self.ir[i] * self.ir[i] for i in (1, 2, 3)], sf, lm); name = 'SQR'
+            else:
+                self._light_colour(sf, lm, True); name = 'CDP'
+            self.ops.append((name, sf, lm))
+            return
         if op == 0x01:
             self.flag = 0
             self._rtp(self.v[0], self.v[1], self.vz[0], sf, lm, True)

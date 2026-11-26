@@ -92,3 +92,14 @@ fix touches it) still has these gaps, to close and commit as a separate retail b
 - Shorty overlay: only callbacks, the step dispatcher's tunnel steps and the node-flag writers are read;
 - exact byte matching is not claimed anywhere (functional evidence only) and must stay a separate record;
 - Ghidra renames and context-pack refresh not applied (shared Studio; do it under the Studio lock).
+
+## Render-path baseline completed (2026-11-26)
+
+The gaps listed above are closed for the declared component (stage draw path): all 32 renderers, Mesh_LightNormals
+and Object_BuildMatrices now run differentially against retail bytes (tools/test_stage_render_retail.py: 10 tests,
+all pass); StageEvent_Update/QueueRequests (8002FC80/8002F6B0) are an external dependency with a verified write-set
+interface; Main Executable in canonical Studio got 35 verified names (renderers, Object_BuildMatrices,
+Matrix_ScaleByVector, Stage_ResetNodes) under the Ghidra OS lock, saved; context packs refreshed. Shorty's Studio
+program has only 2 functions, so its names stay in decomp/stage_overlays/annotations.json for ApplyAnnotations.
+Evidence is functional only; no exact byte match is claimed. The baseline commit for the CE widescreen change is the
+commit that adds this section (see git log).
