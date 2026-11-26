@@ -6,8 +6,8 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 ## Counts
 
 - Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 46, asm: 56); code bytes 61480, of which C 7988.
-- Verification of functions: asm relocated, checked 1: 48, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 34, none: 8.
+- Functions: 102 (C: 50, asm: 52); code bytes 60168, of which C 11880.
+- Verification of functions: asm relocated, checked 1: 44, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 38, none: 8.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -187,23 +187,23 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `80093CFC` | `80093F1C` | 544 | function | Hud_DrawNameLabel | C | differential 52 captured | Confirmed |  |
 | `80093F1C` | `80094084` | 360 | function | Hud_DrawScorePanelP1 | C | differential 52 captured | Likely |  |
 | `80094084` | `800941D8` | 340 | function | Hud_DrawScorePanelP2 | C | differential 52 captured | Likely |  |
-| `800941D8` | `80094664` | 1164 | function | Hud_UpdateScorePanelColors | asm | asm relocated, checked 1 | Likely |  |
-| `80094664` | `80094AD0` | 1132 | function | Hud_ScoreColorForScore | asm | asm relocated, checked 1 | Likely |  |
-| `80094AD0` | `80094F90` | 1216 | function | Hud_DrawScore | asm | asm relocated, checked 1 | Likely |  |
-| `80094F90` | `80095194` | 516 | function | Hud_DrawAttackStockP1 | C | differential 52 captured | Likely |  |
-| `80095194` | `800953B8` | 548 | function | Hud_DrawAttackStockP2 | C | differential 52 captured | Likely |  |
-| `800953B8` | `800954E8` | 304 | function | Hud_AnimateAttackStock | C | differential 52 captured | Likely |  |
-| `800954E8` | `800956E0` | 504 | function | PolyGT4_DrawGradientRect | C | differential 52 captured | Confirmed |  |
-| `800956E0` | `800958DC` | 508 | function | PolyGT4_DrawGradientRectMirrored | C | differential 52 captured | Confirmed |  |
-| `800958DC` | `80095F78` | 1692 | function | Hud_DrawButtonPopup | asm | asm relocated, checked 1 | Likely |  |
-| `80095F78` | `800962D4` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
-| `800962D4` | `800962DC` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
-| `800962DC` | `8009668C` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
-| `8009668C` | `800968B4` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
-| `800968B4` | `80096A40` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
-| `80096A40` | `80096A7C` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
-| `80096A7C` | `80096DEC` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
-| `80096DEC` | `80096E04` | 24 | gap | gap_80096DEC | asm-data | none |  | unlabelled bytes |
+| `800941D8` | `80094538` | 864 | function | Hud_UpdateScorePanelColors | C | differential 52 captured | Likely |  |
+| `80094538` | `8009493C` | 1028 | function | Hud_ScoreColorForScore | C | differential 52 captured | Likely |  |
+| `8009493C` | `80094C58` | 796 | function | Hud_DrawScore | C | differential 52 captured | Likely |  |
+| `80094C58` | `80094E5C` | 516 | function | Hud_DrawAttackStockP1 | C | differential 52 captured | Likely |  |
+| `80094E5C` | `80095080` | 548 | function | Hud_DrawAttackStockP2 | C | differential 52 captured | Likely |  |
+| `80095080` | `800951B0` | 304 | function | Hud_AnimateAttackStock | C | differential 52 captured | Likely |  |
+| `800951B0` | `800953A8` | 504 | function | PolyGT4_DrawGradientRect | C | differential 52 captured | Confirmed | Retail callers always pass abr 0; the SetSemiTrans path (abr != 0) and arbitrary stack arguments were checked by a separate forced run (2026-11-26, 400 states), not by the harness. |
+| `800953A8` | `800955A4` | 508 | function | PolyGT4_DrawGradientRectMirrored | C | differential 52 captured | Confirmed | Retail callers always pass abr 0; the SetSemiTrans path (abr != 0) and arbitrary stack arguments were checked by a separate forced run (2026-11-26, 400 states), not by the harness. |
+| `800955A4` | `80095A58` | 1204 | function | Hud_DrawButtonPopup | C | differential 52 captured | Likely | The harness cases reach the pop-up draw only twice (2 executable calls in 52 cases) and compare 4 of the 10 stack arguments of PolyFT4_DrawScaledCentered_Exe; a separate forced run (2026-11-26, 600 states: every icon, timer, trigger and button mask, all ten stack words compared) agreed. |
+| `80095A58` | `80095DB4` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
+| `80095DB4` | `80095DBC` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
+| `80095DBC` | `8009616C` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
+| `8009616C` | `80096394` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
+| `80096394` | `80096520` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
+| `80096520` | `8009655C` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
+| `8009655C` | `800968CC` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
+| `800968CC` | `80096E04` | 1336 | gap | gap_800968CC | asm-data | none |  | unlabelled bytes |
 | `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | asm | asm relocated, checked 1 | Confirmed |  |
 | `800972BC` | `80097378` | 188 | function | GameFlow_Init | C | differential 52 captured | Confirmed |  |
 | `80097378` | `80097444` | 204 | function | Pad_ReadPressedCheckConnected | C | differential 52 captured | Likely |  |

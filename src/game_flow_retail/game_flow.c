@@ -368,11 +368,197 @@ void Hud_DrawScorePanelP2(void)
                                      0xC8, 0x14, *(u16 *)(g_HudSprites + 0x16), 0, g_OrderingTableTop + 1);
 }
 
-INCLUDE_ASM(const s32, "game_flow", Hud_UpdateScorePanelColors);
+extern u8 g_ScoreFlashRequest[2];    /* 8005FBC6 */
+extern u8 g_ScoreShakeRequest[2];    /* 8005FC12 */
+extern u8 g_ScorePanelPulse[2];      /* 8005FB42 */
+extern s32 g_MatchTimer;             /* 8006EE78 */
+void Hud_ScoreColorForScore(s32 score, u8 *left, u8 *right);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_ScoreColorForScore);
+/* 8009424C (1164 B) Retail: the score panel colours of a side (left/right = its record +0 / +4). Target
+ * colours from the score; a flash or shake request restarts the record's effect (1 / 2, timer 0). Effect 1
+ * pulses both edges white-ish with the timer; effect 0 steps each current colour byte (+8.., +0xC..) one
+ * unit toward the target and outputs it; effect 2 keeps the target (the drawers shake). The timer adds the
+ * frame step and ends the effect past 96 frames. A pulsing panel (g_ScorePanelPulse == 1) cycles colours
+ * with the match timer. */
+void Hud_UpdateScorePanelColors(s32 side, u8 *left, u8 *right)
+{
+    u8 *fx;
+    s16 effect, t;
+    Hud_ScoreColorForScore(g_Score[side], left, right);
+    fx = D_8009EE10 + side * 0x14;
+    if (g_ScoreFlashRequest[side] != 0) {
+        *(s16 *)(fx + 0x12) = 1;
+        *(s16 *)(fx + 0x10) = 0;
+        g_ScoreFlashRequest[side] = 0;
+    }
+    if (g_ScoreShakeRequest[side] != 0) {
+        *(s16 *)(fx + 0x12) = 2;
+        *(s16 *)(fx + 0x10) = 0;
+        g_ScoreShakeRequest[side] = 0;
+    }
+    effect = *(s16 *)(fx + 0x12);
+    if (effect == 1) {
+        s32 s = g_SinTable[(*(s16 *)(fx + 0x10) * 0xA5) & 0xFFF];
+        s32 u = s + 0x1000;
+        s32 g = (u * 16) >> 13;
+        s32 r = g + (((0x1000 - s) * 0x7F) >> 13);
+        s32 b = (u * 15) >> 11;
+        left[0] = r;
+        right[0] = r;
+        left[1] = g;
+        right[1] = g;
+        left[2] = b;
+        right[2] = b;
+    } else if (effect == 0) {
+        s32 i;
+        for (i = 0; i < 6; i++) {
+            /* the left colour bytes against +8..+0xA, then the right ones against +0xC..+0xE */
+            u8 *out = i < 3 ? left + i : right + (i - 3);
+            u8 *cur = fx + 8 + i + (i >= 3);
+            if (*out != *cur) {
+                u8 c = *cur + 1 - ((((s32)*out - *cur) >> 6) & 2);
+                *cur = c;
+                *out = c;
+            }
+        }
+    }
+    t = *(u16 *)(fx + 0x10) + (u16)g_FrameStep;
+    *(s16 *)(fx + 0x10) = t;
+    if (t >= 0x61)
+        *(s16 *)(fx + 0x12) = 0;
+    if (g_ScorePanelPulse[side] == 1) {
+        right[0] = -0x80 - ((g_SinTable[((u32)g_MatchTimer << 6) & 0xFFF] * 0x7F) >> 12);
+        right[1] = -0x80 - ((g_SinTable[(((u32)g_MatchTimer << 6) & 0xFFF) + 0x400] * -0x7F) >> 12);
+        right[2] = -0x80 - ((g_SinTable[((u32)g_MatchTimer << 6) & 0xFFF] * -0x7F) >> 12);
+        left[0] = -0x80 - ((g_SinTable[(((u32)g_MatchTimer << 6) & 0xFFF) + 0x400] * -0x7F) >> 12);
+        left[1] = -0x80 - ((g_SinTable[((u32)g_MatchTimer << 6) & 0xFFF] * -0x7F) >> 12);
+        left[2] = -0x80 - ((g_SinTable[(((u32)g_MatchTimer << 6) & 0xFFF) + 0x400] * 0x7F) >> 12);
+    }
+}
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawScore);
+extern HudRgb ScoreColor_Left[5];    /* 8009EC00: blue, cyan, green, yellow, red */
+extern HudRgb ScoreColor_Right[5];   /* 8009EC14 */
+
+/* 800946D8 (1132 B) Retail: score panel target colours. Thresholds 0, 4500, 9300, 14100, 18900 per 256
+ * scoring beats (signed /256, stored as s16); at or past the last the red pair (all four bytes copied).
+ * Within band i the colour holds for the first tenth, blends over the next half (signed division by
+ * half the band: a zero band traps, as in retail) and then holds the next colour. */
+void Hud_ScoreColorForScore(s32 score, u8 *left, u8 *right)
+{
+    s16 th[5];
+    s32 beats = g_ChartScoringBeats;
+    s32 k, i, span, lead, blend, d;
+    HudRgb *l0, *l1, *r0, *r1;
+    th[0] = 0;
+    th[1] = (beats * 4500) / 256;
+    th[2] = (beats * 9300) / 256;
+    th[3] = (beats * 14100) / 256;
+    th[4] = (beats * 18900) / 256;
+    i = 4;
+    if (score < th[4]) {
+        i = 0;
+        for (k = 3; k >= 0; k--) {
+            if (!(score < th[k])) {
+                i = k;
+                break;
+            }
+        }
+    }
+    if (i == 4) {
+        *(HudRgb *)left = ScoreColor_Left[4];
+        *(HudRgb *)right = ScoreColor_Right[4];
+        return;
+    }
+    span = (s16)(th[i + 1] - th[i]);
+    lead = (s16)(span / 10);
+    blend = span / 2;
+    d = (s16)(score - th[i]);
+    l0 = &ScoreColor_Left[i];
+    l1 = &ScoreColor_Left[i + 1];
+    r0 = &ScoreColor_Right[i];
+    r1 = &ScoreColor_Right[i + 1];
+    if (d < lead)
+        *(HudRgb *)left = *l0;
+    else if (lead + blend < d)
+        *(HudRgb *)left = *l1;
+    else {
+        left[0] = l0->r + ((l1->r - l0->r) * (d - lead)) / blend;
+        left[1] = l0->g + ((l1->g - l0->g) * (d - lead)) / blend;
+        left[2] = l0->b + ((l1->b - l0->b) * (d - lead)) / blend;
+    }
+    if (d < lead)
+        *(HudRgb *)right = *r0;
+    else if (lead + blend < d)
+        *(HudRgb *)right = *r1;
+    else {
+        right[0] = r0->r + ((r1->r - r0->r) * (d - lead)) / blend;
+        right[1] = r0->g + ((r1->g - r0->g) * (d - lead)) / blend;
+        right[2] = r0->b + ((r1->b - r0->b) * (d - lead)) / blend;
+    }
+}
+
+/* 80094B44 (1216 B) Retail: a side's score as 16x5 digit sprites (DR_TPAGE + SPRT, ordering-table slot 0),
+ * right to left 15 px apart from (x, y), shaken away from the centre (side * 2 - 1) by the panel effect.
+ * The counter {shown, last target, step} rolls toward the target by step * frame step, step = (difference
+ * / 10 / 10) * 10 when the target changes; overshoot or a zero step lands on the target. The sheet holds
+ * 1..9, 0: digit d is cell (d + 9) % 10 (signed, so a negative counter picks cells left of the sheet). */
+void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, u8 *c, s32 side)
+{
+    s32 x = (s16)x_arg, y = (s16)y_arg;
+    s32 target = score;
+    s32 dx = 0, dy = 0;
+    s32 value, n, last;
+    u8 *fx = D_8009EE10 + side * 0x14;
+    if (*(s16 *)(fx + 0x12) == 2) {
+        s32 sgn = side * 2 - 1;
+        hud_shake(fx, &dx, &dy);
+        dx = (s16)(dx * sgn);
+        dy = (s16)(dy * sgn);
+    }
+    if (*(s32 *)(c + 4) != target)
+        *(s32 *)(c + 8) = (((s32)((u32)target - *(u32 *)c) / 10) / 10) * 10;
+    if (*(s32 *)c != target) {
+        s32 step = *(s32 *)(c + 8);
+        s32 v = *(u32 *)c + (u32)step * (u32)g_FrameStep;
+        *(s32 *)c = v;
+        if ((step > 0 && target < v) || (step < 0 && v < target) || step == 0) {
+            *(s32 *)c = target;
+            *(s32 *)(c + 8) = 0;
+        }
+    }
+    value = *(s32 *)c;
+    y += dy;
+    *(s32 *)(c + 4) = target;
+    n = 0;
+    do {
+        u8 *mode = g_PrimNext;
+        u8 *sp = mode + 8;
+        s32 digit;
+        g_PrimNext = sp + 0x14;
+        last = value < 10;
+        if (last)
+            digit = value;              /* the most significant digit, as is */
+        else {
+            digit = value % 10;
+            value = value / 10;
+        }
+        SetSprt(sp);
+        sp[4] = 0x80;
+        sp[5] = 0x80;
+        sp[6] = 0x80;
+        *(s16 *)(sp + 0x8) = x + dx - n * 15;
+        *(s16 *)(sp + 0xA) = y;
+        sp[0xC] = g_HudSprites[0xE] + ((digit + 9) % 10) * 16;
+        sp[0xD] = g_HudSprites[0xF] + 0x90;
+        *(s16 *)(sp + 0x10) = 0x10;
+        *(s16 *)(sp + 0x12) = 5;
+        *(u16 *)(sp + 0xE) = *(u16 *)(g_HudSprites + 0xD4);
+        SetDrawTPage(mode, 1, 1, *(u16 *)(g_HudSprites + 0x16));
+        hud_link_prim(g_OrderingTableTop, sp);
+        hud_link_prim(g_OrderingTableTop, mode);
+        n++;
+    } while (!last);
+}
 
 extern u8 D_8005FC33;                 /* g_MatchSide[0] +0x1B: attack stock */
 extern u8 D_8005FC65;                 /* g_MatchSide[1] +0x1B */
@@ -616,7 +802,88 @@ void PolyGT4_DrawGradientRectMirrored(HudRgb c0, HudRgb c1, HudRgb c2, HudRgb c3
     hud_link_prim(ot, p);
 }
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawButtonPopup);
+extern u8 g_MatchSide[] __attribute__((aligned(4)));   /* (game_flow.h) +4 / +0x2A / +0x2B read here */
+extern u8 D_8009EE70[] __attribute__((aligned(4)));
+extern u8 g_SideAnim[] __attribute__((aligned(4)));    /* 0x24-byte records: +0x12 the move's button mask */
+extern u16 D_80056070;                /* g_HudSprites[3] clut */
+extern u16 D_800560A0;                /* g_HudSprites[4] clut */
+extern u16 D_80056190;                /* g_HudSprites[9] clut */
+extern s16 ButtonPopup_X[2];          /* 8009EC64 {214, 470} */
+extern u8 ButtonGlowColor[];          /* 8009EC44: eight {r, g, b, pad} */
+void PolyFT4_DrawScaledCentered_Exe(s32 r, s32 g, s32 b, s32 x, s32 y, s32 u, s32 v, s32 clut, s32 w, s32 h,
+                                    s32 tpage, s32 scale, s32 abr, u32 *ot);
+
+/* 800958F4 (1692 B) Retail: the pressed-button pop-up of a side {s16 timer, u16 clut, icon, active}. On a
+ * judge frame of a perfect bar (side +0x2B == 1) with a judged command (+0x2A: 1 move, else attack), the
+ * command's first button (move: g_SideAnim +0x12, else side +4) picks icon and clut and restarts it. While
+ * active it grows over 12 frames (angle 0x200..0x600): the face button (40x24 cells) or d-pad arrow (21x12,
+ * double scale) at (ButtonPopup_X, 121), ordering-table slot 1, and in the first half a glow ring (55x32,
+ * coloured by ButtonGlowColor * sin, 1.5x scale, blend 2) in slot 2. */
+void Hud_DrawButtonPopup(s32 side_arg)
+{
+    u32 side = side_arg & 0xFF;
+    u8 *bp;
+    s16 t, angle;
+    s32 scale;
+    if (g_JudgeTick != 0) {
+        u8 *ms = g_MatchSide + side * 0x32;
+        if (ms[0x2B] == 1 && ms[0x2A] != 0) {
+            u16 button;
+            u8 icon;
+            u16 clut;
+            if (ms[0x2A] == 1)
+                button = *(u16 *)(g_SideAnim + side * 0x24 + 0x12);
+            else
+                button = *(u16 *)(ms + 4);
+            switch (button) {
+            case 0x0020: icon = 0; clut = D_80056070; break;            /* circle */
+            case 0x0040: icon = 1; clut = D_80056070; break;            /* cross */
+            case 0x0010: icon = 2; clut = D_800560A0 + 0x380; break;    /* triangle */
+            case 0x0080: icon = 3; clut = D_800560A0 + 0x380; break;    /* square */
+            case 0x2000: icon = 4; clut = D_80056190 + 0xC0; break;     /* right */
+            case 0x8000: icon = 5; clut = D_80056190 + 0x80; break;     /* left */
+            case 0x1000: icon = 6; clut = D_80056190; break;            /* up */
+            case 0x4000: icon = 7; clut = D_80056190 + 0x40; break;     /* down */
+            default: goto draw;
+            }
+            bp = D_8009EE70 + side * 6;
+            bp[4] = icon;
+            *(u16 *)(bp + 2) = clut;
+            *(s16 *)bp = 0;
+            bp[5] = 1;
+        }
+    }
+draw:
+    bp = D_8009EE70 + side * 6;
+    if (bp[5] != 1)
+        return;
+    t = *(u16 *)bp + (u16)g_FrameStep;
+    *(s16 *)bp = t;
+    if (t >= 12) {
+        *(s16 *)bp = 12;
+        bp[5] = 0;
+    }
+    angle = (*(s16 *)bp << 10) / 12 + 0x200;
+    scale = (g_SinTable[angle & 0xFFF] >> 1) + 0x800;
+    if (bp[4] < 4)
+        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0xE] - 0x38),
+                                       (u8)(g_HudSprites[0xF] + bp[4] * 24 + 0x60), *(u16 *)(bp + 2), 0x28, 0x18,
+                                       *(u16 *)(g_HudSprites + 0x16), scale, 0, g_OrderingTableTop + 1);
+    else
+        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79,
+                                       (u8)(g_HudSprites[0xE] + (bp[4] - 4) * 22 + 0x80), (u8)(g_HudSprites[0xF] + 0x40),
+                                       *(u16 *)(bp + 2), 0x15, 0xC, *(u16 *)(g_HudSprites + 0x16), scale * 2, 0,
+                                       g_OrderingTableTop + 1);
+    if (angle < 0x401) {
+        s32 s = g_SinTable[angle & 0xFFF];
+        u8 *glow = ButtonGlowColor + bp[4] * 4;
+        PolyFT4_DrawScaledCentered_Exe((u8)((glow[0] * s) >> 12), (u8)((glow[1] * s) >> 12), (u8)((glow[2] * s) >> 12),
+                                       ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0xE] - 0x38),
+                                       (u8)(g_HudSprites[0xF] - 0x40), (u16)(*(u16 *)(g_HudSprites + 0x44) + 0x100),
+                                       0x37, 0x20, *(u16 *)(g_HudSprites + 0x16), (scale * 15) / 10, 2,
+                                       g_OrderingTableTop + 2);
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", RetryMenu_Draw);
 

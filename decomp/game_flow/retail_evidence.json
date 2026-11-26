@@ -234,6 +234,14 @@
   }
  },
  "Hud_DrawButtonPopup": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "The harness cases reach the pop-up draw only twice (2 executable calls in 52 cases) and compare 4 of the 10 stack arguments of PolyFT4_DrawScaledCentered_Exe; a separate forced run (2026-11-26, 600 states: every icon, timer, trigger and button mask, all ten stack words compared) agreed.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -278,6 +286,13 @@
   }
  },
  "Hud_DrawScore": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -329,12 +344,26 @@
   }
  },
  "Hud_ScoreColorForScore": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_UpdateScorePanelColors": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -528,6 +557,7 @@
    "result": "pass",
    "states": "captured"
   },
+  "questions": "Retail callers always pass abr 0; the SetSemiTrans path (abr != 0) and arbitrary stack arguments were checked by a separate forced run (2026-11-26, 400 states), not by the harness.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -541,6 +571,7 @@
    "result": "pass",
    "states": "captured"
   },
+  "questions": "Retail callers always pass abr 0; the SetSemiTrans path (abr != 0) and arbitrary stack arguments were checked by a separate forced run (2026-11-26, 400 states), not by the harness.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
