@@ -40,7 +40,7 @@ a = ap.parse_args()
 
 
 CUE = Path(a.cue) if a.cue else D.project_file('roms/Bust A Groove 2 (USA).cue')   # worktrees: primary checkout
-OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
+OUT = Path(a.out).resolve(); OUT.mkdir(parents=True, exist_ok=True)   # DuckStation MCP wants absolute paths
 sys.path.insert(0, str(Path(r'C:\workspace\module-slot-20261123\notes\module_slot_20261123\tools')))
 from emu_guard import require_own              # noqa: E402
 print('emulator', require_own(a.port, a.emu_dir), 'disc', CUE, flush=True)
