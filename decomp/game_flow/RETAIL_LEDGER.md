@@ -5,9 +5,9 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 243 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 53, asm: 49); code bytes 61132, of which C 10072.
-- Verification of functions: asm relocated, checked 1: 45, differential 13 captured: 5, differential 26 synthetic: 11, differential 39 captured: 1, differential 52 captured: 36, none: 4.
+- Rows: 244 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 102 (C: 55, asm: 47); code bytes 60972, of which C 11492.
+- Verification of functions: asm relocated, checked 1: 43, differential 13 captured: 5, differential 26 synthetic: 11, differential 39 captured: 1, differential 52 captured: 38, none: 4.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -25,7 +25,7 @@ Other executable words and `jal`s into 8008F6C0.. belong to the overlay installe
 
 ## Entries kept at their retail addresses (the build pins them)
 
-Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table entries above; executable `jal`s to Chart_Load, Hud_ResetMatchState, LoopSfx_StartPair, LoopSfx_UpdateFade, Match_ResetState and Match_UpdateFrame; and 72 character-overlay copies calling Dancer_StartVibration. Hits inside Title (/2), Stage Play (/3) and Dance View (/6) are their own code at the shared address. Pinned: `GameFlow_Init`, `GameFlow_Update`, `VsMatch_Init`, `VsMatch_Update`, `Practice_Init`, `Practice_Update`, `Chart_Load`, `Hud_ResetMatchState`, `LoopSfx_StartPair`, `LoopSfx_UpdateFade`, `Match_ResetState`, `Match_UpdateFrame`, `Dancer_StartVibration`, `HudPopup_JitterGlyph`, `HudPopup_JitterNone`. Every other routine links where it fits (tools/bag2_decomp.py pinned_layout).
+Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table entries above; executable `jal`s to Chart_Load, Hud_ResetMatchState, LoopSfx_StartPair, LoopSfx_UpdateFade, Match_ResetState and Match_UpdateFrame; and 72 character-overlay copies calling Dancer_StartVibration. Hits inside Title (/2), Stage Play (/3) and Dance View (/6) are their own code at the shared address. Pinned: `GameFlow_Init`, `GameFlow_Update`, `VsMatch_Init`, `VsMatch_Update`, `Practice_Init`, `Practice_Update`, `Chart_Load`, `Hud_ResetMatchState`, `LoopSfx_StartPair`, `LoopSfx_UpdateFade`, `Match_ResetState`, `Match_UpdateFrame`, `Dancer_StartVibration`, `HudPopup_JitterGlyph`, `HudPopup_JitterNone`, `LampMeter_Update`, `LampMeter_UpdateMatchFinale`. Every other routine links where it fits (tools/bag2_decomp.py pinned_layout).
 
 ## Code pointers held in overlay data (callbacks and handler tables)
 
@@ -114,43 +114,43 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8008F728` | `8008F72C` | 4 | gap | gap_8008F728 | asm-data | none |  | zero padding |
 | `8008F72C` | `8008F740` | 20 | rodata | HudPopup_UpdateSide_StateJT | asm-data | none | Confirmed |  |
 | `8008F740` | `8008F744` | 4 | gap | gap_8008F740 | asm-data | none |  | zero padding |
-| `8008F744` | `8008F75C` | 24 | rodata | HudPopup_JitterGlyph_TypeJT | asm-data | none | Confirmed |  |
-| `8008F75C` | `8008F763` | 7 | rodata | Str_STAGE | asm-data | none | Confirmed |  |
-| `8008F763` | `8008F764` | 1 | gap | gap_8008F763 | asm-data | none |  | zero padding |
-| `8008F764` | `8008F768` | 4 | rodata | Str_10 | asm-data | none | Confirmed |  |
-| `8008F768` | `8008F772` | 10 | rodata | Str_CONTINUE | asm-data | none | Confirmed |  |
-| `8008F772` | `8008F774` | 2 | gap | gap_8008F772 | asm-data | none |  | zero padding |
-| `8008F774` | `8008F77A` | 6 | rodata | Str_RETRY | asm-data | none | Confirmed |  |
-| `8008F77A` | `8008F77C` | 2 | gap | gap_8008F77A | asm-data | none |  | zero padding |
-| `8008F77C` | `8008F781` | 5 | rodata | Str_QUIT | asm-data | none | Confirmed |  |
-| `8008F781` | `8008F784` | 3 | gap | gap_8008F781 | asm-data | none |  | zero padding |
-| `8008F784` | `8008F790` | 12 | rodata | Str_CONTOROLLER | asm-data | none | Confirmed |  |
-| `8008F790` | `8008F79B` | 11 | rodata | Str_CONTROLLER | asm-data | none | Confirmed |  |
-| `8008F79B` | `8008F79C` | 1 | gap | gap_8008F79B | asm-data | none |  | zero padding |
-| `8008F79C` | `8008F7A4` | 8 | rodata | Str_REMOVED | asm-data | none | Confirmed |  |
-| `8008F7A4` | `8008F7BC` | 24 | rodata | MatchEnd_DecideWinner_JumpTable | asm-data | none | Confirmed |  |
-| `8008F7BC` | `8008F7D4` | 24 | rodata | jtbl_8008F7BC | asm-data | none |  |  |
-| `8008F7D4` | `8008F7FC` | 40 | rodata | MatchStep_JumpTable | asm-data | none | Confirmed |  |
-| `8008F7FC` | `8008F802` | 6 | rodata | Str_LEVEL | asm-data | none | Confirmed |  |
-| `8008F802` | `8008F804` | 2 | gap | gap_8008F802 | asm-data | none |  | zero padding |
-| `8008F804` | `8008F80C` | 8 | rodata | Str_POINTS | asm-data | none | Confirmed |  |
-| `8008F80C` | `8008F817` | 11 | rodata | Str_REST_TIMES | asm-data | none | Confirmed |  |
-| `8008F817` | `8008F818` | 1 | gap | gap_8008F817 | asm-data | none |  | zero padding |
-| `8008F818` | `8008F81F` | 7 | rodata | Str_RESULT | asm-data | none | Confirmed |  |
-| `8008F81F` | `8008F820` | 1 | gap | gap_8008F81F | asm-data | none |  | zero padding |
-| `8008F820` | `8008F82D` | 13 | rodata | Str_FINISH_COMBO | asm-data | none | Confirmed |  |
-| `8008F82D` | `8008F830` | 3 | gap | gap_8008F82D | asm-data | none |  | zero padding |
-| `8008F830` | `8008F83B` | 11 | rodata | Str_DANCE_RATE | asm-data | none | Confirmed |  |
-| `8008F83B` | `8008F83C` | 1 | gap | gap_8008F83B | asm-data | none |  | zero padding |
-| `8008F83C` | `8008F83E` | 2 | rodata | Str_Percent | asm-data | none | Confirmed |  |
-| `8008F83E` | `8008F840` | 2 | gap | gap_8008F83E | asm-data | none |  | zero padding |
-| `8008F840` | `8008F852` | 18 | rodata | Str_JUST_COMMAND_RATE | asm-data | none | Confirmed |  |
-| `8008F852` | `8008F854` | 2 | gap | gap_8008F852 | asm-data | none |  | zero padding |
-| `8008F854` | `8008F85A` | 6 | rodata | Str_RETRY_Result | asm-data | none | Confirmed |  |
-| `8008F85A` | `8008F85C` | 2 | gap | gap_8008F85A | asm-data | none |  | zero padding |
-| `8008F85C` | `8008F861` | 5 | rodata | Str_QUIT_Result | asm-data | none | Confirmed |  |
-| `8008F861` | `8008F864` | 3 | gap | gap_8008F861 | asm-data | none |  | zero padding |
-| `8008F864` | `8008FA3C` | 472 | function | LampMeter_Init | asm | asm relocated, checked 1 | Likely |  |
+| `8008F744` | `8008F74B` | 7 | rodata | Str_STAGE | asm-data | none | Confirmed |  |
+| `8008F74B` | `8008F74C` | 1 | gap | gap_8008F74B | asm-data | none |  | unlabelled bytes |
+| `8008F74C` | `8008F750` | 4 | rodata | Str_10 | asm-data | none | Confirmed |  |
+| `8008F750` | `8008F75A` | 10 | rodata | Str_CONTINUE | asm-data | none | Confirmed |  |
+| `8008F75A` | `8008F75C` | 2 | gap | gap_8008F75A | asm-data | none |  | unlabelled bytes |
+| `8008F75C` | `8008F762` | 6 | rodata | Str_RETRY | asm-data | none | Confirmed |  |
+| `8008F762` | `8008F764` | 2 | gap | gap_8008F762 | asm-data | none |  | zero padding |
+| `8008F764` | `8008F769` | 5 | rodata | Str_QUIT | asm-data | none | Confirmed |  |
+| `8008F769` | `8008F76C` | 3 | gap | gap_8008F769 | asm-data | none |  | unlabelled bytes |
+| `8008F76C` | `8008F778` | 12 | rodata | Str_CONTOROLLER | asm-data | none | Confirmed |  |
+| `8008F778` | `8008F783` | 11 | rodata | Str_CONTROLLER | asm-data | none | Confirmed |  |
+| `8008F783` | `8008F784` | 1 | gap | gap_8008F783 | asm-data | none |  | zero padding |
+| `8008F784` | `8008F78C` | 8 | rodata | Str_REMOVED | asm-data | none | Confirmed |  |
+| `8008F78C` | `8008F7A4` | 24 | rodata | MatchEnd_DecideWinner_JumpTable | asm-data | none | Confirmed |  |
+| `8008F7A4` | `8008F7BC` | 24 | rodata | jtbl_8008F7BC | asm-data | none |  |  |
+| `8008F7BC` | `8008F7E4` | 40 | rodata | MatchStep_JumpTable | asm-data | none | Confirmed |  |
+| `8008F7E4` | `8008F7EA` | 6 | rodata | Str_LEVEL | asm-data | none | Confirmed |  |
+| `8008F7EA` | `8008F7EC` | 2 | gap | gap_8008F7EA | asm-data | none |  | unlabelled bytes |
+| `8008F7EC` | `8008F7F4` | 8 | rodata | Str_POINTS | asm-data | none | Confirmed |  |
+| `8008F7F4` | `8008F7FF` | 11 | rodata | Str_REST_TIMES | asm-data | none | Confirmed |  |
+| `8008F7FF` | `8008F800` | 1 | gap | gap_8008F7FF | asm-data | none |  | unlabelled bytes |
+| `8008F800` | `8008F807` | 7 | rodata | Str_RESULT | asm-data | none | Confirmed |  |
+| `8008F807` | `8008F808` | 1 | gap | gap_8008F807 | asm-data | none |  | unlabelled bytes |
+| `8008F808` | `8008F815` | 13 | rodata | Str_FINISH_COMBO | asm-data | none | Confirmed |  |
+| `8008F815` | `8008F818` | 3 | gap | gap_8008F815 | asm-data | none |  | unlabelled bytes |
+| `8008F818` | `8008F823` | 11 | rodata | Str_DANCE_RATE | asm-data | none | Confirmed |  |
+| `8008F823` | `8008F824` | 1 | gap | gap_8008F823 | asm-data | none |  | unlabelled bytes |
+| `8008F824` | `8008F826` | 2 | rodata | Str_Percent | asm-data | none | Confirmed |  |
+| `8008F826` | `8008F828` | 2 | gap | gap_8008F826 | asm-data | none |  | unlabelled bytes |
+| `8008F828` | `8008F83A` | 18 | rodata | Str_JUST_COMMAND_RATE | asm-data | none | Confirmed |  |
+| `8008F83A` | `8008F83C` | 2 | gap | gap_8008F83A | asm-data | none |  | zero padding |
+| `8008F83C` | `8008F842` | 6 | rodata | Str_RETRY_Result | asm-data | none | Confirmed |  |
+| `8008F842` | `8008F844` | 2 | gap | gap_8008F842 | asm-data | none |  | unlabelled bytes |
+| `8008F844` | `8008F849` | 5 | rodata | Str_QUIT_Result | asm-data | none | Confirmed |  |
+| `8008F849` | `8008F84C` | 3 | gap | gap_8008F849 | asm-data | none |  | unlabelled bytes |
+| `8008F84C` | `8008FA24` | 472 | function | LampMeter_Init | asm | asm relocated, checked 1 | Likely |  |
+| `8008FA24` | `8008FA3C` | 24 | gap | gap_8008FA24 | asm-data | none |  | unlabelled bytes |
 | `8008FA3C` | `800905B8` | 2940 | function | LampMeter_Update | asm | asm relocated, checked 1 | Likely |  |
 | `800905B8` | `80090EA8` | 2288 | function | LampMeter_UpdateMatchFinale | asm | none | Likely |  |
 | `80090EA8` | `80091094` | 492 | function | PolyFT4_DrawRotScaledCentered | C | differential 52 captured | Confirmed | Captures and harness fuzz only reach angle 0 and scale 0x1000 (stack arguments are not fuzzed): the rotation and scaling paths were checked by an extra scratch stack-argument fuzz (captured states with random cy/u/v/clut/w/h/tpage/scale/angle, 300 trials, 0 differences; the same check catches a sign error in the rotated offsets), not by the recorded harness run. |
@@ -165,23 +165,24 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `800918F8` | `80091AD0` | 472 | function | PolyFT4_DrawScaledCenteredY85 | C | differential 52 captured | Confirmed | Captures only have semi 0; the semi-transparent path and random scale/w/h were checked by an extra scratch stack-argument fuzz (300 trials, 0 differences), not by the recorded harness run. |
 | `80091AD0` | `80091B00` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
 | `80091B00` | `80091C00` | 256 | gap | gap_80091B00 | asm-data | none |  | unlabelled bytes |
-| `80091C00` | `80091F38` | 824 | function | HudPopup_JitterGlyph | asm | asm relocated, checked 1 | Likely |  |
+| `80091C00` | `80091EE4` | 740 | function | HudPopup_JitterGlyph | C | differential 52 captured | Likely |  |
+| `80091EE4` | `80091F38` | 84 | gap | gap_80091EE4 | asm-data | none |  | unlabelled bytes |
 | `80091F38` | `80091F40` | 8 | function | HudPopup_JitterNone | C | differential 26 synthetic | Confirmed |  |
 | `80091F40` | `800920A4` | 356 | function | HudPopup_InitGlyphs | C | differential 52 captured | Likely |  |
 | `800920A4` | `80092530` | 1164 | function | HudPopup_UpdateGlyphs | asm | asm relocated, checked 1 | Likely |  |
-| `80092530` | `80092824` | 756 | function | HudPopup_DrawSpinningGlyph | asm | asm relocated, checked 1 | Likely |  |
-| `80092824` | `800929E4` | 448 | function | Hud_DrawJitterWord | C | differential 26 synthetic | Likely |  |
-| `800929E4` | `80092AF8` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
-| `80092AF8` | `80092C10` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
-| `80092C10` | `80092D40` | 304 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
-| `80092D40` | `80092E3C` | 252 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
-| `80092E3C` | `80092F80` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
-| `80092F80` | `8009319C` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
-| `8009319C` | `800933B0` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
-| `800933B0` | `800935BC` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
-| `800935BC` | `800937D0` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
-| `800937D0` | `800938E0` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
-| `800938E0` | `80093954` | 116 | gap | gap_800938E0 | asm-data | none |  | unlabelled bytes |
+| `80092530` | `800927D8` | 680 | function | HudPopup_DrawSpinningGlyph | C | differential 52 captured | Likely |  |
+| `800927D8` | `80092998` | 448 | function | Hud_DrawJitterWord | C | differential 26 synthetic | Likely |  |
+| `80092998` | `80092AAC` | 276 | function | Hud_DrawBanner_80092A10 | C | differential 52 captured | Unknown |  |
+| `80092AAC` | `80092BC4` | 280 | function | Hud_DrawBanner_80092B28 | C | differential 52 captured | Unknown |  |
+| `80092BC4` | `80092CF4` | 304 | function | Hud_DrawStageNumber | C | differential 52 captured | Confirmed |  |
+| `80092CF4` | `80092DF0` | 252 | function | Continue_DrawCountdown | C | differential 52 captured | Confirmed |  |
+| `80092DF0` | `80092F34` | 324 | function | Continue_DrawGameOver | C | differential 52 captured | Likely |  |
+| `80092F34` | `80093150` | 540 | function | Result_DrawLose1P | C | differential 52 captured | Likely |  |
+| `80093150` | `80093364` | 532 | function | Result_DrawWin1P | C | differential 26 synthetic | Likely |  |
+| `80093364` | `80093570` | 524 | function | Result_DrawP1Wins | C | differential 26 synthetic | Likely |  |
+| `80093570` | `80093784` | 532 | function | Result_DrawP2Wins | C | differential 26 synthetic | Likely |  |
+| `80093784` | `80093894` | 272 | function | Result_DrawDraw | C | differential 13 captured | Likely |  |
+| `80093894` | `80093954` | 192 | gap | gap_80093894 | asm-data | none |  | unlabelled bytes |
 | `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
 | `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
 | `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |

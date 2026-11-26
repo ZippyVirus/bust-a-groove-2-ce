@@ -98,10 +98,12 @@ PROGRAMS = {
         pin_functions=('GameFlow_Init', 'GameFlow_Update', 'VsMatch_Init', 'VsMatch_Update', 'Practice_Init',
                        'Practice_Update', 'Chart_Load', 'Hud_ResetMatchState', 'LoopSfx_StartPair',
                        'LoopSfx_UpdateFade', 'Match_ResetState', 'Match_UpdateFrame', 'Dancer_StartVibration',
-                       # the jitter callback table 8009EA9C (pinned data) holds their addresses as data words;
-                       # the glyph routines walk 6-byte defs across it for a large count, so its bytes must
-                       # stay the retail ones (2026-11-26)
-                       'HudPopup_JitterGlyph', 'HudPopup_JitterNone'),
+                       # the four code pointers in the pinned data (jitter callbacks 8009EA9C, lamp-meter handlers
+                       # 8009EB18) are data words too: the pop-up glyph routines read the tables around them as
+                       # bytes (6-byte defs / delay rows walked by a large count), so they keep their retail values
+                       # (2026-11-26)
+                       'HudPopup_JitterGlyph', 'HudPopup_JitterNone', 'LampMeter_Update',
+                       'LampMeter_UpdateMatchFinale'),
         # data tables + BSS stay at their retail addresses (own splat segment): raw references to them are fine
         pinned_sections=('.game_flow_data', '.game_flow_data_bss')),
 }

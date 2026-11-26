@@ -287,7 +287,51 @@ void PolyFT4_DrawScaledCenteredY85(s32 r, s32 g, s32 b, s32 cx_arg, s16 cy, u8 u
     *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
 }
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_JitterGlyph);
+/* 80091C00 (824 B) Retail: entry 0 of PopupJitterFns: re-randomise a still glyph by word type (rand order as
+ * below; signed remainders): 0-2 bob y by -1..0, 3 shakes x/y by -1..1 with scale 0.875..1.11 * 115/100,
+ * 4-5 shake x/y by -2..2; the first glyph (index 0) of types 0-2 and 5 gets its own larger scale range, the
+ * others (and type 4) 0.875..1.11. Types >= 6 are left alone. Pinned: its address is a data word. */
+s32 rand(void);
+void HudPopup_JitterGlyph(u8 *g, s32 type_arg, s32 index_arg)
+{
+    u8 type = type_arg, index = index_arg;
+    s16 scale;
+    switch (type) {
+    case 0:
+    case 1:
+    case 2:
+        *(s16 *)(g + 0x14) = *(u16 *)(g + 0x18) - 1 + rand() % 2;
+        if (index != 0)
+            goto common;
+        if (type != 2)
+            scale = (rand() % 16) * 0x70 + 0xE80;
+        else
+            scale = (rand() % 16) * 0x60 + 0xE00;
+        break;
+    case 3: {
+        s32 r;
+        *(s16 *)(g + 0x12) = *(u16 *)(g + 0x16) - 1 + rand() % 3;
+        *(s16 *)(g + 0x14) = *(u16 *)(g + 0x18) - 1 + rand() % 3;
+        r = rand();
+        *(s16 *)(g + 0x10) = (((r % 16) * 64 + 0xE00) * 0x73) / 100;
+        return;
+    }
+    case 4:
+    case 5:
+        *(s16 *)(g + 0x12) = *(u16 *)(g + 0x16) - 2 + rand() % 5;
+        *(s16 *)(g + 0x14) = *(u16 *)(g + 0x18) - 2 + rand() % 5;
+        if (type == 4 || index != 0)
+            goto common;
+        scale = (rand() % 16) * 0x60 + 0xF00;
+        break;
+    default:
+        return;
+    }
+    *(s16 *)(g + 0x10) = scale;
+    return;
+common:
+    *(s16 *)(g + 0x10) = (rand() % 16) * 64 + 0xE00;
+}
 
 void HudPopup_JitterNone(void) {
 }
@@ -332,7 +376,75 @@ void HudPopup_InitGlyphs(u8 *def, s32 count_arg, u8 *p)
 
 INCLUDE_ASM(const s32, "game_flow", HudPopup_UpdateGlyphs);
 
-INCLUDE_ASM(const s32, "game_flow", HudPopup_DrawSpinningGlyph);
+/* 80092524 (756 B) Retail: a flying pop-up glyph as a POLY_FT4: the glyph's rotation (+0, an SVECTOR) as
+ * the GTE rotation matrix (from a copy of g_IdentityMatrix), its four corners (half size = w|h * scale >> 13,
+ * negated after the shift) rotated in place by ApplyRotMatrixLV, offset from the glyph position (16-bit
+ * sums); UVs absolute (u, u + w), CLUT row from the def or row 5 when alt is set; linked at *ot, then
+ * g_PrimNext advances. The matrix and corner vectors keep the retail frame layout (sp+0x10 / +0x30..+0x60)
+ * because their addresses are arguments of the executable calls. */
+extern u32 g_IdentityMatrix[8];
+void RotMatrix(void *r, void *m);
+void SetRotMatrix(void *m);
+void ApplyRotMatrixLV(void *v0, void *v1);
+void HudPopup_DrawSpinningGlyph(u8 *glyph, u8 *def, u32 *ot, s32 alt_arg)
+{
+    struct {
+        u32 m[8];
+        s32 c[4][4];
+    } f;
+    u8 alt = alt_arg;
+    u8 *p;
+    s32 k;
+    for (k = 0; k < 8; k++)
+        f.m[k] = g_IdentityMatrix[k];
+    RotMatrix(glyph, f.m);
+    SetRotMatrix(f.m);
+    f.c[0][0] = -((def[2] * *(s16 *)(glyph + 0x10)) >> 13);
+    f.c[1][0] = (def[2] * *(s16 *)(glyph + 0x10)) >> 13;
+    f.c[2][0] = f.c[0][0];
+    f.c[3][0] = f.c[1][0];
+    f.c[0][1] = -((def[3] * *(s16 *)(glyph + 0x10)) >> 13);
+    f.c[1][1] = f.c[0][1];
+    f.c[2][1] = (def[3] * *(s16 *)(glyph + 0x10)) >> 13;
+    f.c[3][1] = f.c[2][1];
+    f.c[0][2] = 0;
+    f.c[1][2] = 0;
+    f.c[2][2] = 0;
+    f.c[3][2] = 0;
+    ApplyRotMatrixLV(f.c[0], f.c[0]);
+    ApplyRotMatrixLV(f.c[1], f.c[1]);
+    ApplyRotMatrixLV(f.c[2], f.c[2]);
+    ApplyRotMatrixLV(f.c[3], f.c[3]);
+    p = g_PrimNext;
+    SetPolyFT4(p);
+    p[6] = 0x80;
+    p[5] = 0x80;
+    p[4] = 0x80;
+    if (alt == 0)
+        *(u16 *)(p + 0xE) = g_HudSprites[2].clut + (*(u16 *)(def + 4) << 6);
+    else
+        *(u16 *)(p + 0xE) = g_HudSprites[2].clut + 0x140;
+    *(u16 *)(p + 0x16) = g_HudSprites[2].tpage;
+    p[0x1C] = def[0];
+    p[0xC] = def[0];
+    p[0x15] = def[1];
+    p[0xD] = def[1];
+    p[0x24] = def[0] + def[2];
+    p[0x14] = def[0] + def[2];
+    p[0x25] = def[1] + def[3];
+    p[0x1D] = def[1] + def[3];
+    *(u16 *)(p + 0x8) = *(u16 *)(glyph + 0x12) + (u16)f.c[0][0];
+    *(u16 *)(p + 0x10) = *(u16 *)(glyph + 0x12) + (u16)f.c[1][0];
+    *(u16 *)(p + 0x18) = *(u16 *)(glyph + 0x12) + (u16)f.c[2][0];
+    *(u16 *)(p + 0x20) = *(u16 *)(glyph + 0x12) + (u16)f.c[3][0];
+    *(u16 *)(p + 0xA) = *(u16 *)(glyph + 0x14) + (u16)f.c[0][1];
+    *(u16 *)(p + 0x12) = *(u16 *)(glyph + 0x14) + (u16)f.c[1][1];
+    *(u16 *)(p + 0x1A) = *(u16 *)(glyph + 0x14) + (u16)f.c[2][1];
+    *(u16 *)(p + 0x22) = *(u16 *)(glyph + 0x14) + (u16)f.c[3][1];
+    *(u32 *)p = (*(u32 *)p & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    g_PrimNext = g_PrimNext + 0x28;
+}
 
 /* 80092818 (504 B) Retail: the nine-glyph jitter word (JitterWord_Glyphs, Fever time) from HUD sheet 2:
  * each glyph at pen + XAdjust[i] + 134 + rand()%5, y 102 + rand()%5, scale (rand()%16)*64 + 0xE00 (rand in
