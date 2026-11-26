@@ -1481,10 +1481,32 @@ attacker's space with the combo words' animation and letter shake, without the f
   `stealer_forced.gif`). A natural 8-minute wait on a second boot saw no steal (2 solos, then the next round).
   Probe pitfall: `drv.read` translates Studio addresses through the relink, raw `drv.call('write_memory')` does not
   (the first forced runs wrote the pre-relink MatchSide and forced nothing); use `drv.write`.
-- Open, for the user: with CHILLIN''s ranges the tightly set letters collide (a neighbour's outline covers part of the
-  next letter: the A's top, reads "n" on some frames). An offline draw simulation (same integer math) with x/y -1..+1
-  and no scale keeps every letter legible; OVERLAP 0/1 instead of 2 barely helps.
-- Not done: CLASSIC shows nothing (retail-like by choice); a combo word at the same moment overlaps it.
+- Shake (user, 2026-11-26: "the same intensity as cool, chillin, and freeze"): kept at CHILLIN' / FREEZE's retail
+  ranges (it already was). Spacing ("The spacing should also be the same"): every letter is now a glyph of its own
+  (the art's fill and blend ramp, a complete outline of the art's 3-texel thickness) laid out like
+  HudPopup_LayoutGlyphs at the retail spacing -3 (median of CHILLIN' / FREEZE's PopupSpacing between letters):
+  lines 109 / 174 px wide (CHILLIN'! 199, FREEZE! 219); 36 slices; `tools/show_stealer.py` letters() / spacing().
+- Sound (user: "a short crowd cheer sound from the ending rather than the usual combo finisher sound"; the ending's
+  SFX banks hold no crowd, it is in the ending show's XA: "Use number 1, but cut it down shorter, and have it fade
+  out"): `tools/show_stealer_cheer.py` cuts BUST2E04.XA ch3 9.6 s + 1.2 s (fade-in 0.03 s, cos^2 fade-out 0.5 s),
+  11,025 Hz mono, SPU ADPCM (7,600 bytes, 24 dB SNR), as program 25 / SFX 0x19 of the boot-resident common bank
+  (entry 1 child 0, opened by Game_Main 8001EC90..8001ECDC; Sound_RegisterBankSfx 8002CBE0 copies the VAB header
+  into the 0x116C0-byte header heap at 8006EFB0, +512 bytes). stealer() plays it panned to the stealer. Pitfall:
+  every ending SFX is keyed at note 60 under a centre note 75..92, so it plays at 7..18.5 kHz; decoding at 44.1 kHz
+  makes crowds sound like clanks.
+- Words behind it (user: "prevent the next combo finisher words from appearing behind it, but the combo finisher
+  sound should still play"): a DrawGlyph check did not fit the timing pool (108 bytes free; the HUD unit's slot
+  packing failed at 43,048 bytes), so meter_hud.c words() does it from the extension, which runs before both sides'
+  UpdateSide: a held word's letters (state 2 with step_time) get scale 0 and its jitter counter is held below the
+  threshold; restored when SHOW STEALER! ends. Timing, flight, lamp events and the judge's sounds are untouched. A word
+  spawned on a frame draws once at full size first (behind the letters).
+- Disc ag (`BAG2_build/tests/combat-rebalance-ag`): gate 966, port suites + test_show_stealer 64 OK; extension 9,048 /
+  16,384; crc 1848FC42. Cold boot, forced steal (P2 Hiro): SHOW STEALER! with the new spacing
+  (`runtime/stealer_ag_full.png`), SFX 0x19 registered (g_SfxTable entry 25, vab 0 program 25) and playing in voice
+  slot 4 at the steal, VAB header heap 64,192 of 71,360 bytes (Heat v Hiro). Not observed: the hiding (no word was held
+  on the stealer's side in the captured bar). Probe pitfall: drv.rt reads runtime addresses untranslated; globals need
+  drv.raw / drv.read.
+- Not done: CLASSIC shows nothing (retail-like by choice).
 
 ## Merged into candidate: the Columbo (1G) conflict (2026-11-26) -- READ before the next combat merge
 

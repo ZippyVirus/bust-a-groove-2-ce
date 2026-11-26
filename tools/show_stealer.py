@@ -11,9 +11,10 @@ staircase steps inside the outline rounded and blended blue -> white over palett
 (art/show_stealer_smooth.py). Committed as tools/assets/combat/show_stealer.tim with its CLUT (git add -f: *.tim
 is ignored).
 
-Placement: the art is cut into its 12 letters (fill components; the ! bar and dot together), each with the outline
-around it (outline texels go to every letter within OVERLAP of the nearest one, so a shaking letter never shows a
-gap). The letters and one CLUT row go into texels of HUD pack (BUST2.BIN entry 8) child 3 -- the combo-word sheet,
+Placement: the art is cut into its 12 letters (fill components; the ! bar and dot together). Since 2026-11-26 each
+letter is a glyph of its own, as the retail words' are: the art's fill and blend ramp with a complete outline of the
+art's thickness, laid out with the retail combo words' letter spacing (letters(), spacing()). Each letter is then cut
+into horizontal slices (pieces()). The slices and one CLUT row go into texels of HUD pack (BUST2.BIN entry 8) child 3 -- the combo-word sheet,
 4-bit page VRAM 576,256 (g_HudSprites[2]) -- that are zero and that no retail sprite samples: every rectangle the
 game draws from this sheet is reserved (the six pop-up word glyph tables 8009E93C/8009EA30, the FEVER TIME jitter
 word 8009EAD4, the Ready / Go! / You / Lose / Win / Draw banners of Hud_DrawBanner_80092A10 / 80092B28 and
@@ -40,7 +41,8 @@ HEADER = ROOT / 'decomp/game_flow/match_judge/show_stealer_data.h'
 PREVIEW = ROOT / 'notes/combat_rebalance_20261117/art/show_stealer_sheet.png'
 HUD_ENTRY, SHEET_CHILD = 8, 3
 SHEET_VRAM = (576, 256)            # child 3's TIM: 64 x 256 words, 4 bpp
-OVERLAP, MARGIN, SLICE = 2, 1, 9
+MARGIN, SLICE = 1, 9
+OUTLINE_INDEX = 5                  # the art's outline entry (palette A: blue)
 OVERLAY_BASE = 0x8008F6C0          # Game Flow (entry 4) load address, retail
 # Rectangles drawn from the sheet outside the glyph tables (u, v, w, h; g_HudSprites[2].u/v are 0):
 BANNERS = (('Ready', 0, 189, 197, 34),     # Hud_DrawBanner_80092A10: v = 0 - 0x43
@@ -132,29 +134,72 @@ def letters():
             groups.append(dict(line=line, x0=x0, x1=x1, pts=list(pts)))
     if [g['line'] for g in groups] != [False] * 4 + [True] * 8:
         raise ValueError(f'expected ShOW / STEALER! (4 + 8 letters), found {len(groups)} fill groups')
+    # 2026-11-26 (user: "The spacing should also be the same" as COOL / CHILLIN' / FREEZE): every letter becomes a
+    # glyph of its own, as the retail words' are: its fill and blend ramp exactly as in the art, and a complete outline
+    # of the art's own thickness (outline texels within T of the fill, T = the median distance of the art's outer
+    # outline edge to the fill), so a letter is whole where the art merged its outline with a neighbour's. The glyphs
+    # are then laid out like HudPopup_LayoutGlyphs does (rectangle after rectangle, `spacing()` apart), each line
+    # centred, letters keeping their art heights.
     outline = (px > 0) & ~fill
-    dists = []
+    d = _chess(fill)
+    edge = outline & _dilate(px == 0, 1)
+    T = int(np.median(d[edge]))
+    pad = T + 2
+    glyphs = []
     for g in groups:
         m = np.zeros(px.shape, bool)
         for y, x in g['pts']:
             m[y, x] = True
-        g['fill'] = m
-        dists.append(_chess(m))
-    nearest = np.min(dists, axis=0)
-    out = []
-    for g, d in zip(groups, dists):
-        keep = g['fill'] | (outline & (d <= nearest + OVERLAP))
-        ys, xs = np.nonzero(keep)
+        big = np.pad(m, pad)
+        ring = _grow(big, T) & ~big
+        bm = np.where(big, np.pad(np.where(m, px, 0), pad), 0).astype(np.uint8)
+        bm[ring] = OUTLINE_INDEX
+        ys, xs = np.nonzero(bm)
         y0, y1, x0, x1 = ys.min(), ys.max() + 1, xs.min(), xs.max() + 1
-        bm = np.where(keep, px, 0)[y0:y1, x0:x1].astype(np.uint8)
-        out.append(dict(x0=int(x0), y0=int(y0), bitmap=bm))
-    covered = np.zeros(px.shape, bool)
-    for L in out:
-        h, w = L['bitmap'].shape
-        covered[L['y0']:L['y0'] + h, L['x0']:L['x0'] + w] |= L['bitmap'] > 0
-    if (covered != (px > 0)).any():
-        raise AssertionError('the letters do not cover the art exactly')
+        glyphs.append(dict(line=g['line'], top=int(y0 - pad), bitmap=bm[y0:y1, x0:x1]))
+    sp = spacing()
+    rows = [[L for L in glyphs if not L['line']], [L for L in glyphs if L['line']]]
+    widths = [sum(L['bitmap'].shape[1] for L in r) + sp * (len(r) - 1) for r in rows]
+    top = min(L['top'] for L in glyphs)
+    box_w = max(widths)
+    out = []
+    for r, w in zip(rows, widths):
+        x = (box_w - w) // 2
+        for k, L in enumerate(r):
+            x += sp if k else 0
+            out.append(dict(x0=x, y0=L['top'] - top, bitmap=L['bitmap'], line=int(L['line'])))
+            x += L['bitmap'].shape[1]
     return tuple(out)
+
+
+def _grow(mask, r):
+    """Texels within Euclidean radius r of mask (a round brush, as the Lettering Studio's outline)."""
+    out = np.zeros_like(mask)
+    H, W = mask.shape
+    for dy in range(-r, r + 1):
+        for dx in range(-r, r + 1):
+            if dx * dx + dy * dy > r * r + r:
+                continue
+            out[max(0, dy):H + min(0, dy), max(0, dx):W + min(0, dx)] |= \
+                mask[max(0, -dy):H + min(0, -dy), max(0, -dx):W + min(0, -dx)]
+    return out
+
+
+@lru_cache(maxsize=1)
+def spacing():
+    """The retail letter spacing: the median PopupSpacing of CHILLIN' and FREEZE (8009EA74[4], [5]) between letters,
+    without each word's first entry (0) and FREEZE's -13 before its '!' (a glyph-specific tuck)."""
+    o4 = _kids((ROOT / 'extracted/USA/BUST2.BIN').read_bytes())[4][12:]
+    rd = lambda a, f: struct.unpack_from(f, o4, a - OVERLAY_BASE)
+    counts, tables = rd(0x8009E93C, '6B'), rd(0x8009EA74, '6I')
+    vals = sorted(v for t in (4, 5) for v in rd(tables[t], f'{counts[t]}b')[1:] if v > -8)
+    return vals[len(vals) // 2]
+
+
+def box():
+    """The word's layout box (w, h): every letter rectangle lies inside it; the C centres it on the side."""
+    L = letters()
+    return (max(l['x0'] + l['bitmap'].shape[1] for l in L), max(l['y0'] + l['bitmap'].shape[0] for l in L))
 
 
 def _dilate(m, n):
@@ -279,11 +324,12 @@ def header_text():
     _, places, (tx, ty) = placed_sheet()
     lines = ['/* show_stealer_data.h -- GENERATED by tools/show_stealer.py: do not edit. NEW CE (2026-11-26).',
              ' * SHOW STEALER! on the combo-word sheet (HUD pack child 3, g_HudSprites[2], 4-bit page VRAM 576,256).',
-             ' * Letters: x, y = the letter rectangle top left in the art (180 x 48, centre 90, 24), w, h its size.',
+             ' * Letters: x, y = the letter rectangle top left in the layout box (STEALER_ART_W x _H, laid out with the retail',
+             ' * letter spacing tools/show_stealer.py spacing()), w, h its size.',
              ' * Pieces: horizontal slices of a letter, at (u, v) on the sheet, w x h, placed at (ox, oy)',
              ' * inside the letter rectangle. CLUT: its own row inside the sheet. */',
              '#ifndef SHOW_STEALER_DATA_H', '#define SHOW_STEALER_DATA_H',
-             '#define STEALER_ART_W 180', '#define STEALER_ART_H 48',
+             f'#define STEALER_ART_W {box()[0]}', f'#define STEALER_ART_H {box()[1]}',
              f'#define STEALER_LETTERS {len(letters())}',
              f'#define STEALER_PIECES {len(places)}',
              f'#define STEALER_CLUT 0x{clut_word(tx, ty):04X}u   /* VRAM {SHEET_VRAM[0] + tx // 4},{SHEET_VRAM[1] + ty} */',
@@ -351,7 +397,7 @@ def preview():
         d.rectangle((u * S, v * S, (u + w) * S - 1, (v + h) * S - 1), outline=(255, 60, 60))
     d.rectangle((tx * S, ty * S, (tx + 64) * S - 1, (ty + 1) * S - 1), outline=(60, 255, 60))
     # the word reassembled from the sheet (pieces at their art positions)
-    word = Image.new('RGB', (180 * 4, 48 * 4), (64, 44, 32))
+    word = Image.new('RGB', (box()[0] * 4, box()[1] * 4), (64, 44, 32))
     for P, (u, v) in zip(pieces(), places):
         L = letters()[P['letter']]
         h, w = P['bitmap'].shape
