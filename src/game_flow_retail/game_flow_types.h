@@ -190,7 +190,8 @@ typedef struct ScoreCounter {
     s32 shown;              /* +0 value displayed */
     s32 last_target;        /* +4 target seen on the previous call */
     s32 step;               /* +8 per-frame increment ((target-shown)/100*10) */
-    s32 unk_0C;             /* +C not read by Hud_DrawScore. Unknown */
+    s16 unk_0C;             /* +C cleared by Hud_ResetMatchState (sh, so a halfword); no reader in Game Flow. Unknown */
+    s16 pad_0E;             /* +E never accessed */
 } ScoreCounter;
 
 /* Pressed-button pop-up, 0x8009EE70 + side*6. */

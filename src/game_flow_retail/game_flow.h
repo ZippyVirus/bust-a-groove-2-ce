@@ -93,13 +93,13 @@ extern u16 g_PadStatus[2];           /* low byte 0 = ok, high nibble 4 / 7 = pad
 extern s32 g_FrameStep;              /* frames per update (read as lw and lhu) */
 extern void **g_ChallengerTextSets[]; /* 80052B40 */
 extern u8 g_TextSetIndex;            /* 8005E6A6 */
-extern u8 D_8009EE50[];              /* two 0x10-byte score counter records */
+extern ScoreCounter g_ScoreCounter[] __attribute__((aligned(16)));  /* 8009EE50 */
 extern void (*LampMeter_Handlers[])(void);   /* 8009EB18 */
 extern u8 D_8009EF69;                /* lamp-meter handler index */
 
 void Font_DrawText(s32 r, s32 g, s32 b, s32 x, s32 y, s32 font, s32 a6, s32 a7, const char *text);
 void Hud_DrawNameLabel(s32 side);
-void Hud_DrawScore(s32 x, s32 y, u32 score, u8 *counter, s32 side);
+void Hud_DrawScore(s32 x, s32 y, u32 score, ScoreCounter *counter, s32 side);
 void Hud_DrawScorePanelP1(void);
 void Hud_DrawScorePanelP2(void);
 void Hud_DrawAttackStockP1(void);

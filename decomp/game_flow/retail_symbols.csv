@@ -4,6 +4,10 @@ Game Flow,00000001,section_popup_and_lamp_meter,marker,,"batch A rows below (ski
 
 Game Flow,00000002,section_hud_panels,marker,,"batch B rows below"
 Game Flow,8009EE00,g_ResultBannerTimer,global s16,Confirmed,"Hud_ResetMatchState clears it; the result banner counts it in match step 5 (retail C, differential-verified)."
+Game Flow,8009EE10,g_ScorePanelFx,global u8[40],Confirmed,"ScorePanelFx[2], stride 0x14: Hud_ResetMatchState (80093954) walks EE10 + side*0x14 (sb +0..+2/+4..+6/+8..+A/+C..+E, sh +0x10/+0x12); Hud_DrawScorePanelP1/P2 pass &EE10/&EE14 and &EE24/&EE28 to Hud_UpdateScorePanelColors (8009424C), which steps the bytes at +8..+0xE and keeps lh +0x10 timer / +0x12 effect; effect == 2 (lh 8009EE22 / 8009EE36) shakes Hud_DrawScore and both attack-stock drawers."
+Game Flow,8009EE40,g_AttackStockAnim,global u8[14],Confirmed,"AttackStockAnim[2], stride 7 (covers the side-1 label D_8009EE47): Hud_DrawAttackStockP1/P2 pass 8009EE40 / 8009EE47 to Hud_AnimateAttackStock (800953D4), which reads/writes bytes +0..+6 (u, palette, shown, frame, lose step, idle timer, lose timer); the drawers read +0 u and +1 palette; Hud_ResetMatchState sets +2 = 2 and clears the rest per side (s4 += 7)."
+Game Flow,8009EE50,g_ScoreCounter,global u8[32],Confirmed,"ScoreCounter[2], stride 0x10: Hud_DrawBothSides (80093CA0) passes 8009EE50 / 8009EE60 to Hud_DrawScore (80094B44: lw/sw +0 shown, +4 last target, +8 step); Hud_ResetMatchState clears sw +0/+4/+8 and sh +0xC per side (s3 += 0x10)."
+Game Flow,8009EE70,g_ButtonPopup,global u8[12],Confirmed,"ButtonPopup[2], stride 6: Hud_DrawButtonPopup (800958F4) base 8009EE70 + side*6: sh/lh +0 timer, sh/lhu +2 clut, sb/lbu +4 icon, sb/lbu +5 active; Hud_ResetMatchState clears +5 (fp += 6)."
 
 
 Game Flow,00000003,section_match_and_flow,marker,,"batch C rows below"
