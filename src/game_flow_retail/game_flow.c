@@ -665,7 +665,145 @@ void Match_WaitBeatPassed(void)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", MatchEnd_DecideWinner);
+extern u8 g_MatchEndReady[2];        /* 801CC4D8: per side, its result animation may start */
+extern u8 g_WinPoseCount[];          /* 80052B5C: win poses by character kind */
+extern s16 g_ResultClip[2];          /* 801CC4F8 */
+extern u8 MatchEnd_WinnerPoseFlags[];  /* 8009ED24: [winner - 1][side] */
+extern s8 g_Stage11Side;             /* 801EA08C */
+extern u16 g_WinnerVoiceId[];        /* 8005279C: by character */
+extern u16 D_8006EF58;               /* voice slot 14 id (g_SoundSlots + 0x70), 0xFFFF = free */
+extern u8 g_SideAnimCtrl[];
+extern u8 g_FeverMode;
+s32 Actor_GetAnimStatus(void *ctrl);
+void LoopSfx_FadeSwell(s16 duration, u8 target, u8 end) __attribute__((noinline));
+
+/* 800988CC (1592 B) Retail: match step 4, decide the winner (sub-steps). 0: ready flags clear (Practice: the
+ * idle side is ready) -> 1. 1: once both sides' animations allow it (not Practice, no winner yet): winner by
+ * score (signed; equal = 3, draw); per side a result clip: the winner's flagged sides a random win pose
+ * (0x8C + rand() % the winner kind's pose count), a draw's second side the first's other pose (0x96..0x98),
+ * else 0x96 + rand() % 3. Fever: the high score (1P: the player's, 0 when lost) and the low score must reach
+ * 24000/256 x scoring beats, and stage 11 never (a draw there neither sets it; otherwise mode 1 is set and the
+ * stage 11 side opposite the winner gets clip 0); mode 2 when the scores are within 1000 -> 2. 2: -> 3, a draw
+ * -> 6. 3: VS the winner's voice and the loop sounds swell -> 4; 1P the win (0x101, swell) or lose (0x102)
+ * voice -> 5. 4: once slot 14 is free, voice 0x1A08 (characters 10 and 14) or 0x100 -> 5. 5: once slot 14 is
+ * free -> 6. */
+void MatchEnd_DecideWinner(void)
+{
+    switch (g_FlowSubStep) {
+    case 0:
+        g_MatchEndReady[0] = 0;
+        g_MatchEndReady[1] = 0;
+        if (g_GameType == 3)
+            g_MatchEndReady[(s8)(g_ActiveSide ^ 1)] = 1;
+        g_FlowSubStep = 1;
+        /* fall through */
+    case 1: {
+        s32 i, hi, lo, thr;
+        if (Actor_GetAnimStatus(g_SideAnimCtrl) & 1)
+            g_MatchEndReady[0] = 1;
+        if (Actor_GetAnimStatus(g_SideAnimCtrl + 0x98) & 1)
+            g_MatchEndReady[1] = 1;
+        if (g_MatchEndReady[0] == 0 || g_MatchEndReady[1] == 0 || g_GameType == 3 || g_MatchWinner != 0)
+            break;
+        if (g_Score[0] == g_Score[1])
+            g_MatchWinner = 3;
+        else
+            g_MatchWinner = (s32)g_Score[1] < (s32)g_Score[0] ? 1 : 2;
+        for (i = 0; i < 2; i++) {
+            u8 w = g_MatchWinner;
+            if (MatchEnd_WinnerPoseFlags[(w - 1) * 2 + i] != 0) {
+                s32 r = rand();
+                g_ResultClip[i] = r % g_WinPoseCount[g_Actors[(g_MatchWinner - 1) * 2][4]] + 0x8C;
+            } else if (w == 3 && i != 0) {
+                s32 r = rand() & 1;
+                if (!(r < g_ResultClip[0] - 0x96))
+                    r++;
+                g_ResultClip[1] = r + 0x96;
+            } else {
+                g_ResultClip[i] = rand() % 3 + 0x96;
+            }
+        }
+        if (g_GameType == 1) {
+            s32 side = (s8)g_ActiveSide;
+            hi = g_Score[side];
+            lo = g_Score[(s8)(g_ActiveSide ^ 1)];
+            if (g_MatchWinner != side + 1) {
+                hi = 0;
+                lo = 0;
+            }
+        } else if ((s32)g_Score[0] < (s32)g_Score[1]) {
+            hi = g_Score[1];
+            lo = g_Score[0];
+        } else {
+            hi = g_Score[0];
+            lo = g_Score[1];
+        }
+        thr = (g_ChartScoringBeats * 24000) / 256;
+        if (hi < thr) {
+            g_FlowSubStep = 2;
+            break;
+        }
+        if (g_StageObject[0] == 11 && g_MatchWinner == 3) {
+            g_FlowSubStep = 2;
+            break;
+        }
+        g_FeverMode = 1;
+        {
+            u8 stage = g_StageObject[0];
+            if (stage == 11) {
+                s8 s11 = g_Stage11Side;
+                if (s11 == ((g_MatchWinner - 1) ^ 1))
+                    g_ResultClip[s11] = 0;
+                if (g_StageObject[0] == stage) {
+                    g_FlowSubStep = 2;
+                    break;
+                }
+            }
+        }
+        if (!(lo < (g_ChartScoringBeats * 24000) / 256)) {
+            u32 d = g_Score[0] - g_Score[1];
+            if ((s32)d < 0)
+                d = -d;
+            if ((s32)d < 1000)
+                g_FeverMode = 2;
+        }
+        g_FlowSubStep = 2;
+        break;
+    }
+    case 2:
+        g_FlowSubStep = 3;
+        if (g_MatchWinner == 3)
+            g_FlowSubStep = 6;
+        break;
+    case 3:
+        if (g_GameType == 2) {
+            Sfx_PlayInSlot(0xE, g_WinnerVoiceId[g_PlayerCharacter[g_MatchWinner - 1]], -1, -1, -1);
+            LoopSfx_FadeSwell(0x64, 0x55, 0x14);
+            g_FlowSubStep = 4;
+        } else {
+            s32 w1 = g_MatchWinner - 1;
+            if (w1 == (s8)g_ActiveSide) {
+                Sfx_PlayInSlot(0xE, 0x101, -1, -1, -1);
+                LoopSfx_FadeSwell(0x64, 0x55, 0x14);
+            } else if (w1 == (s8)(g_ActiveSide ^ 1)) {
+                Sfx_PlayInSlot(0xE, 0x102, -1, -1, -1);
+            }
+            g_FlowSubStep = 5;
+        }
+        break;
+    case 4:
+        if (D_8006EF58 == 0xFFFF) {
+            s32 c = g_PlayerCharacter[g_MatchWinner - 1];
+            Sfx_PlayInSlot(0xE, (c == 10 || c == 14) ? 0x1A08 : 0x100, -1, -1, -1);
+            g_FlowSubStep = 5;
+        }
+        break;
+    case 5:
+        if (D_8006EF58 == 0xFFFF)
+            g_FlowSubStep = 6;
+        break;
+    }
+}
 
 extern u8 g_MatchFinished;           /* 8005FC02 */
 extern u8 g_SideAnimCtrl[];          /* 80060CC8: two 0x98-byte animation controllers */
@@ -1378,7 +1516,76 @@ INCLUDE_RODATA(const s32, "game_flow", Str_POINTS);
 
 INCLUDE_RODATA(const s32, "game_flow", Str_REST_TIMES);
 
-INCLUDE_ASM(const s32, "game_flow", PracticeResult_DrawAndInput);
+const char Str_RESULT[8] = "RESULT";                       /* 8008F818 */
+const char Str_FINISH_COMBO[16] = "FINISH COMBO";           /* 8008F820 */
+const char Str_DANCE_RATE[12] = "DANCE RATE";               /* 8008F830 */
+const char Str_Percent[4] = "%";                            /* 8008F83C */
+const char Str_JUST_COMMAND_RATE[20] = "JUST COMMAND RATE"; /* 8008F840 */
+const char Str_RETRY_Result[8] = "RETRY";                   /* 8008F854 */
+const char Str_QUIT_Result[8] = "QUIT";                     /* 8008F85C */
+extern s32 g_BigMoveCount[2], g_GoodCount[2], g_DanceRateTotal[2], g_PerfectCount[2], g_JustCommandTotal[2];
+void Match_ReplayReset(void);        /* 80031E70 */
+
+/* 8009DDE0 (1296 B) Retail: the Practice result screen: RESULT, FINISH COMBO (big moves), DANCE RATE and
+ * JUST COMMAND RATE (100 x good / total and 100 x perfect / just-command total, signed; the "%" follows at
+ * the number's returned width + 122), POINTS. Left (0x8000) picks RETRY, right (0x2000) QUIT (both: no
+ * change; a change sounds 0x18); the choice draws bright. Circle/Start (0x840): phase/step/sub-step 0, frame
+ * cleanup, sound 0x17; RETRY replays (retry flag), QUIT leaves for the title menu (state 33 -> mode 4,
+ * state 6). */
+void PracticeResult_DrawAndInput(void)
+{
+    s32 rate, w;
+    u16 pressed;
+    s8 old;
+    u8 c;
+    Font_DrawText(0x80, 0x80, 0x80, 0xC8, 0x18, 0x13, 0, 1, Str_RESULT);
+    Font_DrawText(0x80, 0x80, 0x80, 0x78, 0x32, 0x11, 0, 1, Str_FINISH_COMBO);
+    Font_DrawNumber(0x80, 0x80, 0x80, 0x78, 0x40, 0x12, 0, 1, g_BigMoveCount[(s8)g_ActiveSide]);
+    rate = (g_GoodCount[(s8)g_ActiveSide] * 100) / g_DanceRateTotal[(s8)g_ActiveSide];
+    Font_DrawText(0x80, 0x80, 0x80, 0x78, 0x56, 0x11, 0, 1, Str_DANCE_RATE);
+    w = Font_DrawNumber(0x80, 0x80, 0x80, 0x78, 0x64, 0x12, 0, 1, rate);
+    Font_DrawText(0x80, 0x80, 0x80, (s16)(w + 0x7A), 0x64, 0x12, 0, 1, Str_Percent);
+    rate = (g_PerfectCount[(s8)g_ActiveSide] * 100) / g_JustCommandTotal[(s8)g_ActiveSide];
+    Font_DrawText(0x80, 0x80, 0x80, 0x78, 0x7A, 0x11, 0, 1, Str_JUST_COMMAND_RATE);
+    w = Font_DrawNumber(0x80, 0x80, 0x80, 0x78, 0x88, 0x12, 0, 1, rate);
+    Font_DrawText(0x80, 0x80, 0x80, (s16)(w + 0x7A), 0x88, 0x12, 0, 1, Str_Percent);
+    Font_DrawText(0x80, 0x80, 0x80, 0x78, 0x9E, 0x11, 0, 1, Str_POINTS);
+    Font_DrawNumber(0x80, 0x80, 0x80, 0x78, 0xAC, 0x12, 0, 1, g_Score[(s8)g_ActiveSide]);
+    pressed = g_Pad[(s8)g_ActiveSide * 4 + 1];
+    old = (s8)g_PauseChoice;
+    if ((pressed & 0xA000) != 0xA000) {
+        if (pressed & 0x8000)
+            g_PauseChoice = 0;
+        else if (pressed & 0x2000)
+            g_PauseChoice = 1;
+    }
+    if (old != (s8)g_PauseChoice)
+        Sfx_Play(0x18, -1, -1, -1);
+    c = (s8)g_PauseChoice != 0 ? 0x40 : 0x80;
+    Font_DrawText(c, c, c, 0x78, 0xC8, 0x14, 0, 1, Str_RETRY_Result);
+    c = (s8)g_PauseChoice != 0 ? 0x80 : 0x40;
+    Font_DrawText(c, c, c, 0x12C, 0xC8, 0x14, 0, 1, Str_QUIT_Result);
+    if (pressed & 0x840) {
+        g_FlowPhase = 0;
+        g_FlowStep = 0;
+        g_FlowSubStep = 0;
+        Frame_EndCleanup();
+        if ((s8)g_PauseChoice == 0) {
+            Sfx_StopAll();
+            Sfx_Play(0x17, -1, -1, -1);
+            g_RetryRequested = 1;
+            Match_ReplayReset();
+        } else {
+            Sound_CloseBanksFrom(2);
+            Sfx_Play(0x17, -1, -1, -1);
+            g_UnknownE6B4 = 1;
+            Sound_SetMixLevel(0, 0);
+            g_GlobalState = 0x21;
+            g_NextOverlayMode = 4;
+            g_NextState = 6;
+        }
+    }
+}
 
 extern s32 g_PracticeResultFade;     /* 801CC504 */
 void Exe_FrameUpdateA(void);         /* 8001361C */

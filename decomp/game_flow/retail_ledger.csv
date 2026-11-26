@@ -24,27 +24,19 @@ start,end,bytes,kind,name,source,build,verification,confidence,questions
 8008F790,8008F79B,11,rodata,Str_CONTROLLER,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F79B,8008F79C,1,gap,gap_8008F79B,,asm-data,none,,zero padding
 8008F79C,8008F7A4,8,rodata,Str_REMOVED,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F7A4,8008F7BC,24,rodata,MatchEnd_DecideWinner_JumpTable,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F7BC,8008F7D4,24,gap,gap_8008F7BC,,asm-data,none,,unlabelled bytes
+8008F7A4,8008F7D4,48,gap,gap_8008F7A4,,asm-data,none,,unlabelled bytes
 8008F7D4,8008F7FC,40,rodata,MatchStep_JumpTable,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F7FC,8008F804,8,rodata,Str_LEVEL,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F804,8008F80C,8,rodata,Str_POINTS,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F80C,8008F817,11,rodata,Str_REST_TIMES,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F817,8008F818,1,gap,gap_8008F817,,asm-data,none,,zero padding
-8008F818,8008F81F,7,rodata,Str_RESULT,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F81F,8008F820,1,gap,gap_8008F81F,,asm-data,none,,zero padding
-8008F820,8008F82D,13,rodata,Str_FINISH_COMBO,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F82D,8008F830,3,gap,gap_8008F82D,,asm-data,none,,zero padding
-8008F830,8008F83B,11,rodata,Str_DANCE_RATE,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F83B,8008F83C,1,gap,gap_8008F83B,,asm-data,none,,zero padding
-8008F83C,8008F83E,2,rodata,Str_Percent,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F83E,8008F840,2,gap,gap_8008F83E,,asm-data,none,,zero padding
-8008F840,8008F852,18,rodata,Str_JUST_COMMAND_RATE,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F852,8008F854,2,gap,gap_8008F852,,asm-data,none,,zero padding
-8008F854,8008F85A,6,rodata,Str_RETRY_Result,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F85A,8008F85C,2,gap,gap_8008F85A,,asm-data,none,,zero padding
-8008F85C,8008F861,5,rodata,Str_QUIT_Result,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
-8008F861,8008F864,3,gap,gap_8008F861,,asm-data,none,,zero padding
+8008F818,8008F820,8,rodata,Str_RESULT,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F820,8008F830,16,rodata,Str_FINISH_COMBO,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F830,8008F83C,12,rodata,Str_DANCE_RATE,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F83C,8008F840,4,rodata,Str_Percent,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F840,8008F854,20,rodata,Str_JUST_COMMAND_RATE,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F854,8008F85C,8,rodata,Str_RETRY_Result,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
+8008F85C,8008F864,8,rodata,Str_QUIT_Result,src/game_flow_retail (asm/data split),asm-data,none,Confirmed,
 8008F864,8008FA3C,472,function,LampMeter_Init,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
 8008FA3C,800905B8,2940,function,LampMeter_Update,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
 800905B8,80090EA8,2288,function,LampMeter_UpdateMatchFinale,src/game_flow_retail/game_flow.c,asm,none,Likely,
@@ -127,13 +119,13 @@ start,end,bytes,kind,name,source,build,verification,confidence,questions
 80098830,80098860,48,function,Match_WaitIntroTime,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
 80098860,80098890,48,function,Match_WaitBeatIndex,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
 80098890,800988C8,56,function,Match_WaitBeatPassed,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
-800988C8,80098F00,1592,function,MatchEnd_DecideWinner,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
-80098F00,80099020,288,function,MatchEnd_WaitIdleAndBranch,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
-80099020,80099194,372,function,FeverTime_Begin,src/game_flow_retail/game_flow.c,C,differential 13 captured,Likely,
-80099194,80099258,196,function,FeverTime_Update,src/game_flow_retail/game_flow.c,C,differential 26 synthetic,Likely,
-80099258,80099268,16,function,Match_SetExitPhase,src/game_flow_retail/game_flow.c,C,differential 26 synthetic,Confirmed,
-80099268,80099618,944,function,Command_SelectNext,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
-80099618,80099748,304,gap,gap_80099618,,asm-data,none,,unlabelled bytes
+800988C8,80098ED8,1552,function,MatchEnd_DecideWinner,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
+80098ED8,80098FF8,288,function,MatchEnd_WaitIdleAndBranch,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
+80098FF8,8009916C,372,function,FeverTime_Begin,src/game_flow_retail/game_flow.c,C,differential 13 captured,Likely,
+8009916C,80099230,196,function,FeverTime_Update,src/game_flow_retail/game_flow.c,C,differential 26 synthetic,Likely,
+80099230,80099240,16,function,Match_SetExitPhase,src/game_flow_retail/game_flow.c,C,differential 26 synthetic,Confirmed,
+80099240,800995F0,944,function,Command_SelectNext,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
+800995F0,80099748,344,gap,gap_800995F0,,asm-data,none,,unlabelled bytes
 80099748,8009993C,500,function,Match_ResetState,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
 8009993C,8009999C,96,gap,gap_8009993C,,asm-data,none,,unlabelled bytes
 8009999C,80099B48,428,function,Chart_Load,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
@@ -150,10 +142,10 @@ start,end,bytes,kind,name,source,build,verification,confidence,questions
 8009DD04,8009DDB0,172,function,PracticeResult_StartReplayMusic,src/game_flow_retail/game_flow.c,C,differential 13 captured,Likely,
 8009DDB0,8009DDE0,48,function,PracticeResult_WaitReplayEnd,src/game_flow_retail/game_flow.c,C,differential 39 captured,Likely,
 8009DDE0,8009DDEC,12,function,PracticeResult_ResetChoice,src/game_flow_retail/game_flow.c,C,differential 13 captured,Likely,
-8009DDEC,8009E2FC,1296,function,PracticeResult_DrawAndInput,src/game_flow_retail/game_flow.c,asm,"asm relocated, checked 1",Likely,
-8009E2FC,8009E548,588,function,PracticeResult_Update,src/game_flow_retail/game_flow.c,C,differential 39 captured,Likely,
-8009E548,8009E5B0,104,function,Practice_ExitToMenu,src/game_flow_retail/game_flow.c,C,differential 26 synthetic,Likely,
-8009E5B0,8009E5D0,32,gap,gap_8009E5B0,,asm-data,none,,unlabelled bytes
+8009DDEC,8009E318,1324,function,PracticeResult_DrawAndInput,src/game_flow_retail/game_flow.c,C,differential 39 captured,Likely,
+8009E318,8009E564,588,function,PracticeResult_Update,src/game_flow_retail/game_flow.c,C,differential 39 captured,Likely,
+8009E564,8009E5CC,104,function,Practice_ExitToMenu,src/game_flow_retail/game_flow.c,C,differential 26 synthetic,Likely,
+8009E5CC,8009E5D0,4,gap,gap_8009E5CC,,asm-data,none,,unlabelled bytes
 8009E5D0,8009E884,692,function,Practice_Update,src/game_flow_retail/game_flow.c,C,differential 52 captured,Likely,
 8009E884,8009E8AC,40,gap,gap_8009E884,,asm-data,none,,unlabelled bytes
 8009E8AC,8009E920,116,function,Practice_Init,src/game_flow_retail/game_flow.c,C,differential 13 captured,Likely,

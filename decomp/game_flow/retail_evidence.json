@@ -447,6 +447,39 @@
   }
  },
  "MatchEnd_DecideWinner": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "D_8006EF58",
+    "MatchEnd_WinnerPoseFlags",
+    "g_ActiveSide",
+    "g_ChartScoringBeats",
+    "g_FlowSubStep",
+    "g_GameType",
+    "g_MatchEndReady",
+    "g_MatchWinner",
+    "g_PlayerCharacter",
+    "g_Score",
+    "g_Stage11Side"
+   ],
+   "result": "pass",
+   "retail_blocks": "36/38",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 500
+  },
+  "path_forcing_targeted": {
+   "forced": "sub-step 1, stage object byte 11/3 via a pointer to 801F7700, ready flags, game types 1/2, no generic fuzz",
+   "result": "pass",
+   "retail_blocks": "36/38 (adds 80098C94; 8008F7A4 is the jump table)",
+   "trials": 600
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -682,6 +715,29 @@
   }
  },
  "PracticeResult_DrawAndInput": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_DanceRateTotal",
+    "g_GoodCount",
+    "g_JustCommandTotal",
+    "g_Pad",
+    "g_PauseChoice",
+    "g_PerfectCount"
+   ],
+   "result": "pass",
+   "retail_blocks": "10/10",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 500
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
