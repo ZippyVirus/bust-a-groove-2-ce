@@ -74,9 +74,13 @@ void Exe_FrameUpdateB(void)
 
 /* The GTE FLAG test at 8002F318.
  *
- * RotTransPers returns the FLAG register in flag. Bit 31 is the OR of the error bits, so `flag < 0` rejects an
- * object for: x/y saturation (bits 14/13: the projected origin is beyond +-1024 and was clamped), IR0 saturation
- * (bit 12), and divide overflow (bit 17: view z under H/2). Only the last makes sxy unusable.
+ * RotTransPers returns the FLAG register in flag. Bit 31 is the OR of bits 30..23 and 18..13, so `flag < 0` rejects
+ * an object for: x/y saturation (bits 14/13: the projected origin is beyond +-1024 and was clamped), IR1/IR2
+ * saturation, SZ3 saturation, divide overflow (bit 17: view z under H/2) and MAC overflows. NOT for IR0 saturation
+ * (bit 12) or IR3 (bit 22): corrected 2026-11-25 from retail bytes and the live retail trace, where most ACCEPTED
+ * objects carry bit 12 (decomp/main_executable/readable/stage_render_retail.c, notes/vanilla_stage_render_20261125).
+ * Inside the depth window (SZ3 >= 384 > H/2 = 192) the divide cannot overflow, so in practice the test rejects
+ * origins whose projection left -1024..1023.
  *
  * History: 2026-11-13..18 a WIDESCREEN-only CE_WsCullFlag (8004BD18, called at 8002F314) admitted x-saturated origins
  * on Shorty's and Heat's stages and set K = 0x240000 on Strike (1G)'s prison. Removed 2026-11-19 at the user's

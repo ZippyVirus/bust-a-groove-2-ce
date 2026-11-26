@@ -1,0 +1,66 @@
+80029F04: 3C0C0001  lui     t4, 1 
+80029F08: 358C5068  ori     t4, t4, 0x5068 ; =00015068
+80029F0C: 03ACE823  subu    sp, sp, t4 
+80029F10: 019D6821  addu    t5, t4, sp 
+80029F14: ADB0FFF8  sw      s0, -8(t5) 
+80029F18: 27B00010  addiu   s0, sp, 0x10 
+80029F1C: 02001021  move    v0, s0 
+80029F20: 3C030001  lui     v1, 1 
+80029F24: 3463506C  ori     v1, v1, 0x506c ; =0001506C
+80029F28: 007D1821  addu    v1, v1, sp 
+80029F2C: ADBFFFFC  sw      ra, -4(t5) 
+80029F30: AC650000  sw      a1, (v1) 
+80029F34: 3C030001  lui     v1, 1 
+80029F38: 34635070  ori     v1, v1, 0x5070 ; =00015070
+80029F3C: 007D1821  addu    v1, v1, sp 
+80029F40: AC660000  sw      a2, (v1) 
+80029F44: 3C030001  lui     v1, 1 
+80029F48: 02038021  addu    s0, s0, v1 
+80029F4C: 34635068  ori     v1, v1, 0x5068 ; =00015068
+80029F50: 007D1821  addu    v1, v1, sp 
+80029F54: AE035048  sw      v1, 0x5048(s0) 
+80029F58: 2403FFFF  addiu   v1, zero, -1 
+80029F5C: 0C00A76F  jal     0x80029dbc 
+80029F60: AE035040  sw      v1, 0x5040(s0) 
+80029F64: 3C0C0001  lui     t4, 1 
+80029F68: 358C5068  ori     t4, t4, 0x5068 ; =00015068
+80029F6C: 019D6821  addu    t5, t4, sp 
+80029F70: 8E025040  lw      v0, 0x5040(s0) 
+80029F74: 8DBFFFFC  lw      ra, -4(t5) 
+80029F78: 8DB0FFF8  lw      s0, -8(t5) 
+80029F7C: 24420001  addiu   v0, v0, 1 
+80029F80: 03E00008  jr      ra 
+80029F84: 03ACE821  addu    sp, sp, t4 
+80029F88: 27BDFFD8  addiu   sp, sp, -0x28 
+80029F8C: AFB1001C  sw      s1, 0x1c(sp) 
+80029F90: 00808821  move    s1, a0 
+80029F94: AFB00018  sw      s0, 0x18(sp) 
+80029F98: 00408021  move    s0, v0 
+80029F9C: AFBF0020  sw      ra, 0x20(sp) 
+80029FA0: 1220000B  beqz    s1, 0x80029fd0 
+80029FA4: AFA20010  sw      v0, 0x10(sp) 
+80029FA8: 8E020000  lw      v0, (s0) 
+80029FAC: 00000000  nop      
+80029FB0: 24420001  addiu   v0, v0, 1 
+80029FB4: AE020000  sw      v0, (s0) 
+80029FB8: 8E240094  lw      a0, 0x94(s1) 
+80029FBC: 0C00A7E2  jal     0x80029f88 
+80029FC0: 02001021  move    v0, s0 
+80029FC4: 8E240098  lw      a0, 0x98(s1) 
+80029FC8: 0C00A7E2  jal     0x80029f88 
+80029FCC: 02001021  move    v0, s0 
+80029FD0: 8FBF0020  lw      ra, 0x20(sp) 
+80029FD4: 8FB1001C  lw      s1, 0x1c(sp) 
+80029FD8: 8FB00018  lw      s0, 0x18(sp) 
+80029FDC: 03E00008  jr      ra 
+80029FE0: 27BD0028  addiu   sp, sp, 0x28 
+80029FE4: 27BDFFE0  addiu   sp, sp, -0x20 
+80029FE8: 27A20010  addiu   v0, sp, 0x10 
+80029FEC: AFBF0018  sw      ra, 0x18(sp) 
+80029FF0: 0C00A7E2  jal     0x80029f88 
+80029FF4: AFA00010  sw      zero, 0x10(sp) 
+80029FF8: 8FA20010  lw      v0, 0x10(sp) 
+80029FFC: 8FBF0018  lw      ra, 0x18(sp) 
+8002A000: 00000000  nop      
+8002A004: 03E00008  jr      ra 
+8002A008: 27BD0020  addiu   sp, sp, 0x20 

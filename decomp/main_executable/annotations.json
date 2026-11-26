@@ -423,7 +423,7 @@
    "component": "Main Executable",
    "name": "SetRotMatrix",
    "confidence": "Confirmed",
-   "evidence": "ctc2 to GTE control registers 0-4. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/MTX_09, module-level exact match with relocations masked."
+   "evidence": "ctc2 to GTE control registers 0-4. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/MTX_09, module-level exact match with relocations masked. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: ctc2 c0..c4."
   },
   {
    "address": "80045C3C",
@@ -472,7 +472,7 @@
    "component": "Main Executable",
    "name": "Match_ReplayReset",
    "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c."
+   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): reruns g_CharInit 800549FC[slot*19+id] (800321AC..800321D8) and g_StageInit[kind](8008A300) (800321F0..80032234) in place; callers Pause RETRY 8009761C, CONTINUE 80096D70, Practice RETRY 8009E264. No archive read follows (Match_Prepare step 0 jumps to step 3 on 8005FC92)."
   },
   {
    "address": "80022BE4",
@@ -514,7 +514,7 @@
    "component": "Main Executable",
    "name": "Scene_LoadStep",
    "confidence": "Likely",
-   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry."
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): a0 == 0 starts (sub-step 13 if a side is 0xFF, else 0; dest = *8008A310), a0 != 0 runs one sub-step of table 80010DA0: 0/1 P1 overlay pkg (80056778) -> 8003235C, 2/3 P2 -> 80032508, 4/5 stage pkg (80056958, 80056974 for stage 6) -> 800326F8, 6/7 P1 model (80056850) to *8008A310 -> 80032AC0, 8/9 P2 model to *8008A314, 10 loading-screen wait, 11 80032D34 + 800329B4 (first stage init), 12 done, 13/14 entry 12 (Practice) or 7 -> 80032FBC."
   },
   {
    "address": "800313EC",
@@ -548,8 +548,8 @@
    "address": "8002F1EC",
    "component": "Main Executable",
    "name": "Exe_FrameUpdateB",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity. 2026-11-18 (listing, built image): the per-object allowance K = g_StageCullScale[kind] (80052E1C) is loaded into s1 once before the object loop (8002F298), read only by the divu in the bltz delay slot (8002F320, r = K / otz) and reassigned at 8002F42C after the loop; 2026-11-19: the WIDESCREEN CE_WsCullFlag (8004BD18) is removed; CE_HammStageCull (8004BD18, called at 8002F314, NEW CE CODE) sets K = 0x10000000 and accepts the GTE flag on Hamm's stage only (every object with an origin in the depth window is drawn). BAG1 USA's twin of this loop is 80037A40..80037B78 (K table 80056D4C, 0xC0000 on every stage). Readable: readable/stage_visibility.c."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity. 2026-11-18 (listing, built image): the per-object allowance K = g_StageCullScale[kind] (80052E1C) is loaded into s1 once before the object loop (8002F298), read only by the divu in the bltz delay slot (8002F320, r = K / otz) and reassigned at 8002F42C after the loop; 2026-11-19: the WIDESCREEN CE_WsCullFlag (8004BD18) is removed; CE_HammStageCull (8004BD18, called at 8002F314, NEW CE CODE) sets K = 0x10000000 and accepts the GTE flag on Hamm's stage only (every object with an origin in the depth window is drawn). BAG1 USA's twin of this loop is 80037A40..80037B78 (K table 80056D4C, 0xC0000 on every stage). Readable: readable/stage_visibility.c. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (A), live retail trace notes/vanilla_stage_render_20261125/TRACE.md: stage timeline 8002FC80, SetBackColor/SetColorMatrix from stage +0x9C/+0x7C, pre-draw callback, origin RTPS per root object with three rejection points (depth window otz-0x60 < 0x1000; FLAG bit 31; box +-K/otz around 512x240), overrides kinds 5/6/12, linked-list draw loop writing stage+0x0C. vis[] is 0x60 bytes at sp+0x10."
   },
   {
    "address": "800187B0",
@@ -781,7 +781,7 @@
    "component": "Main Executable",
    "name": "RotTransPers",
    "confidence": "Confirmed",
-   "evidence": "PsyQ libgte shape: lwc2 VXY0/VZ0, RTPS, swc2 SXY2 -> *sxy, IR0 -> *p, cfc2 FLAG -> *flag, returns SZ3 >> 2. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/SMP_02, module-level exact match with relocations masked."
+   "evidence": "PsyQ libgte shape: lwc2 VXY0/VZ0, RTPS, swc2 SXY2 -> *sxy, IR0 -> *p, cfc2 FLAG -> *flag, returns SZ3 >> 2. PsyQ 4.6 signature match 2026-11-06 (tools/psyq_sigmatch.py, docs/PSYQ_SIGNATURES.md) LIBGTE.LIB/SMP_02, module-level exact match with relocations masked. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: returns SZ3 >> 2, *flag = FLAG (cfc2 c31)."
   },
   {
    "address": "8002DDE4",
@@ -874,7 +874,7 @@
    "component": "Main Executable",
    "name": "Camera_BuildView",
    "confidence": "Confirmed",
-   "evidence": "Called once per 3D frame by Exe_FrameUpdateA (80013E18) and by the ported BAG1 stages. RotMatrix from 8005E530, translation from 8005E538, Copy32Bytes into 8005E4D0, then GTE GPF with IR0 = 0x199A on row 0 and 0x1000 on rows 1/2 and t.x *= 0x199A >> 12: the 512-dot pixel aspect (1.6). Live test: li 0x1333 at 80017CDC gives an anamorphic 16:9 view (notes/widescreen_20261101). Readable: decomp/main_executable/readable/frame_display.c."
+   "evidence": "Called once per 3D frame by Exe_FrameUpdateA (80013E18) and by the ported BAG1 stages. RotMatrix from 8005E530, translation from 8005E538, Copy32Bytes into 8005E4D0, then GTE GPF with IR0 = 0x199A on row 0 and 0x1000 on rows 1/2 and t.x *= 0x199A >> 12: the 512-dot pixel aspect (1.6). Live test: li 0x1333 at 80017CDC gives an anamorphic 16:9 view (notes/widescreen_20261101). Readable: decomp/main_executable/readable/frame_display.c. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (D): ApplyMatrixLV writes 0x1F800000 (not the input vector), roll += 8005E4C0 while 8005FC36/8005FC68, stage rig stage+0x34 composed except on kind 5 unless 8005E4CC or 8005E3E8 with 8005E3EA == 0."
   },
   {
    "address": "80017DE8",
@@ -1009,14 +1009,14 @@
    "component": "Main Executable",
    "name": "Stage_DrawNode",
    "confidence": "Confirmed",
-   "evidence": "Recursive walk with a per-node visibility byte; draws type 1 only (80029E34..80029E3C), so a type-2 node draws nothing. readable/model_nodes.c. 2026-11-15 full reconstruction in readable/mesh_draw.c; CE: 80029E5C calls CE_MeshBoxCull in place of SetTransMatrix, 80029EBC passes its answer (frame word 0x1C, unused in retail) as the third Mesh_Draw argument."
+   "evidence": "Recursive walk with a per-node visibility byte; draws type 1 only (80029E34..80029E3C), so a type-2 node draws nothing. readable/model_nodes.c. 2026-11-15 full reconstruction in readable/mesh_draw.c; CE: 80029E5C calls CE_MeshBoxCull in place of SetTransMatrix, 80029EBC passes its answer (frame word 0x1C, unused in retail) as the third Mesh_Draw argument. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (B): per-node flag (stage+0x14) then type 1; OT bias stage+0x10 in entries; third Mesh_Draw argument node+0x2C (never read)."
   },
   {
    "address": "80029F04",
    "component": "Main Executable",
    "name": "Stage_DrawNodeList",
    "confidence": "Confirmed",
-   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode. 2026-11-15 readable/mesh_draw.c: frame 0x15068 = the per-object work area; the list is the caller argument home area (+4 counts, +8 visible). CE rewrote it compactly (same stores and result, tools/test_mesh_draw_skip.py) and starts home +0 at 15, the seam sides of CE_MeshBoxCull. 2026-11-23: with the 0x15068 frame the work area (seam vertices, lit-colour table at work+0xB400) covers the stage window above about 801EA290 every frame; the stage overlay limit 801EA000 follows from it (tools/stage_overlay_limit.py)."
+   "evidence": "Called by Exe_FrameUpdateB 8002F4A0; a0 = stage nodes at runtime (draw_path.py). Enters Stage_DrawNode. 2026-11-15 readable/mesh_draw.c: frame 0x15068 = the per-object work area; the list is the caller argument home area (+4 counts, +8 visible). CE rewrote it compactly (same stores and result, tools/test_mesh_draw_skip.py) and starts home +0 at 15, the seam sides of CE_MeshBoxCull. 2026-11-23: with the 0x15068 frame the work area (seam vertices, lit-colour table at work+0xB400) covers the stage window above about 801EA290 every frame; the stage overlay limit 801EA000 follows from it (tools/stage_overlay_limit.py). RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (B): frame 0x15068, work area at sp+0x10, returns nodes walked."
   },
   {
    "address": "8002A00C",
@@ -1170,7 +1170,7 @@
    "component": "Main Executable",
    "name": "Match_LoadSharedArchive",
    "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Called before the scene load with 0x800DDF88/0x800DDF98. readable/battle_support.c."
+   "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Called before the scene load with 0x800DDF88/0x800DDF98. readable/battle_support.c. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): callers pass 800DDF88/800DDF98 (800964EC, 80099C14, 8009D8D4); entry 8 child 0 is 4 bytes, so the index ends near 800DDF94 and 800DDF98 stays free scratch for the following package reads."
   },
   {
    "address": "8003227C",
@@ -1260,14 +1260,14 @@
    "component": "Main Executable",
    "name": "Mesh_Draw",
    "confidence": "Confirmed",
-   "evidence": "2026-11-15 readable/mesh_draw.c: one type-1 mesh: Mesh_TransformVertices, Mesh_LightNormals, seam copy-out then copy-in, then one renderer call per primitive type; returns the packet cursor. Third argument never read in retail (23 callers pass a matrix pointer, notes/widescreen_perf_20261115/callers_candidate.txt); CE keeps it at frame word 0x844, -1 = no renderers. Trace of a Comet stage frame: 236,452 of 454,305 instructions inside it (77 calls)."
+   "evidence": "2026-11-15 readable/mesh_draw.c: one type-1 mesh: Mesh_TransformVertices, Mesh_LightNormals, seam copy-out then copy-in, then one renderer call per primitive type; returns the packet cursor. Third argument never read in retail (23 callers pass a matrix pointer, notes/widescreen_perf_20261115/callers_candidate.txt); CE keeps it at frame word 0x844, -1 = no renderers. Trace of a Comet stage frame: 236,452 of 454,305 instructions inside it (77 calls). RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C): 32 renderers called unconditionally in the order 0,6,2,4,8,1,7,3,5,9,10..31 with (count, packets, prims, 0x1F800000, z, lit, g_OrderingTable - 0x60 entries); no mesh bounds read (no load from mesh +0xF0..+0x11F anywhere on the draw path)."
   },
   {
    "address": "80035F60",
    "component": "Main Executable",
    "name": "Mesh_TransformVertices",
    "confidence": "Confirmed",
-   "evidence": "2026-11-15 readable/mesh_draw.c: RTPT per three vertices, RTPS for a last one; stores SXY and SZ, never reads FLAG. Listing read in full."
+   "evidence": "2026-11-15 readable/mesh_draw.c: RTPT per three vertices, RTPS for a last one; stores SXY and SZ, never reads FLAG. Listing read in full. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C, run with the GTE model)."
   },
   {
    "address": "8003602C",
@@ -1366,6 +1366,209 @@
    "name": "Camera_ApplyShake",
    "confidence": "Confirmed",
    "evidence": "Decompiled 2026-11-19 (notes/robo1_stage_fixes_20261119/HANDOFF.md, decomp/robo1/stage/robo1_stage.c Robo1_ReapplyShake): n = g_CameraShake 8005E4C8; dx = sin[(n*481)&0xFFF]*n/3072, dy = sin[(n*333)&0xFFF]*n/1536, dz = sin[(n*249)&0xFFF]*n/3072 (mult-hi 0x2AAAAAAB >>9/>>8, truncating); eye 8005E538 and target 8005E4A8 += (dx,dy,dz); g_CameraShake -= g_FrameStep 8006EE8C. Leaf; only caller Exe_FrameUpdateA 80013DF8 while the count is > 0, just before Camera_BuildView 80017A50 (80013E18, the call a ported stage replaces)."
+  },
+  {
+   "address": "8002A6C0",
+   "component": "Main Executable",
+   "name": "ModeOverlay_Load",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): frame 0x15068; mode < 5: Archive_LoadEntry(80052CBC[mode], sp+0x10) until DBI_ magic (8002A6FC..8002A710), else read to sp+0xA830, BPE check, Bpe_Decompress to sp+0x10 (8002A720..8002A764); Overlay_Install(buf, 80010E50[0] = 8008F6C0) (8002A768). Only caller state 33 (8002A7B0). The load buffer is the stack RAM the renderer work areas use (sp 801EAF48 by the static chain)."
+  },
+  {
+   "address": "8002A798",
+   "component": "Main Executable",
+   "name": "ModeChange_Run",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): state 33 of 8004F778: Xa_Stop 800356F8, ModeOverlay_Load(80060CC4), Sfx_StopAll 8002CF88, g_GlobalState = 80060CC0 (8002A7A0..8002A7D0)."
+  },
+  {
+   "address": "8001F7E0",
+   "component": "Main Executable",
+   "name": "Overlay_Install",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): (dbi, dest): memcpy(dest, dbi+12, dbi[1]) (8001F80C), zero dbi[2] bytes after it (byte loop 8001F814..8001F830), DrawSync(0), EnterCriticalSection, FlushCache, ExitCriticalSection (8001F834..8001F84C). Callers: 8002A76C (top-level, 8008F6C0), 800323B0 (P1 801CC510), 8003255C (P2 801D3B64), 80032734 (stage 801DB1B8). For top-level overlays dbi[2] is the whole working area (entry 4 zero-fills 8009EDFB..801CC508)."
+  },
+  {
+   "address": "8001F884",
+   "component": "Main Executable",
+   "name": "IsDbiMagic",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): returns *a0 == \"DBI_\" (8001F884..8001F898); used by ModeOverlay_Load 8002A708."
+  },
+  {
+   "address": "8001E840",
+   "component": "Main Executable",
+   "name": "Game_Main",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): entered from startup 80038310 with sp = 0x80200000 (800382A8..800382BC: word 0x00200000 at 80038320 | 0x80000000; SYSTEM.CNF STACK is overridden); init, Archive_OpenToc 8001F454, clears the flow words and g_GlobalState (8001E934..8001E948), then loops calling g_StateTable[g_GlobalState] (8001E980..8001E998 / 8001EB68..8001EB84). Frame 0x38."
+  },
+  {
+   "address": "8003235C",
+   "component": "Main Executable",
+   "name": "CharOverlay_InstallP1",
+   "confidence": "Likely",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): name ours; install address Confirmed: TIMs (800302CC table 8005623C), DBI_ child to 80010E54 = 801CC510 (800323A4..800323B0), P1 patch tables via 800548CC[id&0x1F], extra child to *8008A304 when both sides have dancers (8003248C..800324E8). Called by Scene_LoadStep sub-step 1 (80034014)."
+  },
+  {
+   "address": "80032508",
+   "component": "Main Executable",
+   "name": "CharOverlay_InstallP2",
+   "confidence": "Likely",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): name ours; DBI_ child to 80010E58 = 801D3B64 (80032550..8003255C); called by Scene_LoadStep sub-step 3 (8003412C)."
+  },
+  {
+   "address": "800326F8",
+   "component": "Main Executable",
+   "name": "StageOverlay_Install",
+   "confidence": "Likely",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): name ours; child 0 (DBI_) to 80010E5C = 801DB1B8 (80032720..80032734), texture set from child 1, Stage_Build 80031740(stage, *8008A304, &g_StageObject 8008A2C8, pkg) at 800328A4, heap cursor 8008A2CC (800328C4), record far colour and light matrices (800328C8..800329A8). Called by Scene_LoadStep sub-step 5 (80034210)."
+  },
+  {
+   "address": "80031DE0",
+   "component": "Main Executable",
+   "name": "Stage_RunInit",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): 8008A300 = heap; 80031C1C; 8002F0E8(g_StageObject); returns g_StageInit[kind](heap) - heap via table 80055F98 (80031DF8..80031E38). Only caller Scene_FinishActors 800329B4 (80032A9C): the first run of the stage init callback."
+  },
+  {
+   "address": "8002F1A8",
+   "component": "Main Executable",
+   "name": "Stage_RunUpdate",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): calls 80052F10[g_StageObject[0]] (8002F1B0..8002F1D4); only caller Exe_FrameUpdateA 80013644."
+  },
+  {
+   "address": "800329B4",
+   "component": "Main Executable",
+   "name": "Scene_FinishActors",
+   "confidence": "Likely",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): name ours: 8005E6B4 = 1, per-side player/CPU byte +7 of the four 80060E30 actor records by game type (jump table 80010D58), then 8008A2CC += Stage_RunInit(8008A2CC) (80032A98..80032AB0). Called by Scene_LoadStep sub-step 11 (800344AC)."
+  },
+  {
+   "address": "80023504",
+   "component": "Main Executable",
+   "name": "Light_SetStageLights",
+   "confidence": "Likely",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): name ours: copies 3 words to 800608C0, 3 x 0x20 to 80060840 (8001F0C8), 9 x 8 bytes to 800607F8, then 80022D48 (8002353C..80023608). By value: no overlay pointer kept. Shorty init 801E2E48 passes 801E3F10/801E3F1C/801E3F7C."
+  },
+  {
+   "address": "80013430",
+   "component": "Main Executable",
+   "name": "Object_BuildMatrices",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: per node world = parent * local (translation scaled by the accumulated scale), light = g_LightSource * world (MulMatrix0), world scaled (8001337C), screen = g_CameraView * world (CompMatrixLV 8004572C); recurses sibling (same parent) and child (unscaled world). Only called for objects that passed visibility (8002F480)."
+  },
+  {
+   "address": "8002FC80",
+   "component": "Main Executable",
+   "name": "Stage_UpdateTimeline",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: first call of Exe_FrameUpdateB; per-stage event tables 80052EB0/80052E80 indexed by kind, compared with 8005FBB4 - 8008A2B8; body not decompiled."
+  },
+  {
+   "address": "8004603C",
+   "component": "Main Executable",
+   "name": "SetBackColor",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: ctc2 c13..c15 = a0..a2 << 4 (PsyQ shape). Earlier notes called this the far colour: it is the back (ambient) colour."
+  },
+  {
+   "address": "8004605C",
+   "component": "Main Executable",
+   "name": "SetFarColor",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: ctc2 c21..c23 = a0..a2 << 4 (PsyQ shape)."
+  },
+  {
+   "address": "80045FAC",
+   "component": "Main Executable",
+   "name": "SetColorMatrix",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: ctc2 c16..c20 from *a0 (PsyQ shape)."
+  },
+  {
+   "address": "80045F7C",
+   "component": "Main Executable",
+   "name": "SetLightMatrix",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: ctc2 c8..c12 from *a0 (PsyQ shape)."
+  },
+  {
+   "address": "80045FDC",
+   "component": "Main Executable",
+   "name": "SetTransMatrix",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: ctc2 c5..c7 from m+0x14."
+  },
+  {
+   "address": "80046E2C",
+   "component": "Main Executable",
+   "name": "RotMatrixZ",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: rows 0 and 1 mixed through the sine table 80059820 (PsyQ RotMatrixZ shape); called by Camera_BuildView with the roll."
+  },
+  {
+   "address": "8004588C",
+   "component": "Main Executable",
+   "name": "ApplyMatrixLV",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: loads rotation c0..c4, long vector in, out (PsyQ shape)."
+  },
+  {
+   "address": "80045DDC",
+   "component": "Main Executable",
+   "name": "TransMatrix",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: m->t = *v."
+  },
+  {
+   "address": "8004572C",
+   "component": "Main Executable",
+   "name": "CompMatrix",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: MVMVA per column + translation (PsyQ CompMatrixLV shape)."
+  },
+  {
+   "address": "8004561C",
+   "component": "Main Executable",
+   "name": "MulMatrix0",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: MVMVA per column, rotation only (PsyQ MulMatrix0 shape)."
+  },
+  {
+   "address": "8001337C",
+   "component": "Main Executable",
+   "name": "Matrix_ScaleByVector",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: GPF per row with IR0 = scale[k] (game code)."
+  },
+  {
+   "address": "80036AAC",
+   "component": "Main Executable",
+   "name": "Render_GT4",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C): type 5 renderer, record 0x18, NCLIP on saturated SXY, back faces skipped, slot = ot_base + (z[b]+z[d])>>3 (no range check), colours lo(rec1)->w1 RGB, hi(rec1)->w7, lo(rec2)->w10, hi(rec2)->w4."
+  },
+  {
+   "address": "80037D1C",
+   "component": "Main Executable",
+   "name": "Render_GT4rgb",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, differential test tools/test_stage_render_retail.py (C), live retail trace notes/vanilla_stage_render_20261125/TRACE.md: type 27 renderer (baked RGB, record 0x20, one-pass busy wait after NCLIP); draws Shorty's tunnel walls (objects 4..7)."
+  },
+  {
+   "address": "80037C68",
+   "component": "Main Executable",
+   "name": "Render_GT3rgb",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: type 26 renderer, triangle form of 80037D1C (listing only)."
+  },
+  {
+   "address": "80031C1C",
+   "component": "Main Executable",
+   "name": "Stage_ResetNodes",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: clears the per-node OT bias (stage+0x10), copies every node's file transform, sets every per-node draw flag (stage+0x14) to 1, copies the identity 80052000 to stage+0x34, zeroes stage+0x54..0x58, calls 8002F528 (80031C80..80031DBC)."
   }
  ],
  "globals": [
@@ -1685,8 +1888,8 @@
    "address": "8005E500",
    "name": "g_CameraRot",
    "type": "MATRIX",
-   "confidence": "Likely",
-   "evidence": "RotMatrix(8005E530, here) in Camera_BuildView.",
+   "confidence": "Confirmed",
+   "evidence": "RotMatrix(8005E530, here) in Camera_BuildView. RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: the unscaled view (RotMatrix, RotMatrixZ, TransMatrix, optional rig) copied into g_CameraView before the aspect scale.",
    "comment": "Camera rotation before the aspect scale."
   },
   {
@@ -1874,6 +2077,206 @@
    "confidence": "Confirmed",
    "evidence": "Frames of camera shake left: read at 80013DE8 (Camera_ApplyShake 8001510C while > 0), counted down by g_FrameStep there; written 0x18 by Robo-Z Gold hand code 0x834 (801D0ED0) and Robo-Z (1G) hand code 2100; also accessed by Camera_InitMatch at 80013F28 (not read here). BAG1 800613AC. Relinked to 8005F968 in CE.",
    "comment": "Main executable global. decomp/robo1/stage/robo1_stage.c (CAMERA_SHAKE)"
+  },
+  {
+   "address": "8004F778",
+   "name": "g_StateTable",
+   "type": "void (*)(void)[34]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): dispatch 8001E980..8001E998; retail [14] = 800972BC, [33] = 8002A798 (CE patches [14] to 80018920).",
+   "comment": ""
+  },
+  {
+   "address": "80052CBC",
+   "name": "g_ModeArchiveEntry",
+   "type": "u16[6]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): {4, 6, 5, 3, 2, 0} read by ModeOverlay_Load 8002A6F0/8002A730.",
+   "comment": ""
+  },
+  {
+   "address": "80010E50",
+   "name": "g_OverlayBase",
+   "type": "u8 *[4]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): {8008F6C0, 801CC510, 801D3B64, 801DB1B8}: read at 8002A768, 800323AC, 80032558, 80032730.",
+   "comment": ""
+  },
+  {
+   "address": "80052F10",
+   "name": "g_StageUpdate",
+   "type": "void (*)(void)[13]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): initialised data, no writer in the exe or overlays 2..6; read 8002F1C0. Targets lie in the stage window 801DB1B8.. (stage 5: 801E2DAC).",
+   "comment": ""
+  },
+  {
+   "address": "80052F44",
+   "name": "g_StagePreDraw",
+   "type": "void (*)(void)[13]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): initialised data, no writer; read 8002F248 (Exe_FrameUpdateB). Stage 5: 801E2DCC.",
+   "comment": ""
+  },
+  {
+   "address": "80052F78",
+   "name": "g_StagePostDraw",
+   "type": "void (*)(void)[13]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): initialised data, no writer; read 8002F4EC. Stage 5: 801E2DF4.",
+   "comment": ""
+  },
+  {
+   "address": "80055F98",
+   "name": "g_StageInit",
+   "type": "u8 *(*)(u8 *)[13]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): initialised data, no writer; read 80031E1C (first run) and 80032220 (Retry). Stage 5: 801E2E14.",
+   "comment": ""
+  },
+  {
+   "address": "80054964",
+   "name": "g_CharSetup",
+   "type": "void (*)(void *)[38]",
+   "confidence": "Likely",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): initialised pointers into the P1 (801CC510..) / P2 (801D3B64..) windows, index slot*19+id (80030920..8003093C, 80030C1C).",
+   "comment": ""
+  },
+  {
+   "address": "800549FC",
+   "name": "g_CharInit",
+   "type": "void (*)(void *)[38]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): initialised pointers into the character slots, index slot*19+id; called by Actor_LoadModelPackage (80030F9C, 80031040, 80031380) and Match_ReplayReset (800321D8).",
+   "comment": ""
+  },
+  {
+   "address": "8008A2CC",
+   "name": "g_StageHeapCursor",
+   "type": "u8 *",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): set 800328C4 (= *8008A304 + Stage_Build size), advanced 80032AB0 by Stage_RunInit.",
+   "comment": ""
+  },
+  {
+   "address": "8008A300",
+   "name": "g_StageInitHeap",
+   "type": "u8 *",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): written 80031DFC by Stage_RunInit; reused by Match_ReplayReset 80032214.",
+   "comment": ""
+  },
+  {
+   "address": "8008A304",
+   "name": "g_StageHeapBase",
+   "type": "u8 *",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): 8009F3C0 from the Game Flow scene requests (8009656C, 80099C94, 8009D9B4).",
+   "comment": ""
+  },
+  {
+   "address": "8008A308",
+   "name": "g_SceneStageId",
+   "type": "u8",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): from g_StageId 8005FB56 (80096578); index of 80056958 at 800341B0.",
+   "comment": ""
+  },
+  {
+   "address": "8008A310",
+   "name": "g_SceneBufP1",
+   "type": "u8 *",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): 800DDF98 (8009655C): scratch for every package read (8008A2E0 = it at 800334B4) and the P1 model package (80034258).",
+   "comment": ""
+  },
+  {
+   "address": "8008A314",
+   "name": "g_SceneBufP2",
+   "type": "u8 *",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): 80155234 (80096554); P2 model package (8003434C).",
+   "comment": ""
+  },
+  {
+   "address": "8008A318",
+   "name": "g_SceneChars",
+   "type": "u8[2]",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): P1/P2 char id | costume << 5, 0xFF = no dancer (8009651C/80096540, Practice 8009D914..8009D94C).",
+   "comment": ""
+  },
+  {
+   "address": "8008A2DD",
+   "name": "g_SceneStep",
+   "type": "u8",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): Scene_LoadStep sub-step, jump table 80010DA0 (80033F38..80033F60).",
+   "comment": ""
+  },
+  {
+   "address": "8008A2E0",
+   "name": "g_SceneLoadDest",
+   "type": "u8 *",
+   "confidence": "Confirmed",
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): destination of the current package read (800334B4, 80034258, 8003434C).",
+   "comment": ""
+  },
+  {
+   "address": "80052E1C",
+   "component": "Main Executable",
+   "name": "g_StageCullScale",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: u32 per stage kind, 0xC0000 except kind 5 = 0x240000; r = K / otz pixels around the 512x240 box."
+  },
+  {
+   "address": "80060CB8",
+   "component": "Main Executable",
+   "name": "g_LightSource",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: MATRIX* set to stage+0x5C before each object (8002F470); Object_BuildMatrices multiplies it into every node light matrix."
+  },
+  {
+   "address": "8005E548",
+   "component": "Main Executable",
+   "name": "g_CameraDistance",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: s16 subtracted from the third view translation term in Camera_BuildView (80017AC4)."
+  },
+  {
+   "address": "8005E4C4",
+   "component": "Main Executable",
+   "name": "g_CameraDistQuarter",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: u8; nonzero -> g_CameraDistance >> 2; Shorty's pre-draw sets it to 1 during the tunnel phase (live: 1 in every tunnel frame)."
+  },
+  {
+   "address": "8005E560",
+   "component": "Main Executable",
+   "name": "g_CameraRoll",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: s32 passed to RotMatrixZ (80017B28)."
+  },
+  {
+   "address": "8005E4C0",
+   "component": "Main Executable",
+   "name": "g_CameraRollShake",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: added to the roll while 8005FC36 or 8005FC68 != 0."
+  },
+  {
+   "address": "8005E530",
+   "component": "Main Executable",
+   "name": "g_CameraAngles",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: SVECTOR for RotMatrix (80017ADC)."
+  },
+  {
+   "address": "8005E538",
+   "component": "Main Executable",
+   "name": "g_CameraPos",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: s32[3], negated into the view translation (80017A60..)."
   }
  ]
 }

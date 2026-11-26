@@ -13,6 +13,13 @@
       "name": "g_camera_yaw",
       "confidence": "Likely",
       "evidence": "ShortyStrip_Draw picks the lower quads' depth columns by ((v - 0x800) & 0xFFF) - 0x401 < 0x7FF; Comet 801E2360 negates and masks it by 0x3FF for a facing window. Relinked to 8005F9D2."
+    },
+    {
+      "address": "801E67D8",
+      "component": "Stages/Shorty",
+      "name": "g_ShortyTunnelPhase",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: s8; set at 801DB5B8 (step 11), cleared at 801DB638 (step 15) and by the init 801DB2BC; Exe_FrameUpdateB 8002F3D8 forces objects 4..7 while nonzero. Live: objects 4..7 are the tunnel wall meshes (types 26/27)."
     }
   ],
   "externals": [
@@ -22,6 +29,48 @@
       "name": "CompMatrix",
       "confidence": "Likely",
       "evidence": "PsyQ shape: three MVMVA column products of m0 * m1 plus m0's translation added in software; 88 instructions, GTE based (not a software multiply)."
+    },
+    {
+      "address": "801DB430",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_StepDispatcher",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: called by the pre-draw wrapper 801E2DCC; step byte 801E4365 (live 11 at frame 0 of the tunnel, 12 by frame 180); step 11 store 801DB5B8 sets 801E67D8 = 1."
+    },
+    {
+      "address": "801E2DCC",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_PreDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: g_StagePreDraw[5]; jal 801DB430 then exe 80022D48."
+    },
+    {
+      "address": "801E2DAC",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_Update",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: g_StageUpdate[5]; jal 801DB388."
+    },
+    {
+      "address": "801E2DF4",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_PostDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: g_StagePostDraw[5]; jal 801DB8EC, which is a bare jr ra (both earlier readings were right: the call exists, the callee is empty)."
+    },
+    {
+      "address": "801DB8EC",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_PostDrawBody",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: jr ra; nop."
+    },
+    {
+      "address": "801DDF5C",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_AnimateNodeGroup",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: writes per-node draw flags of nodes 1..5 (0/1) and their OT bias (bias[0] or 0x180), and nodes 2, 4, 24, 28, 30 (static/ovl_nodewrites.py)."
     }
   ],
   "sections": [
