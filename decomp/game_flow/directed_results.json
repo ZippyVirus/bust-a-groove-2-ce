@@ -1,0 +1,2534 @@
+{
+ "tool": "tools/game_flow_directed.py",
+ "about": "Directed differential runs of the retail Game Flow C (machine A retail bytes, machine B the built body); differences counts trials with any difference; retail_blocks counts the retail basic blocks machine A entered (entry, branch targets, fall-through after conditional branches).",
+ "reproduce": "python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.json",
+ "last_command": "python tools/game_flow_directed.py all --json decomp/game_flow/directed_results.json",
+ "routines": {
+  "Campaign_RecordClearUnlocks": {
+   "scenarios": [
+    {
+     "label": "unlocks",
+     "source": "directed",
+     "states": "synthetic",
+     "trials": 200,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {},
+     "forced": [
+      "8004F667",
+      "8004F668",
+      "8004F669",
+      "8004F66B",
+      "8004F66F",
+      "8004F673",
+      "8004F677",
+      "8004F681",
+      "8005FB50",
+      "8005FB81",
+      "8005FB90",
+      "8005FB94",
+      "8005FBB8"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 6.6
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 24,
+    "suite": 18,
+    "scenarios": 24,
+    "union": 24,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 6,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Campaign_RecordClearUnlocks"
+  },
+  "Chart_Load": {
+   "scenarios": [
+    {
+     "label": "fuzz only",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 46,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Chart_Load": 14,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 14,
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 13,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 5
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.6
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 5,
+    "suite": 5,
+    "scenarios": 5,
+    "union": 5,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Chart_Load"
+  },
+  "Command_SelectNext": {
+   "scenarios": [
+    {
+     "label": "sections",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 400,
+     "differences": 0,
+     "faults": 120,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 280,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 51,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 49,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 20
+     },
+     "forced": [
+      "8005E6A4",
+      "8005FB48",
+      "8005FB4A",
+      "8005FBB8",
+      "8005FC06",
+      "8005FC21",
+      "8005FC22",
+      "8005FC23",
+      "8005FC24",
+      "8005FC25",
+      "8005FC26",
+      "8005FC27",
+      "8005FC28",
+      "8005FC29",
+      "8005FC2A",
+      "8005FC2B",
+      "8005FC2C",
+      "8005FC2D",
+      "8005FC30",
+      "8005FC32",
+      "8005FC34",
+      "8005FC38",
+      "8005FC53",
+      "8005FC54",
+      "8005FC55",
+      "8005FC56",
+      "8005FC57",
+      "8005FC58",
+      "8005FC59",
+      "8005FC5A",
+      "8005FC5B",
+      "8005FC5C",
+      "8005FC5D",
+      "8005FC5E",
+      "8005FC5F",
+      "8005FC62",
+      "8005FC64",
+      "8005FC66",
+      "8005FC6A"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 12.8
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 75,
+    "suite": 25,
+    "scenarios": 72,
+    "union": 72,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 47,
+    "missed": [
+     "80099514",
+     "800995A4",
+     "800995F8"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Command_SelectNext"
+  },
+  "Cpu_AdvanceCommandInput": {
+   "scenarios": [
+    {
+     "label": "cpu levels",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 31,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2276883,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 25,
+      "timeout in Cpu_AdvanceCommandInput": 6
+     },
+     "forced": [
+      "8005E2F8",
+      "8005FB51",
+      "8005FBB4",
+      "8005FC20",
+      "8005FC49",
+      "8006EE8C"
+     ],
+     "registers": [
+      "s2"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 130.4
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 30,
+    "suite": 20,
+    "scenarios": 29,
+    "union": 29,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 9,
+    "missed": [
+     "80099E90"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Cpu_AdvanceCommandInput"
+  },
+  "FeverTime_Begin": {
+   "scenarios": [
+    {
+     "label": "sub-steps",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 12,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 109,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in FeverTime_Begin": 7,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 4,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 1
+     },
+     "forced": [
+      "8005E7C0",
+      "8005F7D4",
+      "8005FB89",
+      "8008A34C",
+      "8008A350"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.1
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 13,
+    "suite": 9,
+    "scenarios": 12,
+    "union": 12,
+    "suite_result": "pass",
+    "suite_cases": 13,
+    "scenarios_only": 3,
+    "missed": [
+     "800990E8"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage FeverTime_Begin"
+  },
+  "FeverTime_Update": {
+   "scenarios": [
+    {
+     "label": "sub-steps",
+     "source": "forcepaths",
+     "states": "synthetic",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1134,
+     "fault_kinds": {},
+     "forced": [
+      "8005E7C0",
+      "8005FB5A",
+      "8008A350",
+      "8008A354"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 10.6
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 14,
+    "suite": 7,
+    "scenarios": 14,
+    "union": 14,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 7,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage FeverTime_Update"
+  },
+  "GameFlow_FinishMatch": {
+   "scenarios": [
+    {
+     "label": "route/save",
+     "source": "directed",
+     "states": "captured",
+     "trials": 480,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1804,
+     "fault_kinds": {},
+     "forced": [
+      "8004F65D",
+      "8004F661",
+      "8004F681",
+      "8004F685",
+      "8004F6CC",
+      "8005FB50",
+      "8005FB71",
+      "8005FB89",
+      "8005FBA4",
+      "8005FBB0",
+      "8005FBB8",
+      "8005FBBE",
+      "8005FBC5",
+      "8005FBD8",
+      "8005FC7C",
+      "8005FC92"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 18.5
+    },
+    {
+     "label": "route branching (1P win)",
+     "source": "directed",
+     "states": "captured",
+     "trials": 600,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2400,
+     "fault_kinds": {},
+     "forced": [
+      "8004F66A",
+      "8004F66C",
+      "8004F66D",
+      "8004F66E",
+      "8004F681",
+      "8005FB50",
+      "8005FB71",
+      "8005FB89",
+      "8005FBB0",
+      "8005FBB8",
+      "8005FBBE",
+      "8005FBC5",
+      "8005FBD8",
+      "8005FC7C"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 22.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 34,
+    "suite": 23,
+    "scenarios": 34,
+    "union": 34,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 11,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage GameFlow_FinishMatch"
+  },
+  "GameFlow_Update": {
+   "scenarios": [
+    {
+     "label": "challenger entry",
+     "source": "directed",
+     "states": "captured",
+     "trials": 160,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1440,
+     "fault_kinds": {},
+     "forced": [
+      "8005E7B8",
+      "8005E7BC",
+      "8005E7C0",
+      "8005FB71",
+      "8005FC07",
+      "8006EE8C",
+      "801CC4D4"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Match_Update",
+      "Match_Prepare"
+     ],
+     "failures": [],
+     "seconds": 6.3
+    },
+    {
+     "label": "stage skip/pads",
+     "source": "directed",
+     "states": "captured",
+     "trials": 240,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1045,
+     "fault_kinds": {},
+     "forced": [
+      "8005E7B8",
+      "8005E7BC",
+      "8005E7C0",
+      "8005FB71",
+      "8005FBB8",
+      "8005FC07",
+      "8005FD60",
+      "8005FD68",
+      "801CC4D4"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Match_Update",
+      "Match_Prepare"
+     ],
+     "failures": [],
+     "seconds": 9.0
+    },
+    {
+     "label": "phases",
+     "source": "directed",
+     "states": "captured",
+     "trials": 32,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 139,
+     "fault_kinds": {},
+     "forced": [
+      "8005E7B8"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Match_Update",
+      "Match_Prepare"
+     ],
+     "failures": [],
+     "seconds": 1.3
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 38,
+    "suite": 8,
+    "scenarios": 38,
+    "union": 38,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 30,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage GameFlow_Update"
+  },
+  "Hiro_PlayVoice": {
+   "scenarios": [
+    {
+     "label": "Hiro on stage 6",
+     "source": "directed",
+     "states": "captured",
+     "trials": 240,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 368,
+     "fault_kinds": {},
+     "forced": [
+      "8005FB72",
+      "8005FBDE",
+      "80060E30",
+      "80060E38",
+      "8008A2C8",
+      "801E53C7",
+      "801F8004",
+      "801F8100"
+     ],
+     "registers": [
+      "a0"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 9.2
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 11,
+    "suite": 2,
+    "scenarios": 11,
+    "union": 11,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 9,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hiro_PlayVoice",
+   "regs": [
+    {
+     "label": "regs a0=2 values",
+     "source": "regs",
+     "states": "captured",
+     "trials": 200,
+     "differences": 0,
+     "faults": 11,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hiro_PlayVoice": 6,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 5
+     },
+     "forced": [],
+     "registers": [
+      "a0"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 6.5
+    }
+   ]
+  },
+  "HudPopup_UpdateGlyphs": {
+   "scenarios": [
+    {
+     "label": "slot states",
+     "source": "popup",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 6625,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.9
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 22,
+    "suite": 20,
+    "scenarios": 20,
+    "union": 20,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": [
+     "800921C0",
+     "80092498"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage HudPopup_UpdateGlyphs"
+  },
+  "HudPopup_UpdateSide": {
+   "scenarios": [
+    {
+     "label": "slot states",
+     "source": "popup",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 11218,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 12.0
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 26,
+    "suite": 13,
+    "scenarios": 25,
+    "union": 25,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 12,
+    "missed": [
+     "8009127C"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage HudPopup_UpdateSide",
+   "regs": [
+    {
+     "label": "regs a0=2 values a1=9 values",
+     "source": "regs",
+     "states": "captured",
+     "trials": 200,
+     "differences": 0,
+     "faults": 28,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 483,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 10,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in PolyFT4_DrawScaledCenteredY85": 8,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 3,
+      "Invalid memory fetch (UC_ERR_FETCH_UNMAPPED) in resident": 3
+     },
+     "forced": [],
+     "registers": [
+      "a0",
+      "a1"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 6.8
+    }
+   ]
+  },
+  "Hud_AnimateAttackStock": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 6,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 6
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.4
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 10,
+    "suite": 8,
+    "scenarios": 10,
+    "union": 10,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 2,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_AnimateAttackStock",
+   "regs": [
+    {
+     "label": "regs a0=19 values",
+     "source": "regs",
+     "states": "captured",
+     "trials": 200,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [
+      "a0"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 6.6
+    }
+   ]
+  },
+  "Hud_DrawAttackStockP1": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 600,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.8
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 3,
+    "suite": 2,
+    "scenarios": 3,
+    "union": 3,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 1,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawAttackStockP1"
+  },
+  "Hud_DrawAttackStockP2": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 300,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.9
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 3,
+    "suite": 2,
+    "scenarios": 3,
+    "union": 3,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 1,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawAttackStockP2"
+  },
+  "Hud_DrawBothSides": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 11,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 9639,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 11
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.9
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 1,
+    "suite": 1,
+    "scenarios": 1,
+    "union": 1,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawBothSides"
+  },
+  "Hud_DrawButtonPopup": {
+   "scenarios": [
+    {
+     "label": "icons/triggers",
+     "source": "hud",
+     "states": "captured",
+     "trials": 600,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 652,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 23.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 43,
+    "suite": 10,
+    "scenarios": 42,
+    "union": 42,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 32,
+    "missed": [
+     "800959F0"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawButtonPopup",
+   "regs": [
+    {
+     "label": "regs a0=6 values",
+     "source": "regs",
+     "states": "captured",
+     "trials": 200,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [
+      "a0"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 6.7
+    }
+   ]
+  },
+  "Hud_DrawCommandFrame": {
+   "scenarios": [
+    {
+     "label": "beat frame",
+     "source": "directed",
+     "states": "captured",
+     "trials": 120,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2520,
+     "fault_kinds": {},
+     "forced": [
+      "8005FBDA",
+      "8005FC06",
+      "8005FC7E"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 4.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 17,
+    "suite": 17,
+    "scenarios": 17,
+    "union": 17,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawCommandFrame",
+   "regs": [
+    {
+     "label": "regs a0=4 values a1=4 values",
+     "source": "regs",
+     "states": "captured",
+     "trials": 200,
+     "differences": 0,
+     "faults": 106,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2220,
+     "fault_kinds": {
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in Hud_DrawCommandFrame": 41,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 30,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 20,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 11
+     },
+     "forced": [],
+     "registers": [
+      "a0",
+      "a1"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 6.4
+    }
+   ]
+  },
+  "Hud_DrawCommandRow": {
+   "scenarios": [
+    {
+     "label": "buttons/gauge",
+     "source": "directed",
+     "states": "captured",
+     "trials": 320,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 9992,
+     "fault_kinds": {},
+     "forced": [
+      "8005E2F6",
+      "8005E2F8",
+      "8005E31A",
+      "8005E31C",
+      "8005E6A4",
+      "8005FC06",
+      "801F8000",
+      "801F8002",
+      "801F8004",
+      "801F8006",
+      "801F8008",
+      "801F800A"
+     ],
+     "registers": [
+      "a0",
+      "a1",
+      "a2",
+      "a3"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.1
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 46,
+    "suite": 27,
+    "scenarios": 43,
+    "union": 43,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 16,
+    "missed": [
+     "800982B4",
+     "800982D8",
+     "800982F4"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawCommandRow"
+  },
+  "Hud_DrawMatchOverlay": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 3,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 4187,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 3
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.9
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 26,
+    "suite": 6,
+    "scenarios": 15,
+    "union": 15,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 9,
+    "missed": [
+     "80093BA4",
+     "80093BB0",
+     "80093BB8",
+     "80093BC8",
+     "80093BE8",
+     "80093BF0",
+     "80093BFC",
+     "80093C04",
+     "80093C18",
+     "80093C28",
+     "80093C38"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawMatchOverlay"
+  },
+  "Hud_DrawScore": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1526,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 15,
+    "suite": 14,
+    "scenarios": 15,
+    "union": 15,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 1,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawScore"
+  },
+  "Hud_DrawScorePanelP1": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 3,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 297,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 3
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 3,
+    "suite": 2,
+    "scenarios": 3,
+    "union": 3,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 1,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawScorePanelP1"
+  },
+  "Hud_DrawScorePanelP2": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 300,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.8
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 3,
+    "suite": 2,
+    "scenarios": 3,
+    "union": 3,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 1,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_DrawScorePanelP2"
+  },
+  "Hud_ScoreColorForScore": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 1,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 1
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 40,
+    "suite": 34,
+    "scenarios": 35,
+    "union": 35,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 1,
+    "missed": [
+     "800949EC",
+     "80094A20",
+     "80094AA4",
+     "80094ADC",
+     "80094B10"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_ScoreColorForScore"
+  },
+  "Hud_UpdateScorePanelColors": {
+   "scenarios": [
+    {
+     "label": "hud fields",
+     "source": "hud",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 2,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 0,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 2
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 11.8
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 27,
+    "suite": 23,
+    "scenarios": 24,
+    "union": 27,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 4,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Hud_UpdateScorePanelColors"
+  },
+  "LampMeter_Update": {
+   "scenarios": [
+    {
+     "label": "lamp states",
+     "source": "directed",
+     "states": "captured",
+     "trials": 600,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 6727,
+     "fault_kinds": {},
+     "forced": [
+      "8006EE8C",
+      "8009EE82",
+      "8009EE84",
+      "8009EE88",
+      "8009EE8A",
+      "8009EE8B",
+      "8009EE8E",
+      "8009EE90",
+      "8009EE94",
+      "8009EE96",
+      "8009EE97",
+      "8009EE9A",
+      "8009EE9C",
+      "8009EEA0",
+      "8009EEA2",
+      "8009EEA3",
+      "8009EEA6",
+      "8009EEA8",
+      "8009EEAA",
+      "8009EEAC",
+      "8009EEAE",
+      "8009EEAF",
+      "8009EEB2",
+      "8009EEB4",
+      "8009EEB6",
+      "8009EEB8",
+      "8009EEBA",
+      "8009EEBB",
+      "8009EEBE",
+      "8009EEC0",
+      "8009EEC2",
+      "8009EEC4",
+      "8009EEC6",
+      "8009EEC7",
+      "8009EEC8",
+      "8009EEC9",
+      "8009EECA",
+      "8009EECB",
+      "8009EECE",
+      "8009EED0",
+      "8009EED4",
+      "8009EED6",
+      "8009EED7",
+      "8009EEDA",
+      "8009EEDC",
+      "8009EEE0",
+      "8009EEE2",
+      "8009EEE3",
+      "8009EEE6",
+      "8009EEE8",
+      "8009EEEC",
+      "8009EEEE",
+      "8009EEEF",
+      "8009EEF2",
+      "8009EEF4",
+      "8009EEF6",
+      "8009EEF8",
+      "8009EEFA",
+      "8009EEFB",
+      "8009EEFE",
+      "8009EF00",
+      "8009EF02",
+      "8009EF04",
+      "8009EF06",
+      "8009EF07",
+      "8009EF0A",
+      "8009EF0C",
+      "8009EF0E",
+      "8009EF10",
+      "8009EF12",
+      "8009EF13",
+      "8009EF14",
+      "8009EF15",
+      "8009EF16",
+      "8009EF17",
+      "8009EF1A",
+      "8009EF1C",
+      "8009EF20",
+      "8009EF22",
+      "8009EF23",
+      "8009EF26",
+      "8009EF28",
+      "8009EF2C",
+      "8009EF2E",
+      "8009EF2F",
+      "8009EF32",
+      "8009EF34",
+      "8009EF38",
+      "8009EF3A",
+      "8009EF3B",
+      "8009EF3E",
+      "8009EF40",
+      "8009EF42",
+      "8009EF44",
+      "8009EF46",
+      "8009EF47",
+      "8009EF4A",
+      "8009EF4C",
+      "8009EF4E",
+      "8009EF50",
+      "8009EF52",
+      "8009EF53",
+      "8009EF56",
+      "8009EF58",
+      "8009EF5A",
+      "8009EF5C",
+      "8009EF5E",
+      "8009EF5F",
+      "8009EF60",
+      "8009EF61",
+      "8009EF62",
+      "8009EF63",
+      "8009EF64",
+      "8009EF65",
+      "8009EF68",
+      "8009EF69"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 23.3
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 67,
+    "suite": 14,
+    "scenarios": 60,
+    "union": 60,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 46,
+    "missed": [
+     "8008FEA4",
+     "8008FEC4",
+     "8008FFD8",
+     "80090008",
+     "8009003C",
+     "800902C0",
+     "800903B0"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage LampMeter_Update"
+  },
+  "LampMeter_UpdateMatchFinale": {
+   "scenarios": [
+    {
+     "label": "finale states",
+     "source": "directed",
+     "states": "synthetic",
+     "trials": 600,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 3102,
+     "fault_kinds": {},
+     "forced": [
+      "8005FBC5",
+      "8006EE8C",
+      "8009EE82",
+      "8009EE84",
+      "8009EE88",
+      "8009EE8A",
+      "8009EE8B",
+      "8009EE8E",
+      "8009EE90",
+      "8009EE94",
+      "8009EE96",
+      "8009EE97",
+      "8009EE9A",
+      "8009EE9C",
+      "8009EEA0",
+      "8009EEA2",
+      "8009EEA3",
+      "8009EEA6",
+      "8009EEA8",
+      "8009EEAA",
+      "8009EEAC",
+      "8009EEAE",
+      "8009EEAF",
+      "8009EEB2",
+      "8009EEB4",
+      "8009EEB6",
+      "8009EEB8",
+      "8009EEBA",
+      "8009EEBB",
+      "8009EEBE",
+      "8009EEC0",
+      "8009EEC2",
+      "8009EEC4",
+      "8009EEC6",
+      "8009EEC7",
+      "8009EEC8",
+      "8009EEC9",
+      "8009EECA",
+      "8009EECB",
+      "8009EECE",
+      "8009EED0",
+      "8009EED4",
+      "8009EED6",
+      "8009EED7",
+      "8009EEDA",
+      "8009EEDC",
+      "8009EEE0",
+      "8009EEE2",
+      "8009EEE3",
+      "8009EEE6",
+      "8009EEE8",
+      "8009EEEC",
+      "8009EEEE",
+      "8009EEEF",
+      "8009EEF2",
+      "8009EEF4",
+      "8009EEF6",
+      "8009EEF8",
+      "8009EEFA",
+      "8009EEFB",
+      "8009EEFE",
+      "8009EF00",
+      "8009EF02",
+      "8009EF04",
+      "8009EF06",
+      "8009EF07",
+      "8009EF0A",
+      "8009EF0C",
+      "8009EF0E",
+      "8009EF10",
+      "8009EF12",
+      "8009EF13",
+      "8009EF14",
+      "8009EF15",
+      "8009EF16",
+      "8009EF17",
+      "8009EF1A",
+      "8009EF1C",
+      "8009EF20",
+      "8009EF22",
+      "8009EF23",
+      "8009EF26",
+      "8009EF28",
+      "8009EF2C",
+      "8009EF2E",
+      "8009EF2F",
+      "8009EF32",
+      "8009EF34",
+      "8009EF38",
+      "8009EF3A",
+      "8009EF3B",
+      "8009EF3E",
+      "8009EF40",
+      "8009EF42",
+      "8009EF44",
+      "8009EF46",
+      "8009EF47",
+      "8009EF4A",
+      "8009EF4C",
+      "8009EF4E",
+      "8009EF50",
+      "8009EF52",
+      "8009EF53",
+      "8009EF56",
+      "8009EF58",
+      "8009EF5A",
+      "8009EF5C",
+      "8009EF5E",
+      "8009EF5F",
+      "8009EF60",
+      "8009EF61",
+      "8009EF62",
+      "8009EF63",
+      "8009EF66",
+      "8009EF67",
+      "8009EF6A",
+      "8009EF6B",
+      "8009EF6C"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 23.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 52,
+    "suite": 12,
+    "scenarios": 46,
+    "union": 46,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 34,
+    "missed": [
+     "800906F4",
+     "80090BA8",
+     "80090BC8",
+     "80090CDC",
+     "80090D0C",
+     "80090D40"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage LampMeter_UpdateMatchFinale"
+  },
+  "LoopSfx_UpdateFade": {
+   "scenarios": [
+    {
+     "label": "fade modes",
+     "source": "directed",
+     "states": "captured",
+     "trials": 480,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 176,
+     "fault_kinds": {},
+     "forced": [
+      "8005FB62",
+      "8005FBB2",
+      "8005FBBA",
+      "8005FBF0",
+      "8005FC0B",
+      "8005FC10",
+      "8005FC83"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 17.8
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 31,
+    "suite": 18,
+    "scenarios": 26,
+    "union": 27,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 9,
+    "missed": [
+     "80097900",
+     "80097938",
+     "800979D8",
+     "80097A2C"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage LoopSfx_UpdateFade"
+  },
+  "MatchEnd_DecideWinner": {
+   "scenarios": [
+    {
+     "label": "sub-steps",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 500,
+     "differences": 0,
+     "faults": 12,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 545,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in MatchEnd_DecideWinner": 9,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 2,
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 1
+     },
+     "forced": [
+      "8005E6A4",
+      "8005E7C0",
+      "8005F7D8",
+      "8005FB89",
+      "8005FB90",
+      "8005FB94",
+      "8005FBB8",
+      "8005FBE8",
+      "8005FBEC",
+      "8006EF58",
+      "8009ED24",
+      "8009ED25",
+      "8009ED26",
+      "8009ED27",
+      "8009ED28",
+      "8009ED29",
+      "801CC4D8",
+      "801CC4D9",
+      "801EA08C"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 18.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 71,
+    "suite": 34,
+    "scenarios": 65,
+    "union": 65,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 31,
+    "missed": [
+     "80098C14",
+     "80098C44",
+     "80098C6C",
+     "80098C88",
+     "80098C94",
+     "80098CDC"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage MatchEnd_DecideWinner"
+  },
+  "MatchEnd_WaitIdleAndBranch": {
+   "scenarios": [
+    {
+     "label": "sound idle",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 281,
+     "fault_kinds": {},
+     "forced": [
+      "8005E520",
+      "8005E6A4",
+      "8005FB89",
+      "8005FBB0",
+      "8005FBB8",
+      "8006EF58",
+      "8006EF70",
+      "8006EF78",
+      "8008A350"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 10.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 15,
+    "suite": 2,
+    "scenarios": 15,
+    "union": 15,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 13,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage MatchEnd_WaitIdleAndBranch"
+  },
+  "Match_Prepare": {
+   "scenarios": [
+    {
+     "label": "route/retry",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 400,
+     "differences": 0,
+     "faults": 13,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1099,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Match_Prepare": 8,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 5
+     },
+     "forced": [
+      "8005E7BC",
+      "8005E7C0",
+      "8005FB50",
+      "8005FB58",
+      "8005FB59",
+      "8005FB78",
+      "8005FB7B",
+      "8005FB90",
+      "8005FB94",
+      "8005FBB8",
+      "8005FC7C",
+      "8005FC92"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Hud_ResetMatchState",
+      "Chart_Load",
+      "Match_ResetState",
+      "LoopSfx_StartPair"
+     ],
+     "failures": [],
+     "note": "g_ActiveSide is forced every trial: a fuzzed side such as 0xD8 (-40) makes g_PlayerCommandMode[side] alias g_PlayerCharacter[1], which retail loads after storing the rival stage and the C build before (out-of-bounds index, undefined in C; the game only holds 0/1). Found by this tool, 2026-11-26.",
+     "seconds": 12.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 28,
+    "suite": 20,
+    "scenarios": 27,
+    "union": 27,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 7,
+    "missed": [
+     "80096594"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Match_Prepare"
+  },
+  "Match_ResetState": {
+   "scenarios": [
+    {
+     "label": "fuzz only",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 100,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 400,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 51,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 34,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 15
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 10.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 9,
+    "suite": 9,
+    "scenarios": 9,
+    "union": 9,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Match_ResetState"
+  },
+  "Match_Update": {
+   "scenarios": [
+    {
+     "label": "continue/countdown",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 1,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 481028,
+     "fault_kinds": {
+      "timeout in Match_Update": 1
+     },
+     "forced": [
+      "8005E7BC",
+      "8005E7C0",
+      "8005F7C8",
+      "8005FBB8",
+      "8005FC0C",
+      "8005FD62",
+      "8005FD6A",
+      "8006EE8C",
+      "801CC4D0"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Match_UpdateFrame",
+      "Continue_DrawCountdown",
+      "Continue_DrawGameOver",
+      "Hiro_PlayVoice"
+     ],
+     "failures": [],
+     "seconds": 32.9
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 27,
+    "suite": 3,
+    "scenarios": 27,
+    "union": 27,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 24,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Match_Update"
+  },
+  "Match_UpdateFrame": {
+   "scenarios": [
+    {
+     "label": "general",
+     "source": "match_frame",
+     "states": "captured",
+     "trials": 5000,
+     "differences": 0,
+     "faults": 222,
+     "timeouts": 0,
+     "set_aside": 94,
+     "set_aside_reasons": {
+      "unknown first button": 94
+     },
+     "calls": 206475,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 105,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 65,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawNameLabel": 29,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawCommandRow": 9
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 201.5
+    },
+    {
+     "label": "bar judgement",
+     "source": "match_frame",
+     "states": "captured",
+     "trials": 5000,
+     "differences": 0,
+     "faults": 1770,
+     "timeouts": 0,
+     "set_aside": 90,
+     "set_aside_reasons": {
+      "unknown first button": 90
+     },
+     "calls": 250770,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 911,
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 806,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 41,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Hud_DrawNameLabel": 8
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 195.2
+    },
+    {
+     "label": "fever/shared dance",
+     "source": "match_frame",
+     "states": "captured",
+     "trials": 2500,
+     "differences": 0,
+     "faults": 266,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 16844,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 135,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 130,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 1
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 96.7
+    },
+    {
+     "label": "section change",
+     "source": "match_frame",
+     "states": "captured",
+     "trials": 5000,
+     "differences": 0,
+     "faults": 729,
+     "timeouts": 0,
+     "set_aside": 156,
+     "set_aside_reasons": {
+      "unknown first button": 156
+     },
+     "calls": 302035,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 359,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Command_SelectNext": 274,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 81,
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 12
+     },
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 211.5
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 640,
+    "suite": 99,
+    "scenarios": 632,
+    "union": 632,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 533,
+    "missed": [
+     "8009A6C0",
+     "8009A7A0",
+     "8009A7A8",
+     "8009AB1C",
+     "8009B0DC",
+     "8009BD60",
+     "8009BF50",
+     "8009C940"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Match_UpdateFrame"
+  },
+  "Pause_UpdateMenu": {
+   "scenarios": [
+    {
+     "label": "pad/choice",
+     "source": "directed",
+     "states": "captured",
+     "trials": 240,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2222,
+     "fault_kinds": {},
+     "forced": [
+      "8005FBB8",
+      "8005FC08",
+      "8005FD62",
+      "8005FD6A",
+      "800606FC"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 9.2
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 13,
+    "suite": 10,
+    "scenarios": 13,
+    "union": 13,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 3,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Pause_UpdateMenu"
+  },
+  "PolyFT4_DrawRotScaledCentered": {
+   "stack": [
+    {
+     "label": "stack 10 slots, keep [9]",
+     "source": "stack",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 300,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 10.5
+    }
+   ],
+   "command": "python tools/game_flow_directed.py stack PolyFT4_DrawRotScaledCentered"
+  },
+  "PolyFT4_DrawScaledCenteredY85": {
+   "stack": [
+    {
+     "label": "stack 10 slots, keep [9]",
+     "source": "stack",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 527,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 9.8
+    }
+   ],
+   "command": "python tools/game_flow_directed.py stack PolyFT4_DrawScaledCenteredY85"
+  },
+  "PolyGT4_DrawGradientRect": {
+   "stack": [
+    {
+     "label": "stack 10 slots, keep [9]",
+     "source": "stack",
+     "states": "captured",
+     "trials": 400,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 719,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 13.8
+    }
+   ],
+   "command": "python tools/game_flow_directed.py stack PolyGT4_DrawGradientRect"
+  },
+  "PolyGT4_DrawGradientRectMirrored": {
+   "stack": [
+    {
+     "label": "stack 10 slots, keep [9]",
+     "source": "stack",
+     "states": "captured",
+     "trials": 400,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 713,
+     "fault_kinds": {},
+     "forced": [],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 13.6
+    }
+   ],
+   "command": "python tools/game_flow_directed.py stack PolyGT4_DrawGradientRectMirrored"
+  },
+  "PracticeResult_DrawAndInput": {
+   "scenarios": [
+    {
+     "label": "results/pad",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 500,
+     "differences": 0,
+     "faults": 54,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 6847,
+     "fault_kinds": {
+      "Unhandled CPU exception (UC_ERR_EXCEPTION) in resident": 54
+     },
+     "forced": [
+      "8005FB98",
+      "8005FB9C",
+      "8005FBB8",
+      "8005FBF8",
+      "8005FBFC",
+      "8005FC08",
+      "8005FC8C",
+      "8005FC98",
+      "8005FD62",
+      "8005FD6A"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 17.9
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 20,
+    "suite": 16,
+    "scenarios": 20,
+    "union": 20,
+    "suite_result": "pass",
+    "suite_cases": 39,
+    "scenarios_only": 4,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage PracticeResult_DrawAndInput"
+  },
+  "PracticeResult_Update": {
+   "scenarios": [
+    {
+     "label": "fade",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 162,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2153,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 63,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 58,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in PracticeResult_Update": 20,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 10
+     },
+     "forced": [
+      "8005E7BC",
+      "8005FBB8",
+      "8006EE8C",
+      "8008A354",
+      "801CC504"
+     ],
+     "registers": [],
+     "stubbed": [
+      "PracticeResult_StartReplayMusic",
+      "PracticeResult_WaitReplayEnd",
+      "PracticeResult_DrawAndInput"
+     ],
+     "failures": [],
+     "seconds": 9.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 15,
+    "suite": 13,
+    "scenarios": 15,
+    "union": 15,
+    "suite_result": "pass",
+    "suite_cases": 39,
+    "scenarios_only": 2,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage PracticeResult_Update"
+  },
+  "Practice_DrawHud": {
+   "scenarios": [
+    {
+     "label": "beats",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 97,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1606,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 54,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 24,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_DrawHud": 19
+     },
+     "forced": [
+      "8005FBB8",
+      "8005FBDA",
+      "8005FCA2"
+     ],
+     "registers": [],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 10.0
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 3,
+    "suite": 3,
+    "scenarios": 3,
+    "union": 3,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Practice_DrawHud"
+  },
+  "Practice_LoadScene": {
+   "scenarios": [
+    {
+     "label": "steps",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 23,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 937,
+     "fault_kinds": {
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in resident": 10,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_LoadScene": 7,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 4,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 2
+     },
+     "forced": [
+      "8005E7BC",
+      "8005FB56",
+      "8005FB58",
+      "8005FB59",
+      "8005FBB8",
+      "8005FC92"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Hud_ResetMatchState",
+      "Chart_Load",
+      "Match_ResetState",
+      "LoopSfx_StartPair"
+     ],
+     "failures": [],
+     "seconds": 9.6
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 24,
+    "suite": 21,
+    "scenarios": 23,
+    "union": 23,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 2,
+    "missed": [
+     "8009D9D0"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage Practice_LoadScene"
+  },
+  "Practice_Update": {
+   "scenarios": [
+    {
+     "label": "phases",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 400,
+     "differences": 0,
+     "faults": 33,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 2196,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 11,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 10,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in Practice_Update": 5,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in PracticeResult_ResetChoice": 3
+     },
+     "forced": [
+      "8005E302",
+      "8005E326",
+      "8005E7B8",
+      "8005E7BC",
+      "8005F7C4",
+      "8005F7C8",
+      "8005F7D8",
+      "8005FBB8",
+      "8005FBE8",
+      "8005FBEC",
+      "8005FC02",
+      "8005FC07",
+      "801CC508"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Practice_LoadScene",
+      "Match_UpdateFrame",
+      "Practice_DrawHud",
+      "Pause_CheckOpen",
+      "PracticeResult_ResetChoice",
+      "PracticeResult_Update",
+      "Practice_ExitToMenu",
+      "LoopSfx_UpdateFade"
+     ],
+     "failures": [],
+     "seconds": 12.7
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 31,
+    "suite": 28,
+    "scenarios": 31,
+    "union": 31,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 3,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage Practice_Update"
+  },
+  "RetryMenu_Draw": {
+   "scenarios": [
+    {
+     "label": "pad/choice",
+     "source": "directed",
+     "states": "captured",
+     "trials": 80,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 720,
+     "fault_kinds": {},
+     "forced": [
+      "8005E6A4",
+      "8005FBB8",
+      "800606FC"
+     ],
+     "registers": [
+      "a0"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 3.1
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 4,
+    "suite": 4,
+    "scenarios": 3,
+    "union": 4,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage RetryMenu_Draw",
+   "regs": [
+    {
+     "label": "regs a0=4 values",
+     "source": "regs",
+     "states": "captured",
+     "trials": 200,
+     "differences": 0,
+     "faults": 21,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1598,
+     "fault_kinds": {
+      "Read from unaligned memory (UC_ERR_READ_UNALIGNED) in resident": 10,
+      "Invalid memory write (UC_ERR_WRITE_UNMAPPED) in RetryMenu_Draw": 6,
+      "Write to unaligned memory (UC_ERR_WRITE_UNALIGNED) in resident": 2,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 2
+     },
+     "forced": [],
+     "registers": [
+      "a0"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 7.0
+    }
+   ]
+  },
+  "TimingGauge_Draw": {
+   "scenarios": [
+    {
+     "label": "gauge",
+     "source": "directed",
+     "states": "captured",
+     "trials": 240,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 376,
+     "fault_kinds": {},
+     "forced": [
+      "8005E2F0",
+      "8005E2F2",
+      "8005E314",
+      "8005E316",
+      "8005E6A4",
+      "8005F7C0",
+      "8005FB4A",
+      "8005FB54",
+      "8005FC06"
+     ],
+     "registers": [
+      "a2",
+      "a3"
+     ],
+     "stubbed": [],
+     "failures": [],
+     "seconds": 9.0
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 15,
+    "suite": 15,
+    "scenarios": 15,
+    "union": 15,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 0,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage TimingGauge_Draw"
+  },
+  "VsMatch_LoadScene": {
+   "scenarios": [
+    {
+     "label": "steps",
+     "source": "forcepaths",
+     "states": "captured",
+     "trials": 300,
+     "differences": 0,
+     "faults": 21,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1026,
+     "fault_kinds": {
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in resident": 11,
+      "Invalid memory read (UC_ERR_READ_UNMAPPED) in VsMatch_LoadScene": 10
+     },
+     "forced": [
+      "8005E7BC",
+      "8005FB56",
+      "8005FB58",
+      "8005FB59",
+      "8005FC92"
+     ],
+     "registers": [],
+     "stubbed": [
+      "Hud_ResetMatchState",
+      "Chart_Load",
+      "Match_ResetState",
+      "LoopSfx_StartPair"
+     ],
+     "failures": [],
+     "seconds": 11.3
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 19,
+    "suite": 12,
+    "scenarios": 18,
+    "union": 18,
+    "suite_result": "pass",
+    "suite_cases": 52,
+    "scenarios_only": 6,
+    "missed": [
+     "80099CBC"
+    ]
+   },
+   "command": "python tools/game_flow_directed.py coverage VsMatch_LoadScene"
+  },
+  "VsMatch_Update": {
+   "scenarios": [
+    {
+     "label": "phases",
+     "source": "forcepaths",
+     "states": "synthetic",
+     "trials": 300,
+     "differences": 0,
+     "faults": 0,
+     "timeouts": 0,
+     "set_aside": 0,
+     "set_aside_reasons": {},
+     "calls": 1469,
+     "fault_kinds": {},
+     "forced": [
+      "8005E7B8",
+      "8005E7BC",
+      "8005E7C0",
+      "8005F7C8",
+      "8005FB89",
+      "8005FD62",
+      "8005FD6A"
+     ],
+     "registers": [],
+     "stubbed": [
+      "VsMatch_LoadScene",
+      "Match_UpdateFrame",
+      "Pause_CheckOpen",
+      "VsMatch_Exit",
+      "LoopSfx_UpdateFade"
+     ],
+     "failures": [],
+     "seconds": 10.4
+    }
+   ],
+   "retail_blocks": {
+    "blocks": 21,
+    "suite": 13,
+    "scenarios": 21,
+    "union": 21,
+    "suite_result": "pass",
+    "suite_cases": 26,
+    "scenarios_only": 8,
+    "missed": []
+   },
+   "command": "python tools/game_flow_directed.py coverage VsMatch_Update"
+  }
+ }
+}

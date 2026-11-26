@@ -15,7 +15,8 @@ arguments. Executable routines are not run: each call is recorded and returns a 
 jalr target outside both is recorded and stubbed the same way. --fuzz adds variants of each capture with
 randomized bytes in the overlay's data/BSS and the match globals the routine reads (same mutation for A and B).
 --record writes the results to decomp/game_flow/retail_evidence.json (verification 'differential' when every
-case agrees).
+case agrees). tools/game_flow_directed.py reuses this machinery (prepare, run_case, add_cover) for forced states,
+stack/register arguments and retail block coverage.
 """
 import argparse
 import os
@@ -43,6 +44,7 @@ STACK_GUARD = 0x1000                              # bytes below the entry sp exc
 REGS = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7', 's0', 's1',
         's2', 's3', 's4', 's5', 's6', 's7', 't8', 't9', 'k0', 'k1', 'gp', 'sp', 'fp', 'ra']
 UREG = [getattr(R, f'UC_MIPS_REG_{i}') for i in range(32)]
+STACK_WORDS = 12                                  # outgoing stack words kept per call (only 4 are compared here)
 # read-only input; another worktree may share it through GAME_FLOW_CAPTURES
 CAPTURES = (Path(os.environ['GAME_FLOW_CAPTURES']) if os.environ.get('GAME_FLOW_CAPTURES')
             else ROOT / 'BAG2_build/decomp/game_flow_retail/captures')
@@ -147,6 +149,7 @@ class Machine:
         self.callers = []                       # routine containing each call site (for indirect-call arity)
         self.argmem = []          # per call: argument registers that point into the routine's own frame -> 8 bytes
         self.local_args = []
+        self.stack_words = []     # per call: the first STACK_WORDS outgoing stack words (game_flow_directed.py)
         self.fault = None
         # Only blocks outside the overlay's code need Python: every one of them is a call out (NATIVE is empty,
         # so the executable never runs). Overlay code runs at full Unicorn speed.
@@ -176,6 +179,8 @@ class Machine:
             # depends on the frame layout, and their contents often come from stubbed calls (sprintf), so only
             # "both point into their stack frames" is compared (the stack is outside the RAM compare as well)
             self.local_args.append({k for k, v in enumerate((*r, *stack)) if self.sp0 - STACK_GUARD <= v < self.sp0})
+            self.stack_words.append(struct.unpack(f'<{STACK_WORDS}I', mu.mem_read((sp + 0x10) & 0x1FFFFF,
+                                                                                  4 * STACK_WORDS)))
             ret = self.rng.getrandbits(16)
             mu.reg_write(R.UC_MIPS_REG_V0, ret)
             mu.reg_write(R.UC_MIPS_REG_V1, 0)
@@ -506,10 +511,47 @@ def fuzz(ram, rng, count, targets=()):
     return bytes(ram)
 
 
-def test(name, A, B, cases, nfuzz, seed=1):
+def add_cover(machine, name, cover):
+    """Record into the set `cover` the address of every retail instruction of routine `name` the machine runs."""
+    lo, size = machine.img.syms[name][:2]
+
+    def hit(mu, addr, n, data):
+        cover.update(range(addr, addr + n, 4))
+    machine.mu.hook_add(UC_HOOK_BLOCK, hit, begin=lo, end=lo + size - 1)
+
+
+def run_case(name, A, B, image, spad, regs, seed, setup=None, fault_ok=True, cover=None):
+    """Run one prepared case (RAM image, scratchpad, registers) in both images and compare it (NEW 2026-11-26,
+    for tools/game_flow_directed.py). setup(machine) runs on each machine before it starts (extra hooks, stubs);
+    cover collects the retail instructions run (machine A). Returns (problems, machine A, machine B, timed_out):
+    when both machines are still running at the time limit only the calls both made are compared."""
+    ma, mb = Machine(A, image, spad, regs, seed), Machine(B, image, spad, regs, seed)
+    if setup:
+        setup(ma)
+        setup(mb)
+    if cover is not None:
+        add_cover(ma, name, cover)
+    ok_a, ok_b = ma.run(A.syms[name][0]), mb.run(B.syms[name][0])
+    if not ok_a and not ok_b and not ma.fault and not mb.fault:
+        n = min(len(ma.calls), len(mb.calls))
+        ma.calls, mb.calls = ma.calls[:n], mb.calls[:n]
+        problems = [p for p in compare(ma, mb, returns=False) if p.startswith('call')]
+        return problems + ([] if n else ['timed out before any call']), ma, mb, True
+    return compare(ma, mb, fault_ok=fault_ok, returns=name not in VOID), ma, mb, False
+
+
+def prepare(A):
+    """Argument arity tables the comparison needs (call once after load_retail)."""
+    CALLEE_ARGS.update(callee_args(A.body))
+    INDIRECT_ARGS.update(indirect_args(A))
+    # the jitter handler table 8009EA9C holds (glyph, type, index) routines: HudPopup_JitterGlyph, HudPopup_JitterNone
+    INDIRECT_ARGS['HudPopup_DrawGlyph'] = (3, ())
+    CALLEE_ARGS.update(KNOWN_ARGS)
+
+
+def test(name, A, B, cases, nfuzz, seed=1, cover=None):
     if name not in A.syms or name not in B.syms:
         return dict(name=name, result='no symbol')
-    entry_a, entry_b = A.syms[name][0], B.syms[name][0]
     results, ran = [], 0
     targets = globals_read_deep(name)
     states, synthetic = list(captures(name))[:cases], False
@@ -535,17 +577,9 @@ def test(name, A, B, cases, nfuzz, seed=1):
                 image = image[:SYNTH & 0x1FFFFF] + block + image[(SYNTH & 0x1FFFFF) + 0x400:]
                 for r in ('a0', 'a1', 'a2', 'a3'):
                     regs[r] = f'{rng.choice([SYNTH, SYNTH + 0x100, rng.choice(INTERESTING) & 0xFFFFFFFF, rng.getrandbits(16)]):08X}'
-            ma, mb = Machine(A, image, spad, regs, seed + v), Machine(B, image, spad, regs, seed + v)
-            ok_a, ok_b = ma.run(entry_a), mb.run(entry_b)
-            if not ok_a and not ok_b and not ma.fault and not mb.fault:
-                # both still running at the time limit (a fuzzed loop count such as g_FrameStep ~ 2^31): the
-                # machines stopped at different points, so only the calls both made are comparable
-                n = min(len(ma.calls), len(mb.calls))
-                ma.calls, mb.calls = ma.calls[:n], mb.calls[:n]
-                problems = [p for p in compare(ma, mb, returns=False) if p.startswith('call')]
-                problems += [] if n else ['timed out before any call']
-            else:
-                problems = compare(ma, mb, fault_ok=v > 0, returns=name not in VOID)
+            # both still running at the time limit (a fuzzed loop count such as g_FrameStep ~ 2^31): the machines
+            # stopped at different points, so run_case compares only the calls both made
+            problems = run_case(name, A, B, image, spad, regs, seed + v, fault_ok=v > 0, cover=cover)[0]
             ran += 1
             if problems:
                 results.append(dict(capture=meta.get('hit'), variant=v, problems=problems))
@@ -562,11 +596,7 @@ def main():
     ap.add_argument('--all', action='store_true', help='full cases/fuzz for assembly routines too')
     a = ap.parse_args()
     A, B = load_retail()
-    CALLEE_ARGS.update(callee_args(A.body))
-    INDIRECT_ARGS.update(indirect_args(A))
-    # the jitter handler table 8009EA9C holds (glyph, type, index) routines: HudPopup_JitterGlyph, HudPopup_JitterNone
-    INDIRECT_ARGS['HudPopup_DrawGlyph'] = (3, ())
-    CALLEE_ARGS.update(KNOWN_ARGS)
+    prepare(A)
     names = a.names or sorted({p.name for p in CAPTURES.iterdir() if p.is_dir()} | c_routines())
     bad = void_callers(A)
     for line in bad:
