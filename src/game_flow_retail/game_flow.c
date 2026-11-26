@@ -483,11 +483,119 @@ void Match_WaitBeatPassed(void)
 
 INCLUDE_ASM(const s32, "game_flow", MatchEnd_DecideWinner);
 
-INCLUDE_ASM(const s32, "game_flow", MatchEnd_WaitIdleAndBranch);
+extern u8 g_MatchFinished;           /* 8005FC02 */
+extern u8 g_SideAnimCtrl[];          /* 80060CC8: two 0x98-byte animation controllers */
+extern u16 g_SoundSlots[];           /* 8006EEE8: 8-byte voice slots, +0 id (0xFFFF = free) */
+extern s32 g_WaitCondE520;           /* 8005E520 */
+extern u8 g_FeverMode;               /* 8005FBB0 */
+s32 Actor_GetAnimStatus(void *ctrl); /* 80027A80 */
+/* calls, as in retail (inlining would not fit the retail code area) */
+void LoopSfx_FadeDown(s16 duration, u8 target) __attribute__((noinline));
+void LoopSfx_FadeSwell(s16 duration, u8 target, u8 end) __attribute__((noinline));
 
-INCLUDE_ASM(const s32, "game_flow", FeverTime_Begin);
+/* 80098F04 (280 B) Retail: match step 5. Once the XA track has ended the match counts as finished; when
+ * both dancers' animations are idle (status bit 0), voice slots 14, 17 and 18 are free and the E520 wait
+ * flag is clear: Fever mode -> step 6 (sub-step 0); otherwise the loop sounds fade down and a 1P match the
+ * active side lost -> step 8, anything else -> step 9. */
+void MatchEnd_WaitIdleAndBranch(void)
+{
+    if (g_XaTrackPlaying != -1)
+        return;
+    g_MatchFinished = 1;
+    if (!(Actor_GetAnimStatus(g_SideAnimCtrl) & 1))
+        return;
+    if (!(Actor_GetAnimStatus(g_SideAnimCtrl + 0x98) & 1))
+        return;
+    if (g_SoundSlots[0x70 / 2] != 0xFFFF || g_SoundSlots[0x88 / 2] != 0xFFFF || g_SoundSlots[0x90 / 2] != 0xFFFF)
+        return;
+    if (g_WaitCondE520 != 0)
+        return;
+    if (g_FeverMode != 0) {
+        g_FlowSubStep = 0;
+        g_FlowStep = 6;
+        return;
+    }
+    LoopSfx_FadeDown(0x32, 7);
+    if (g_GameType == 1 && (s8)g_ActiveSide != g_MatchWinner - 1)
+        g_FlowStep = 8;
+    else
+        g_FlowStep = 9;
+}
 
-INCLUDE_ASM(const s32, "game_flow", FeverTime_Update);
+extern u8 *g_Actors[];               /* 80060E30: 8-byte records, +0 the actor */
+extern u8 *g_FeverDancer;            /* 8008A31C */
+extern s32 g_FeverParam;             /* 8008A30C */
+extern u8 g_FeverStarted;            /* 8005FC81 */
+s32 Fever_LoadStep(s32 step);        /* 800313EC: 0 when the load step has finished */
+void Chart_Load(s32 chart) __attribute__((noinline));
+
+/* 8009901C (372 B) Retail: match step 6, Fever Time load (sub-steps). 0: once the XA track has ended,
+ * the winner becomes the Fever dancer, the loser's +0x824 record supplies the Fever parameter (+8), load
+ * step 0. 1: load step 1 until done, then XA track 0x1C. 2: XA clock reset; once the stream passes the
+ * start snapshot (unsigned), chart 12 loads, Fever starts -> step 7, loop sounds fade down. */
+void FeverTime_Begin(void)
+{
+    switch (g_FlowSubStep) {
+    case 0:
+        if (g_XaTrackPlaying == -1) {
+            u8 *loser = g_Actors[(g_MatchWinner & 1) * 2];
+            u8 *winner = g_Actors[((g_MatchWinner - 1) & 1) * 2];
+            u8 *rec = *(u8 **)(loser + 0x824);
+            g_FeverDancer = winner;
+            g_FeverParam = *(s32 *)(rec + 8);
+            Fever_LoadStep(0);
+            g_FlowSubStep = 1;
+        }
+        break;
+    case 1:
+        if (Fever_LoadStep(1) == 0) {
+            Xa_ApplyTrackVolume(0x1C);
+            Xa_Play(0x1C, 0);
+            g_XaWaitStart = 1;
+            g_FlowSubStep = 2;
+            g_XaStartSnapshot = g_XaStartPos;
+        }
+        break;
+    case 2:
+        g_XaClock = 0;
+        if (g_XaStartSnapshot < g_XaCurPos) {
+            g_XaWaitStart = 0;
+            g_QueuedBeatSound = -1;
+            Chart_Load(0xC);
+            g_FeverStarted = 1;
+            g_FlowSubStep = 0;
+            g_FlowStep = 7;
+            LoopSfx_FadeDown(0x32, 0x14);
+        }
+        break;
+    }
+}
+
+void Hud_DrawJitterWord(void);
+
+/* 80099190 (224 B) Retail: Fever Time sub-steps. 0: the jitter word while the chart's first beat frame is
+ * below 181, sub-step 1 once the XA clock reaches it. 4: XA fades over 80 frames, the loop sounds swell
+ * (80, 0x55, 7) -> 5. 5: once the XA track has ended -> match step 9. */
+void FeverTime_Update(void)
+{
+    switch (g_FlowSubStep) {
+    case 0:
+        if (g_ChartFirstBeatFrame < 0xB5)
+            Hud_DrawJitterWord();
+        if (!(g_XaClock < g_ChartFirstBeatFrame))
+            g_FlowSubStep = 1;
+        break;
+    case 4:
+        Xa_RequestFade(0x50);
+        LoopSfx_FadeSwell(0x50, 0x55, 7);
+        g_FlowSubStep = 5;
+        /* fall through */
+    case 5:
+        if (g_XaTrackPlaying == -1)
+            g_FlowStep = 9;
+        break;
+    }
+}
 
 /* 80099270 (16 B) Retail. */
 void Match_SetExitPhase(void)
@@ -499,7 +607,65 @@ INCLUDE_ASM(const s32, "game_flow", Command_SelectNext);
 
 INCLUDE_ASM(const s32, "game_flow", Match_ResetState);
 
-INCLUDE_ASM(const s32, "game_flow", Chart_Load);
+extern u16 *g_ChartTable[];          /* 8004F280: chart headers */
+extern u16 g_BeatTimes[0x1B0];       /* 8005F7E0: frame of each beat */
+extern u16 *g_ChartCursor, *g_ChartSections;
+extern s16 g_ChartDuration;
+extern s16 g_BarStartFrame, g_BarBeat, g_FramesSinceBar, g_SectionBeatsLeft;
+extern s32 g_BeatPosition;
+extern u8 g_SoloSectionCount, g_BarJudged, g_SectionTurn, g_NextSectionType, g_NextSectionBeats;
+extern u8 g_TurnOwner, g_TurnOwner2, g_InputWindowDelay, g_CommandsStarted;
+void TimingGauge_BuildTimes(void) __attribute__((noinline));
+void TimingGauge_ScaleToPixels(s32 width) __attribute__((noinline));
+
+/* 8009999C (448 B) Retail: load chart `chart` (header: first beat frame, duration, beats, intro beats;
+ * sections follow). Beat i falls at first + (beats/2 + i * duration) / beats (signed, 432 beats); the
+ * beat and section state resets, judge windows 1/5, input delay 5, bar = beat 4 - beat 0, judge offset
+ * = beat 3 - beat 0, then the timing gauge is rebuilt (182 px). */
+void Chart_Load(s32 chart)
+{
+    u16 *h = g_ChartTable[chart];
+    u16 first = h[0], dur = h[1], beats = h[2], intro = h[3];
+    s32 div = (s16)beats, acc = (s16)beats / 2;
+    u32 i;
+    g_ChartCursor = h + 4;
+    g_ChartSections = h + 4;
+    g_ChartFirstBeatFrame = first;
+    g_ChartTotalBeats = beats;
+    g_ChartDuration = dur;
+    g_ChartScoringBeats = beats - intro;
+    g_ChartIntroBeats = intro;
+    for (i = 0; i < 0x1B0; i++) {
+        g_BeatTimes[i] = first + acc / div;
+        acc += (s16)dur;
+    }
+    g_BarStartFrame = 0;
+    g_BarBeat = 0;
+    g_FramesSinceBar = 0;
+    g_BeatIndex = 0;
+    g_BeatAheadIndex = 0;
+    g_BeatPosition = 0;
+    g_SoloSectionCount = 0;
+    g_BarJudged = 0;
+    g_SectionBeatsLeft = 0;
+    g_SectionTurn = 0;
+    g_NextSectionType = 0;
+    g_NextSectionBeats = 0;
+    g_TurnOwner = 0;
+    g_JudgeWindowPerfect = 1;
+    g_TurnOwner2 = 0;
+    g_JudgeWindowGood = 5;
+    g_InputWindowDelay = 5;
+    g_BarFrames = g_BeatTimes[4] - g_BeatTimes[0];
+    g_BarJudgeOffset = g_BeatTimes[3] - g_BeatTimes[0];
+    TimingGauge_BuildTimes();
+    TimingGauge_ScaleToPixels(0xB6);
+    g_BeatTick = 0;
+    g_BeatAheadTick = 0;
+    g_JudgeTick = 0;
+    g_BarTick = 0;
+    g_CommandsStarted = 0;
+}
 
 INCLUDE_ASM(const s32, "game_flow", VsMatch_LoadScene);
 
@@ -531,7 +697,51 @@ void VsMatch_Exit(void)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", VsMatch_Update);
+void Xa_Update(s32 wait_start);      /* 80035AA8 */
+void Sound_UpdateVoiceSlots(void);   /* 8002CFCC */
+void Frame_Begin(void);              /* 8002C7F0 */
+void LoopSfx_UpdateFade(void);
+void VsMatch_LoadScene(void);
+void Match_UpdateFrame(void);
+extern u16 D_8005FD62, D_8005FD6A;   /* g_Pad +2 / +0xA: pressed buttons of side 0 / 1 */
+void Pause_CheckOpen(void) __attribute__((noinline));
+void VsMatch_Exit(void) __attribute__((noinline));
+
+/* 8009D65C (348 B) Retail: state 19, VS every frame. Phase 0 loads the scene, phase 1 runs the match
+ * (pause check before step 4); at the result (step 6 sub-step < 2, or step 7) Start on a winning side's pad
+ * (winner bit 0 = side 0, bit 1 = side 1, so both on a draw) -> phase 2, which leaves the match. */
+/* one shared epilogue instead of tail calls: the routine is pinned and must fit its retail size */
+void VsMatch_Update(void) __attribute__((optimize("no-optimize-sibling-calls")));
+void VsMatch_Update(void)
+{
+    Xa_Update(g_XaWaitStart);
+    Sound_UpdateVoiceSlots();
+    Frame_Begin();
+    LoopSfx_UpdateFade();
+    switch (g_FlowPhase) {
+    case 0:
+        VsMatch_LoadScene();
+        break;
+    case 1:
+        Match_UpdateFrame();
+        if (g_MatchMusicStarted != 0) {
+            if (g_FlowStep < 4)
+                Pause_CheckOpen();
+            if ((g_FlowStep == 6 && g_FlowSubStep < 2) || g_FlowStep == 7) {
+                u8 w = g_MatchWinner;
+                u32 pressed = (w & 1) ? D_8005FD62 : 0;
+                if (w & 2)
+                    pressed |= D_8005FD6A;
+                if (pressed & 0x800)
+                    g_FlowPhase = 2;
+            }
+        }
+        break;
+    case 2:
+        VsMatch_Exit();
+        break;
+    }
+}
 
 /* 8009D7B8 (108 B) Retail: state 18. */
 void VsMatch_Init(void)

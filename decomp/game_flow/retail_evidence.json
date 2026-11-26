@@ -1,5 +1,12 @@
 {
  "Chart_Load": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -39,9 +46,25 @@
   }
  },
  "FeverTime_Begin": {
+  "differential": {
+   "cases": 13,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "FeverTime_Update": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
   }
  },
  "GameFlow_FinishMatch": {
@@ -345,6 +368,13 @@
   }
  },
  "MatchEnd_WaitIdleAndBranch": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -642,6 +672,15 @@
   "relocation_check": {
    "cases": 1,
    "result": "pass"
+  }
+ },
+ "VsMatch_Update": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "synthetic"
   }
  },
  "func_800962EC": {

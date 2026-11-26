@@ -5,9 +5,9 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 36, asm: 66); code bytes 61500, of which C 3656.
-- Verification of functions: asm relocated, checked 1: 58, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 24, none: 8.
+- Rows: 244 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 102 (C: 41, asm: 61); code bytes 61452, of which C 5280.
+- Verification of functions: asm relocated, checked 1: 55, differential 13 captured: 5, differential 26 synthetic: 9, differential 39 captured: 1, differential 52 captured: 26, none: 6.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -234,19 +234,21 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `80098860` | `80098890` | 48 | function | Match_WaitBeatIndex | C | differential 52 captured | Likely |  |
 | `80098890` | `800988C8` | 56 | function | Match_WaitBeatPassed | C | differential 52 captured | Likely |  |
 | `800988C8` | `80098F00` | 1592 | function | MatchEnd_DecideWinner | asm | asm relocated, checked 1 | Likely |  |
-| `80098F00` | `80099018` | 280 | function | MatchEnd_WaitIdleAndBranch | asm | asm relocated, checked 1 | Likely |  |
-| `80099018` | `8009918C` | 372 | function | FeverTime_Begin | asm | asm relocated, checked 1 | Likely |  |
-| `8009918C` | `8009926C` | 224 | function | FeverTime_Update | asm | none | Likely |  |
-| `8009926C` | `8009927C` | 16 | function | Match_SetExitPhase | C | differential 26 synthetic | Confirmed |  |
-| `8009927C` | `80099744` | 1224 | function | Command_SelectNext | asm | asm relocated, checked 1 | Likely |  |
-| `80099744` | `80099748` | 4 | gap | gap_80099744 | asm-data | none |  | unlabelled bytes |
+| `80098F00` | `80099020` | 288 | function | MatchEnd_WaitIdleAndBranch | C | differential 52 captured | Likely |  |
+| `80099020` | `80099194` | 372 | function | FeverTime_Begin | C | differential 13 captured | Likely |  |
+| `80099194` | `80099258` | 196 | function | FeverTime_Update | C | differential 26 synthetic | Likely |  |
+| `80099258` | `80099268` | 16 | function | Match_SetExitPhase | C | differential 26 synthetic | Confirmed |  |
+| `80099268` | `80099730` | 1224 | function | Command_SelectNext | asm | asm relocated, checked 1 | Likely |  |
+| `80099730` | `80099748` | 24 | gap | gap_80099730 | asm-data | none |  | unlabelled bytes |
 | `80099748` | `8009999C` | 596 | function | Match_ResetState | asm | asm relocated, checked 1 | Likely |  |
-| `8009999C` | `80099B5C` | 448 | function | Chart_Load | asm | asm relocated, checked 1 | Likely |  |
-| `80099B5C` | `80099DC0` | 612 | function | VsMatch_LoadScene | asm | asm relocated, checked 1 | Likely |  |
-| `80099DC0` | `8009A058` | 664 | function | Cpu_AdvanceCommandInput | asm | asm relocated, checked 1 | Likely |  |
+| `8009999C` | `80099B48` | 428 | function | Chart_Load | C | differential 52 captured | Likely |  |
+| `80099B48` | `80099DAC` | 612 | function | VsMatch_LoadScene | asm | asm relocated, checked 1 | Likely |  |
+| `80099DAC` | `8009A044` | 664 | function | Cpu_AdvanceCommandInput | asm | asm relocated, checked 1 | Likely |  |
+| `8009A044` | `8009A058` | 20 | gap | gap_8009A044 | asm-data | none |  | unlabelled bytes |
 | `8009A058` | `8009D594` | 13628 | function | Match_UpdateFrame | asm | asm relocated, checked 1 | Likely |  |
 | `8009D594` | `8009D65C` | 200 | function | VsMatch_Exit | C | differential 52 captured | Likely |  |
-| `8009D65C` | `8009D7B8` | 348 | function | VsMatch_Update | asm | none | Likely |  |
+| `8009D65C` | `8009D7B0` | 340 | function | VsMatch_Update | C | differential 26 synthetic | Likely |  |
+| `8009D7B0` | `8009D7B8` | 8 | gap | gap_8009D7B0 | asm-data | none |  | unlabelled bytes |
 | `8009D7B8` | `8009D824` | 108 | function | VsMatch_Init | C | differential 13 captured | Likely |  |
 | `8009D824` | `8009DB04` | 736 | function | Practice_LoadScene | asm | asm relocated, checked 1 | Likely |  |
 | `8009DB04` | `8009DD08` | 516 | function | Practice_DrawHud | asm | asm relocated, checked 1 | Likely |  |
