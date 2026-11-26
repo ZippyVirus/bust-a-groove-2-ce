@@ -65,8 +65,23 @@ try:
     out['cheer_slots_at_steal'] = cheer
     out['vab_header_heap'] = dict(used=heap(), limit=0x116C0)
     say('cheer 0x19 in slots', cheer, '| VAB header heap', heap(), 'of', 0x116C0)
+    # --inject (NEW 2026-11-26, FORCED): a combo word on the stealer's side while SHOW STEALER! shows, to see it hidden
+    # (meter_hud.c words()). g_HudPopups 8009EF70, HudPopupSide 0x226 bytes, popup 0 of the stealer's side: state 1
+    # (layout), type 0 (the 3-streak word: PopupNextState 0, it never flies, so no lamp changes). Letter scales are read
+    # back each frame (+0x10 of each 0x20-byte glyph; 0 = hidden).
+    INJECT = '--inject' in a
+    pop = 0x8009EF70 + 0x226 * (drv.read(STOLEN, 1) - 1)
+    if INJECT:
+        drv.write(pop + 0x104, bytes([1, 0, 0]))          # state 1, type 0, miss 0
+        drv.write(pop + 0x110, bytes([0, 0]))             # jitter_tick
+        out['forced'] = (out['forced'] or '') + '; a type-0 combo word injected on the stealer\'s side'
+        out['injected_word'] = []
     frames = []
     for k in range(66):
+        if INJECT:
+            raw = drv.raw(pop, 0x112)
+            out['injected_word'].append(dict(frame=k, state=raw[0x104], step_time=struct.unpack_from('<h', raw, 0x102)[0],
+                                             scales=[struct.unpack_from('<h', raw, 0x20 * i + 0x10)[0] for i in range(6)]))
         if k % 3 == 0:
             p = drv.shot(f'st_{kind}_{k:02d}', HERE)
             im = Image.open(p).convert('RGB').crop((0, 297, 1278, 1015)).resize((640, 360))

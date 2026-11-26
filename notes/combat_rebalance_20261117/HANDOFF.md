@@ -1507,6 +1507,27 @@ attacker's space with the combo words' animation and letter shake, without the f
   on the stealer's side in the captured bar). Probe pitfall: drv.rt reads runtime addresses untranslated; globals need
   drv.raw / drv.read.
 - Not done: CLASSIC shows nothing (retail-like by choice).
+- Hiding checked (disc ag, `runtime/stealer_probe.py --force --inject`, FORCED: a type-0 word injected on the
+  stealer's side at the steal): laid out at scale 0x1000, all letters at scale 0 from two frames later to the end of
+  the capture, step_time running (126): about two frames visible, not one.
+
+## Runtime checks of the 2026-11-25 batch (disc ag, 2026-11-26)
+
+- CPU Fever skip (`runtime/fever_skip_probe.py --force`, FORCED scores P1 0 / P2 30000 until the result): P2 (CPU 100)
+  won with Fever (step 6.2); P1's Start left the Fever after 0.02 s. PASS.
+- PIERCED: real play (VERSUS CPU 100 v CPU 100, one song) produced none (the first probe version read the flag after
+  the song, when that memory is the result overlay's: bogus events). Display, FORCED (`runtime/pierced_probe.py
+  --display`: CE_Pierced[1] set and a MISS popup injected on P2): "PIERCED" drawn in the MISS style above P2's name,
+  flag cleared after 94 frames (3/4 bar) (`runtime/pierced_display.png`). Trigger: new unit test
+  `tools/test_combat_rules.py Phase2Rules.test_pierced_flag` (the whole defence matrix: set exactly for a hit through
+  a Guard, Counter or finisher, cleared otherwise). An idle player gets no MISS text (pressing nothing is not a miss).
+- VERSUS persistence (`notes/versus_cpu_20261120/runtime/vs_persist_rt.py vs` on my emulator with [Pad2] None): P1's
+  cell and command difficulty 2 kept after the title and back; the CPU joins on its cell with difficulty 1. PASS.
+- RANDOM stage (`runtime/random_stage_rt.py`): browsing the RANDOM slot still cycles the previews (as designed); once
+  decided, the preview is gone from the first exit frame (one pulsing border line, RANDOM label). PASS for the stage.
+  Open question for the user: P1's RANDOM panel shows the name and colour of the dancer it will be (Pinky; the match
+  started as id 21 Pinky) with no portrait, through the stage select and the fade (`runtime/random_stage_0_select.png`,
+  `random_stage_exit.png`).
 
 ## Merged into candidate: the Columbo (1G) conflict (2026-11-26) -- READ before the next combat merge
 
