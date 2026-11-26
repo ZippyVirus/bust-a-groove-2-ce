@@ -11,7 +11,7 @@ sys.path.insert(0, str(HERE))
 import trap_probe as T
 drv = T.drv
 MS = 0x8005FC18
-args = [a for a in sys.argv[1:] if not a.startswith('--')]
+args = [a for a in sys.argv[1:] if not a.startswith('--')][:2]
 p1, p2 = (int(args[0]), int(args[1])) if len(args) > 1 else (0, 7)
 
 
@@ -34,6 +34,12 @@ say(f'VS objects {p1} (idle player) v {p2} (CPU 100)')
 T.harness_match(p1, p2, [100 if '--cpu1' in sys.argv else None, 100]); T.wait_dancing()
 if '--force-draw' in sys.argv:                          # the draw opens on 1 lit lamp (CE_GrooveOpenLamps, a data byte)
     drv.call('write_memory', address=hex(T.SYM['CE_GrooveOpenLamps']), data='01'); say('draw forced open on 1 lamp')
+if '--winner' in sys.argv:          # 2026-11-25: Groove_OddsP1 patched in RAM: jr ra; addiu v0, zero, 256 (P1) / 0 (P2)
+    won = int(sys.argv[sys.argv.index('--winner') + 1])
+    word = 0x24020100 if won == 1 else 0x24020000
+    drv.call('write_memory', address=hex(T.SYM['Groove_OddsP1']),
+             data=(0x03E00008).to_bytes(4, 'little').hex() + word.to_bytes(4, 'little').hex())
+    say('draw winner forced: P%d' % won)
 log, last_int, stalled_since, verdict = [], None, None, None
 end = time.monotonic() + 420
 while time.monotonic() < end:

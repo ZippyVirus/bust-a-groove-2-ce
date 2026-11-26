@@ -1,0 +1,136 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.303s
+
+OK
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.043s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.278s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 2.236s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 2.760s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.713s
+
+OK
+............
+----------------------------------------------------------------------
+Ran 12 tests in 1.854s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 5.097s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 0.393s
+
+OK
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 8.800s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 7.254s
+
+OK
+C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................
+----------------------------------------------------------------------
+Ran 40 tests in 31.552s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.574s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+WARNING: System duration > 71 minutes
+
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\BAG2_build\tests\p2voices-5\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 61 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+  stage_overlay_limit: Hamm stage (row 49) cut at 801E95F0: 10924 dead bytes dropped, no references into them
+  stage_overlay_limit: 27 stage overlays end at or below 801EA000 (retail stage-11 layout kept)
+archive compacted: 14018 unreferenced sectors removed, 44235 left
+relinked: 20301 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+built C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\BAG2_build\tests\p2voices-5\BAG2CE_USA.bin
+manifest: C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\BAG2_build\tests\p2voices-5\MANIFEST.txt
+.......................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................s..........................................................................................................
+----------------------------------------------------------------------
+Ran 962 tests in 354.021s
+
+OK (skipped=1)
+archive compacted: 14018 unreferenced sectors removed, 44235 left
+relinked: 20301 words changed; image 0x50800 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+Timing code/data plus entry veneers: 16336 bytes, capacity 16348
+Timing code/data plus entry veneers: 16336 bytes, capacity 16348
+BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1), Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1)
+.C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\Bust a Groove 2 CE\\.claude\\worktrees\\hungry-cerf-0fa17f\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..
+----------------------------------------------------------------------
+Ran 3 tests in 0.619s
+
+OK
+Test build: OneDrive ROM copy skipped. Output: C:\Bust a Groove 2 CE\.claude\worktrees\hungry-cerf-0fa17f\BAG2_build\tests\p2voices-5
+exit 0

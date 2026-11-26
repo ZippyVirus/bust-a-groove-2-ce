@@ -82,7 +82,9 @@ and P2 name bank 0x3001; after the intro the name banks close and P2's bank 0x1D
 
 - `BAG2_build/tests/p2voices-1` (winner ids only, 0x1C07/0x1D07): BIN CRC32 21653D57, gate 957 tests OK, BAG1
   compatibility passed (12 ports). `build1.log`.
-- `BAG2_build/tests/p2voices-2` (final: winner ids + bank moves): BIN CRC32 8E15795F, gate 959 tests OK (skipped 1),
+- `BAG2_build/tests/p2voices-3` (final: + EndPoseCount): BIN CRC32 D2617426, gate 961 tests OK (skipped 1), BAG1
+  compatibility passed (12 ports). `build3.log`.
+- `BAG2_build/tests/p2voices-2` (winner ids + bank moves): BIN CRC32 8E15795F, gate 959 tests OK (skipped 1),
   BAG1 compatibility passed for Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1),
   Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1). `build2.log`.
   `ce_build.py build --experiment community --out BAG2_build/tests/p2voices-2`.
@@ -105,20 +107,91 @@ Files in `runtime/` (event lists with frame numbers; `misses` = Sfx_PlayInSlot f
 | `fix2_frida.json` | p2voices-2 | intro 0x3001, bank 0x2E00..0x2E06; match did not end (see below) |
 | `fix2_onep_hamm.json`, `onep_hamm_table.json` | p2voices-2 / -1 | 1P campaign (game type 1): Hamm vs Hiro / Pinky, match runs, P1 bank loaded |
 
+| `fix3_frida1..6.json` | p2voices-3 | P2 Frida, 6 of 6 runs end normally (song, result, Fever, back to select); winner 0x2E07 + 0x100. Before: 4 of 9 hung (`stall_frida4/7.json`, base `base_frida.json`) |
+| `fix3_hamm_both.json` | p2voices-3 | two-dancer Fever still clean: 702 shared-step calls miss, Hamm's 0x2F03 / winner 0x2F07 found |
+| `fix3_onep_hamm.json` | p2voices-3 | 1P campaign match loads and runs (game type 1) |
+
 Every intro also shows P1's first 0x3070 call missing once before the bank opens and the retail retry finding it.
 
-## Found, not fixed (pre-existing)
+## 3. VERSUS hang near the end of the song with Frida (fixed, 2026-11-25, user "fix the bugs you mentioned")
 
-- **P2 Frida vs P1 Kitty-N (1G) on stage 20: the match can stop scoring and never end** (state 19, sub-step 32,
-  frames advancing, both dancers still moving; `runtime/shots/base_frida_p2_stage20_stall.png`). Reproduced on the
-  base image B4AA5B6F (`base_frida.json`) and on p2voices-2; one of two p2voices-1 runs finished normally. Not
-  investigated further (outside this task).
-- Ports play no step sound in the shared two-dancer Fever routines (natives hear their own 0xNN00/01 there).
+Symptom: P2 Frida v P1 Kitty-N (1G) on stage 20: the match stopped scoring and never ended (base image too). Driver
+clock samples (`stall_frida4.json`, `stall_frida7.json`): the chart reached beat 192 of 192, then g_XaClock froze at
+7162 and so did the VSync counter 8005E7B0 (the callback 8001ED0C increments both every vblank): the game was hung, PC
+0xA0 / RA 0x1B10 in the BIOS exception path, cause 0x424 (code 9 = `break`), EPC 8009BD60 in Game Flow. That `break` is
+the divide-by-zero trap of `rand() % EndPoseCount[actor id]` (Match_UpdateFrame D6e, 8009BD30: the end-of-section pose,
+clip 0x65 + ...). `g_EndPoseCount` 80052B48 is a retail [18] byte table followed by two zero pad bytes; the capacity
+relayout never moved it, so id 19 (Frida) read 0. It is reached only in some section ends (random), hence 4 of 9 runs.
+Ids 20..26 read stale WinPoseCount bytes (3, 4) instead of their template's 2.
+
+Fix: `native_tables` table `EndPoseCount`, grown in place to 27 rows (`extends_into=('WinPoseCount',)`: the pad and
+WinPoseCount's vacated old slot; the data area had 16 spare bytes, and freed RAM placement moved fixed-address blocks /
+the roster code, which broke 10 gate tests in the first attempt). Gate `tools/test_end_pose_count.py`; reviewed
+inheritance entries in `test_port_identity.INHERITED`. Readers: Game Flow 8009BD40 / 8009BF30, Mode 1 8008F998.
+
+Still open: ports play no step sound in the shared two-dancer Fever routines (natives hear their own 0xNN00/01 there).
+
+## 4. VS portrait facing, 1st Groove win poses, READY/GO under the pause menu (fixed, 2026-11-25)
+
+User reports (verbatim, relayed by the parent session): "robo z first groove has their versus sprite facing the wrong
+direction (right), when second players should only be using their left facing portrait sprite"; "when hiro 1g won, he
+did not play his victory animation, only his idle shuffle"; "when pausing on 1st groove stage (right at the beginning),
+the ready, go text still appear over the pause menu". Shared design notes: `docs/PORTING_BAG1.md` "VS portraits, win
+poses and the paused countdown".
+
+**VS portraits.** Every 1st Groove slot already loads its template's rows (LoadPortraits). Scene_LoadStep also asks
+the packed id: extra-TIM load 800333D0 / 8003343C (ids 11 / 13), extra-sprite draw 80033600 / 800339EC (id 11) and the
+P2 draw-as-is test 80033AE8 (ids 9..11: Bi-O, Capoeira, Robo-Z Gold own left-facing P2 art in rows 52 / 54 / 78; every
+other P2 is P1's art mirrored at 80033BE4). Slot ids 25 / 26 failed all of them, so Robo-Z (1G) as P2 lost its extra
+sprites and was mirrored back to facing right (Capoeira (1G) likewise). Fix: `tools/vs_presentation.py
+install_portrait_rows` (link time, from `roster.install`): the nops after the CE row helpers save the side's row in
+RESERVED `VsPortraitRows` (4 bytes, 8005F770; P2 stores row >> 1), the load and id-11 draw tests compare that row with
+the template rows, and the mirror test becomes a 32-bit mask test (0x01000030 for the retail P2 rows). Natives take
+their retail paths (gate `tools/test_vs_portraits.py`: installed words, all 18 natives' paths, every "portrait" roster
+record's classification equals its template's). Readable C: `decomp/main_executable/readable/vs_portraits.c`. Took
+three builds: load tests only (p2voices-4) and + draw tests (p2voices-5) still showed a mirrored P2 Robo; the mirror
+range test was the cause (p2voices-6).
+
+**Win poses.** Logical 140 + rand() % WinPoseCount[id] picks physical 94..; the shared BAG1 policy fills only 94..96
+(`bag1_animation_policy.RESULT_CLIPS`), physical 97 is ROLE ('F', 0) = BAG1 clip 0, his basic step. Ports inherited the
+template's count: BAG2 Hiro has 4, so Hiro (1G) could draw 97 = the shuffle the user saw. Every port now gets
+`WIN_POSES` = len(WIN_SLOTS) = 3 (`native_tables.character_overrides`; Hiro (BAG1)'s INHERITED entry removed from
+`test_port_identity`; gate `test_end_pose_count.test_ports_win_poses_are_their_bag1_victories`). The bug itself was not
+reproduced at runtime (random 1 in 4; base run `win_hiro1_p1.json` on p2voices-3 drew 94).
+
+**Pause.** `decomp/frida_stage/readable/camera.c` FridaCamera_Update skips Bag1Stage_ReadyGoDraw while
+`g_PauseActive` (8005FC07) is set (not 8005E7C4, which stays 0 while the menu is up: `run_pause_base.log`). The pause
+menu is RETRY / QUIT only, so the countdown never resumes mid-way. All BAG1 stages compile this file: generated port
+stages at build time; Frida's (C_FridaCameraCode 801DF000) and Hamm's (camera block 801DDFD0..801DE9C0) copies are
+Studio code, recompiled offline into `patches/ghidra/edits.json` (`ce_c.py compile` +
+`notes/arcade_songs_20261118/c_import_offline.py`; Hamm from `hamm_burger.current()`; components 'Frida - Stage' and
+'Hamm - Stage' only, CRLF kept).
+
+Builds: `BAG2_build/tests/p2voices-4` (win poses, pause, portrait load tests) BIN 388504BC, gate 962 OK;
+`p2voices-5` (+ draw tests) AB24A57A, 962 OK; `p2voices-6` (final, + mirror mask test, `test_vs_portraits`) BIN
+15A97065, gate 965 tests OK (skipped 1), BAG1 compatibility passed (12 ports). `build4..6.log`.
+
+| Run | Image | Result |
+|---|---|---|
+| `fix4_win_hiro_p1_1..3.json` | p2voices-4 | P1 Hiro (1G) wins v P2 Robo-Z (1G), stage 20: win clips 96, 95, 96 (loser 99/100) |
+| `fix4_win_hiro_p2.json` | p2voices-4 | P2 Hiro (1G) wins: clip 94 |
+| `pause_7_2_19_0_20.json`, `pause_7_2_19_0_14.json` | p2voices-4 | Start in the banner window, stage 20 and Hamm's stage 14: paused frames show RETRY/QUIT and no READY/GO; after RETRY the intro's Ready/Go appears |
+| `fix4_onep_hamm.json`, `onep_19_0.json` | p2voices-4 | 1P campaign match loads and runs |
+| `vs_8_2_11_2_20.json` | p2voices-6 | P1 Hiro (1G) v P2 Robo-Z (1G): P2 portrait faces left, cape and extra sprites, identical to native Robo-Z Gold P2 (`vs_8_2_11_0_20.json`); `shots/vs_compare_p2voices6.png` |
+| `vs_11_2_8_2_20.json` | p2voices-6 | P1 Robo-Z (1G): faces right like native P1; P2 Hiro mirrored as before |
+| `vs_8_2_10_2_20.json`, `vs_8_2_4_2_20.json` | p2voices-6 | P2 Capoeira (1G): own art as is; P2 Kelly (1G): mirrored as before |
+| `onep_11_2.json` | p2voices-6 | 1P campaign as Robo-Z (1G) v H-Kong: match runs (`shots/onep_11_2_later.png`) |
+| `pause_8_2_11_2_25.json` | p2voices-6 | Robo-Z (1G) stage 25: no READY/GO under the menu, Ready after RETRY |
+
+"1st Groove" under both VS names is BAG2's round label, not the 1G tag. Screenshots (`runtime/shots/`) are local only
+(PNGs are git-ignored).
 
 ## Remaining binary dependencies / integration
 
-- `patches/ghidra/edits.json` was edited offline (9 bytes). Import into canonical Studio at integration
+- `patches/ghidra/edits.json` was edited offline (9 bytes for section 2; 2026-11-25 the
+  'Frida - Stage' and 'Hamm - Stage' camera C for section 4). Import into canonical Studio at integration
   (`hamm_burger.py` plan shows 0 changes against it; `frida_fx.build(base, reflect=True)` equals the edited Frida code).
+- `VsPortraitRows` and the Scene_LoadStep words are link-time (`roster.install`), not Studio edits.
 - Decompiled this task: `decomp/main_executable/readable/sfx_lookup.c` (Sound_RegisterBankSfx excerpt, Sfx_PlayInSlot,
   Sfx_Play), annotations `Sound_RegisterBankSfx` 8002CBE0, `g_SfxTable` 80080678, `g_SfxTableCount` 8006EE98 (Ghidra
   renames pending with the Studio import). The VS winner call was already readable (`match_end_vs_practice.c`).

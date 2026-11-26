@@ -483,6 +483,8 @@ def install(exe, files, old_tables):
     TB.install(exe)                 # id-specific sites read BRANCH[id]; records write the slots' bytes
     import vs_presentation as VS
     VS.install(exe, port_registry.NATIVE)   # VS screen route per id (2026-11-17); records write the slots' bytes
+    import build_frida_model as _f            # VS portrait extra part by loaded row, not raw id (2026-11-25)
+    VS.install_portrait_rows(exe, _f.BAG2_EXE.read_bytes(), N.reserved('VsPortraitRows'))
     import frida_hamm_ids
     frida_hamm_ids.install(exe)     # Frida id 19, Hamm id 20 instead of Heat costumes 2..5 (2026-11-18)
     retry_cpu_hook(exe)             # Retry keeps a roster CPU in its slot (2026-11-19)

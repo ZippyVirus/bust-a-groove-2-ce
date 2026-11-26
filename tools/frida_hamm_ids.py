@@ -31,7 +31,9 @@ Sites (all CE Studio code; retail where noted):
 5. Frida's stage: Main 8002D978 (Debug Stage Select stage 13 gives 0x13, was 0x40) and Frida_StageLoad 80018830/34
    (P2 & 0xDF == 0x13; was P2 & 0xE0 == 0x40).
 6. Main 80048520 (ending, game type 5): Frida's model row 37 for P1 packed & 0xDF == 0x13 (was 0x40).
-7. Data g_EndPoseCount (exe 80052B48, u8[20], one count per id; retail filled ids 0..17 and left 18/19 at 0): Frida's
+7. RETIRED 2026-11-25 (merge of the port branch's 287d86a): native_tables Table 'EndPoseCount' grows the table in
+   place to every id with its template's count (Frida 2), so this site edit is gone; the history below stays.
+   Data g_EndPoseCount (exe 80052B48, u8[20], one count per id; retail filled ids 0..17 and left 18/19 at 0): Frida's
    entry, id 19, = 2, her template Heat's count (2026-11-22). match_judge.c end_pose picks the end-of-section pose
    as rand() % count + 0x65 when a section ends on a two-bar move or a perfect final command. With 0 the pool's
    division (built without zero-division traps) gave a garbage clip (0x640A, 0x26E0 at runtime); Actor_RequestClip
@@ -82,8 +84,7 @@ EDITS = {
     0x80018830: ((0x314A00E0, 0x24090040), (0x314A00DF, 0x24090013)),
     # 6. ending model row 37 for Frida
     0x80048538: ((0x240F0040,), (0x240F0013,)),
-    # 7. g_EndPoseCount[16..19] = McLoad 1, Hustle Kong 2, (18) 0, Frida 0 -> Frida 2 (data, little-endian bytes)
-    0x80052B58: ((0x00000201,), (0x02000201,)),
+    # 7. (retired 2026-11-25) g_EndPoseCount[19] = 2: native_tables 'EndPoseCount' now writes every id's template count
 }
 
 

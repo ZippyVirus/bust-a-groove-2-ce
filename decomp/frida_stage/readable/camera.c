@@ -136,7 +136,13 @@ void FridaCamera_Update(void)
     int i, type, ticks, attack, started;
     const void **paths = *(const void ***)((u8 *)R(void *,0x8008A2C8)+0xA4);
     Bag1Stage_ApplyFraming();
-    Bag1Stage_ReadyGoDraw();
+    /* NEW CE 2026-11-25: no READY/GO under the pause menu (g_PauseActive 8005FC07, set by Pause_CheckOpen). This
+     * stage callback still runs while paused; retail draws its banners from Match_UpdateFrame, which then only runs
+     * Pause_UpdateMenu ("the ready, go text still appear over the pause menu"). The menu offers RETRY or QUIT, so
+     * the countdown never resumes mid-way: RETRY restarts the match and its intro. Here rather than in
+     * Bag1Stage_ReadyGoDraw: Hamm's copy of that helper has no room to grow. */
+    if (!R(u8,0x8005FC07))
+        Bag1Stage_ReadyGoDraw();
     Bag1Stage_StartNeutral();
     started = R(s32,0x8008A354) >= R(s16,0x8005FB5A);
     /* A restarted match: reset the director and intro state to their stage-load zeros so the

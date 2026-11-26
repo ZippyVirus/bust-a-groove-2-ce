@@ -44,12 +44,13 @@ ID_MAJOR_CAPACITY = 27
 
 class Table:
     def __init__(self, name, old, elem, dims, char_axis, template=0, new_dims=None,
-                 module='Main Executable', home=None, freed=False):
+                 module='Main Executable', home=None, freed=False, extends_into=()):
         self.name, self.old, self.elem, self.dims = name, old, elem, tuple(dims)
         self.char_axis = char_axis
         self.module = module       # where the old bytes are (a code module's table moves too)
         self.home = home           # fixed new address (a vacated old table slot), else allocated
         self.freed = freed         # allocated in the archive directory slot's freed RAM (tools/archive_dir.py)
+        self.extends_into = extends_into   # in-place growth over the old slots of these (moved) tables
         nd = list(dims); nd[char_axis] = ID_MAJOR_CAPACITY if char_axis == 0 else CAPACITY
         self.new_dims = tuple(new_dims or nd)
         self.template = template
@@ -132,6 +133,13 @@ TABLES = [
     # Id 24 (2026-11-02): three 25-byte tables no longer fit the 72-byte LoadNameVoice slot, so this
     # one moved to the rest of the vacated VsNames slot, after WinPoseCount (80052824..8005283C).
     Table('FeverClipCount', 0x80052B70, 1, (18,), 0, home=0x80052824),
+    # End-of-section pose count per id (Match_UpdateFrame D6e, Game Flow 8009BD30: clip 0x65 + rand() % count). Missed
+    # by the scope scans like the two above (found 2026-11-24): id 19 read the pad byte 0 after the 18 rows and divided
+    # by zero (break at 8009BD60, game hung at the end of a VERSUS song with Frida); ids 20..26 read the vacated
+    # WinPoseCount slot (3, 4) instead of their template's 2. It grows in place: rows 18..26 take its two pad bytes
+    # and the first 7 bytes of WinPoseCount's vacated slot (nothing reads them; the data area and freed RAM have no
+    # 27 spare bytes that would not move an address other code already uses).
+    Table('EndPoseCount', 0x80052B48, 1, (18,), 0, home=0x80052B48, extends_into=('WinPoseCount',)),
     Table('CharAnimBlock', 0x80056704, 2, (18, 2), 0),
     Table('LoadNameVoice', 0x80056B2C, 2, (18, 2), 0),
     # archive rows per costume and side (2026-10-27, for native ids 19..21). The CE copies of
@@ -195,7 +203,7 @@ ALIASED_TABLES = ('CharModelRows', 'CharOverlayRows')
 def character_overrides(p):
     """Table -> {coords: value} of one character. Costumes 2/3 of the row tables exist for Heat's CE costumes only."""
     out = {n: {} for n in ('CharOverlayRows', 'CharModelRows', 'WinnerVoiceId', 'HitReactionClip', 'CharAnimBlock',
-                           'VsNames', 'NameLabelRecords', 'CharDrawParam', 'LoadPortraits')}
+                           'VsNames', 'NameLabelRecords', 'CharDrawParam', 'LoadPortraits', 'WinPoseCount')}
     if True:
         i, r = p['id'], p['rows']
         for c in range(4):
@@ -209,6 +217,10 @@ def character_overrides(p):
         if 'winner_voice' not in p:
             raise ValueError(f"{p['name']}: registry record has no winner_voice (BAG1 80054E3C, renumbered into its bank)")
         out['WinnerVoiceId'][(i,)] = p['winner_voice']
+        # Win poses: the BAG1 victories its clip block holds (bag1_animation_policy.WIN_SLOTS), never the template's
+        # count (2026-11-25: BAG2 Hiro's 4 made Hiro (1G) play his basic step as a "victory" one win in four).
+        import bag1_animation_policy
+        out['WinPoseCount'][(i,)] = bag1_animation_policy.WIN_POSES
         for s, row in enumerate(p.get('portraits', ())):     # VS portrait rows [side][id] (Frida, Hamm)
             out['LoadPortraits'][(s, i)] = row
         for k, v in p.get('hit_reaction', {}).items():
@@ -434,7 +446,10 @@ def apply_range_fixes(prog):
 # the slots' bytes are written by their roster records.
 # FeverStub must have its own live allocation. HandlerB's old slot is the
 # runtime g_SaveBackupB buffer, even though its initial executable bytes are zero.
-RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152), ('PropClass', 8))
+# VsPortraitRows (2026-11-25, tools/vs_presentation.py install_portrait_rows): the portrait row each VS side loaded,
+# appended last so no other block moves.
+RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152), ('PropClass', 8),
+            ('VsPortraitRows', 4))
 # Blocks in the freed RAM after its tables. RosterIcons: map record per roster id. PoolEntries: {object, route} per
 # rival pool entry (bit 24 + k). Their addresses are fixed: Studio C reads them (select_pool.c, campaign_icons.c).
 FREED_RESERVED = (('PoolEntries', 16), ('RosterIcons', 56))
@@ -451,6 +466,19 @@ def layout():
         if t.freed:
             t.new = freed
             freed += (t.new_size + 7) & ~7
+            continue
+        if t.home is not None and t.extends_into:
+            # in place: its own old rows, the 4-byte alignment pad after them, then the listed tables' old slots,
+            # each of which must have moved elsewhere (its readers were relinked away from it)
+            t.new = t.home
+            end = (t.old + t.size + 3) & ~3
+            for name in t.extends_into:
+                other = next(h for h in TABLES if h.name == name)
+                if other.old != end or (other.home is None and not other.freed and other.new is None) or other.new == other.old:
+                    raise ValueError(f'{t.name}: {name} is not a moved table right after it')
+                end = other.old + other.size
+            if t.home != t.old or t.home + t.new_size > end:
+                raise ValueError(f'{t.name}: {t.new_size} B in place do not fit before {end:08X}')
             continue
         if t.home is not None:
             t.new = t.home

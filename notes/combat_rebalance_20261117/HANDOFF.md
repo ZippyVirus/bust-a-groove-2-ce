@@ -1376,6 +1376,36 @@ with two full attacks; PIERCED text; later SHOW STEALER! graphic and Shorty's BA
   4-bar prize ran, P2 won, full song). Kitty-N did not attack in either repeat. Needs a soak (more runs, other
   pairings, a VRAM/RAM write watch on the mesh record) before the merge into candidate.
 
+## Port-fix merge and disc ad (2026-11-25, evening)
+
+- Merged `refs/heads/claude/bag1-p2-voices-20261124` at a0c0b8c (user: "Yes, merge them"): P2 VS portraits of the 1st
+  Groove slots (Robo-Z (1G) faces left as P2), BAG1 win poses only (Hiro (1G) victory), no READY/GO under the pause
+  menu, and 287d86a (g_EndPoseCount grown to every id: the VERSUS hang with Frida). Conflicts:
+  - `patches/ghidra/edits.json`: 'Frida - Stage' and 'Hamm - Stage' were changed only on the port side (camera C,
+    code moved from offset 16068): taken whole. No component was changed on both sides.
+  - `decomp/main_executable/annotations.json`: merged by (component, address); 199 entries, no entry changed on both.
+  - `tools/frida_hamm_ids.py` edit 7 (this branch's 2026-11-22 Frida freeze fix, g_EndPoseCount[19] = 2) retired: the
+    port side's native_tables Table 'EndPoseCount' writes every id's template count (built word at 80052B58 =
+    02020201: McLoad 1, Hustle Kong 2, id 18 2, Frida 2), and the edit's guard refused the new bytes.
+- The gfx-studio merge (0db51c3) gave Game Flow's workspace locator `mapped_size` (63291 = its size); the committed
+  `edits.json` lacked it, so the offline `ce_c.py compile` refused ("Exported mapping differs: Game Flow"). The
+  record now carries the same locator, as a Studio export would. Then `ce_c.py compile` (0 guarded regions: the
+  port side's Frida camera bytes equal the compiled camera.c) and
+  `notes/arcade_songs_20261118/c_import_offline.py` refreshed this worktree's receipt.
+- Disc `BAG2_build/tests/combat-rebalance-ad` (--gf-extension): gate 966 OK, BAG1 compatibility passed (12 ports),
+  crc F3F7025E, sha256 a8d3eaab4801dd315515a24a5f49f2a6696303d1b427e0f3127ba54a8b2d0722; Game Flow Extension 7448 of
+  16384 bytes. Before the build: combat rules 78, timing display 56, fx / mix / stage limit / select random / versus
+  CPU / join / soundtrack OK except test_hamm_cut_keeps_the_studio_bytes (it compares against the previous image;
+  passes on ad). On ad: test_port_voices, test_port_identity, test_vs_portraits, test_end_pose_count,
+  test_port_registry, test_ported_presentation, test_stage_overlay_limit: 50 tests OK.
+- Runtime on ad (cold boots): 1P as Heat: no "-9999" in the first 6 s (`fix_batch_onep_ad.json`; its red count is
+  Shorty's outfit, the sheet shows no popup). VERSUS Heat (idle) v Kitty-N (CPU 100): HANG again at beat 140, EPC
+  80035F7C (Mesh_TransformVertices), the same signature as disc ac (`hang_probe_ad.json`). The groove draw had opened
+  at beat 134 and latched for P1 (the trailing side, no lamps of its own) and P1's command went 1 -> 5 (the level
+  restart) just before. Not the cause on its own: with the draw forced open and P1 forced to win
+  (`hang_probe.py 0 7 --force-draw --winner 1`, Groove_OddsP1 patched in RAM) the song ran to its end
+  (`hang_probe_ad_p1wins.json`). So far 2 hangs in 6 runs of this pairing (ac, ad). OPEN, blocks the candidate merge.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
