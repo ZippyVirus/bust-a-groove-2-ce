@@ -29,7 +29,7 @@
      "name": "LampMeter_Init",
      "prototype": "void LampMeter_Init(void)",
      "confidence": "Likely",
-     "evidence": "Only caller Hud_ResetMatchState (jal at 80093A9C, the HUD init that also calls 80091128 for both sides). memset(0x8009EE80,0,0xEE); each of 3 records (stride 0x4C) gets +0x48=+0x49=rand()%3+1; columns 1/2 re-rolled if equal; lit[i].state (+0x2E+12i) = 6. g_GameType==3 sets 8009EF68=8009EF69=1, 8009EF6A=0. The 'lamp meter' role comes from the drawing code in 8008FA3C/800905B8 (15x6 sprites at x 0xEF+16c, y 0xDB-7r).",
+     "evidence": "Only caller Hud_ResetMatchState (jal at 80093A9C, the HUD init that also calls 80091128 for both sides). memset(0x8009EE80,0,0xEE); each of 3 records (stride 0x4C) gets +0x48=+0x49=rand()%3+1; columns 1/2 re-rolled if equal; lit[i].state (+0x2E+12i) = 6. g_GameType==3 sets 8009EF68=8009EF69=1, 8009EF6A=0. The 'lamp meter' role comes from the drawing code in 8008FA3C/800905B8 (15x6 sprites at x 0xEF+16c, y 0xDB-7r). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Resets the centre lamp meter (LampMeter at 0x8009EE80) and clears g_LampMatchPlayers (0x8005FBC5) and its latch 0x8005FBF4. Outside g_GameType 3 it gives each of the 3 columns 1..3 lit lamps (never all three equal at start: only columns 1 and 2 are compared), arms the finale state machine (state 1, pulse limit 5) and selects handler 0 (LampMeter_Update). In g_GameType 3 the meter is pre-marked as matched with finale state 0, so nothing is drawn."
     },
     {
@@ -37,7 +37,7 @@
      "name": "LampMeter_Update",
      "prototype": "void LampMeter_Update(void)",
      "confidence": "Likely",
-     "evidence": "Entry 0 of pointer table 8009EB18 {8008FA3C, 800905B8}, called each frame from Hud_DrawBothSides as table[*(u8*)0x8009EF69]. Reads per-side events 8009EF64/65 (values 6..8 written by HudPopup_UpdateGlyphs as (type+3)*(8009EF68^1)); draws with 80090EA8 using HUD TimSprite 0 UV (0x80055FDA/DB) and tpage (0x80055FE2), CLUT 0x80056010+(col+1)*0x40, size 15x6. Jump tables 8008F6C4 (5) and 8008F6DC (7).",
+     "evidence": "Entry 0 of pointer table 8009EB18 {8008FA3C, 800905B8}, called each frame from Hud_DrawBothSides as table[*(u8*)0x8009EF69]. Reads per-side events 8009EF64/65 (values 6..8 written by HudPopup_UpdateGlyphs as (type+3)*(8009EF68^1)); draws with 80090EA8 using HUD TimSprite 0 UV (0x80055FDA/DB) and tpage (0x80055FE2), CLUT 0x80056010+(col+1)*0x40, size 15x6. Jump tables 8008F6C4 (5) and 8008F6DC (7). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Per-frame update and drawing of the 3-column lamp meter. A per-side event value 6..8 adds a lamp to column value-6; a column already at 3 sends its lamps flying off (spin, rise 16 px, fall 0x53 px) and relights `pending` lamps. Lit lamps pop in (scale 0 -> 2.0 -> 1.0, sine) and then stay. When an event leaves all three logical counts equal it sets matched (+0xE8) and records which side caused it (+0xE6/+0xE7); once the drawn lamps catch up it selects handler 1 (LampMeter_UpdateMatchFinale) via +0xE9. Gameplay meaning of the meter is not established."
     },
     {
@@ -45,7 +45,7 @@
      "name": "LampMeter_UpdateMatchFinale",
      "prototype": "void LampMeter_UpdateMatchFinale(void)",
      "confidence": "Likely",
-     "evidence": "Entry 1 of pointer table 8009EB18; selected after 8008FA3C sets 8009EF69=1. Writes 0x8005FBC5 and 0x8005FBF4 = 8009EF66 + 8009EF67*2 (state 1); waits for 0x8005FBC5 == -1 (state 2, read at 800908C0); Match_UpdateFrame tests 0x8005FBC5<0 and 0x8005FBF4 bits 1/2 to set 0x8005FBDC/DD=8. Jump tables 8008F6FC and 8008F714; delay table 8009E928.",
+     "evidence": "Entry 1 of pointer table 8009EB18; selected after 8008FA3C sets 8009EF69=1. Writes 0x8005FBC5 and 0x8005FBF4 = 8009EF66 + 8009EF67*2 (state 1); waits for 0x8005FBC5 == -1 (state 2, read at 800908C0); Match_UpdateFrame tests 0x8005FBC5<0 and 0x8005FBF4 bits 1/2 to set 0x8005FBDC/DD=8. Jump tables 8008F6FC and 8008F714; delay table 8009E928. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Finale of the lamp meter after a three-way match. State 1 publishes the matching sides as a bitmask in g_LampMatchPlayers (0x8005FBC5) and 0x8005FBF4; state 2 pulses the top row of all columns (scale 1.0..2.0, 32-frame period; the shared timer runs 3x per frame) at least 5 times and until other code sets 0x8005FBC5 to -1; state 3 launches every lamp with a staggered random delay (8009E928); state 4 animates them away and returns to state 0 (idle) when all columns finish. g_GameType 3 enters this handler with state 0, which does nothing."
     },
     {
@@ -53,7 +53,7 @@
      "name": "PolyFT4_DrawRotScaledCentered",
      "prototype": "void PolyFT4_DrawRotScaledCentered(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, int w, int h, u16 tpage, int scale, s16 angle, u32 *ot)",
      "confidence": "Confirmed",
-     "evidence": "Instructions 80090EA8..80091124: takes g_PrimNext (0x80052E10) +0x28, SetPolyFT4 (0x8004AE6C), cos/sin from g_SinTable (0x8004F800, +0x400), half extents (w<<16)>>17, products *scale >>24, OT link into a14. 11 callers in 8008FA3C/800905B8 only.",
+     "evidence": "Instructions 80090EA8..80091124: takes g_PrimNext (0x80052E10) +0x28, SetPolyFT4 (0x8004AE6C), cos/sin from g_SinTable (0x8004F800, +0x400), half extents (w<<16)>>17, products *scale >>24, OT link into a14. 11 callers in 8008FA3C/800905B8 only. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Builds a POLY_FT4 rotated by angle (0..0xFFF) and scaled by scale (4.12) around (cx,cy), with UV rectangle (u,v)-(u+w,v+h), and links it into the given ordering-table entry. No blend parameter and no aspect correction (differs from Character Select's PolyFT4_DrawRotScaled 80095B24). Used only by the lamp meter."
     },
     {
@@ -61,7 +61,7 @@
      "name": "HudPopup_ResetSide",
      "prototype": "void HudPopup_ResetSide(HudPopupSide *s)",
      "confidence": "Likely",
-     "evidence": "Called twice from Hud_ResetMatchState (jal at 80093A58) with 0x8009EF70 + side*0x226. Clears +0x224/+0x225 and, for 2 records of 0x112, the header +0x100..+0x110 and 8 glyph slots of 0x20 (+0x00..+0x1E). The same layout is read by 800911EC..80091C00.",
+     "evidence": "Called twice from Hud_ResetMatchState (jal at 80093A58) with 0x8009EF70 + side*0x226. Clears +0x224/+0x225 and, for 2 records of 0x112, the header +0x100..+0x110 and 8 glyph slots of 0x20 (+0x00..+0x1E). The same layout is read by 800911EC..80091C00. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Clears one side's two word pop-ups (glyph slots, timers, state, type, miss flag, text position, jitter timer) and the last-level/last-miss bytes. Called by the HUD init for both sides before LampMeter_Init. Glyph +0x06 and +0x10 are not cleared."
     },
     {
@@ -69,7 +69,7 @@
      "name": "HudPopup_UpdateSide",
      "prototype": "void HudPopup_UpdateSide(u8 side, u8 streak)",
      "confidence": "Likely",
-     "evidence": "Called from Hud_DrawBothSides as (0, *(u8*)0x8005FC2E) and (1, *(u8*)0x8005FC60), and from Hud_DrawMatchOverlay for g_ActiveSide only when g_GameType==3. Spawn test at 80091240..800912DC reads 0x8005FBC8 and 0x8005FC18+side*0x32 +0x29/+0x2E; state table 8008F72C; per-type tables 8009EA30/8009E93C/8009EA48; state 4 passes &0x8009EF64[side] to HudPopup_UpdateGlyphs.",
+     "evidence": "Called from Hud_DrawBothSides as (0, *(u8*)0x8005FC2E) and (1, *(u8*)0x8005FC60), and from Hud_DrawMatchOverlay for g_ActiveSide only when g_GameType==3. Spawn test at 80091240..800912DC reads 0x8005FBC8 and 0x8005FC18+side*0x32 +0x29/+0x2E; state table 8008F72C; per-type tables 8009EA30/8009E93C/8009EA48; state 4 passes &0x8009EF64[side] to HudPopup_UpdateGlyphs. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Per-frame driver of one side's judgement word pop-ups. On a judgement frame (0x8005FBC8) it spawns a pop-up when level >= 3 (word type level-3) or when the side's miss flag is set without +0x2E, unless level and miss flag are unchanged from the last call. For each of the 2 slots: state 1 lays out the word centred in the side's half (y 0xA6) and/or starts the 'MISS' text at (side*0x112+100, 0xB4); state 2 draws text and glyphs; states 3/4 hand words 3..5 to HudPopup_InitGlyphs/HudPopup_UpdateGlyphs, which fly them to the lamp meter and post the event."
     },
     {
@@ -77,7 +77,7 @@
      "name": "HudPopup_Spawn",
      "prototype": "void HudPopup_Spawn(HudPopup *p, s8 level, u8 side)",
      "confidence": "Likely",
-     "evidence": "Only caller 800911EC (jal at 800912D8). Scans 2 records of 0x112 for +0x104==0, then sets +0x104=1, +0x105=level-3, +0x110=0, +0x106=*(u8*)(0x8005FC41+side*0x32).",
+     "evidence": "Only caller 800911EC (jal at 800912D8). Scans 2 records of 0x112 for +0x104==0, then sets +0x104=1, +0x105=level-3, +0x110=0, +0x106=*(u8*)(0x8005FC41+side*0x32). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Claims the first free pop-up slot of a side (2 slots; the request is dropped if both are busy) with type = level-3 and the side's current miss flag."
     },
     {
@@ -85,7 +85,7 @@
      "name": "HudPopup_StartMissText",
      "prototype": "void HudPopup_StartMissText(HudPopup *p, s16 x, s16 y)",
      "confidence": "Likely",
-     "evidence": "Only caller 800911EC (jal at 800913B8), only when +0x106 (miss flag) is set. Sets +0x10C/+0x10E, +0x102=0, +0x108=0, +0x10A=(*(s16*)0x8005FC04*3)/4. The text later drawn by 800916F8 is 'MISS' (0x80010A64) when 0x8005E6A6 is 0.",
+     "evidence": "Only caller 800911EC (jal at 800913B8), only when +0x106 (miss flag) is set. Sets +0x10C/+0x10E, +0x102=0, +0x108=0, +0x10A=(*(s16*)0x8005FC04*3)/4. The text later drawn by 800916F8 is 'MISS' (0x80010A64) when 0x8005E6A6 is 0. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Starts the text part of a pop-up at (x,y) for 3/4 of a measure (g_BarFrames 0x8005FC04) and zeroes the glyph duration (HudPopup_LayoutGlyphs may set it again right after). Name assumes the text is 'MISS', see HudPopup_DrawMissText."
     },
     {
@@ -93,7 +93,7 @@
      "name": "HudPopup_LayoutGlyphs",
      "prototype": "void HudPopup_LayoutGlyphs(PopupGlyphDef *def, u8 count, HudPopup *p, s16 x, s16 y)",
      "confidence": "Likely",
-     "evidence": "Only caller 800911EC (jal at 80091418) with (8009EA30[type], 8009E93C[type], p, side*0x100+(0x100-8009EA48[type])/2, 0xA6). Instructions 800915DC..800916F4: per glyph x = spacing(8009EA74[type][i]) + w/2 + x + advance - (8009EA8C[type])/2; 8009EA48 equals the sum of the glyph widths and 8009EA8C the sum of the spacings for every type.",
+     "evidence": "Only caller 800911EC (jal at 80091418) with (8009EA30[type], 8009E93C[type], p, side*0x100+(0x100-8009EA48[type])/2, 0xA6). Instructions 800915DC..800916F4: per glyph x = spacing(8009EA74[type][i]) + w/2 + x + advance - (8009EA8C[type])/2; 8009EA48 equals the sum of the glyph widths and 8009EA8C the sum of the spacings for every type. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Places up to 8 glyphs of a word: sets each slot's base and current position (centred word starting at x, line y), scale 1.0 and clears +0x00..+0x04/+0x1A/+0x1C; then starts the glyph timer with a duration of one measure (g_BarFrames 0x8005FC04)."
     },
     {
@@ -101,7 +101,7 @@
      "name": "HudPopup_DrawMissText",
      "prototype": "void HudPopup_DrawMissText(HudPopup *p)",
      "confidence": "Likely",
-     "evidence": "Only caller 800911EC (jal at 80091440) when +0x10A>0. Font_DrawText(0x80,0x80,0x80, +0x10C, +0x10E, 13, 0, 2, **(char***)(0x80052B40 + 4*(u8)0x8005E6A6)); 0x80052B40 -> 0x80052AA4 -> 'MISS' (0x80010A64); entry for 1 would be 'MEMORY CARD IS NOT INSERTED', so 0x8005E6A6 is presumably 0 here.",
+     "evidence": "Only caller 800911EC (jal at 80091440) when +0x10A>0. Font_DrawText(0x80,0x80,0x80, +0x10C, +0x10E, 13, 0, 2, **(char***)(0x80052B40 + 4*(u8)0x8005E6A6)); 0x80052B40 -> 0x80052AA4 -> 'MISS' (0x80010A64); entry for 1 would be 'MEMORY CARD IS NOT INSERTED', so 0x8005E6A6 is presumably 0 here. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the pop-up's text (palette 13, font 2) and advances its timer; when the 3/4-measure duration ends it clears the timer and, for a text-only pop-up (type < 0), frees the slot. Confidence Likely because the string selection depends on byte 0x8005E6A6."
     },
     {
@@ -109,7 +109,7 @@
      "name": "HudPopup_DrawGlyphs",
      "prototype": "void HudPopup_DrawGlyphs(PopupGlyphDef *def, u8 count, HudPopup *p)",
      "confidence": "Likely",
-     "evidence": "Only caller 800911EC (jal at 8009147C) when +0x102>0. Calls 800918D4 for each glyph with (def+6i, +0x105, p+0x20i, +0x106, +0x110, i); +0x110 wraps after 2; at end of +0x102 sets +0x104 = 8009EA94[type] * (*(u8*)0x8009EF68 ^ 1) (types 3..5 -> state 3).",
+     "evidence": "Only caller 800911EC (jal at 8009147C) when +0x102>0. Calls 800918D4 for each glyph with (def+6i, +0x105, p+0x20i, +0x106, +0x110, i); +0x110 wraps after 2; at end of +0x102 sets +0x104 = 8009EA94[type] * (*(u8*)0x8009EF68 ^ 1) (types 3..5 -> state 3). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws all glyphs of a word for one frame (jitter every third frame), advances the display timer and, after one measure, either frees the slot (types 0..2, or any type once the lamp meter has matched) or moves words 3..5 to state 3 so they fly into the lamp meter."
     },
     {
@@ -117,7 +117,7 @@
      "name": "HudPopup_DrawGlyph",
      "prototype": "void HudPopup_DrawGlyph(PopupGlyphDef *def, u8 type, PopupGlyph *g, u8 miss, s16 jitter, u8 index)",
      "confidence": "Likely",
-     "evidence": "Callers 800917B0 (jal at 80091828) and HudPopup_UpdateGlyphs (jal at 800921F8). If jitter>2 calls 8009EA9C[*(u8*)0x8005E7C4](g,type,index) (0x8005E7C4 = pause byte per tools/frida_fx.py). Draws via 800919F8 with HUD TimSprite 2: u 0x8005603A+def.u, v 0x8005603B+def.v, CLUT 0x80056040+def.clut_row*0x40 (or +0x140 if miss), tpage 0x80056042, scale g+0x10, no blend, g_OrderingTableTop.",
+     "evidence": "Callers 800917B0 (jal at 80091828) and HudPopup_UpdateGlyphs (jal at 800921F8). If jitter>2 calls 8009EA9C[*(u8*)0x8005E7C4](g,type,index) (0x8005E7C4 = pause byte per tools/frida_fx.py). Draws via 800919F8 with HUD TimSprite 2: u 0x8005603A+def.u, v 0x8005603B+def.v, CLUT 0x80056040+def.clut_row*0x40 (or +0x140 if miss), tpage 0x80056042, scale g+0x10, no blend, g_OrderingTableTop. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws one letter glyph of a pop-up at its jittered position and scale, first re-randomising the jitter every third frame (an empty stub replaces the jitter while paused). A missed word uses CLUT row 5 instead of the glyph's own row."
     },
     {
@@ -125,7 +125,7 @@
      "name": "PolyFT4_DrawScaledCenteredY85",
      "prototype": "void PolyFT4_DrawScaledCenteredY85(u8 r, u8 g, u8 b, s16 cx, s16 cy, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int scale, int semi, u32 *ot)",
      "confidence": "Confirmed",
-     "evidence": "Instructions 800919F8..80091BFC: identical in structure to exe PolyFT4_DrawScaledCentered_Exe (8002D68C) except the height term (scale*h*0x55)/100 >> 12 and UV extent u+w-1 / v+h-1. Only caller 800918D4. Equals exe 8002D68C called with w=(scale*w)>>12, h=((scale*h*85)/100)>>12, scale 0x1000, then u1/u3 = u+w-1 and v2/v3 = v+h-1 (both routines halve with the sign of their product; pad halves untouched).",
+     "evidence": "Instructions 800919F8..80091BFC: identical in structure to exe PolyFT4_DrawScaledCentered_Exe (8002D68C) except the height term (scale*h*0x55)/100 >> 12 and UV extent u+w-1 / v+h-1. Only caller 800918D4. Equals exe 8002D68C called with w=(scale*w)>>12, h=((scale*h*85)/100)>>12, scale 0x1000, then u1/u3 = u+w-1 and v2/v3 = v+h-1 (both routines halve with the sign of their product; pad halves untouched). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Builds an axis-aligned POLY_FT4 of size (w*scale, h*scale*0.85) centred on (cx,cy) with optional semi-transparency (semi-1 into tpage bits 5..6) and links it into ot. Not mirrored. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
@@ -133,7 +133,7 @@
      "name": "HudPopup_JitterGlyph",
      "prototype": "void HudPopup_JitterGlyph(PopupGlyph *g, u8 type, u8 index)",
      "confidence": "Likely",
-     "evidence": "Entry 0 of pointer table 8009EA9C (entry 1 = 80091F38, a bare jr ra), called from 800918D4 indexed by 0x8005E7C4. Jump table 8008F744 (6 cases, sltiu 6). Writes g+0x12/+0x14 from +0x16/+0x18 plus rand() offsets and g+0x10 scale 0xE00 + (rand()%16)*0x40 (other ranges for glyph 0 of types 0,1,2,5 and x1.15 for type 3).",
+     "evidence": "Entry 0 of pointer table 8009EA9C (entry 1 = 80091F38, a bare jr ra), called from 800918D4 indexed by 0x8005E7C4. Jump table 8008F744 (6 cases, sltiu 6). Writes g+0x12/+0x14 from +0x16/+0x18 plus rand() offsets and g+0x10 scale 0xE00 + (rand()%16)*0x40 (other ranges for glyph 0 of types 0,1,2,5 and x1.15 for type 3). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Randomises one glyph's drawn position and scale around its laid-out position: types 0-2 jitter y by -1..0 only, type 3 x/y by +-1 with a 115% scale, types 4-5 x/y by +-2. The first glyph of types 0, 1, 2 and 5 gets a larger scale range. Types >= 6 are left untouched."
     },
     {
@@ -141,7 +141,7 @@
      "name": "HudPopup_JitterNone",
      "prototype": "void HudPopup_JitterNone(void)",
      "confidence": "Confirmed",
-     "evidence": "Bare jr ra; entry 1 of the jitter handler table 0x8009EA9C (used while paused). Not an entry in Studio before this pass.",
+     "evidence": "Bare jr ra; entry 1 of the jitter handler table 0x8009EA9C (used while paused). Not an entry in Studio before this pass. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Empty jitter handler: glyphs keep their last jittered position and scale while the game is paused."
     },
     {
@@ -149,7 +149,7 @@
      "name": "HudPopup_InitGlyphs",
      "prototype": "void HudPopup_InitGlyphs(PopupGlyphDef *glyphs, u8 count, HudPopup *word)",
      "confidence": "Likely",
-     "evidence": "Called from HudPopup_UpdateSide word state 3 with (0x8009EA30[type], 0x8009E93C[type], word). a0 never read (80091F40-80092094). Sets word+0x102=16; per 0x20-byte letter: angles 0, x/y=home (+0x16/+0x18), three rand()%64+64 spin values, scale 0x1000, duration = byte from table 0x8009EABC[type][i]; 0 -> state 1 with duration word+0x100.",
+     "evidence": "Called from HudPopup_UpdateSide word state 3 with (0x8009EA30[type], 0x8009E93C[type], word). a0 never read (80091F40-80092094). Sets word+0x102=16; per 0x20-byte letter: angles 0, x/y=home (+0x16/+0x18), three rand()%64+64 spin values, scale 0x1000, duration = byte from table 0x8009EABC[type][i]; 0 -> state 1 with duration word+0x100. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Initialises the letters of one HUD popup word before they animate. Inputs: glyph table (unused), letter count, word object (0x8009EF70 + side*0x226 + n*0x112). Each letter gets a random spin, unit scale, its resting position and either a start delay (state 0) or immediate swing (state 1). Side effects: word fields only."
     },
     {
@@ -157,7 +157,7 @@
      "name": "HudPopup_UpdateGlyphs",
      "prototype": "void HudPopup_UpdateGlyphs(PopupGlyphDef *glyphs, u8 count, HudPopup *word, u8 *done_code)",
      "confidence": "Likely",
-     "evidence": "Called every frame from HudPopup_UpdateSide word state 4 with &0x8009EF64[side] as a3. Per-letter switch on +0x1E (800921A4-800921D8): 0 -> HudPopup_DrawGlyph, 1 -> sine swing to target ((type-3)*16|7)+0xE8 / 0xDB-((cnt%3+1)*7+3) and scale 1+1.5*sin, 2 -> continue past target with scale 2.5*cos, 3 -> count finished; when all finished stores (type+3)*(0x8009EF68^1) to *a3 and clears word+0x104 (80092478-800924BC). Each drawn letter goes through 80092524.",
+     "evidence": "Called every frame from HudPopup_UpdateSide word state 4 with &0x8009EF64[side] as a3. Per-letter switch on +0x1E (800921A4-800921D8): 0 -> HudPopup_DrawGlyph, 1 -> sine swing to target ((type-3)*16|7)+0xE8 / 0xDB-((cnt%3+1)*7+3) and scale 1+1.5*sin, 2 -> continue past target with scale 2.5*cos, 3 -> count finished; when all finished stores (type+3)*(0x8009EF68^1) to *a3 and clears word+0x104 (80092478-800924BC). Each drawn letter goes through 80092524. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Animates and draws the letters of a HUD popup word: optional delay, swing to the midpoint between home and the lamp-column target (scale up to 2.5x), then fly to the target while shrinking to 0 to nothing. When all letters are done it reports the popup code (type+3, or 0 while 0x8009EF68 is set) in 0x8009EF64[side] (read by 8008FA3C, which advances indicator counters for codes 6..8) and frees the word. Word+0x110 is a tick that wraps above 2."
     },
     {
@@ -165,7 +165,7 @@
      "name": "HudPopup_DrawSpinningGlyph",
      "prototype": "void HudPopup_DrawSpinningGlyph(PopupGlyph *letter, PopupGlyphDef *glyph, u32 *ot, u8 alt_clut)",
      "confidence": "Likely",
-     "evidence": "Copies the identity MATRIX at 0x80052000, calls 8004633C(letter,&m) (reads SVECTOR +0/+2/+4, writes a matrix: RotMatrix shape) and 80045F4C (ctc2 regs 0-4: SetRotMatrix), rotates four corners +-(w*scale>>13), +-(h*scale>>13) with 80045C3C (ApplyRotMatrixLV shape), builds a POLY_FT4 (SetPolyFT4) with CLUT 0x80056040 + glyph.clut_row*0x40 or +0x140 when alt_clut, tpage 0x80056042, links into *ot. Callers: 80092098 only.",
+     "evidence": "Copies the identity MATRIX at 0x80052000, calls 8004633C(letter,&m) (reads SVECTOR +0/+2/+4, writes a matrix: RotMatrix shape) and 80045F4C (ctc2 regs 0-4: SetRotMatrix), rotates four corners +-(w*scale>>13), +-(h*scale>>13) with 80045C3C (ApplyRotMatrixLV shape), builds a POLY_FT4 (SetPolyFT4) with CLUT 0x80056040 + glyph.clut_row*0x40 or +0x140 when alt_clut, tpage 0x80056042, links into *ot. Callers: 80092098 only. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws one rotated, scaled letter quad of a HUD word at the letter's (x,y). Glyph u/v are used as absolute texture coordinates in HUD sheet record 2 (0x8005602C). alt_clut != 0 (player flag 0x8005FC41 + side*0x32) forces CLUT row 5. Allocates 10 words from g_PrimNext."
     },
     {
@@ -173,7 +173,7 @@
      "name": "Hud_DrawJitterWord",
      "prototype": "void Hud_DrawJitterWord(void)",
      "confidence": "Likely",
-     "evidence": "Only caller FeverTime_Update (match phase 7 handler, case 7 of 8009A058) while 0x8005FB5A < 0xB5 in its sub-state 0. Loops 9 glyphs from 0x8009EAD4 with x adjust bytes 0x8009EB0C {0,0,0,-3,0,16,-3,0,0}; x = adj+pen+0x86+rand()%5, y = rand()%5+0x66, scale = (rand()%16)*0x40+0xE00; draws with PolyFT4_DrawScaledCentered_Exe on OT entry 1 (instructions 80092868-800929B0). Tables: glyphs 8009EAD4 (6-byte PopupGlyphDef), x adjustments 8009EB0C (s8); rand() is BIOS A0 2Fh; three calls per letter in x, y, scale order (instructions).",
+     "evidence": "Only caller FeverTime_Update (match phase 7 handler, case 7 of 8009A058) while 0x8005FB5A < 0xB5 in its sub-state 0. Loops 9 glyphs from 0x8009EAD4 with x adjust bytes 0x8009EB0C {0,0,0,-3,0,16,-3,0,0}; x = adj+pen+0x86+rand()%5, y = rand()%5+0x66, scale = (rand()%16)*0x40+0xE00; draws with PolyFT4_DrawScaledCentered_Exe on OT entry 1 (instructions 80092868-800929B0). Tables: glyphs 8009EAD4 (6-byte PopupGlyphDef), x adjustments 8009EB0C (s8); rand() is BIOS A0 2Fh; three calls per letter in x, y, scale order (instructions). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Draws a 9-letter title (5 + gap + 4 letters) with each letter jittering in position and size, from HUD sheet record 2. Hypothesis only: the glyph-repeat pattern (letters 2, 4 and 9 identical, gap after letter 5) fits 'FEVER TIME', and phase 7 later fades the XA track (Xa_RequestFade(0x50)); not confirmed visually. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
@@ -181,7 +181,7 @@
      "name": "Hud_DrawReady",
      "prototype": "void Hud_DrawReady(void)",
      "confidence": "Confirmed",
-     "evidence": "Only caller 8009A058 (8009CD..: 0 < remaining time, 0x8005F7C0 >= 1 and 2 <= (s16)0x8005FB48 <= 4). One SPRT 197x34 at (0x9D,0x67), u=rec2.u, v=rec2.v-0x43, CLUT rec2+0x340 (row 13), tpage rec2, OT entry 1. 2026-11-12: its 197x34 rectangle of HUD sheet 2 (CLUT row 13) holds the \"Ready\" lettering (VRAM dump of a running match, notes/song_title_20261112); Match_UpdateFrame draws it while two or more intro beats are left.",
+     "evidence": "Only caller 8009A058 (8009CD..: 0 < remaining time, 0x8005F7C0 >= 1 and 2 <= (s16)0x8005FB48 <= 4). One SPRT 197x34 at (0x9D,0x67), u=rec2.u, v=rec2.v-0x43, CLUT rec2+0x340 (row 13), tpage rec2, OT entry 1. 2026-11-12: its 197x34 rectangle of HUD sheet 2 (CLUT row 13) holds the \"Ready\" lettering (VRAM dump of a running match, notes/song_title_20261112); Match_UpdateFrame draws it while two or more intro beats are left. Retail C 2026-11-26: src/game_flow_retail/game_flow.c.",
      "comment": "Draws a fixed 197x34 HUD banner from HUD sheet record 2 (CLUT row 13) at the screen centre. Shown by the per-frame state machine during a song section while the counter 0x8005FB48 is 2..4. The text it shows is not identified."
     },
     {
@@ -189,7 +189,7 @@
      "name": "Hud_DrawGo",
      "prototype": "void Hud_DrawGo(void)",
      "confidence": "Confirmed",
-     "evidence": "Only caller 8009A058, same block as 80092A10 when (s16)0x8005FB48 < 2. One SPRT 105x32 at (0xCB,0x68), u=rec2.u+0x5C, v=rec2.v-0x68, CLUT row 13. 2026-11-12: its 105x32 rectangle holds the \"Go!\" lettering (same VRAM dump); drawn when fewer than two intro beats are left.",
+     "evidence": "Only caller 8009A058, same block as 80092A10 when (s16)0x8005FB48 < 2. One SPRT 105x32 at (0xCB,0x68), u=rec2.u+0x5C, v=rec2.v-0x68, CLUT row 13. 2026-11-12: its 105x32 rectangle holds the \"Go!\" lettering (same VRAM dump); drawn when fewer than two intro beats are left. Retail C 2026-11-26: src/game_flow_retail/game_flow.c.",
      "comment": "Draws a fixed 105x32 HUD banner from HUD sheet record 2 (CLUT row 13). Shown instead of Hud_DrawBanner_80092A10 when 0x8005FB48 < 2. Text not identified."
     },
     {
@@ -197,7 +197,7 @@
      "name": "Hud_DrawStageNumber",
      "prototype": "void Hud_DrawStageNumber(u8 stage)",
      "confidence": "Confirmed",
-     "evidence": "Draws string 0x8008F75C 'STAGE ' at (0x38,0x18) palette 8 font 1, then the number through 8001FC48 (int-to-decimal + Font_DrawText) centred within Font_TextWidth('10' at 0x8008F764). Caller 8009A058 passes 0x8005FB61+1 when g_GameType == 1 and 14 < frames-to-marker < 600.",
+     "evidence": "Draws string 0x8008F75C 'STAGE ' at (0x38,0x18) palette 8 font 1, then the number through 8001FC48 (int-to-decimal + Font_DrawText) centred within Font_TextWidth('10' at 0x8008F764). Caller 8009A058 passes 0x8005FB61+1 when g_GameType == 1 and 14 < frames-to-marker < 600. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws 'STAGE n' at the top left in one-player mode before the song starts. The number is centred in a two-digit-wide box after the label. Caller passes the stage counter 0x8005FB61 + 1 (incremented after a win by 80096A94)."
     },
     {
@@ -205,7 +205,7 @@
      "name": "Continue_DrawCountdown",
      "prototype": "void Continue_DrawCountdown(s8 count)",
      "confidence": "Confirmed",
-     "evidence": "Draws string 0x8008F768 'CONTINUE?' centred on 512 px at y 0x6C palette 9, and the count centred at y 0x7A via 8001FC48. Caller 800966A4 passes 0x8005FC0C, which it sets to 9 and decrements every 60 frames (or on a button) with Sfx_Play(0xE).",
+     "evidence": "Draws string 0x8008F768 'CONTINUE?' centred on 512 px at y 0x6C palette 9, and the count centred at y 0x7A via 8001FC48. Caller 800966A4 passes 0x8005FC0C, which it sets to 9 and decrements every 60 frames (or on a button) with Sfx_Play(0xE). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the continue prompt and its countdown digit (9..0) centred on screen. Caller 800966A4 handles input: START (0x800 on the active side's pad) accepts the continue."
     },
     {
@@ -213,7 +213,7 @@
      "name": "Continue_DrawGameOver",
      "prototype": "void Continue_DrawGameOver(void)",
      "confidence": "Likely",
-     "evidence": "Caller 800966A4 sub-state 1, entered when the continue countdown reaches 0 without START; held 0x78 frames or until START, then 0x8005E7B8 = 2. SPRT of whole HUD sheet record 7 (0x8005611C: u,v,w,h,clut,tpage) centred on 512x240.",
+     "evidence": "Caller 800966A4 sub-state 1, entered when the continue countdown reaches 0 without START; held 0x78 frames or until START, then 0x8005E7B8 = 2. SPRT of whole HUD sheet record 7 (0x8005611C: u,v,w,h,clut,tpage) centred on 512x240. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the full image of HUD sheet record 7 centred on the screen after the continue countdown runs out, most likely the GAME OVER picture. OT entry 1. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
@@ -221,7 +221,7 @@
      "name": "Result_DrawLose1P",
      "prototype": "void Result_DrawLose1P(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80093AD4 in one-player modes when winner byte 0x8005FB89 is 1 or 2 but not g_ActiveSide+1 (notes/DEBUG_MENU_CLAUDE_HANDOFF.md: FB89 == FBB8+1 means the active player won). Two SPRTs, CLUT rec2+0x2C0 (row 11): 107x33 (rec2.u, rec2.v-0x21) at (0x83,0x67) and 135x26 (rec2.u+0x74, rec2.v-0x1C) at (0xF5,0x6B).",
+     "evidence": "Called by 80093AD4 in one-player modes when winner byte 0x8005FB89 is 1 or 2 but not g_ActiveSide+1 (notes/DEBUG_MENU_CLAUDE_HANDOFF.md: FB89 == FBB8+1 means the active player won). Two SPRTs, CLUT rec2+0x2C0 (row 11): 107x33 (rec2.u, rec2.v-0x21) at (0x83,0x67) and 135x26 (rec2.u+0x74, rec2.v-0x1C) at (0xF5,0x6B). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the one-player defeat banner (two words) during match phases 4-5. The first word uses the same texture rectangle as Result_DrawWin1P in a different CLUT row."
     },
     {
@@ -229,7 +229,7 @@
      "name": "Result_DrawWin1P",
      "prototype": "void Result_DrawWin1P(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80093AD4 when 0x8005FB89 == g_ActiveSide+1 (non-VS). Two SPRTs CLUT row 10: 107x33 (rec2.u, rec2.v-0x21) at (0x99,0x67) and 92x27 (rec2.u, rec2.v-0x68) at (0x10B,0x6A); the second rectangle is also the second word of both VS winner banners.",
+     "evidence": "Called by 80093AD4 when 0x8005FB89 == g_ActiveSide+1 (non-VS). Two SPRTs CLUT row 10: 107x33 (rec2.u, rec2.v-0x21) at (0x99,0x67) and 92x27 (rec2.u, rec2.v-0x68) at (0x10B,0x6A); the second rectangle is also the second word of both VS winner banners. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Draws the one-player victory banner during match phases 4-5."
     },
     {
@@ -237,7 +237,7 @@
      "name": "Result_DrawP1Wins",
      "prototype": "void Result_DrawP1Wins(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80093AD4 when g_GameType == 2 and 0x8005FB89 == 1. SPRT 235x36 from HUD record 8 (0x8005614C) at (0x59,0x66) plus the shared 92x27 'win' rectangle of record 2 (row 10) at (0x14B,0x6A).",
+     "evidence": "Called by 80093AD4 when g_GameType == 2 and 0x8005FB89 == 1. SPRT 235x36 from HUD record 8 (0x8005614C) at (0x59,0x66) plus the shared 92x27 'win' rectangle of record 2 (row 10) at (0x14B,0x6A). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Draws the VS result banner for a player-1 win."
     },
     {
@@ -245,7 +245,7 @@
      "name": "Result_DrawP2Wins",
      "prototype": "void Result_DrawP2Wins(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80093AD4 when g_GameType == 2 and 0x8005FB89 == 2. SPRT 229x33 from record 8 at v+0x24, at (0x5C,0x67), plus the shared record-2 'win' rectangle at (0x148,0x6A).",
+     "evidence": "Called by 80093AD4 when g_GameType == 2 and 0x8005FB89 == 2. SPRT 229x33 from record 8 at v+0x24, at (0x5C,0x67), plus the shared record-2 'win' rectangle at (0x148,0x6A). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Draws the VS result banner for a player-2 win."
     },
     {
@@ -253,7 +253,7 @@
      "name": "Result_DrawDraw",
      "prototype": "void Result_DrawDraw(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80093AD4 for 0x8005FB89 == 3 in both VS and one-player branches. One SPRT 164x31 (rec2.u, rec2.v+0x70) CLUT row 0 at (0xAE,0x68).",
+     "evidence": "Called by 80093AD4 for 0x8005FB89 == 3 in both VS and one-player branches. One SPRT 164x31 (rec2.u, rec2.v+0x70) CLUT row 0 at (0xAE,0x68). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (13 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the result banner for winner code 3 (most likely a draw)."
     },
     {
@@ -261,7 +261,7 @@
      "name": "Hud_ResetMatchState",
      "prototype": "void Hud_ResetMatchState(void)",
      "confidence": "Likely",
-     "evidence": "Callers 800962F4, 80099B5C, 8009D824 (init paths). Clears 0x8009EE00, per side the gauge record 0x8009EE10+side*0x14 (smoothed colours set to {0,0,0x7F}), bytes 0x8009EE40+side*7 ([2]=2), score state 0x8009EE50+side*0x10, byte 0x8009EE75+side*6, calls HudPopup_ResetSide(0x8009EF70+side*0x226), then LampMeter_Init. Halfword stores: g_ResultBannerTimer (sh 80093984), ScoreCounter.unk_0C (sh 80093A54).",
+     "evidence": "Callers 800962F4, 80099B5C, 8009D824 (init paths). Clears 0x8009EE00, per side the gauge record 0x8009EE10+side*0x14 (smoothed colours set to {0,0,0x7F}), bytes 0x8009EE40+side*7 ([2]=2), score state 0x8009EE50+side*0x10, byte 0x8009EE75+side*6, calls HudPopup_ResetSide(0x8009EF70+side*0x226), then LampMeter_Init. Halfword stores: g_ResultBannerTimer (sh 80093984), ScoreCounter.unk_0C (sh 80093A54). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Resets the in-match HUD state for both sides: result timer, gauge colours and effects, score display state, popup word objects, then calls LampMeter_Init (which also clears 0x8009EF64/68/69)."
     },
     {
@@ -269,7 +269,7 @@
      "name": "Hud_DrawMatchOverlay",
      "prototype": "void Hud_DrawMatchOverlay(void)",
      "confidence": "Likely",
-     "evidence": "Last call of the per-frame state machine 8009A058. g_GameType == 3: HudPopup_UpdateSide(active, 0x8005FC2E[active*0x32]) and Hud_DrawButtonPopup(active) only. Else phase (0x8005E7BC) < 6 -> 80093CA0; phases 4-5 -> result banner by 0x8005FB89 (VS: 1/2/3 -> 80093404/80093620/80093840; 1P: winner == active+1 -> 800931E0, other 1/2 -> 80092FB8, 3 -> 80093840). Phase 5 hides it once 0x8009EE00 reaches 0x8C (80093B30-80093B68).",
+     "evidence": "Last call of the per-frame state machine 8009A058. g_GameType == 3: HudPopup_UpdateSide(active, 0x8005FC2E[active*0x32]) and Hud_DrawButtonPopup(active) only. Else phase (0x8005E7BC) < 6 -> 80093CA0; phases 4-5 -> result banner by 0x8005FB89 (VS: 1/2/3 -> 80093404/80093620/80093840; 1P: winner == active+1 -> 800931E0, other 1/2 -> 80092FB8, 3 -> 80093840). Phase 5 hides it once 0x8009EE00 reaches 0x8C (80093B30-80093B68). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Per-frame HUD entry: draws the side HUDs while the match phase is below 6 and the win/lose/draw banner during phases 4 and 5 (for 140 frames of phase 5). In game type 3 only the active side's popup words and Hud_DrawButtonPopup element are drawn."
     },
     {
@@ -277,7 +277,7 @@
      "name": "Hud_DrawBothSides",
      "prototype": "void Hud_DrawBothSides(void)",
      "confidence": "Likely",
-     "evidence": "Only caller 80093AD4. Calls 80093D88(0/1), Hud_DrawScore(0xA2/0x1A7, 0xD5, score 0x8005FBE8/EC, 0x8009EE50/60, side), 80093FA4, 800940FC, Hud_DrawAttackStockP1, Hud_DrawAttackStockP2, HudPopup_UpdateSide(side, 0x8005FC2E/0x8005FC60), indirect call 0x8009EB18[0x8009EF69] (8008FA3C or 800905B8), Hud_DrawButtonPopup(0/1).",
+     "evidence": "Only caller 80093AD4. Calls 80093D88(0/1), Hud_DrawScore(0xA2/0x1A7, 0xD5, score 0x8005FBE8/EC, 0x8009EE50/60, side), 80093FA4, 800940FC, Hud_DrawAttackStockP1, Hud_DrawAttackStockP2, HudPopup_UpdateSide(side, 0x8005FC2E/0x8005FC60), indirect call 0x8009EB18[0x8009EF69] (8008FA3C or 800905B8), Hud_DrawButtonPopup(0/1). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the full two-side match HUD: name labels, scores (0x8005FBE8 words, cheat-confirmed in notes/RANDOM_OPPONENTS_RESEARCH.md), bottom gauges, popup words and the handler selected by 0x8009EF69."
     },
     {
@@ -285,7 +285,7 @@
      "name": "Hud_DrawNameLabel",
      "prototype": "void Hud_DrawNameLabel(u8 side)",
      "confidence": "Confirmed",
-     "evidence": "notes/FRIDA_PORT_RESEARCH.md 'In-game HUD label (ovl #4 0x80093E18)' and tools/frida_assets/hudlabels.py (record table 0x8009EB20 [costume][18] x 6). Instructions 80093D88-80093FA0: dancer 0x80060E30+side*8 (+4 id, +6 costume), texture slot 0x800548CC[side*19+id] + slot*0x30 (docs/MODEL_FORMAT.md), x = 0x8009EBF8[side] - w*side, y 0xC6, CLUT 0x80056010 + 0x8009EBFC[g_PlayerCommandMode[side]]*0x40.",
+     "evidence": "notes/FRIDA_PORT_RESEARCH.md 'In-game HUD label (ovl #4 0x80093E18)' and tools/frida_assets/hudlabels.py (record table 0x8009EB20 [costume][18] x 6). Instructions 80093D88-80093FA0: dancer 0x80060E30+side*8 (+4 id, +6 costume), texture slot 0x800548CC[side*19+id] + slot*0x30 (docs/MODEL_FORMAT.md), x = 0x8009EBF8[side] - w*side, y 0xC6, CLUT 0x80056010 + 0x8009EBFC[g_PlayerCommandMode[side]]*0x40. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws one side's character name label in the in-game HUD from the dancer's own TIM slot; player 2's label is right-aligned at x 464. The CLUT row depends on the side's command mode byte 0x8005FBBC. CE: 80093E18 is jal 0x8004A9F8 (Frida hud_label, frida_slot_bin.patch), which keeps the retail costume*108 offset for costume 0/1 and points costume 2 at the FRIDA record 0x8004AA34. CE: for costume >= 2 the helper also drops the id*6 term, so every character uses the FRIDA record 0x8004AA34."
     },
     {
@@ -293,7 +293,7 @@
      "name": "Hud_DrawScorePanelP1",
      "prototype": "void Hud_DrawScorePanelP1(void)",
      "confidence": "Likely",
-     "evidence": "Only caller 80093CA0. Shake offset when 0x8009EE22 == 2 ((0x60-t)>>3 * sin, (0x60-t)>>4 * cos, 8-step angle t<<9), Hud_UpdateScorePanelColors(0, 0x8009EE10, 0x8009EE14) (colour from score via Hud_ScoreColorForScore; flash/shake triggers 0x8005FBC6/0x8005FC12), then PolyGT4_DrawGradientRect with colours (L,R,L,R), x 0x12-dx, y 0xCA-dy, rec0 u/v-0x68, CLUT rec4+0x40, 200x20, rec0 tpage, OT entry 1.",
+     "evidence": "Only caller 80093CA0. Shake offset when 0x8009EE22 == 2 ((0x60-t)>>3 * sin, (0x60-t)>>4 * cos, 8-step angle t<<9), Hud_UpdateScorePanelColors(0, 0x8009EE10, 0x8009EE14) (colour from score via Hud_ScoreColorForScore; flash/shake triggers 0x8005FBC6/0x8005FC12), then PolyGT4_DrawGradientRect with colours (L,R,L,R), x 0x12-dx, y 0xCA-dy, rec0 u/v-0x68, CLUT rec4+0x40, 200x20, rec0 tpage, OT entry 1. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Score panel backdrop (the 200x20 gradient behind the score; colours from g_ScorePanelFx). Draws player 1's 200x20 bottom gauge as a two-colour horizontal gradient whose colours follow the score, with a decaying shake effect. Exact game meaning of the bar (groove meter?) not confirmed."
     },
     {
@@ -301,7 +301,7 @@
      "name": "Hud_DrawScorePanelP2",
      "prototype": "void Hud_DrawScorePanelP2(void)",
      "confidence": "Likely",
-     "evidence": "Mirror of 80093FA4 for side 1: struct 0x8009EE24, Hud_UpdateScorePanelColors(1, ...), PolyGT4_DrawGradientRectMirrored at x 0x126+dx, y 0xCA+dy.",
+     "evidence": "Mirror of 80093FA4 for side 1: struct 0x8009EE24, Hud_UpdateScorePanelColors(1, ...), PolyGT4_DrawGradientRectMirrored at x 0x126+dx, y 0xCA+dy. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Score panel backdrop for P2, mirrored. Draws player 2's bottom gauge (mirrored draw routine PolyGT4_DrawGradientRectMirrored) with the same colour and shake logic."
     },
     {
@@ -309,7 +309,7 @@
      "name": "Hud_UpdateScorePanelColors",
      "prototype": "void Hud_UpdateScorePanelColors(int side, Rgb4 *left, Rgb4 *right)",
      "confidence": "Likely",
-     "evidence": "Called by Hud_DrawScorePanelP1 (side 0, &0x8009EE10, &0x8009EE14) and Hud_DrawScorePanelP2 (side 1, 0x8009EE24/28), whose outputs feed the 200x20 PolyGT4 panel drawers 80095520/80095704. Calls 800946D8 with score word 0x8005FBE8[side] (score per notes/RANDOM_OPPONENTS_RESEARCH.md). Latches 0x8005FBC6[side] -> effect 1 and 0x8005FC12[side] -> effect 2; 8009A058 sets those on an attack hit (opponent gains / side loses (FC3E-1)*200+1000 points).",
+     "evidence": "Called by Hud_DrawScorePanelP1 (side 0, &0x8009EE10, &0x8009EE14) and Hud_DrawScorePanelP2 (side 1, 0x8009EE24/28), whose outputs feed the 200x20 PolyGT4 panel drawers 80095520/80095704. Calls 800946D8 with score word 0x8005FBE8[side] (score per notes/RANDOM_OPPONENTS_RESEARCH.md). Latches 0x8005FBC6[side] -> effect 1 and 0x8005FC12[side] -> effect 2; 8009A058 sets those on an attack hit (opponent gains / side loses (FC3E-1)*200+1000 points). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Per-frame colour update for one side's score panel (struct at 0x8009EE10 + side*0x14). Targets come from the score gradient (800946D8); with no effect each RGB component steps by 1 toward the target, effect 1 flashes a sine pulse, effect 2 (shake) leaves the target colours. Effects last 0x60 frames. If 0x8005FB42[side]==1 both colours are overridden by a pulse driven by 0x8006EE78 (meaning of FB42 Unknown)."
     },
     {
@@ -317,7 +317,7 @@
      "name": "Hud_ScoreColorForScore",
      "prototype": "void Hud_ScoreColorForScore(int score, Rgb4 *left, Rgb4 *right)",
      "confidence": "Likely",
-     "evidence": "Only caller 8009424C passes the score word (a1/a2 passed through in registers). Thresholds 0x8005F7D8 * {0x1194,0x2454,0x3714,0x49D4}/256 with 0; tables 0x8009EC00/0x8009EC14 (5 RGBx each): blue,cyan,green,yellow,red with the left table one stage ahead. 0x8005F7D8 also scales the Fever threshold (notes/FRIDA_PORT_RESEARCH.md: score > F7D8*93.75).",
+     "evidence": "Only caller 8009424C passes the score word (a1/a2 passed through in registers). Thresholds 0x8005F7D8 * {0x1194,0x2454,0x3714,0x49D4}/256 with 0; tables 0x8009EC00/0x8009EC14 (5 RGBx each): blue,cyan,green,yellow,red with the left table one stage ahead. 0x8005F7D8 also scales the Fever threshold (notes/FRIDA_PORT_RESEARCH.md: score > F7D8*93.75). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Maps a score to the two edge colours of the score panel. Finds the threshold segment, holds colour i for the first tenth of the segment, blends linearly over the next half, then holds colour i+1; above the last threshold returns colour 4 (red). Writes only *left/*right."
     },
     {
@@ -325,7 +325,7 @@
      "name": "Hud_DrawScore",
      "prototype": "void Hud_DrawScore(s16 x, s16 y, int target, ScoreCounter *counter, int side)",
      "confidence": "Likely",
-     "evidence": "Hud_DrawBothSides calls (0xA2,0xD5,*0x8005FBE8,0x8009EE50,0) and (0x1A7,0xD5,*0x8005FBEC,0x8009EE60,1). Draws one 16x5 SPRT per decimal digit (div by 10 via 0x66666667), 15 px apart right to left, from the HUD sheet (TimSprite 0x80055FCC: u/v/tpage of record 0, clut of record 4). Counter rolls toward the target by ((target-shown)/100)*10 per frame step.",
+     "evidence": "Hud_DrawBothSides calls (0xA2,0xD5,*0x8005FBE8,0x8009EE50,0) and (0x1A7,0xD5,*0x8005FBEC,0x8009EE60,1). Draws one 16x5 SPRT per decimal digit (div by 10 via 0x66666667), 15 px apart right to left, from the HUD sheet (TimSprite 0x80055FCC: u/v/tpage of record 0, clut of record 4). Counter rolls toward the target by ((target-shown)/100)*10 per frame step. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws one side's score at (x,y) as an odometer: the shown value rolls toward the real score in steps of a tenth of the remaining difference (rounded to 10s) times g_FrameStep. Shakes with the side's panel effect 2, mirrored by side. Each digit is a DR_MODE+SPRT pair linked into g_OrderingTableTop slot 0. Digit cell order in the sheet is 1..9,0."
     },
     {
@@ -333,7 +333,7 @@
      "name": "Hud_DrawAttackStockP1",
      "prototype": "void Hud_DrawAttackStockP1(void)",
      "confidence": "Likely",
-     "evidence": "Calls 800953D4(0x8005FC33, 0x8009EE40). notes/frida_port_research/input_validation.py records 0x8005FC33 as 'attack_stock'; Match_ResetState initialises 0x8005FC33+side*0x32 to 2 and 8009A058 checks it before a CPU attack. Shake from 0x8009EE20/22 (P1 panel fx).",
+     "evidence": "Calls 800953D4(0x8005FC33, 0x8009EE40). notes/frida_port_research/input_validation.py records 0x8005FC33 as 'attack_stock'; Match_ResetState initialises 0x8005FC33+side*0x32 to 2 and 8009A058 checks it before a CPU attack. Shake from 0x8009EE20/22 (P1 panel fx). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws P1's attack-stock icon: a 23x14 SPRT at (0x18,0xCD) minus the panel shake, U from the animation state, CLUT = HUD record 6 clut + palette*0x40. Linked at g_OrderingTableTop slot 0. Called from Hud_DrawBothSides."
     },
     {
@@ -341,7 +341,7 @@
      "name": "Hud_DrawAttackStockP2",
      "prototype": "void Hud_DrawAttackStockP2(void)",
      "confidence": "Likely",
-     "evidence": "Mirror of 80095004: calls 800953D4(0x8005FC65 = FC33+0x32, 0x8009EE47); shake from 0x8009EE34/36 (P2 panel fx); draws a horizontally flipped POLY_FT4 (u0/u2 = +0x19, u1/u3 = +1) at x 0x1D1..0x1E9, y 0xCD..0xDB.",
+     "evidence": "Mirror of 80095004: calls 800953D4(0x8005FC65 = FC33+0x32, 0x8009EE47); shake from 0x8009EE34/36 (P2 panel fx); draws a horizontally flipped POLY_FT4 (u0/u2 = +0x19, u1/u3 = +1) at x 0x1D1..0x1E9, y 0xCD..0xDB. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws P2's attack-stock icon, the P1 image mirrored, at the right of the screen plus the P2 panel shake. Uses a POLY_FT4 instead of a SPRT so the image can be flipped. Called from Hud_DrawBothSides."
     },
     {
@@ -349,7 +349,7 @@
      "name": "Hud_AnimateAttackStock",
      "prototype": "void Hud_AnimateAttackStock(u8 stock, AttackStockAnim *anim)",
      "confidence": "Likely",
-     "evidence": "Callers 80095004/800951F0 pass the attack-stock byte and a 7-byte state (0x8009EE40/47; Hud_ResetMatchState sets +2 = 2). Tables 0x8009EC28/2C/34/38 (idle) and 0x8009EC3B/3F+shown (lose); only ever decrements the shown count, matching a stock that is consumed. Ticks of 12 frames.",
+     "evidence": "Callers 80095004/800951F0 pass the attack-stock byte and a 7-byte state (0x8009EE40/47; Hud_ResetMatchState sets +2 = 2). Tables 0x8009EC28/2C/34/38 (idle) and 0x8009EC3B/3F+shown (lose); only ever decrements the shown count, matching a stock that is consumed. Ticks of 12 frames. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Advances one side's stock-icon animation. When the shown count equals the stock, sets U and cycles the idle palette (ping-pong table 8009EC2C) every 12 ticks. Otherwise plays a 'lost' palette sequence of 8009EC3F[shown] steps and then decrements the shown count. Writes only the state struct."
     },
     {
@@ -357,7 +357,7 @@
      "name": "PolyGT4_DrawGradientRect",
      "prototype": "void PolyGT4_DrawGradientRect(u32 rgb0, u32 rgb1, u32 rgb2, u32 rgb3, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int abr, u32 *slot)",
      "confidence": "Confirmed",
-     "evidence": "Allocates 13 words, calls exe 8004AEAC (sets len 0x0C, code 0x3C = POLY_GT4), writes 4 colours/xy/uv at the libgpu POLY_GT4 offsets, clut +0x0E, tpage +0x1A; if abr != 0 SetSemiTrans and tpage |= (abr-1)<<5; links into *slot. Caller Hud_DrawScorePanelP1 (P1 score panel 200x20 at (0x12,0xCA)).",
+     "evidence": "Allocates 13 words, calls exe 8004AEAC (sets len 0x0C, code 0x3C = POLY_GT4), writes 4 colours/xy/uv at the libgpu POLY_GT4 offsets, clut +0x0E, tpage +0x1A; if abr != 0 SetSemiTrans and tpage |= (abr-1)<<5; links into *slot. Caller Hud_DrawScorePanelP1 (P1 score panel 200x20 at (0x12,0xCA)). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Generic Gouraud-shaded textured rectangle: vertex 0/1/2/3 = top-left/top-right/bottom-left/bottom-right with colours rgb0..rgb3 (packed words, low byte R). Optional semi-transparency mode abr-1. Links the packet into the given ordering-table slot."
     },
     {
@@ -365,7 +365,7 @@
      "name": "PolyGT4_DrawGradientRectMirrored",
      "prototype": "void PolyGT4_DrawGradientRectMirrored(u32 rgb0, u32 rgb1, u32 rgb2, u32 rgb3, s16 x, s16 y, u8 u, u8 v, u16 clut, s16 w, s16 h, u16 tpage, int abr, u32 *slot)",
      "confidence": "Confirmed",
-     "evidence": "Same body as 80095520 except colours swapped left/right (vertex0 = rgb1, vertex1 = rgb0, vertex2 = rgb3, vertex3 = rgb2) and u0/u2 = u+w-1, u1/u3 = u. Caller Hud_DrawScorePanelP2 (P2 score panel at (0x126,0xCA)).",
+     "evidence": "Same body as 80095520 except colours swapped left/right (vertex0 = rgb1, vertex1 = rgb0, vertex2 = rgb3, vertex3 = rgb2) and u0/u2 = u+w-1, u1/u3 = u. Caller Hud_DrawScorePanelP2 (P2 score panel at (0x126,0xCA)). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Horizontally mirrored version of PolyGT4_DrawGradientRect, used so the P2 score panel is the P1 panel flipped. Same arguments and side effects."
     },
     {
@@ -373,7 +373,7 @@
      "name": "Hud_DrawButtonPopup",
      "prototype": "void Hud_DrawButtonPopup(u8 side)",
      "confidence": "Likely",
-     "evidence": "Maps PsyQ pad bits 0x20/0x40/0x10/0x80/0x2000/0x8000/0x1000/0x4000 to icons 0..7; glow colours 0x8009EC44 are red/blue/green/pink for circle/cross/triangle/square and yellow for the d-pad. Input word from 0x8005E2FA+side*0x24 when 0x8005FC42+side*0x32 == 1 (8009A058 copies 0x8005FC1C into E2FA for the CPU side) else 0x8005FC1C+side*0x32. Draws at x 0x8009EC64[side] = 214/470, y 0x79 with PolyFT4_DrawScaledCentered_Exe. Callers Hud_DrawBothSides (both sides) and Hud_DrawMatchOverlay (active side in game type 3).",
+     "evidence": "Maps PsyQ pad bits 0x20/0x40/0x10/0x80/0x2000/0x8000/0x1000/0x4000 to icons 0..7; glow colours 0x8009EC44 are red/blue/green/pink for circle/cross/triangle/square and yellow for the d-pad. Input word from 0x8005E2FA+side*0x24 when 0x8005FC42+side*0x32 == 1 (8009A058 copies 0x8005FC1C into E2FA for the CPU side) else 0x8005FC1C+side*0x32. Draws at x 0x8009EC64[side] = 214/470, y 0x79 with PolyFT4_DrawScaledCentered_Exe. Callers Hud_DrawBothSides (both sides) and Hud_DrawMatchOverlay (active side in game type 3). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Starts a pop-up of the button just entered by a side when 0x8005FBC8 is set and the side's +0x2B byte is 1, then animates it for 12 frames: a scaled icon (sine scale over angle 0x200..0x600) and, during the first half, a coloured glow (semi mode 2). State in 0x8009EE70 + side*6. Exact meaning of the 0x8005FBC8 / +0x2B gates is Unknown."
     },
     {
@@ -381,7 +381,7 @@
      "name": "RetryMenu_Draw",
      "prototype": "void RetryMenu_Draw(u8 selection)",
      "confidence": "Likely",
-     "evidence": "Draws strings 'RETRY' (8008F774) and 'QUIT' (8008F77C) with palettes 0x8009EC68[sel^1]/[sel] = 0x0B/0x0C; when Pad_ReadPressedCheckConnected (pad connected/type check on 0x800606FC) returns 0 draws 'CONTROLLER' 'REMOVED'. Only caller Pause_UpdateMenu, which moves 0x8005FC08 with up/down and on X/Start sets the retry flag 0x8005FC92 (RETRY) or queues state 6 (QUIT). Ends at 800962E8; 800962EC is a separate jr ra stub. Palettes 8009EC68 (lui 800A / -5016), strings 8008F774..8008F79C.",
+     "evidence": "Draws strings 'RETRY' (8008F774) and 'QUIT' (8008F77C) with palettes 0x8009EC68[sel^1]/[sel] = 0x0B/0x0C; when Pad_ReadPressedCheckConnected (pad connected/type check on 0x800606FC) returns 0 draws 'CONTROLLER' 'REMOVED'. Only caller Pause_UpdateMenu, which moves 0x8005FC08 with up/down and on X/Start sets the retry flag 0x8005FC92 (RETRY) or queues state 6 (QUIT). Ends at 800962E8; 800962EC is a separate jr ra stub. Palettes 8009EC68 (lui 800A / -5016), strings 8008F774..8008F79C. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Draws the RETRY/QUIT choice centred on the 512-wide screen with the selected line highlighted, over a semi-transparent 88x32 box; if the controller is missing, adds a 'CONTROLLER REMOVED' message and a scaled box instead. The width is measured on the misspelt 'CONTOROLLER' (8008F784) and centred on 0x210. CE 2026-11-13: rebuilt as compact C in decomp/timing_display/timing_display.c (native entry kept as a jump; retail-identical packets, tools/test_song_title.py RewriteTests) to give the song title room in the reviewed slots."
     },
     {
@@ -389,7 +389,7 @@
      "name": "Match_Prepare",
      "prototype": "void Match_Prepare(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80096E04 when 0x8005E7B8 == 0; ends by setting 0x8005E7B8 = 1 (Match_Update). notes/DEBUG_MENU_CLAUDE_HANDOFF.md and notes/RANDOM_OPPONENTS_RESEARCH.md: route[row*17+node] -> 0x8005FB56, opponent -> 0x8005FB90[other], node state >= 2 secret, mirror costume. Packs 0x8008A318/9 and stage byte 0x8008A308, calls the scene loader 0x80033324(0)/(1) (docs/ANSWER_KEY_STAGES.md). CE sites 80096374..80096564 per gf_ce_sites.txt; retail/CE byte diff over the slice shows exactly those 16 words.",
+     "evidence": "Called by 80096E04 when 0x8005E7B8 == 0; ends by setting 0x8005E7B8 = 1 (Match_Update). notes/DEBUG_MENU_CLAUDE_HANDOFF.md and notes/RANDOM_OPPONENTS_RESEARCH.md: route[row*17+node] -> 0x8005FB56, opponent -> 0x8005FB90[other], node state >= 2 secret, mirror costume. Packs 0x8008A318/9 and stage byte 0x8008A308, calls the scene loader 0x80033324(0)/(1) (docs/ANSWER_KEY_STAGES.md). CE sites 80096374..80096564 per gf_ce_sites.txt; retail/CE byte diff over the slice shows exactly those 16 words. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Prepares the next match in four sub-steps (0x8005E7BC): stop audio (or skip loading on retry), start the scene load with the packed dancer bytes and stage byte, poll the loader, then initialise the match objects and switch to phase 1. On first entry (0x8005E7C0 == 0) it picks the CPU opponent from the route table, applies the node-9 secret and the mirror-costume rule. CE: random-rivals remap (jal 0x800187B0) and per-route secret (0x8009EC70), Frida CPU costume (jal 0x800187E8 -> 0x800449EC), costume<<5 packing, and the CE stage choice (Ghidra edit jal 0x8002D944, frida_runtime.s selected_stage)."
     },
     {
@@ -397,7 +397,7 @@
      "name": "Match_Update",
      "prototype": "void Match_Update(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80096E04 when 0x8005E7B8 == 1. Always calls 8009A058 (13.6 KB match state machine). Countdown from 9 at 60 frames/count (0x801CC4D0), Sfx 0x0E per tick, Continue_DrawCountdown draws 'CONTINUE?' (8008F768) and the digit; Start sets retry flag 0x8005FC92 = 1, which Match_Prepare uses to skip the scene reload.",
+     "evidence": "Called by 80096E04 when 0x8005E7B8 == 1. Always calls 8009A058 (13.6 KB match state machine). Countdown from 9 at 60 frames/count (0x801CC4D0), Sfx 0x0E per tick, Continue_DrawCountdown draws 'CONTINUE?' (8008F768) and the digit; Start sets retry flag 0x8005FC92 = 1, which Match_Prepare uses to skip the scene reload. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Runs one frame of the match, then, when 0x8005F7C8 is set and the match step 0x8005E7BC is 8, the CONTINUE countdown: face buttons speed it up, Start continues (phase 2 with retry flag), reaching 0 shows a final sprite (Continue_DrawGameOver) for 120 frames or until Start and then ends the match (phase 2 without retry). Also plays random dancer voices via Hiro_PlayVoice."
     },
     {
@@ -405,7 +405,7 @@
      "name": "Campaign_RecordClearUnlocks",
      "prototype": "int Campaign_RecordClearUnlocks(void)",
      "confidence": "Likely",
-     "evidence": "Only caller GameFlow_FinishMatch when the node just won is 7, 12 or 16 (campaign end, notes/RANDOM_OPPONENTS_RESEARCH.md). Writes the save block 0x8004F650: +0x1F+character (g_SaveDanceViewFlags), +0x31+route, unlock flags 0x8004F667.. (decomp/character_select: unlock[0] -> object 6, [1] -> 11, [2..7] -> 12..17), and 0x8004F65D + 0x8009EC70[route] when node 9 (0x8005FB81) was a secret encounter.",
+     "evidence": "Only caller GameFlow_FinishMatch when the node just won is 7, 12 or 16 (campaign end, notes/RANDOM_OPPONENTS_RESEARCH.md). Writes the save block 0x8004F650: +0x1F+character (g_SaveDanceViewFlags), +0x31+route, unlock flags 0x8004F667.. (decomp/character_select: unlock[0] -> object 6, [1] -> 11, [2..7] -> 12..17), and 0x8004F65D + 0x8009EC70[route] when node 9 (0x8005FB81) was a secret encounter. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Records a 1P campaign clear: the cleared-with-character flag, the route-cleared flag, Shorty clear -> unlock 12, Capoeira clear -> unlock 14, the route's secret character if it was met at node 9, and Robo-Z / Pander unlock flags once more than 5 / 10 of the 12 regular characters have cleared. Returns 1 if anything changed (the secret case always returns 1). The return value is ignored by the visible caller code."
     },
     {
@@ -413,7 +413,7 @@
      "name": "Match_StopAudio",
      "prototype": "void Match_StopAudio(void)",
      "confidence": "Likely",
-     "evidence": "Calls exe 8002CF88 (8003B09C(0) then marks the 24 slots at 0x8006EEE8 free), Sound_SetMixLevel(0,0), Sound_CloseBanksFrom(2), sets 0x8005E6B4 = 1. Called three times in GameFlow_FinishMatch before each transition out of the match; the QUIT path of Pause_UpdateMenu does the same sequence inline.",
+     "evidence": "Calls exe 8002CF88 (8003B09C(0) then marks the 24 slots at 0x8006EEE8 free), Sound_SetMixLevel(0,0), Sound_CloseBanksFrom(2), sets 0x8005E6B4 = 1. Called three times in GameFlow_FinishMatch before each transition out of the match; the QUIT path of Pause_UpdateMenu does the same sequence inline. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Silences and releases the match audio: stops sound effects, mutes the mix, closes sound bank groups from handle 2 and sets the flag 0x8005E6B4 (meaning Unknown)."
     },
     {
@@ -421,7 +421,7 @@
      "name": "GameFlow_FinishMatch",
      "prototype": "void GameFlow_FinishMatch(void)",
      "confidence": "Likely",
-     "evidence": "Called only from GameFlow_Update when g_FlowPhase (0x8005E7B8) == 2. notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'Flow overlay completion function 0x80096A94' (winner check 0x80096B14, final nodes 7/12/16, queued transition 33/3/26); notes/RANDOM_OPPONENTS_RESEARCH.md node advance via branch table 0x8009EC80 and node-9 secret table 0x8009EC70.",
+     "evidence": "Called only from GameFlow_Update when g_FlowPhase (0x8005E7B8) == 2. notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'Flow overlay completion function 0x80096A94' (winner check 0x80096B14, final nodes 7/12/16, queued transition 33/3/26); notes/RANDOM_OPPONENTS_RESEARCH.md node advance via branch table 0x8009EC80 and node-9 secret table 0x8009EC70. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Resolves the end of a 1P match. Challenger joined: requests VS (state 33, overlay mode 2, next 16, g_GameType 2). Active side won: adds the match score to g_TotalScore, sets the route branch flags, then either queues the ending (nodes 7/12/16 via Campaign_RecordClearUnlocks and 0x80060A40/44/48 = 33/26/3) or advances g_RouteNode through Route_BranchTable and marks g_RouteNodeState (2 = node-9 secret encounter when the route's secret is still locked). Lost: retry if g_RetryRequested, else state 33 overlay mode 4 with next state 30 (score above 0x8004F6CC) or 6 (title)."
     },
     {
@@ -429,7 +429,7 @@
      "name": "GameFlow_Update",
      "prototype": "void GameFlow_Update(void)",
      "confidence": "Confirmed",
-     "evidence": "State-15 entry of the exe state table 0x8004F778 (brief; notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 15 = 80096E04 game-flow update'). Switch on 0x8005E7B8 at 80096E54 dispatches Match_Prepare / Match_Update / GameFlow_FinishMatch.",
+     "evidence": "State-15 entry of the exe state table 0x8004F778 (brief; notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 15 = 80096E04 game-flow update'). Switch on 0x8005E7B8 at 80096E54 dispatches Match_Prepare / Match_Update / GameFlow_FinishMatch. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Per-frame update of the 1P game flow: XA/voice/frame housekeeping and the loop-sound envelope, then phase 0 setup (Match_Prepare), 1 play (Match_Update -> Match_UpdateFrame) or 2 finish. During play it handles the completed-save stage skip (hold L2 + START = win), the second player pressing START (challenger banner 'SECOND SHAKER' with a darkening full-screen tile for 0x60 frames, then finish -> VS), opening the pause menu, and START skipping the result display in sub-states 6/7."
     },
     {
@@ -437,7 +437,7 @@
      "name": "GameFlow_Init",
      "prototype": "void GameFlow_Init(void)",
      "confidence": "Confirmed",
-     "evidence": "State-14 retail entry (notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 14 = 800972BC game-flow initialization'); ends with g_GlobalState = 15 (0x8009736C..80097378).",
+     "evidence": "State-14 retail entry (notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 14 = 800972BC game-flow initialization'); ends with g_GlobalState = 15 (0x8009736C..80097378). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Initialises the 1P game flow: g_GameType = 1, reverb (3,127,127), clears XA/music/challenger/continue flags, enables the stage skip only when all 18 bytes of g_SaveDanceViewFlags are nonzero, resets phase/sub-state/timer and switches to state 15. Retail code; in CE the state-14 table entry first goes through the exe stub at 80018920 (tools/build_debug_stage_select.py; ending-viewer stub per notes/OPTIONS_TWEAKS_IMPLEMENTATION.md) before reaching this entry."
     },
     {
@@ -445,7 +445,7 @@
      "name": "Pad_ReadPressedCheckConnected",
      "prototype": "int Pad_ReadPressedCheckConnected(u32 *pressed)",
      "confidence": "Likely",
-     "evidence": "Writes PAD_PRESSED (0x8005FD62) of the active side (or both sides OR'ed when g_GameType == 2); checks 0x800606FC[port] low byte == 0 and type nibble (>>12) 4 or 7, the PS1 pad status/type format.",
+     "evidence": "Writes PAD_PRESSED (0x8005FD62) of the active side (or both sides OR'ed when g_GameType == 2); checks 0x800606FC[port] low byte == 0 and type nibble (>>12) 4 or 7, the PS1 pad status/type format. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Returns 1 when the relevant controller(s) are present and standard/analog, 0 otherwise; always stores the new-press bits in *pressed. Used by Pause_CheckOpen, Pause_UpdateMenu and RetryMenu_Draw."
     },
     {
@@ -453,7 +453,7 @@
      "name": "Pause_CheckOpen",
      "prototype": "void Pause_CheckOpen(void)",
      "confidence": "Likely",
-     "evidence": "Opens when START is pressed or Pad_ReadPressedCheckConnected != 1; fades XA (0x3C), stops voices (FUN_8002cf88), plays SFX 0x10B, sets 0x8005FC07 = 1; Match_UpdateFrame then runs only Pause_UpdateMenu while it is set.",
+     "evidence": "Opens when START is pressed or Pad_ReadPressedCheckConnected != 1; fades XA (0x3C), stops voices (FUN_8002cf88), plays SFX 0x10B, sets 0x8005FC07 = 1; Match_UpdateFrame then runs only Pause_UpdateMenu while it is set. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Pause trigger during play (sub-states 0..3 from GameFlow_Update; also called by the VS/other updates 8009D65C/8009E5D0). Clears per-frame judge flags 0x8005FB40/FBF6/FBC8/FBC9, the flow timer and the pause cursor."
     },
     {
@@ -461,7 +461,7 @@
      "name": "Pause_UpdateMenu",
      "prototype": "void Pause_UpdateMenu(void)",
      "confidence": "Likely",
-     "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6.",
+     "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Two-entry pause menu: retry the match or quit to the title. Both choices blank the display (FUN_8002c9cc), play SFX 0x17 and reset phase/sub-state/timer to 0 so the setup phase runs again (or the transition takes over)."
     },
     {
@@ -469,7 +469,7 @@
      "name": "Dancer_StartVibration",
      "prototype": "void Dancer_StartVibration(u8 *dancer)",
      "confidence": "Likely",
-     "evidence": "Calls exe 80022BE4(1, dancer[5], 8); 80022BE4 with mode > 0 stores the frame count in 0x8005FD38/3C per port and its update path drives exe 80022AB4 (pad actuator, port 0/0x10, 0xFF). Only caller 8009B968 passes the dancer object of 0x80060E30 when its byte +7 is 0.",
+     "evidence": "Calls exe 80022BE4(1, dancer[5], 8); 80022BE4 with mode > 0 stores the frame count in 0x8005FD38/3C per port and its update path drives exe 80022AB4 (pad actuator, port 0/0x10, 0xFF). Only caller 8009B968 passes the dancer object of 0x80060E30 when its byte +7 is 0. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Requests an 8-frame controller vibration on the dancer's pad port (byte +5). Meaning of the triggering event in Match_UpdateFrame not analysed here."
     },
     {
@@ -477,7 +477,7 @@
      "name": "LoopSfx_StartPair",
      "prototype": "void LoopSfx_StartPair(void)",
      "confidence": "Likely",
-     "evidence": "Resets the envelope globals (mode 0x8005FB62 = -1) and starts sound 0x0C in voice slot 15 and 0x0D in slot 16 via exe 8002D050 at volume 0. Called at match setup (800962F4) and by 80099B5C / 8009D824.",
+     "evidence": "Resets the envelope globals (mode 0x8005FB62 = -1) and starts sound 0x0C in voice slot 15 and 0x0D in slot 16 via exe 8002D050 at volume 0. Called at match setup (800962F4) and by 80099B5C / 8009D824. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Starts the stereo pair of looping sounds whose volume LoopSfx_UpdateFade controls (slot 15 left, slot 16 right). Content of sounds 0x0C/0x0D unverified (crowd ambience is a guess, not evidence)."
     },
     {
@@ -485,7 +485,7 @@
      "name": "LoopSfx_FadeSwell",
      "prototype": "void LoopSfx_FadeSwell(s16 duration, u8 peak, u8 end)",
      "confidence": "Likely",
-     "evidence": "Sets mode 0 and duration/peak/end; LoopSfx_UpdateFade mode 0 rises to peak over the first half and falls to end over the second. Callers 800988CC (0x64,0x55,0x14), 80099190 (0x50,0x55,7).",
+     "evidence": "Sets mode 0 and duration/peak/end; LoopSfx_UpdateFade mode 0 rises to peak over the first half and falls to end over the second. Callers 800988CC (0x64,0x55,0x14), 80099190 (0x50,0x55,7). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Swell envelope for the loop pair."
     },
     {
@@ -493,7 +493,7 @@
      "name": "LoopSfx_FadeUp",
      "prototype": "void LoopSfx_FadeUp(s16 duration, u8 target)",
      "confidence": "Likely",
-     "evidence": "Mode 1: linear rise from the current volume to target. Callers in 8009A058 (0x14,0x14) and (6,0x2D).",
+     "evidence": "Mode 1: linear rise from the current volume to target. Callers in 8009A058 (0x14,0x14) and (6,0x2D). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Rising envelope for the loop pair; stops when the volume reaches target."
     },
     {
@@ -501,7 +501,7 @@
      "name": "LoopSfx_FadeDown",
      "prototype": "void LoopSfx_FadeDown(s16 duration, u8 target)",
      "confidence": "Likely",
-     "evidence": "Mode 2: falls from the current volume toward 0 over duration, stops once at or below target. Callers 80098F04, 8009901C, 8009A058 (0x14,7), (0x32,0xF).",
+     "evidence": "Mode 2: falls from the current volume toward 0 over duration, stops once at or below target. Callers 80098F04, 8009901C, 8009A058 (0x14,7), (0x32,0xF). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Falling envelope for the loop pair."
     },
     {
@@ -509,7 +509,7 @@
      "name": "LoopSfx_UpdateFade",
      "prototype": "void LoopSfx_UpdateFade(void)",
      "confidence": "Likely",
-     "evidence": "Called every frame by GameFlow_Update and the other flow updates (8009D65C, 8009E5D0). Interpolates in 4.12 fixed point and applies the volume with exe 8002D3C0(15, v, 0) and (16, 0, v).",
+     "evidence": "Called every frame by GameFlow_Update and the other flow updates (8009D65C, 8009E5D0). Interpolates in 4.12 fixed point and applies the volume with exe 8002D3C0(15, v, 0) and (16, 0, v). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Advances the loop-sound envelope by one frame; mode -1 = idle; ends when elapsed > duration."
     },
     {
@@ -517,7 +517,7 @@
      "name": "Sfx_PlayQueuedOnBeat",
      "prototype": "void Sfx_PlayQueuedOnBeat(void)",
      "confidence": "Likely",
-     "evidence": "Plays 0x8005F7C2 in voice slot 14 (exe 8002D050) when g_BeatIndex & 3 == 2, then clears it to -1. Called at the end of Match_UpdateFrame; 8009A058 queues 0x107/0x108/0x10A/0x10F/0x110.",
+     "evidence": "Plays 0x8005F7C2 in voice slot 14 (exe 8002D050) when g_BeatIndex & 3 == 2, then clears it to -1. Called at the end of Match_UpdateFrame; 8009A058 queues 0x107/0x108/0x10A/0x10F/0x110. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Defers an announcer/effect sound to a fixed beat of the measure."
     },
     {
@@ -525,7 +525,7 @@
      "name": "Hiro_PlayVoice",
      "prototype": "void Hiro_PlayVoice(u32 side)",
      "confidence": "Likely",
-     "evidence": "Returns unless dancer byte +4 (character id) == 8 (Hiro per notes/RANDOM_OPPONENTS_RESEARCH.md); plays 0x1806..0x180F. Voice banks are 0x10xx + character id (Heat 10xx, notes/FRIDA_TESTER_FIXES.md), so 0x18xx is Hiro's bank.",
+     "evidence": "Returns unless dancer byte +4 (character id) == 8 (Hiro per notes/RANDOM_OPPONENTS_RESEARCH.md); plays 0x1806..0x180F. Voice banks are 0x10xx + character id (Heat 10xx, notes/FRIDA_TESTER_FIXES.md), so 0x18xx is Hiro's bank. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Random Hiro voice line for the given side: 0x180E/F on stage kind 6 (when 0x801E53C7 == 0 or 0x8005FB72 != 0), 0x180C/D when 0x8005FBDE == other side + 1, else one of 0x1806..0x180B. Called from 800966A4, 8009A058 (measure results and a 1/64 chance per frame during Fever/continue)."
     },
     {
@@ -533,7 +533,7 @@
      "name": "TimingGauge_BuildTimes",
      "prototype": "void TimingGauge_BuildTimes(void)",
      "confidence": "Likely",
-     "evidence": "Writes 801CC4F0[0..6] = {0, c-0x8005FBF1, c-0x8005FB4B, c, c+0x8005FB4B, c+0x8005FBF1, 0x8005FC04} with c = 0x8005F7CA; callers set c and 0x8005FC04 from the beat table just before (8009A33C, 80099B18).",
+     "evidence": "Writes 801CC4F0[0..6] = {0, c-0x8005FBF1, c-0x8005FB4B, c, c+0x8005FB4B, c+0x8005FBF1, 0x8005FC04} with c = 0x8005F7CA; callers set c and 0x8005FC04 from the beat table just before (8009A33C, 80099B18). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Builds the measure's time points for the practice timing gauge (judge beat and two window widths)."
     },
     {
@@ -541,7 +541,7 @@
      "name": "TimingGauge_ScaleToPixels",
      "prototype": "void TimingGauge_ScaleToPixels(int centre_x)",
      "confidence": "Likely",
-     "evidence": "801CC4E8[i] = (centre_x*801CC4F0[i] + c/2)/c, c = 801CC4F0[3]; only caller 80099B20 passes 0xB6.",
+     "evidence": "801CC4E8[i] = (centre_x*801CC4F0[i] + c/2)/c, c = 801CC4F0[3]; only caller 80099B20 passes 0xB6. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Scales the gauge time points so the judge beat lands at centre_x pixels."
     },
     {
@@ -549,7 +549,7 @@
      "name": "TimingGauge_TimeToX",
      "prototype": "u32 TimingGauge_TimeToX(int t)",
      "confidence": "Likely",
-     "evidence": "Piecewise-linear lookup over 801CC4F0 -> 801CC4E8 (segments 1..6, rounded), returns 801CC4EE past the end. Only caller TimingGauge_Draw.",
+     "evidence": "Piecewise-linear lookup over 801CC4F0 -> 801CC4E8 (segments 1..6, rounded), returns 801CC4EE past the end. Only caller TimingGauge_Draw. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Maps a measure-relative time to a gauge X offset."
     },
     {
@@ -557,7 +557,7 @@
      "name": "Hud_DrawCommandFrame",
      "prototype": "void Hud_DrawCommandFrame(s16 x, s16 y)",
      "confidence": "Likely",
-     "evidence": "Seven 28x17 semi-transparent sprites from HUD sheet 0x80055FCC (pieces end/middle x4/piece5/end), palette row of record 3's CLUT; palette row shifts by one on alternate beats when 0x8005FC06 is set. Runtime 2026-11-01 (notes/command_bar_fill_20261101): tpage 0x18 4bpp abr 0; CLUT y=67 green (0,0x40,0), y=66 flash green (0x50,0xD8,0), y=69 red (0x40,8,0), y=68 flash red (0xE8,0x20,0), all STP set; texel indices 1/2 opaque-body, 0 transparent corners. Only caller Hud_DrawCommandRow, after the icons.",
+     "evidence": "Seven 28x17 semi-transparent sprites from HUD sheet 0x80055FCC (pieces end/middle x4/piece5/end), palette row of record 3's CLUT; palette row shifts by one on alternate beats when 0x8005FC06 is set. Runtime 2026-11-01 (notes/command_bar_fill_20261101): tpage 0x18 4bpp abr 0; CLUT y=67 green (0,0x40,0), y=66 flash green (0x50,0xD8,0), y=69 red (0x40,8,0), y=68 flash red (0xE8,0x20,0), all STP set; texel indices 1/2 opaque-body, 0 transparent corners. Only caller Hud_DrawCommandRow, after the icons. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Draws the box behind a command row into OT slot 3."
     },
     {
@@ -565,7 +565,7 @@
      "name": "TimingGauge_Draw",
      "prototype": "void TimingGauge_Draw(s16 x, s16 y, int side, int flash)",
      "confidence": "Likely",
-     "evidence": "Only caller Hud_DrawCommandRow when g_GameType == 3 (practice, annotations g_GameType). Draws exe 8002E96C tiles: pink 2x3 marker at g_FramesSinceBar, white marker at the side's input time (cached in SideAnim+0x0A), and the window bar from gauge point 1 to 5, green or red by flash.",
+     "evidence": "Only caller Hud_DrawCommandRow when g_GameType == 3 (practice, annotations g_GameType). Draws exe 8002E96C tiles: pink 2x3 marker at g_FramesSinceBar, white marker at the side's input time (cached in SideAnim+0x0A), and the window bar from gauge point 1 to 5, green or red by flash. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Practice-mode timing gauge under the command row."
     },
     {
@@ -573,7 +573,7 @@
      "name": "Hud_DrawCommandRow",
      "prototype": "void Hud_DrawCommandRow(int x, int y, s16 *buttons, int side)",
      "confidence": "Likely",
-     "evidence": "Icon switch on pad bits 0x10/0x20/0x40/0x80/0x1000/0x2000/0x4000/0x8000 (button mapping per notes/FRIDA_PORT_RESEARCH.md); callers in 8009A058 pass (0x1E,0x71,list,0) and (0x11D,0x71,list,1) with lists from the per-character command table 0x8004EDCC/0x8004F00C.",
+     "evidence": "Icon switch on pad bits 0x10/0x20/0x40/0x80/0x1000/0x2000/0x4000/0x8000 (button mapping per notes/FRIDA_PORT_RESEARCH.md); callers in 8009A058 pass (0x1E,0x71,list,0) and (0x11D,0x71,list,1) with lists from the per-character command table 0x8004EDCC/0x8004F00C. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Draws one side's command (21x13 icons right to left from x+0xAD; dimmed once entered, black when progress < 0), then the frame, and in practice mode the timing gauge plus a 188x3 base bar."
     },
     {
@@ -581,7 +581,7 @@
      "name": "Hud_AddResetDrawMode",
      "prototype": "void Hud_AddResetDrawMode(void)",
      "confidence": "Likely",
-     "evidence": "Adds a DR_MODE with GetTPage(0,0,0,0), dither and draw-to-display on, to OT slot 3; called once in 8009A058 right after the two Hud_DrawCommandRow calls.",
+     "evidence": "Adds a DR_MODE with GetTPage(0,0,0,0), dither and draw-to-display on, to OT slot 3; called once in 8009A058 right after the two Hud_DrawCommandRow calls. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Resets the texture page after the HUD primitives in OT slot 3 (linked last, so executed before them per the reverse-OT order; exact purpose Likely)."
     },
     {
@@ -589,7 +589,7 @@
      "name": "Score_UpdateTier",
      "prototype": "void Score_UpdateTier(int side)",
      "confidence": "Likely",
-     "evidence": "Counts thresholds 0x80052794 {4500,9300,14100,18900} * 0x8005F7D8 / 256 that g_Score[side] has reached; stores 0..4 at 0x8005FC18 + side*0x32 + 0x1C. Called after score changes in 8009A058.",
+     "evidence": "Counts thresholds 0x80052794 {4500,9300,14100,18900} * 0x8005F7D8 / 256 that g_Score[side] has reached; stores 0..4 at 0x8005FC18 + side*0x32 + 0x1C. Called after score changes in 8009A058. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Updates the side's score tier (likely drives dance level / animation group)."
     },
     {
@@ -597,7 +597,7 @@
      "name": "Match_StartMusic",
      "prototype": "void Match_StartMusic(void)",
      "confidence": "Likely",
-     "evidence": "Match_UpdateFrame sub-state 0. Plays XA track 0x8008A308 when 0x8008A350 == -1, clears 0x8008A354 each frame, sets 0x8005F7C8 and sub-state 1 once *0x8005F7D4 < *0x8008A34C; fallback after 0x78 frames.",
+     "evidence": "Match_UpdateFrame sub-state 0. Plays XA track 0x8008A308 when 0x8008A350 == -1, clears 0x8008A354 each frame, sets 0x8005F7C8 and sub-state 1 once *0x8005F7D4 < *0x8008A34C; fallback after 0x78 frames. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Starts the match song and waits until it is running; Match_UpdateFrame returns early until 0x8005F7C8 is set."
     },
     {
@@ -605,7 +605,7 @@
      "name": "Match_WaitIntroTime",
      "prototype": "void Match_WaitIntroTime(void)",
      "confidence": "Likely",
-     "evidence": "Sub-state 1: g_FlowStep = 2 once g_XaClock (0x8008A354) >= (s16)0x8005FB5A.",
+     "evidence": "Sub-state 1: g_FlowStep = 2 once g_XaClock (0x8008A354) >= (s16)0x8005FB5A. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Waits for an XA time before the next start step."
     },
     {
@@ -613,7 +613,7 @@
      "name": "Match_WaitBeatIndex",
      "prototype": "void Match_WaitBeatIndex(void)",
      "confidence": "Likely",
-     "evidence": "Sub-state 2: g_FlowStep = 3 once (s16)0x8005FBDA >= (s16)0x8005FBCC.",
+     "evidence": "Sub-state 2: g_FlowStep = 3 once (s16)0x8005FBDA >= (s16)0x8005FBCC. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Waits for the judge beat counter."
     },
     {
@@ -621,7 +621,7 @@
      "name": "Match_WaitBeatPassed",
      "prototype": "void Match_WaitBeatPassed(void)",
      "confidence": "Likely",
-     "evidence": "Sub-state 3: g_FlowStep = 4 and g_FlowSubStep = 0 once (s16)0x8005F7C0 > (s16)0x8005FCA2. Sub-state 4 handler MatchEnd_DecideWinner starts LoopSfx_FadeSwell (0x64,0x55,0x14).",
+     "evidence": "Sub-state 3: g_FlowStep = 4 and g_FlowSubStep = 0 once (s16)0x8005F7C0 > (s16)0x8005FCA2. Sub-state 4 handler MatchEnd_DecideWinner starts LoopSfx_FadeSwell (0x64,0x55,0x14). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Waits until the beat index passes a limit, then hands over to sub-state 4 (probably the end of the dance; not verified)."
     },
     {
@@ -629,7 +629,7 @@
      "name": "MatchEnd_DecideWinner",
      "prototype": "void MatchEnd_DecideWinner(void)",
      "confidence": "Likely",
-     "evidence": "Called only from Match_UpdateFrame case 4 (match phase 0x8005E7BC == 4). Jump table 0x8008F7A4 (6 cases). Compares score words 0x8005FBE8/EC (notes/RANDOM_OPPONENTS_RESEARCH.md) and stores 1/2/3 into 0x8005FB89 (win test 0x8005FB89 == active+1 in notes/DEBUG_MENU_CLAUDE_HANDOFF.md). Sets 0x8005FBB0 = 1 when the top score >= 0x8005F7D8 * 24000 >> 8 (= x93.75), which notes/FRIDA_PORT_RESEARCH.md s.12 records as the Fever Time trigger at 80098C58. Announcements via FUN_8002d050(0xE, 0x100/0x101/0x102/0x1A08/table 0x8005279C).",
+     "evidence": "Called only from Match_UpdateFrame case 4 (match phase 0x8005E7BC == 4). Jump table 0x8008F7A4 (6 cases). Compares score words 0x8005FBE8/EC (notes/RANDOM_OPPONENTS_RESEARCH.md) and stores 1/2/3 into 0x8005FB89 (win test 0x8005FB89 == active+1 in notes/DEBUG_MENU_CLAUDE_HANDOFF.md). Sets 0x8005FBB0 = 1 when the top score >= 0x8005F7D8 * 24000 >> 8 (= x93.75), which notes/FRIDA_PORT_RESEARCH.md s.12 records as the Fever Time trigger at 80098C58. Announcements via FUN_8002d050(0xE, 0x100/0x101/0x102/0x1A08/table 0x8005279C). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Match phase 4 handler, stepped by 0x8005E7C0. Waits until both dancers report status bit 0 (FUN_80027a80), then decides the winner (0x8005FB89: 1 P1, 2 P2, 3 draw), picks an end pose clip per side into 0x801CC4F8 (winner 140 + rand % per-character count 0x80052B5C, others 150..152, draw keeps the two different) and sets the Fever mode byte 0x8005FBB0 (1 Fever, 2 when both are above the threshold within 1000 points). Later steps play the winner/loser voice in sound slot 14 and wait for it; a draw skips them. Stage/chart 11 has a special case using byte 0x801EA08C from the stage overlay. Practice (game type 3) never decides a winner here."
     },
     {
@@ -637,7 +637,7 @@
      "name": "MatchEnd_WaitIdleAndBranch",
      "prototype": "void MatchEnd_WaitIdleAndBranch(void)",
      "confidence": "Likely",
-     "evidence": "Match_UpdateFrame case 5. Tests g_XaTrackPlaying 0x8008A350 == -1, FUN_80027a80 bit 0 for 0x80060CC8 and 0x80060D60, u16 slots 0x8006EF58/EF70/EF78 == 0xFFFF and 0x8005E520 == 0 before writing 0x8005E7BC = 6, 8 or 9 (80098F04-80099018).",
+     "evidence": "Match_UpdateFrame case 5. Tests g_XaTrackPlaying 0x8008A350 == -1, FUN_80027a80 bit 0 for 0x80060CC8 and 0x80060D60, u16 slots 0x8006EF58/EF70/EF78 == 0xFFFF and 0x8005E520 == 0 before writing 0x8005E7BC = 6, 8 or 9 (80098F04-80099018). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Match phase 5 handler. Once the song has stopped it sets the match-finished flag 0x8005FC02, then waits for both dancers and sound slots 14/17/18 to go idle. With Fever mode set (0x8005FBB0) it enters phase 6 (Fever Time); otherwise it calls LoopSfx_FadeDown(0x32, 7) and goes to phase 8 (1P loss: game type 1 and the active side did not win) or phase 9 (exit)."
     },
     {
@@ -645,7 +645,7 @@
      "name": "FeverTime_Begin",
      "prototype": "void FeverTime_Begin(void)",
      "confidence": "Likely",
-     "evidence": "Match_UpdateFrame case 6, entered only when 0x8005FBB0 != 0. Sets 0x8008A31C (the Fever dancer, notes/FRIDA_PORT_RESEARCH.md s.12) and calls loader exe 800313EC (same note: Fever entry loader, polled with 1). Plays XA track 0x1C, waits until 0x8005F7D4 < 0x8008A34C (docs/ENDINGS.md: audio position moved), then Chart_Load(12) and phase 7.",
+     "evidence": "Match_UpdateFrame case 6, entered only when 0x8005FBB0 != 0. Sets 0x8008A31C (the Fever dancer, notes/FRIDA_PORT_RESEARCH.md s.12) and calls loader exe 800313EC (same note: Fever entry loader, polled with 1). Plays XA track 0x1C, waits until 0x8005F7D4 < 0x8008A34C (docs/ENDINGS.md: audio position moved), then Chart_Load(12) and phase 7. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (13 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Match phase 6. Step 0 (music stopped): stores the Fever dancer pointer and a value from the other side's data (+0x824 -> +8) into 0x8008A30C, starts the Fever entry load. Step 1: when loaded, sets volume and plays XA track 28 and snapshots the start position. Step 2: holds the XA clock 0x8008A354 at 0 until the stream moves, then loads chart 12, sets 0x8005FC81, enters phase 7 and calls LoopSfx_FadeDown(0x32, 0x14)."
     },
     {
@@ -653,7 +653,7 @@
      "name": "FeverTime_Update",
      "prototype": "void FeverTime_Update(void)",
      "confidence": "Likely",
-     "evidence": "Match_UpdateFrame case 7, the phase set by FeverTime_Begin. Steps 0, 4, 5 only (80099190-8009926C); Xa_RequestFade(0x50) and g_XaTrackPlaying == -1 -> phase 9.",
+     "evidence": "Match_UpdateFrame case 7, the phase set by FeverTime_Begin. Steps 0, 4, 5 only (80099190-8009926C); Xa_RequestFade(0x50) and g_XaTrackPlaying == -1 -> phase 9. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Match phase 7 (Fever Time dance). Step 0 calls Hud_DrawJitterWord when the chart start time 0x8005FB5A < 181 and waits for the XA clock to reach it (step 1); steps 1-3 are advanced inside Match_UpdateFrame. Step 4 fades the music over 80 frames and calls LoopSfx_FadeSwell(0x50, 0x55, 7); step 5 waits for the music to stop and moves to phase 9."
     },
     {
@@ -661,7 +661,7 @@
      "name": "Match_SetExitPhase",
      "prototype": "void Match_SetExitPhase(void)",
      "confidence": "Confirmed",
-     "evidence": "Single store 0x8005E7B8 = 2 (80099270-8009927C); Match_UpdateFrame case 9. VsMatch_Update and Practice_Update run their exit handler when 0x8005E7B8 == 2.",
+     "evidence": "Single store 0x8005E7B8 = 2 (80099270-8009927C); Match_UpdateFrame case 9. VsMatch_Update and Practice_Update run their exit handler when 0x8005E7B8 == 2. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Match phase 9: sets the mode-loop phase 0x8005E7B8 to 2 so the owning state (e.g. VsMatch_Update) runs its exit routine on the next frame."
     },
     {
@@ -669,7 +669,7 @@
      "name": "Command_SelectNext",
      "prototype": "void Command_SelectNext(void)",
      "confidence": "Likely",
-     "evidence": "Writes the command id 0x8005FC1A (+side*0x32), read as the current command 'cid' in notes/frida_port_research/input_validation.py, and resolves it through 0x8004EDCC (id < 50) / 0x8004F00C (id >= 50) indexed by character*32 + mode*8 (same script). Counts the zero-terminated u16 mask list into +0x08. Called from Match_UpdateFrame and Match_ResetState.",
+     "evidence": "Writes the command id 0x8005FC1A (+side*0x32), read as the current command 'cid' in notes/frida_port_research/input_validation.py, and resolves it through 0x8004EDCC (id < 50) / 0x8004F00C (id >= 50) indexed by character*32 + mode*8 (same script). Counts the zero-terminated u16 mask list into +0x08. Called from Match_UpdateFrame and Match_ResetState. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "For each side (Practice: active side only) chooses the next command: 0 when the side is off (+0x20, early measures with 0x8005FC06, or not its turn); for turn 3 (both) from level table 0x8004ED8C or pair table 0x8009EC98; for its own turn from 0x8009ECBE (forced index) or a level band chosen by the measure counter 0x8005FB48 with 'used' flags at +0x09/+0x0C/+0x12 (candidates 0x8004ED94/9C/A4). Then stores the first mask (+0x04, previous to +0x06), the length (+0x08), clears the CPU variant (+0x31) and calls PadJudge_OpenWindow((s8)0x8005FBF5)."
     },
     {
@@ -677,7 +677,7 @@
      "name": "Match_ResetState",
      "prototype": "void Match_ResetState(void)",
      "confidence": "Likely",
-     "evidence": "Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0, finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824 path) and from Match_Prepare.",
+     "evidence": "Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0, finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824 path) and from Match_Prepare. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Resets per-match state before play: flags (0x8005FC80, FC07 pause, FC02 finished, FC81, FB52/53, FBCA, F7C2 = 0xFFFF), both sides' score, combo and rate counters, and both MatchSide records (+0x00 = -1, +0x1B = 2, +0x2F = 0xFF, rest 0, used flags cleared). Then picks the first commands (Command_SelectNext), calls PadJudge_ResetSides and sets 0x8005E2F2/0x8005E316 to -1."
     },
     {
@@ -685,7 +685,7 @@
      "name": "Chart_Load",
      "prototype": "void Chart_Load(int chart)",
      "confidence": "Confirmed",
-     "evidence": "2026-11-18: linked listing 8009999C..80099A40 read for the arcade songs (prologue: table 8004F280 via lui/addiu, sll/addu, lw at 800999C0; then the four header halfwords and the beat-time loop); the chart format (header first beat, duration, beats, intro beats; u16 section words, 0xFFFF end) matches the arcade's charts in u19 (tools/test_song_charts.py). NEW CE: the final link rewrites 800999A0..800999C0 so the table entry goes through ChartFor 80048F50 (tools/song_charts.py). Reads pointer 0x8004F280[chart] (per-stage chart table, notes/FRIDA_PORT_RESEARCH.md stage loading list) and four header halfwords (8009999C-80099A30); builds 0x1B0 beat times at 0x8005F7E0. Called with *0x8008A2C8 by both scene loaders and with 12 by FeverTime_Begin. 0x8005FBDA (reset here) is the judge beat counter in notes/FRIDA_PORT_RESEARCH.md.",
+     "evidence": "2026-11-18: linked listing 8009999C..80099A40 read for the arcade songs (prologue: table 8004F280 via lui/addiu, sll/addu, lw at 800999C0; then the four header halfwords and the beat-time loop); the chart format (header first beat, duration, beats, intro beats; u16 section words, 0xFFFF end) matches the arcade's charts in u19 (tools/test_song_charts.py). NEW CE: the final link rewrites 800999A0..800999C0 so the table entry goes through ChartFor 80048F50 (tools/song_charts.py). Reads pointer 0x8004F280[chart] (per-stage chart table, notes/FRIDA_PORT_RESEARCH.md stage loading list) and four header halfwords (8009999C-80099A30); builds 0x1B0 beat times at 0x8005F7E0. Called with *0x8008A2C8 by both scene loaders and with 12 by FeverTime_Begin. 0x8005FBDA (reset here) is the judge beat counter in notes/FRIDA_PORT_RESEARCH.md. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Loads dance chart 'chart': stores start time (0x8005FB5A), duration (0x8005FB44), beat count (0x8005FCA2), header[3] (0x8005FBCC), scoring beats = count - header[3] (0x8005F7D8) and the body pointer (0x8005FBAC/0x8005FBC0). Fills the beat time table 0x8005F7E0[432] with start + round(i * duration / count), resets the beat/measure/turn counters, derives 0x8005FC04 (4-beat length) and 0x8005F7CA (3-beat length) and calls TimingGauge_BuildTimes and TimingGauge_ScaleToPixels(0xB6)."
     },
     {
@@ -693,7 +693,7 @@
      "name": "VsMatch_LoadScene",
      "prototype": "void VsMatch_LoadScene(void)",
      "confidence": "Likely",
-     "evidence": "Called only by VsMatch_Update (state 19) for phase 0. Fills scene-loader inputs 0x8008A318/19 (char|costume<<5, FRIDA notes 'A318/A319 = 0x20/0x40'), 0x8008A308 stage (docs/ANSWER_KEY_STAGES.md), then FUN_80033324 (scene loader, docs/RESEARCH.md) start/poll. CE sites 80099C34/3C/50/58 from frida_slot_bin.patch.",
+     "evidence": "Called only by VsMatch_Update (state 19) for phase 0. Fills scene-loader inputs 0x8008A318/19 (char|costume<<5, FRIDA notes 'A318/A319 = 0x20/0x40'), 0x8008A308 stage (docs/ANSWER_KEY_STAGES.md), then FUN_80033324 (scene loader, docs/RESEARCH.md) start/poll. CE sites 80099C34/3C/50/58 from frida_slot_bin.patch. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Phase-0 handler of the VS state, stepped by 0x8005E7BC: stops music, then (unless a retry 0x8005FC92 skips it) loads the stage and both dancers through the scene loader, packing character + (costume << 5) for each side. CE: retail added 0x20 only for costume 1; the Frida patch packs costume << 5 so costumes 2/3 survive. Step 3 binds the four dancer objects at 0x80060CC8 (FUN_80029088), loads the stage chart, initialises the 0x8005E2E8 control records, resets the match, sets the stage mix level and enters play phase 1."
     },
     {
@@ -701,7 +701,7 @@
      "name": "Cpu_AdvanceCommandInput",
      "prototype": "void Cpu_AdvanceCommandInput(MatchSide *cmd, SideAnim *ctl)",
      "confidence": "Likely",
-     "evidence": "Called twice from Match_UpdateFrame with (0x8005FC18, 0x8005E2E8) and (0x8005FC4A, 0x8005E30C) on the branch that does not call the pad routine FUN_80011c3c. Timing tables 0x8009ED2C..0x8009ED84 hold multiples of 128 up to 896 compared with 0x8005FBB4 & 0x3FF; variant counts per command length at 0x8009ED8E.",
+     "evidence": "Called twice from Match_UpdateFrame with (0x8005FC18, 0x8005E2E8) and (0x8005FC4A, 0x8005E30C) on the branch that does not call the pad routine FUN_80011c3c. Timing tables 0x8009ED2C..0x8009ED84 hold multiples of 128 up to 896 compared with 0x8005FBB4 & 0x3FF; variant counts per command length at 0x8009ED8E. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Simulated input for a non-human side. Picks a random timing variant for the current command (+0x31), may set the CPU's step to -1 (a miss) with chance 1/((0x8005FB51 + 50) * 8) per elapsed frame, and advances the number of entered buttons (ctl +0x10) when the sub-beat phase passes the next threshold. The final button is not handled here. Lengths > 7 compare with an uninitialised register."
     },
     {
@@ -709,7 +709,7 @@
      "name": "Match_UpdateFrame",
      "prototype": "void Match_UpdateFrame(void)",
      "confidence": "Likely",
-     "evidence": "Called once per frame by 800966A4 (1P flow, which then handles phase 8), 8009D65C (global state 19) and 8009E5D0 (state 23). Pause test lb 0x8005FC07 at 8009A05C (flag set by 8009747C on Start/pad loss, cleared by init 80099748). Jump table 0x8008F7D4[10] on lw 0x8005E7BC (8009A0B4-8009A0DC) to the phase handlers 80098740..80099270. Body walks the chart (section words beats|type<<8, notes/FRIDA_PORT_RESEARCH.md s3) via 0x8005FBAC and the beat table 0x8005F7E0, judges once per bar, adds scores 0x8005FBE8 (notes/RANDOM_OPPONENTS_RESEARCH.md), and issues clips via exe FUN_80027B10.",
+     "evidence": "Called once per frame by 800966A4 (1P flow, which then handles phase 8), 8009D65C (global state 19) and 8009E5D0 (state 23). Pause test lb 0x8005FC07 at 8009A05C (flag set by 8009747C on Start/pad loss, cleared by init 80099748). Jump table 0x8008F7D4[10] on lw 0x8005E7BC (8009A0B4-8009A0DC) to the phase handlers 80098740..80099270. Body walks the chart (section words beats|type<<8, notes/FRIDA_PORT_RESEARCH.md s3) via 0x8005FBAC and the beat table 0x8005F7E0, judges once per bar, adds scores 0x8005FBE8 (notes/RANDOM_OPPONENTS_RESEARCH.md), and issues clips via exe FUN_80027B10. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (396 cases, captured states; tools/game_flow_diff.py); open: see retail_evidence.json questions.",
      "comment": "Per-frame match update. If paused (0x8005FC07) it only runs the two exe per-frame updates and the pause menu (8009752C). Otherwise it runs the handler for g_FlowStep 0x8005E7BC (0 start music .. 9 exit), then the beat engine in phases 2/3/7: beat/bar advance, chart section parsing with turn handover after attacks, pad/CPU input, once-per-bar judgement (good/perfect windows 0x8005FBF1/0x8005FB4B), attack/dodge/counter resolution, score, streak reactions and the announcer voice queue 0x8005F7C2. It also draws the command bars, runs the Ready/GO intro (0x8005FC80), the song-end and Fever/shared-dance clip steps (phases 4 and 7, step 0x8005E7C0), then flushes each side's clip request to its animation controller and draws the HUD (80093AD4). Retail code; no CE patch inside it."
     },
     {
@@ -717,7 +717,7 @@
      "name": "VsMatch_Exit",
      "prototype": "void VsMatch_Exit(void)",
      "confidence": "Likely",
-     "evidence": "VsMatch_Update phase 2. Writes g_GlobalState 0x21 with mode 2 / next state 16 (docs/RESEARCH.md: mode 2 = character select) or g_GlobalState 14 (Game Flow init) when g_ChallengerFlag 0x8005FB71 and a winner are set, swapping g_ActiveSide if side^1 won.",
+     "evidence": "VsMatch_Update phase 2. Writes g_GlobalState 0x21 with mode 2 / next state 16 (docs/RESEARCH.md: mode 2 = character select) or g_GlobalState 14 (Game Flow init) when g_ChallengerFlag 0x8005FB71 and a winner are set, swapping g_ActiveSide if side^1 won. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Leaves the VS match: display cleanup (FUN_8002c9cc), FUN_8002cf88, mix level 0, sound banks from 2 closed, 0x8005E6B4 = 1. A normal VS match returns to character select (overlay mode 2, state 16). A challenger match returns to state 14 to continue the 1P route with the winner as the active side (clearing 0x8005FBA4 when the side changes)."
     },
     {
@@ -725,7 +725,7 @@
      "name": "VsMatch_Update",
      "prototype": "void VsMatch_Update(void)",
      "confidence": "Likely",
-     "evidence": "Global state table 0x8004F778 entry 19 -> 8009D65C (brief); entered from VsMatch_Init which sets g_GameType 2 (VS per main_executable/annotations.json). Dispatches 0x8005E7B8 0/1/2 to VsMatch_LoadScene / Match_UpdateFrame / VsMatch_Exit.",
+     "evidence": "Global state table 0x8004F778 entry 19 -> 8009D65C (brief); entered from VsMatch_Init which sets g_GameType 2 (VS per main_executable/annotations.json). Dispatches 0x8005E7B8 0/1/2 to VsMatch_LoadScene / Match_UpdateFrame / VsMatch_Exit. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "State 19 per-frame loop for VS (and challenger) matches: XA update, voice slots, frame begin, LoopSfx_UpdateFade, then the phase. In play it runs the match state machine, the pause check while phase < 4, and during Fever Time (phase 6 step > 1 or phase 7) lets the winning side(s) skip to the exit with START (mask 0x800 on 0x8005FD62 / 0x8005FD6A)."
     },
     {
@@ -733,7 +733,7 @@
      "name": "VsMatch_Init",
      "prototype": "void VsMatch_Init(void)",
      "confidence": "Likely",
-     "evidence": "State table entry 18 -> 8009D7B8 (brief). Stores g_GameType = 2 and g_GlobalState = 0x13 (8009D7B8-8009D820).",
+     "evidence": "State table entry 18 -> 8009D7B8 (brief). Stores g_GameType = 2 and g_GlobalState = 0x13 (8009D7B8-8009D820). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (13 cases, captured states; tools/game_flow_diff.py).",
      "comment": "State 18 entry: sets game type 2 (VS), clears 0x8005E6CC, sets reverb (3, 0x7F, 0x7F), clears the XA wait flag, match-started and retry flags and the phase/step, and switches to state 19 (VsMatch_Update)."
     },
     {
@@ -741,7 +741,7 @@
      "name": "Practice_LoadScene",
      "prototype": "void Practice_LoadScene(void)",
      "confidence": "Likely",
-     "evidence": "Called only by Practice_Update (state 23) phase 0. Same structure as VsMatch_LoadScene but writes 0xFF for the inactive side's 0x8008A318/19, remaps stage >= 12 via 0x80052E08 (8009D950-8009D980) and sets up the record buffer 0x801CC500 = 0x80060E40[side^1]. CE sites 8009D904/0C/34/3C from frida_slot_bin.patch.",
+     "evidence": "Called only by Practice_Update (state 23) phase 0. Same structure as VsMatch_LoadScene but writes 0xFF for the inactive side's 0x8008A318/19, remaps stage >= 12 via 0x80052E08 (8009D950-8009D980) and sets up the record buffer 0x801CC500 = 0x80060E40[side^1]. CE sites 8009D904/0C/34/3C from frida_slot_bin.patch. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Phase-0 handler of the Practice state: loads the stage and only the active side's dancer (character + (costume << 5), CE packing; the other slot is 0xFF). Stage ids >= 12 go through table 0x80052E08 before the scene loader. Step 3 points the Practice record buffer at the inactive side's data area and clears its count, then initialises exactly like the VS loader."
     },
     {
@@ -749,7 +749,7 @@
      "name": "Practice_DrawHud",
      "prototype": "void Practice_DrawHud(void)",
      "confidence": "Likely",
-     "evidence": "Draws strings 'LEVEL' 0x8008F7FC, 'POINTS' 0x8008F804, 'REST TIMES' 0x8008F80C with Font_DrawText and values with FUN_8001fc48. Only caller is Practice_Update.",
+     "evidence": "Draws strings 'LEVEL' 0x8008F7FC, 'POINTS' 0x8008F804, 'REST TIMES' 0x8008F80C with Font_DrawText and values with FUN_8001fc48. Only caller is Practice_Update. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Practice HUD for the active side at x = 0x8009EDF8[side]: LEVEL (+0x1C of the command record, plus 1), POINTS (score) and REST TIMES = (min(beatCount - judgeBeat + 1, beatCount - chart header[3] (((s16*)g_ChartSections)[-1], the same value as g_ChartIntroBeats)) + 2) >> 2, i.e. measures left. REST TIMES = min(total - beatAhead + 1, total - intro)."
     },
     {
@@ -757,7 +757,7 @@
      "name": "PracticeResult_StartReplayMusic",
      "prototype": "void PracticeResult_StartReplayMusic(void)",
      "confidence": "Likely",
-     "evidence": "PracticeResult_Update step 0. Clears 0x8008A354, plays XA track = 0x8008A308 (stage byte) when 0x8008A350 == -1, then waits for 0x8005F7D4 < 0x8008A34C (unsigned) like FeverTime_Begin.",
+     "evidence": "PracticeResult_Update step 0. Clears 0x8008A354, plays XA track = 0x8008A308 (stage byte) when 0x8008A350 == -1, then waits for 0x8005F7D4 < 0x8008A34C (unsigned) like FeverTime_Begin. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (13 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Results-screen replay, step 0: restarts the stage song and holds the XA clock at 0 until the stream moves, then clears the XA wait flag and moves to step 1 (replay)."
     },
     {
@@ -765,7 +765,7 @@
      "name": "PracticeResult_WaitReplayEnd",
      "prototype": "void PracticeResult_WaitReplayEnd(void)",
      "confidence": "Likely",
-     "evidence": "PracticeResult_Update step 1; when 0x8008A350 == -1 stores 0 to *0x801CC500 + 0x804 and 0x8005E7BC.",
+     "evidence": "PracticeResult_Update step 1; when 0x8008A350 == -1 stores 0 to *0x801CC500 + 0x804 and 0x8005E7BC. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (39 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Results-screen replay, step 1: when the song has ended, rewinds the record playback index and returns to step 0 so the replay loops."
     },
     {
@@ -773,7 +773,7 @@
      "name": "PracticeResult_ResetChoice",
      "prototype": "void PracticeResult_ResetChoice(void)",
      "confidence": "Likely",
-     "evidence": "Single store 0x8005FC08 = 0; 0x8005FC08 is the RETRY/QUIT cursor in PracticeResult_DrawAndInput (0 RETRY bright).",
+     "evidence": "Single store 0x8005FC08 = 0; 0x8005FC08 is the RETRY/QUIT cursor in PracticeResult_DrawAndInput (0 RETRY bright). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (13 cases, captured states; tools/game_flow_diff.py).",
      "comment": "Puts the results cursor on RETRY. Called by Practice_Update when the results screen opens."
     },
     {
@@ -781,7 +781,7 @@
      "name": "PracticeResult_DrawAndInput",
      "prototype": "void PracticeResult_DrawAndInput(void)",
      "confidence": "Likely",
-     "evidence": "Strings 'RESULT', 'FINISH COMBO', 'DANCE RATE', '%', 'JUST COMMAND RATE', 'POINTS', 'RETRY', 'QUIT' (0x8008F804..0x8008F85C). Reads PAD_PRESSED 0x8005FD62 + side*8 (left 0x8000 / right 0x2000 per notes/FRIDA_PORT_RESEARCH.md masks), confirm mask 0x840. QUIT writes g_GlobalState 0x21, mode 4, state 6 (mode 4 = title/options overlay, docs/RESEARCH.md).",
+     "evidence": "Strings 'RESULT', 'FINISH COMBO', 'DANCE RATE', '%', 'JUST COMMAND RATE', 'POINTS', 'RETRY', 'QUIT' (0x8008F804..0x8008F85C). Reads PAD_PRESSED 0x8005FD62 + side*8 (left 0x8000 / right 0x2000 per notes/FRIDA_PORT_RESEARCH.md masks), confirm mask 0x840. QUIT writes g_GlobalState 0x21, mode 4, state 6 (mode 4 = title/options overlay, docs/RESEARCH.md). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (39 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Draws the Practice result page for the active side: finish combo (0x8005FBD0), dance rate (0x8005FC98 * 100 / 0x8005FB98), just-command rate (0x8005FC88 * 100 / 0x8005FBF8), points. Left/right move the RETRY/QUIT cursor (SFX 0x18). START/X resets the phases; RETRY sets 0x8005FC92 and calls FUN_80031e70 (restart without reloading the scene), QUIT closes banks and goes to overlay mode 4, state 6. Same choice logic as the pause menu Pause_UpdateMenu."
     },
     {
@@ -789,7 +789,7 @@
      "name": "PracticeResult_Update",
      "prototype": "void PracticeResult_Update(void)",
      "confidence": "Likely",
-     "evidence": "Practice_Update phase 2. Calls the two replay steps, PracticeResult_DrawAndInput, builds a draw-mode + TILE packet (SetDrawMode/SetTile/SetSemiTrans, 512x240) linked into g_OrderingTableTop, and feeds entries of the 0x801CC500 record to FUN_80027b10 on the active dancer 0x80060CC8 + side*0x98.",
+     "evidence": "Practice_Update phase 2. Calls the two replay steps, PracticeResult_DrawAndInput, builds a draw-mode + TILE packet (SetDrawMode/SetTile/SetSemiTrans, 512x240) linked into g_OrderingTableTop, and feeds entries of the 0x801CC500 record to FUN_80027b10 on the active dancer 0x80060CC8 + side*0x98. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (39 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "Practice results loop: runs the replay music steps, draws the scene (FUN_8001361c, FUN_8002f1ec) and the result text, darkens the screen with a subtractive full-screen tile whose level 0x801CC504 rises to 0x40, and replays the recorded clip requests on the active dancer when the XA clock reaches each entry's time (otherwise calls FUN_80027b10 with 'no new clip')."
     },
     {
@@ -797,7 +797,7 @@
      "name": "Practice_ExitToMenu",
      "prototype": "void Practice_ExitToMenu(void)",
      "confidence": "Likely",
-     "evidence": "Practice_Update phase 3. Same exit as the QUIT branch of PracticeResult_DrawAndInput: g_GlobalState 0x21, g_NextOverlayMode 4, g_NextState 6.",
+     "evidence": "Practice_Update phase 3. Same exit as the QUIT branch of PracticeResult_DrawAndInput: g_GlobalState 0x21, g_NextOverlayMode 4, g_NextState 6. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (26 cases, synthetic states; tools/game_flow_diff.py).",
      "comment": "Leaves Practice for overlay mode 4 (title/options), state 6, after display cleanup, mix level 0 and closing banks from 2. No store of 3 to 0x8005E7B8 appears in the Game Flow pseudocode, so this path may be unused."
     },
     {
@@ -805,7 +805,7 @@
      "name": "Practice_Update",
      "prototype": "void Practice_Update(void)",
      "confidence": "Likely",
-     "evidence": "State table entry 23 -> 8009E5D0 (brief); entered from Practice_Init (g_GameType 3). Phase dispatch 0..3 (8009E5D0-8009E8A8); draws the LEVEL/POINTS/REST TIMES HUD; voices 0x4C00/01/02 by score thresholds 15000/21000 >> 8 per scoring beat.",
+     "evidence": "State table entry 23 -> 8009E5D0 (brief); entered from Practice_Init (g_GameType 3). Phase dispatch 0..3 (8009E5D0-8009E8A8); draws the LEVEL/POINTS/REST TIMES HUD; voices 0x4C00/01/02 by score thresholds 15000/21000 >> 8 per scoring beat. Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (52 cases, captured states; tools/game_flow_diff.py); path forcing recorded in decomp/game_flow/retail_evidence.json.",
      "comment": "State 23 per-frame loop for Practice (game type 3). In play it runs the match state machine, the Practice HUD (unless paused), the pause check, records the active dancer's clip requests with the XA time into the 0x801CC500 buffer while the song plays, plays one announcer comment from phase 4 on (by score), and when the match is finished opens the results (phase 2, fade 0). Phases 0/2/3 run Practice_LoadScene / PracticeResult_Update / Practice_ExitToMenu."
     },
     {
@@ -813,7 +813,7 @@
      "name": "Practice_Init",
      "prototype": "void Practice_Init(void)",
      "confidence": "Likely",
-     "evidence": "State table entry 22 -> 8009E8AC (brief). Stores g_GameType = 3 and g_GlobalState = 0x17 (8009E8AC-8009E91C).",
+     "evidence": "State table entry 22 -> 8009E8AC (brief). Stores g_GameType = 3 and g_GlobalState = 0x17 (8009E8AC-8009E91C). Retail C 2026-11-26: src/game_flow_retail/game_flow.c, differential-verified against the USA bytes (13 cases, captured states; tools/game_flow_diff.py).",
      "comment": "State 22 entry: sets game type 3 (Practice; also used by the CE Debug Practice route), clears 0x8005E6CC, reverb (3, 0x7F, 0x7F), clears the XA wait, match-started, retry and announcer-played (0x801CC508) flags and the phases, and switches to state 23 (Practice_Update)."
     }
    ],

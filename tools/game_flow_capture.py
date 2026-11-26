@@ -179,6 +179,16 @@ def pump():
                 ans = json.dumps(dict(state=u32(0x8005E7B4), overlay_id=u32(MODE_BASE), phase=u32(0x8005E7B8),
                                       step=u32(0x8005E7BC), frame=call('get_status')['internal_frame_number'],
                                       captured=len(saved), done=sum(1 for v in saved.values() if v >= a.per_function)))
+            elif f[0] == 'cop0':                            # exception state (EPC, Cause, BadVaddr) and pc
+                call('pause')
+                c0 = call('get_cop0_state'); r = call('read_registers', group='gpr')
+                ans = json.dumps(dict(pc=r['pc'], sp=r['sp'], epc=c0.get('EPC'), cause=c0.get('cause', {}).get('Excode_name'),
+                                      badv=c0.get('BadVaddr')))
+                call('continue')
+            elif f[0] == 'peek':                            # peek ADDR N
+                ans = call('read_memory', address=f[1], size=int(f[2]))['data']
+            elif f[0] == 'poke':                            # poke ADDR HEXBYTES (test setup only; never on captures)
+                call('write_memory', address=f[1], data=f[2])
             elif f[0] == 'missing':
                 ans = ' '.join(sorted(n for n in FUNCS.values() if saved.get(n, 0) == 0))
         except Exception as e:
