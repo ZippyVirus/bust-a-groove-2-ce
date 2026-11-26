@@ -47,7 +47,7 @@ extern u8 g_GaugeX[7];               /* 801CC4E8: the same marks in pixels */
 extern u8 g_JudgeWindowGood;
 extern u8 g_JudgeWindowPerfect;
 extern s16 g_BarJudgeOffset;         /* 8005F7CA (read as a byte by the gauge) */
-extern MatchSide g_MatchSide[2] __attribute__((aligned(4)));   /* 8005FC18 */
+extern MatchSide g_MatchSide[2];     /* 8005FC18 */
 extern SideAnim g_SideAnim[2];       /* 8005E2E8 */
 extern u8 g_NextOverlayMode;         /* 80060CC4 */
 extern s32 g_NextState;              /* 80060CC0 */
