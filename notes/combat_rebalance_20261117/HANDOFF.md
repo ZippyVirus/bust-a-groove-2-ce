@@ -1435,6 +1435,18 @@ with two full attacks; PIERCED text; later SHOW STEALER! graphic and Shorty's BA
   draws won by P1 (run 1) and P2 (runs 2, 3), none in run 4; P2's streak reached 9 in run 2 (a crash before the fix).
   Disc ad had hung in 4 of 5 runs.
 
+## Endings (2026-11-26)
+
+- `claude/combat-ending-check-20261125` (`notes/combat_ending_check_20261125/HANDOFF.md`, another session, same disc
+  bytes as ae: sha256 02b38149..., crc 2B61ED04) ran DEBUG > ENDING VIEWER as Heat, a VS match (modules registered
+  under Game Flow) and a whole 1P campaign through its ending to the Score Ranking: clean. The 4af4d1c guarded
+  effect-module stub holds in the endings.
+- Pander's and Robo-Z's own endings (the user's report, 2026-11-25), `runtime/ending_check.py OBJECT` (new: DEBUG >
+  ENDING VIEWER, the dancer by select object, until the title), disc ae, cold boots, 3x speed:
+  Pander (object 6): ending state 27 for 86 s, credits over Pander, back to the title, no stall (`ending_6.json`);
+  Robo-Z Gold (object 11): 76 s, credits over Robo-Z, back to the title (`ending_11.json`). Pander's ending crash is
+  fixed; Robo-Z's does not crash.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.
