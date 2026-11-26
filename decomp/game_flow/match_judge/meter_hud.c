@@ -141,6 +141,18 @@ static int sn(int a) { return g_SinTable[a & 0xFFF]; }
 typedef struct Loss { s16 v; u8 t, side, plus, pad; } Loss;
 static Loss Losses[4] = {{0}};
 static s32 Seen[2] = {0};
+/* SHOW STEALER!'s state (2026-11-26; stealer() below) */
+#include "show_stealer_data.h"
+extern u8 g_StolenTurn;                       /* @0x801CC4DA */
+#define g_SoloSectionCount AT(u8, 0x8005FBA0u)
+typedef struct Stealer {
+    u8 side, seen, tick, pad;                 /* side: 1 + the stealer while shown, 0 idle */
+    s16 time;
+    s8 jx[STEALER_LETTERS], jy[STEALER_LETTERS];
+    s16 scale[STEALER_LETTERS];
+    u32 seed;
+} Stealer;
+static Stealer St = {0};
 #endif
 
 void Meter_Reset(void)
@@ -159,6 +171,8 @@ void Meter_Reset(void)
         Seen[0] = g_Score[0]; Seen[1] = g_Score[1];
         for (s = 0; s < 4; s++)
             Losses[s].t = 0;
+        St.side = 0;                              /* SHOW STEALER! (below): nothing shown, count as now */
+        St.seen = g_SoloSectionCount;
     }
 #endif
 }
@@ -342,6 +356,75 @@ static void losses(void)
         l->t = l->t > g_FrameStep ? l->t - g_FrameStep : 0;
     }
 }
+
+/* ---- NEW CE (2026-11-26), Game Flow Extension builds only: SHOW STEALER! (user request 2026-11-25) ----
+ * When a hit hands the next solo to the attacker, the attacker's half shows "SHOW STEALER!" as the combo words show:
+ * same place (centred on the half, y 0xA6), same 85 % height (PolyFT4_DrawScaledCenteredY85), every letter shaking
+ * on its own every third frame with CHILLIN''s ranges (HudPopup_JitterGlyph type 4: x and y -2..+2, scale
+ * 0xE00 + 0..15 x 0x40) and still while paused, held for one bar (a word's step_time = g_BarFrames). It does not fly
+ * to the groove bars.
+ * Trigger, read from the retail turn logic (match_frame.c, the first solo after a both / rest section): that code
+ * increments g_SoloSectionCount and, when exactly one side was hit (hit_flag_b, which an armed hit sets for its
+ * knockdown of 1..3 bars), sets g_StolenTurn to the side that now dances (1 = P1, 2 = P2). A count one higher than
+ * last frame's with g_StolenTurn set is that hand-over.
+ * Art: tools/show_stealer.py (user-approved lettering, cut into horizontal letter slices placed in unused texels of
+ * the combo-word sheet, with its own CLUT row there). The slices of a letter share their cut lines (both edges come
+ * from the same letter-relative row), so a shaking, scaled letter shows no seam. A private generator drives the shake
+ * so the game's rand() sequence (CPU play) is unchanged. */
+
+static int st_rand(int n)
+{
+    St.seed = St.seed * 1103515245u + 12345u;
+    return (St.seed >> 16) % n;
+}
+
+static void stealer(void)
+{
+    MATCH_BSS;
+    const HudSprite *t = &g_HudSprites[2];
+    const StealerPiece *p;
+    u8 n = g_SoloSectionCount;
+    int i, x2, y2;
+    if ((u8)(n - St.seen) == 1 && g_StolenTurn) {
+        St.side = g_StolenTurn;
+        St.time = g_BarFrames;
+        St.tick = 3;                              /* shake on the first frame */
+    }
+    St.seen = n;
+    if (!St.side)
+        return;
+    if (!g_PauseFlag) {
+        St.tick += g_FrameStep;
+        if (St.tick > 2) {
+            St.tick = 0;
+            for (i = 0; i < STEALER_LETTERS; i++) {
+                St.jx[i] = st_rand(5) - 2;
+                St.jy[i] = st_rand(5) - 2;
+                St.scale[i] = st_rand(16) * 0x40 + 0xE00;
+            }
+        }
+    }
+    x2 = ((St.side - 1) * 0x100 + 0x80) * 2;      /* the word centre, in half pixels */
+    y2 = 0xA6 * 2;
+    for (p = StealerPieces; p < StealerPieces + STEALER_PIECES; p++) {
+        const StealerLetter *L = &StealerLetters[p->letter];
+        int k = p->letter, sx = St.scale[k], sy = sx * 85 / 100;
+        /* the letter centre (half pixels): its art offset from the word centre, heights at 85 %, plus the shake */
+        int cx = x2 + 2 * L->x + L->w - STEALER_ART_W + 2 * St.jx[k];
+        int cy = y2 + (2 * L->y + L->h - STEALER_ART_H) * 85 / 100 + 2 * St.jy[k];
+        int x0 = (cx + ((2 * p->ox - L->w) * sx >> 12)) >> 1, x1 = (cx + ((2 * (p->ox + p->w) - L->w) * sx >> 12)) >> 1;
+        int y0 = (cy + ((2 * p->oy - L->h) * sy >> 12)) >> 1, y1 = (cy + ((2 * (p->oy + p->h) - L->h) * sy >> 12)) >> 1;
+        int u0 = t->u + p->u, v0 = t->v + p->v;
+        u32 *q = packet(10, 0);                   /* slot 0, as the combo words (DrawGlyph: g_OrderingTableTop) */
+        q[1] = 0x2C808080;
+        q[2] = (u16)x0 | (u32)(u16)y0 << 16;  q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
+        q[4] = (u16)x1 | (u32)(u16)y0 << 16;  q[5] = (u8)(u0 + p->w) | (u8)v0 << 8 | (u32)t->tpage << 16;
+        q[6] = (u16)x0 | (u32)(u16)y1 << 16;  q[7] = (u8)u0 | (u8)(v0 + p->h) << 8;
+        q[8] = (u16)x1 | (u32)(u16)y1 << 16;  q[9] = (u8)(u0 + p->w) | (u8)(v0 + p->h) << 8;
+    }
+    if (!g_PauseFlag && (St.time -= g_FrameStep) <= 0)
+        St.side = 0;
+}
 #endif
 
 void Meter_DrawEffects(void)
@@ -351,6 +434,7 @@ void Meter_DrawEffects(void)
     if (!active()) return;
 #ifdef CE_GFX_EXTENSION
     losses();
+    stealer();
 #endif
     for (o = Orbs; o < Orbs + ORBS; o++) {
         int x, y, t = o->phase;

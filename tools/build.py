@@ -254,6 +254,17 @@ def main():
         with open(os.path.join(a.out, 'HUD_HINTS.json'), 'w') as stream:
             json.dump(hint_receipt, stream, indent=2)
         print('  added action hints in native HUD name lettering')
+        # NEW CE 2026-11-26: SHOW STEALER! letters on the combo-word sheet (child 3, same size). Only its Game Flow
+        # Extension code (meter_hud.c, CE_GFX_EXTENSION) draws them, so builds without the extension stay unchanged.
+        if os.environ.get('BAG2CE_GF_EXTENSION') == '1':
+            from show_stealer import install as add_show_stealer
+            with open(copies['BUST2.BIN'], 'rb') as stream:
+                stealer_archive, stealer_receipt = add_show_stealer(stream.read())
+            with open(copies['BUST2.BIN'], 'wb') as stream:
+                stream.write(stealer_archive)
+            with open(os.path.join(a.out, 'SHOW_STEALER.json'), 'w') as stream:
+                json.dump(stealer_receipt, stream, indent=2)
+            print('  added SHOW STEALER! lettering to the combo-word sheet')
         # After hud_hints (same pack, same-size sheet edit) and before the relink's compaction.
         from song_title import install as add_song_title
         with open(copies['BUST2.BIN'], 'rb') as stream:

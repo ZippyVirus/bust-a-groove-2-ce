@@ -1447,6 +1447,45 @@ with two full attacks; PIERCED text; later SHOW STEALER! graphic and Shorty's BA
   Robo-Z Gold (object 11): 76 s, credits over Robo-Z, back to the title (`ending_11.json`). Pander's ending crash is
   fixed; Robo-Z's does not crash.
 
+## SHOW STEALER! (2026-11-26)
+
+User request 2026-11-25: when an attack downs a player before a solo and steals it, "ShOW / STEALER!" in the
+attacker's space with the combo words' animation and letter shake, without the flight to the groove bars.
+
+- Art, user-approved step by step (rule: approve art first): Lettering Studio export (preset select-double, Tengoku
+  Mix, outline 5, 180 x 48, 4 bpp; `tools/assets/combat/show_stealer_studio.tim` + settings), palette A without the red
+  edge ("A1"), normal outline thickness (thicker variants were measured against the retail COOL / CHILLIN' / FREEZE
+  border: retail dark + light green border mostly 3-4 px; not chosen), inner outline edge smoothed with the blue -> white
+  blend (`art/show_stealer_smooth.py` -> `tools/assets/combat/show_stealer.tim`, with its CLUT). Both TIMs are committed
+  with `git add -f` (*.tim is ignored).
+- Placement (`tools/show_stealer.py`, build step after hud_hints, extension builds only): whole letters did not fit the
+  combo-word sheet (HUD pack child 3, page 576,256, g_HudSprites[2]; about 3,100 texels free in blocks), so each of the
+  12 letters (with the outline around it, OVERLAP 2) is cut into horizontal slices of at most 9 rows: 38 pieces, placed
+  on zero texels outside every rectangle the game draws from the sheet (glyph tables 8009E93C / 8009EA30, FEVER TIME
+  8009EAD4, the Ready / Go! / You / Lose / Win / Draw banners; MARGIN 1) plus one CLUT row at texel (192,255) = VRAM
+  624,511 (word 0x7FE7). Retail glyph rectangles and texels are unchanged (`tools/test_show_stealer.py`, 9 tests).
+- Code (`meter_hud.c` stealer(), `#ifdef CE_GFX_EXTENSION`, called from Meter_DrawEffects: REBALANCE, not Practice):
+  trigger = g_SoloSectionCount (8005FBA0) one higher than last frame with g_StolenTurn (801CC4DA) set, i.e. the retail
+  turn hand-over in match_frame.c (one side's hit_flag_b at the first solo after a both section; an armed hit sets it
+  for its 1..3-bar knockdown). Shown centred on the stealer's half at y 0xA6, 85 % height like DrawGlyph's Y85 routine,
+  each letter shaken every third frame with HudPopup_JitterGlyph type 4's ranges (x, y -2..+2, scale 0xE00 + 0..15 x
+  0x40) from a private LCG (the game's rand() sequence is untouched), still while paused, held g_BarFrames. Slices of a
+  letter compute shared cut lines from the same letter-relative row: no seams. OT slot 0 as the words. Default pool
+  unchanged (58,816 bytes); extension 8,884 / 16,384 bytes.
+- Disc af (`BAG2_build/tests/combat-rebalance-af`, bca42bc8 + this, uncommitted at build time): gate 966, BAG1
+  compatibility for all ports, port suites + test_show_stealer 59 OK; crc A47E7080, sha256 ea61358e...
+- Runtime, disc af, cold boots, VERSUS Heat vs Hiro, both CPU 100 (`runtime/stealer_probe.py`): a natural steal
+  (g_StolenTurn 2 at solo 1, first run) showed SHOW STEALER! over Hiro's half; then forced (`--force`: P1 hit_flag_b 1,
+  recover_bars 2, P2 hit_flag_b 0 until the solo, FORCED) g_StolenTurn 2 at solo 1, word shown for the bar, letters
+  shaking, no seams at the slice cuts (`stealer_forced_full.png`, full-resolution crops of frames 0/15/30/45;
+  `stealer_forced.gif`). A natural 8-minute wait on a second boot saw no steal (2 solos, then the next round).
+  Probe pitfall: `drv.read` translates Studio addresses through the relink, raw `drv.call('write_memory')` does not
+  (the first forced runs wrote the pre-relink MatchSide and forced nothing); use `drv.write`.
+- Open, for the user: with CHILLIN''s ranges the tightly set letters collide (a neighbour's outline covers part of the
+  next letter: the A's top, reads "n" on some frames). An offline draw simulation (same integer math) with x/y -1..+1
+  and no scale keeps every letter legible; OVERLAP 0/1 instead of 2 barely helps.
+- Not done: CLASSIC shows nothing (retail-like by choice); a combo word at the same moment overlaps it.
+
 ## Studio reconciliation (integration owner)
 
 The D6 import exists only in this checkout's `patches/ghidra/edits.json` and `decomp/timing_display/imported.json`.

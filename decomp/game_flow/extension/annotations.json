@@ -121,42 +121,42 @@
      "evidence": "Studio-address link symbols (tools/game_flow_extension.py map-workspace)"
     },
     {
-     "entry": "801FA878",
+     "entry": "801FA88C",
      "name": "Meter_Frame",
      "confidence": "Confirmed",
      "comment": "NEW CE compiled code from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension, source-owned: edit the C, not these bytes).",
      "evidence": "Studio-address link symbols (tools/game_flow_extension.py map-workspace)"
     },
     {
-     "entry": "801FABA8",
+     "entry": "801FABBC",
      "name": "attack_stock",
      "confidence": "Confirmed",
      "comment": "NEW CE compiled code from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension, source-owned: edit the C, not these bytes).",
      "evidence": "Studio-address link symbols (tools/game_flow_extension.py map-workspace)"
     },
     {
-     "entry": "801FB078",
+     "entry": "801FB08C",
      "name": "Meter_DrawEffects",
      "confidence": "Confirmed",
      "comment": "NEW CE compiled code from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension, source-owned: edit the C, not these bytes).",
      "evidence": "Studio-address link symbols (tools/game_flow_extension.py map-workspace)"
     },
     {
-     "entry": "801FB858",
+     "entry": "801FBC58",
      "name": "Meter_HintLabel",
      "confidence": "Confirmed",
      "comment": "NEW CE compiled code from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension, source-owned: edit the C, not these bytes).",
      "evidence": "Studio-address link symbols (tools/game_flow_extension.py map-workspace)"
     },
     {
-     "entry": "801FBC00",
+     "entry": "801FC000",
      "name": "Meter_StockP1",
      "confidence": "Confirmed",
      "comment": "NEW CE compiled code from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension, source-owned: edit the C, not these bytes).",
      "evidence": "Studio-address link symbols (tools/game_flow_extension.py map-workspace)"
     },
     {
-     "entry": "801FBC08",
+     "entry": "801FC008",
      "name": "Meter_StockP2",
      "confidence": "Confirmed",
      "comment": "NEW CE compiled code from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension, source-owned: edit the C, not these bytes).",
@@ -165,62 +165,80 @@
    ],
    "labels": [
     {
-     "at": "801FBC24",
+     "at": "801FC024",
      "name": "shine.0",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBC28",
+     "at": "801FC028",
      "name": "hue.1",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBC48",
+     "at": "801FC048",
      "name": "hint_words",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBC64",
+     "at": "801FC064",
      "name": "hint_rgb",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBC6C",
+     "at": "801FC06C",
+     "name": "StealerPieces",
+     "confidence": "Confirmed",
+     "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
+    },
+    {
+     "at": "801FC19C",
+     "name": "StealerLetters",
+     "confidence": "Confirmed",
+     "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
+    },
+    {
+     "at": "801FC1CC",
      "name": "gfx_diag",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/extension/gfx_ext.c (Game Flow Extension).",
      "type": "GfxDiag"
     },
     {
-     "at": "801FBC6C",
+     "at": "801FC1CC",
      "name": "__gfx_text_end",
      "confidence": "Confirmed",
      "comment": "NEW CE data from the extension link (Game Flow Extension)."
     },
     {
-     "at": "801FBCA0",
+     "at": "801FC200",
+     "name": "St",
+     "confidence": "Confirmed",
+     "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
+    },
+    {
+     "at": "801FC23C",
      "name": "Seen",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBCA8",
+     "at": "801FC244",
      "name": "Losses",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBCC0",
+     "at": "801FC25C",
      "name": "View",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
     },
     {
-     "at": "801FBCD8",
+     "at": "801FC274",
      "name": "Orbs",
      "confidence": "Confirmed",
      "comment": "NEW CE data from decomp/game_flow/match_judge/meter_hud.c (Game Flow Extension)."
