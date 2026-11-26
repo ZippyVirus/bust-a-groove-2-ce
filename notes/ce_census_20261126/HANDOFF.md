@@ -1,0 +1,164 @@
+# Decompilation proof: every CE feature on vanilla C plus a marked CE diff (handoff)
+
+Started 2026-11-26 on branch `claude/decomp-proof-20261126` (worktree `.claude/worktrees/decomp-proof-3b2856`, base
+8ba1490f = census commit on the combat line). Goal (user, 2026-11-26): every CE feature in BAG2CE has decompiled vanilla
+BAG2 code under it, and each feature is PROVEN to be that vanilla code plus a CE diff. Denominator: the census of disc
+`combat-rebalance-af` (`census.json`, `tools/ce_census.py`): 548 rows = retail routines CE changed or CE code calls
+(470 unique when a character's P1/P2 copies count once). Ports' shipped BAG1 code is not in the census yet.
+
+## Proof standard and how it is run
+
+Per routine, one C source with the CE changes as `#if BAG2CE` blocks (NEW CE / CE comments, the retail code in `#else`
+where CE replaced it; `decomp/game_flow/match_judge/bag2ce.h`, default 1):
+
+1. **vanilla**: the source compiled with `-DBAG2CE=0`, placed in the untouched USA Game Flow by the real pool link,
+   run in unicorn beside the USA bytes on randomized states: all RAM outside the stack, callee-saved registers, the
+   ordered callee list with arguments must be equal;
+2. **CE**: the same source as CE builds it (BAG2CE 1), beside the routine as shipped in the CE prelink image (disc af:
+   BUST2.BIN entry 4 with the Game Flow Extension mapped at 801FA000, SLUS_011.59), with COMBAT RULES drawn from CLASSIC
+   and REBALANCE.
+
+`python tools/prove_game_flow.py [--states N] [--units ...] [--out notes/ce_census_20261126/proof_game_flow.json]`
+(machinery and state generators from `tools/test_match_judge_decomp.py`). Stubs exist only where the reference image
+has code (retail: retail function entries; a CE-only routine has no retail address, so a call to it is a difference);
+a stubbed routine is stubbed at every address the image keeps it (pool symbol, extension entry, `--wrap` wrapper).
+In retail mode the COMBAT RULES byte (800527FF, retail executable data) takes any value: a C routine that still
+reads it outside `#if BAG2CE` then differs. (The 2026-11-26 first pass with it pinned to CLASSIC passed routines whose
+CE branches were still live: Score_UpdateTier, the lamp meter.)
+
+**CE bytes unchanged.** The `#if BAG2CE` conversion keeps the CE preprocessed text verbatim, so the CE pool compiles to
+the same bytes: checked after every edit (pool blobs + veneers sha256 `b68e55a4...` = `decomp/timing_display/
+imported.json` regions and symbols). Only the receipt's input digests change; refresh them with
+`python tools/timing_display.py --offline` at integration (it rewrites the receipt; regions must stay identical).
+
+`tools/ce_census.py` now reads `proof_*.json` and reports `proven` (both), `vanilla proven`, `CE proven` before the
+loose levels (C + test = any test mentioning the address).
+
+## Batch 1 (2026-11-26): the Game Flow C pool, combat routines first
+
+Converted to vanilla + marked CE (CE bytes unchanged):
+
+| Source | Routines (retail entry) | CE diffs now marked |
+|---|---|---|
+| match_flow.c | Score_UpdateTier 800986A8 (Tier_Update) | groove source under REBALANCE, never-falling level, CE_LevelUp |
+| match_setup.c | Match_ResetState 80099748, Chart_Load 8009999C, Cpu_AdvanceCommandInput 80099DC0 | DEBUG CPU LEVEL override, Combat_ResetThenSelect, ChartFor (song charts), CE_TimingScale, per-side CPU level |
+| lamp_meter.c | LampMeter_Init 8008F864, _Update 8008FA3C, _UpdateMatchFinale 800905B8 | groove bar (REBALANCE), owner tint |
+| retry_menu.c | Pause_UpdateMenu 8009752C (Pad_PressedConnected) | VERSUS CPU pad lock |
+| match_frame.c | Match_UpdateFrame 8009A058 | CPU LEVEL human flags, CE_TimingRead/Cpu, CE_IntroHud, Groove_Latch, command-row Gravity/Combat_Row |
+| match_load.c | Match_Prepare 800962F4, VsMatch_LoadScene 80099B5C, Practice_LoadScene 8009D824 | CE_SongTitle_Load, costume << 5 packing, CE_SelectedStage, CE_DebugScene_LoadStep, stage alias 12..18 only, the random-rivals / roster opponent pick, CPU costume helper (retail: Retail_SecretOf[stage], costume 0) |
+| match_judge.c | Match_UpdateFrame D6 (Match_JudgeBar) | Combat_Classic switch, per-side CPU level, end-pose guard, knockdown launch block, Combat_Spend/Points/OnAward/EndBar, CE_TimingNext |
+
+Not converted yet (deliberately): `hud_popups.c` and `meter_hud.c` (the originating session holds uncommitted
+SHOW STEALER! edits there; convert after it commits): Hud_DrawMatchOverlay 80093AD4 (CE_TimingNext call) and
+Hud_ResetMatchState 80093954 (CE attack-stock init) differ from retail as expected.
+
+Results (`proof_game_flow.json`, 2,000 random states per entry and reference; 2026-11-26): **vanilla 36 of 38 pass, CE 38 of 38 pass.** The two vanilla failures are the unconverted hud_popups.c routines above.
+
+| Entry | Routine | Unit (source) | vanilla (USA) | CE (disc af) |
+|---|---|---|---|---|
+| 8008F864 | LampMeter_Init | LampMeter | pass | pass |
+| 8008FA3C | LampMeter_Update | LampMeter | pass | pass |
+| 800905B8 | LampMeter_UpdateMatchFinale | LampMeter | pass | pass |
+| 80091C00 | HudPopup_JitterGlyph | HudPopup | pass | pass |
+| 80093954 | Hud_ResetMatchState | HudPopups | fail | pass |
+| 80093AD4 | Hud_DrawMatchOverlay | HudPopups | fail | pass |
+| 800962F4 | Match_Prepare | SceneLoad | pass | pass |
+| 80096A58 | Match_StopAudio | MatchFlow | pass | pass |
+| 80096E04 | GameFlow_Update | MatchFlow | pass | pass |
+| 8009747C | Pause_CheckOpen | RetryMenu | pass | pass |
+| 8009752C | Pause_UpdateMenu | RetryMenu | pass | pass |
+| 800976E4 | LoopSfx_StartPair | MatchFlow | pass | pass |
+| 80097778 | LoopSfx_FadeSwell | MatchFlow | pass | pass |
+| 800977B4 | LoopSfx_FadeUp | MatchFlow | pass | pass |
+| 800977F4 | LoopSfx_FadeDown | MatchFlow | pass | pass |
+| 80097834 | LoopSfx_UpdateFade | MatchFlow | pass | pass |
+| 80097AAC | Sfx_PlayQueuedOnBeat | MatchFlow | pass | pass |
+| 80097B14 | Hiro_PlayVoice | MatchFlow | pass | pass |
+| 800986A8 | Score_UpdateTier | MatchFlow | pass | pass |
+| 80098740 | Match_StartMusic | MatchFlow | pass | pass |
+| 80098834 | Match_WaitIntroTime | MatchFlow | pass | pass |
+| 80098864 | Match_WaitBeatIndex | MatchFlow | pass | pass |
+| 80098894 | Match_WaitBeatPassed | MatchFlow | pass | pass |
+| 800988CC | MatchEnd_DecideWinner | MatchFlow | pass | pass |
+| 80098F04 | MatchEnd_WaitIdleAndBranch | MatchFlow | pass | pass |
+| 80099190 | FeverTime_Update | MatchFlow | pass | pass |
+| 80099280 | Command_SelectNext | CommandSelect | pass | pass |
+| 80099748 | Match_ResetState | MatchSetup | pass | pass |
+| 8009999C | Chart_Load | ChartLoad | pass | pass |
+| 80099B5C | VsMatch_LoadScene | SceneLoad | pass | pass |
+| 80099DC0 | Cpu_AdvanceCommandInput | MatchSetup | pass | pass |
+| 8009A058 | Match_UpdateFrame | MatchFrame | pass | pass |
+| 8009D65C | VsMatch_Update | MatchFlow | pass | pass |
+| 8009D7B8 | VsMatch_Init | MatchFlow | pass | pass |
+| 8009D824 | Practice_LoadScene | SceneLoad | pass | pass |
+| 8009DB04 | Practice_DrawHud | PracticeScreens | pass | pass |
+| 8009DDE0 | PracticeResult_DrawAndInput | PracticeScreens | pass | pass |
+| 8009E5D0 | Practice_Update | MatchFlow | pass | pass |
+
+State realism fixes found by the proof (both recorded in the runner): MatchSide.cpu_variant only 0..4 in retail mode (a random 0x80 indexes the CPU timing table 1.3 KB back into code bytes that differ between the two images); Sound_CloseBanksFrom records one argument (it has one; a1 was a leftover register). In vanilla mode the reference really runs routines the CE hooks bypassed, so Command_SelectNext (own unit), TimingGauge_ScaleToPixels and the CD loader Match_LoadSharedArchive are stubs on both sides in the units that call them.
+
+## Progress against the census (2026-11-26, disc combat-rebalance-af, 548 rows)
+
+| Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
+|---|---|---|---|---|---|---|---|---|
+| Game Flow | 97 | 36 | 0 | 2 | 32 | 27 | 0 | 0 |
+| Main Executable | 166 | 0 | 0 | 0 | 72 | 32 | 0 | 62 |
+| Character Select | 53 | 0 | 0 | 0 | 8 | 45 | 0 | 0 |
+| Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
+| Character overlays (P1/P2 copies) | 186 | 0 | 0 | 0 | 2 | 29 | 3 | 152 |
+| Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
+| Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
+| Stage overlays, endings, other | 18 | 0 | 0 | 0 | 9 | 3 | 0 | 6 |
+| **All** | 548 | 36 | 0 | 2 | 127 | 149 | 4 | 230 |
+
+Proven = vanilla and CE differentials both pass. The 'C + test' column is still the loose address-mention match of the first census; each of those rows needs the two-reference run before it counts.
+
+## Fixed oracle
+
+`HudPopupsDifferential.test_equal_on_random_states` failed because the native (Studio) image jumped to the fresh
+compile's HudPopup_DrawMissText address, where Studio holds its older pool (Studio not re-exported since 4af4d1cc):
+CE_Pierced was read from unrelated bytes (PIERCED vs MEMORY CARD text). DrawMissText is now a stub on both sides at
+each side's own entry, recording its argument; its own proof stays in test_timing_display.py. 3 tests OK (3,000 states
++ mutations).
+
+## Baselines and remaining binary dependencies
+
+- Retail: `extracted/USA` (SLUS_011.59 sha256 9b30dfd0..., BUST2.BIN e2d32cf5...).
+- CE: `combat-rebalance-af` prelink (worktree readme-execution-905386, built from 410cb3d7); its `imported_symbols.json`
+  and `GFX_INSTALL.json` give the shipped pool symbols and the extension redirections.
+- The vanilla Game Flow is fully C on `claude/gameflow-decomp-20261125` (102 routines, retail harness with DuckStation
+  captures; not merged: conflicts in ce_build.py, check_port_compatibility.py, edits.json, annotations.json). That
+  tree and this one are two implementations of the same retail routines; the one-implementation rule wants the CE pool
+  to become that source plus `#if BAG2CE` (integration decision, see plan).
+
+## Plan for the rest (by component, dependency order) and cost
+
+Measured on batch 1: the two-reference runner took about half the session; after it, a Game Flow routine with a
+verified retail counterpart (claude/gameflow-decomp-20261125 C as the reference text) took roughly 10-30 minutes
+and 20-60k tokens to convert and prove. New component harnesses cost more up front.
+
+| Batch | Rows (census) | Work | Rough cost |
+|---|---|---|---|
+| 2. Game Flow rest | ~60 | hud_popups.c / meter_hud.c (after the combat session commits its SHOW STEALER! edits), the timing_display.c HUD routines (CE_C_Result_*, Hud_DrawScore, panels, banners: extend test_timing_display's packet oracle to the two references), Studio/hand-asm edits in Game Flow outside the pool | 2-3M tokens |
+| 3. Main executable | 166 (56 in the PsyQ library area) | classify SDK routines by PsyQ signature (documented dependency, no C); `prove_exe.py`: standalone C blob, retail vs prelink exe, states from the retail Game Flow captures (770 MB, real match RAM) + fuzz; ~110 game routines, 62 with no C at all (Actor_RequestClip 80027B10, Sfx_Play 8002D230, Font_DrawText 8001F970, SharedArchive_LoadEntry8 8003227C, TimTable_DecompressUpload 800302CC first) | 5-8M tokens |
+| 4. Character Select + Title/Options | 77 | overlay harness at 8008F6C0 for entries 5 and 2; select C exists (M1), states from the recorded replay scenarios | 2-4M tokens |
+| 5. Character overlays | 186 copies (~20 characters x P1/P2) | effect-module Setup stubs (tools/combat/fx_modules.py stub(), CharOverlay_Setup table 800549FC), port edits; one proof per shared pattern, each copy checked by the census | 3-5M tokens |
+| 6. Stage overlays, Stage Play (ending events), Mode 1, ending hosts | ~22 | per-module harness | 1-2M tokens |
+| 7. BAG1 port code | not counted yet | extend ce_census to the CE-added archive entries and their callees, then recover the callbacks CE actually runs | inventory first (0.5M); then unknown, likely as large as batches 3-5 together |
+
+Total without ports roughly 13-22M tokens. Run batch by batch in one session: ~1-2 weeks of turns, one writer, no
+merge risk. As a workflow (user must say "use a workflow"; <= 10 agents, one per component batch, each in its own
+worktree, Ghidra on its own CodeBrowser port): similar tokens plus ~20% coordination, 1-3 days wall clock; the shared
+files (annotations, census, timing receipt, edits.json) are integrated one batch at a time.
+
+## Open items from batch 1
+
+- Integration: the CE pool sources and the retail Game Flow tree (claude/gameflow-decomp-20261125) are still two
+  implementations of the same retail routines; decide whether CE moves onto that tree (one implementation) or that
+  tree's routines are proven equal to the BAG2CE 0 build here (cheaper; the runner can compare the two C builds).
+- Ghidra: no routine names changed in batch 1 (every proven routine was already named). One new data name is used
+  by the vanilla C: Retail_SecretOf 8009EC74 (retail C name, retail_symbols.csv on the gameflow branch); label it in
+  Studio with the next ApplyAnnotations run (own CodeBrowser port; not done in this session).
+- Context packs cover only the main executable; no main executable routine changed in batch 1.
+- Not built or booted: the CE bytes are identical by construction (pool regions, symbols and ELF sha256 equal to the
+  receipt), so no new disc was made.

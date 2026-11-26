@@ -1,5 +1,5 @@
 {
- "image": "BAG2_build\\tests\\combat-rebalance-af",
+ "image": "..\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
  "modules": [
   {
    "id": "dbi_252_0",
@@ -6152,7 +6152,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -6176,7 +6180,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -6201,7 +6209,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -6451,7 +6463,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -6560,6 +6576,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/game_flow/match_judge/match_frame.c",
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
     "decomp/timing_display/timing_display.c"
    ],
@@ -6586,6 +6603,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/game_flow/match_judge/match_frame.c",
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
     "decomp/timing_display/timing_display.c"
    ],
@@ -6612,6 +6630,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/game_flow/match_judge/match_frame.c",
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
     "decomp/timing_display/timing_display.c"
    ],
@@ -6818,7 +6837,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "CE proven",
+   "proof": {
+    "retail": "fail",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -6843,7 +6866,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "CE proven",
+   "proof": {
+    "retail": "fail",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7197,7 +7224,11 @@
     "test_match_judge_decomp.py",
     "test_visual_identity.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7264,7 +7295,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7315,7 +7350,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7385,7 +7424,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7410,7 +7453,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7461,7 +7508,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7485,7 +7536,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7510,7 +7565,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7535,7 +7594,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7559,7 +7622,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7584,7 +7651,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7609,7 +7680,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7650,6 +7725,7 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/game_flow/match_judge/match_setup.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c"
    ],
    "tests": [],
@@ -7804,7 +7880,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7829,7 +7909,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7854,7 +7938,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7879,7 +7967,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7904,7 +7996,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7929,7 +8025,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7954,7 +8054,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8003,7 +8107,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8046,6 +8154,8 @@
    "c_files": [
     "decomp/game_flow/match_judge/command_select.c",
     "decomp/game_flow/match_judge/match_frame.c",
+    "decomp/game_flow/match_judge/match_judge.c",
+    "decomp/game_flow/match_judge/match_setup.c",
     "decomp/game_flow/readable/game_flow/match_end_vs_practice.c",
     "decomp/main_executable/readable/pad_input.c",
     "decomp/timing_display/timing_display.c"
@@ -8053,7 +8163,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8079,7 +8193,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8107,7 +8225,11 @@
     "test_match_judge_decomp.py",
     "test_ported_end_shots.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8132,7 +8254,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8150,13 +8276,18 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/game_flow/match_judge/match_frame.c",
     "decomp/game_flow/match_judge/match_setup.c",
     "decomp/game_flow/readable/game_flow/match_end_vs_practice.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8183,7 +8314,11 @@
     "test_combat_rules.py",
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8229,7 +8364,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8253,7 +8392,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8277,7 +8420,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8301,7 +8448,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8392,7 +8543,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8460,7 +8615,11 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Heat - Costume 1 - P1",
@@ -8798,6 +8957,7 @@
    "names": [],
    "confidence": [],
    "c_files": [
+    "decomp/game_flow/match_judge/match_frame.c",
     "decomp/main_executable/readable/pad_input.c"
    ],
    "tests": [
@@ -9083,6 +9243,7 @@
    "names": [],
    "confidence": [],
    "c_files": [
+    "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
     "decomp/main_executable/readable/battle_support.c",
     "decomp/timing_display/timing_display.c"

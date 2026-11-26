@@ -111,6 +111,18 @@ def evidence():
     return ev
 
 
+def proof_results():
+    """{(module id, entry): {'retail': 'pass'|'fail', 'ce': ...}} from the proof runners' JSON outputs."""
+    out = {}
+    for p in sorted(OUT.glob('proof_*.json')):
+        d = json.loads(p.read_text(encoding='utf-8'))
+        mid = d.get('module_id', 'dbi_4')
+        for mode in ('retail', 'ce'):
+            for e, row in d.get(mode, {}).items():
+                out.setdefault((mid, e.upper()), {})[mode] = row['result']
+    return out
+
+
 def main(image):
     image = Path(image)
     inv = json.loads(INV.read_text(encoding='utf-8-sig'))
@@ -123,6 +135,7 @@ def main(image):
     retail_exe = (ROOT / 'extracted/USA/SLUS_011.59').read_bytes()
     ce_exe = (image / 'prelink/SLUS_011.59').read_bytes()
     ev = evidence()
+    proofs = proof_results()
     modules, rows = [], []
     all_entries = {}
     for m in inv['module_inventory']:
@@ -193,6 +206,19 @@ def main(image):
                     or '/main_executable/readable/' in f or '/readable/character_select/' in f]
         r['status'] = ('C + test' if r['tests'] and r['c_files'] else 'C, no test' if r['c_files']
                        else 'annotated only' if r['names'] else 'nothing')
+        # Two-reference proofs (notes/ce_census_20261126/proof_*.json, tools/prove_*.py; 2026-11-26): stricter than
+        # the address-mention match above. 'proven' = the shared C with BAG2CE 0 equals the USA bytes AND with
+        # BAG2CE 1 equals the shipped CE image; 'vanilla proven' / 'CE proven' = one of the two.
+        pr = proofs.get((r['module_id'], e))
+        if pr:
+            r['proof'] = pr
+            ok = {k for k, v in pr.items() if v == 'pass'}
+            if ok >= {'retail', 'ce'}:
+                r['status'] = 'proven'
+            elif 'retail' in ok:
+                r['status'] = 'vanilla proven'
+            elif 'ce' in ok:
+                r['status'] = 'CE proven'
     out = sorted(merged.values(), key=lambda r: (r['status'] != 'nothing', r['module'], r['entry']))
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / 'census.json').write_text(json.dumps(dict(image=str(image), modules=modules, routines=out), indent=1),

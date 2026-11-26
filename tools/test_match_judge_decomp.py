@@ -279,11 +279,12 @@ class Machine:
                                              'CE_SongTitle_Load': 2}.get(name, 1)]))
         elif name == 'memset':           # a BIOS call in PsyQ; the test records it instead
             self.calls.append((name, regs[0], regs[1] & 0xFF, regs[2]))
-        elif name in ('Sound_CloseBanksFrom', 'Sound_SetMixLevel'):
+        elif name in ('Sound_SetMixLevel', 'Match_LoadSharedArchive'):   # Sound_CloseBanksFrom has one argument (below)
             self.calls.append((name, regs[0], regs[1]))
         elif name == 'PadJudge_OpenWindow':
             self.calls.append((name, regs[0]))
-        elif name == 'Dancer_StartVibration':
+        elif name in ('Dancer_StartVibration', 'HudPopup_DrawMissText', 'Hud_DrawStageNumber', 'TimingGauge_ScaleToPixels',
+                      'Sound_CloseBanksFrom'):
             self.calls.append((name, regs[0]))
         else:
             self.calls.append((name,))
@@ -818,6 +819,27 @@ class HudPopupsDifferential(LampMeterDifferential):
     state = staticmethod(popups_state)
     entries = (0x80093AD4, 0x80093954)
 
+    @classmethod
+    def setUpClass(cls):
+        """HudPopup_DrawMissText is a stub on both sides, each at its own entry (native 800916F8, compiled its pool
+        address), recording the pop-up it draws. Before 2026-11-26 the native slot jumped to the fresh compile's
+        pool address, where the native (Studio) image holds whatever its own, older pool put there: once the pool
+        moved (PIERCED, 4af4d1cc) the native read CE_Pierced from unrelated bytes. The routine itself is proven by
+        test_timing_display.py (EARLY / LATE / PIERCED)."""
+        cls.work = Path(tempfile.mkdtemp(prefix='routines_'))
+        native, compiled, cls.main = images(cls.work)
+        sn, sc = cls.miss_stubs()
+        cls.pairs = [(Machine(native, cls.main, entry=e, stop=RET, stubs=sn),
+                      Machine(compiled, cls.main, entry=e, stop=RET, stubs=sc)) for e in cls.entries]
+
+    @staticmethod
+    def miss_stubs():
+        """(native stubs, compiled stubs) for the last images() compile."""
+        sn = {**STUBS, 0x800916F8: 'HudPopup_DrawMissText'}
+        sc = {**STUBS, SYMBOLS['HudPopup_DrawMissText']: 'HudPopup_DrawMissText'}
+        sc.pop(0x800916F8, None)
+        return sn, sc
+
     def test_mutations_are_detected(self):
         src = T.HUD_POPUPS.read_text()
         for old, new in [('p->text_y = 0xB4;', 'p->text_y = 0xB5;'),
@@ -835,7 +857,8 @@ class HudPopupsDifferential(LampMeterDifferential):
                     _, compiled, _ = images(self.work / 'mutant', {T.HUD_POPUPS: path})
                     found = None
                     for e, (a, _) in zip(self.entries, self.pairs):
-                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET), 2000, 5)
+                        found = found or self.compare(a, Machine(compiled, self.main, entry=e, stop=RET,
+                                                                 stubs=self.miss_stubs()[1]), 2000, 5)
                     self.assertIsNotNone(found, f'mutation not detected: {new[:40]}')
                 finally:
                     path.unlink(missing_ok=True)

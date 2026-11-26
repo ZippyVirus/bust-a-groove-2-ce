@@ -8,6 +8,7 @@
  * Checked by tools/test_match_judge_decomp.py (LampMeterDifferential). Rebuilt for space.
  */
 #include "match_bss.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 #include "combat.h"                          /* NEW CE: combat_classic(), the groove tuning (combat_tuning.h) */
 
 #define g_BeatIndex AT(s16, 0x8005F7C0u)
@@ -32,7 +33,9 @@ extern void Sfx_Play(int id, int vol_l, int vol_r, int note);   /* exe 8002D230:
  * (Game Flow 80090EA8..80091127), whose only caller this is, folded in with the lamp's constant
  * arguments (white, w 15, h 6, the top ordering-table slot 0). Corner offsets are the top byte of a
  * 32-bit product, read as a signed char, as in the original. */
+#if BAG2CE
 static u32 lamp_rgb = 0x808080;              /* NEW CE: the lamp's colour, 0x80 grey (retail) or its owner's tint */
+#endif
 
 static void lamp(int x, int y, int c, int scale, int angle)
 {
@@ -44,7 +47,11 @@ static void lamp(int x, int y, int c, int scale, int angle)
     s8 xa = (u32)((cs * 7 - sn * 3) * scale) >> 24, xb = (u32)((cs * -7 - sn * 3) * scale) >> 24;
     g_PrimNextPtr = p + 10;
     SetPolyFT4(p);
+#if BAG2CE
     b[4] = lamp_rgb; b[5] = lamp_rgb >> 8; b[6] = lamp_rgb >> 16;   /* retail: 0x80, 0x80, 0x80 */
+#else
+    b[4] = b[5] = b[6] = 0x80;                   /* retail 80090EA8 called with white */
+#endif
     b[12] = b[28] = u;  b[20] = b[36] = u + 15;
     b[13] = b[21] = v;  b[29] = b[37] = v + 6;
     ((u16 *)p)[7] = g_HudSprites[1].clut + (c + 1) * 0x40;
@@ -75,6 +82,7 @@ static void add_lamp(int ev, int other, int second)
     }
 }
 
+#if BAG2CE
 /* ---- NEW CE (combat rebalance, user decisions 2026-11-19): the groove bar under REBALANCE -------------------
  * One shared bar of 9 lamps (lamp n = row n / 3, column n % 3). A streak word lights CB_GROOVE_VALUE_0/1/2 lamps
  * (COOL, CHILLIN', FREEZE) in its player's colour, bottom-up in its own column first (COOL column 0, CHILLIN' 1,
@@ -236,6 +244,7 @@ static NOINLINE void groove_draw(void)
     }
     draw_bar(g_LampMeter.pulse_count % 9, 0x1C00, 0x1000);
 }
+#endif /* BAG2CE: the groove bar */
 
 void LampMeter_Update(void)
 {
@@ -246,8 +255,10 @@ void LampMeter_Update(void)
     MeterLamp *L;
     (void)B;
 
+#if BAG2CE
     if (groove_frame())                              /* NEW CE: the groove bar (REBALANCE) */
         return;
+#endif
     if (g_LampMeter.event[0] > 5) add_lamp(g_LampMeter.event[0], g_LampMeter.event[1], 0);
     if (g_LampMeter.event[1] > 5) add_lamp(g_LampMeter.event[1], g_LampMeter.event[0], 1);
     if (g_LampMeter.event[0] != 0 || g_LampMeter.event[1] != 0) {
@@ -367,10 +378,12 @@ void LampMeter_UpdateMatchFinale(void)
     int c, k, row, r;
     MeterLamp *L;
 
+#if BAG2CE
     if ((u32)(g_LampMeter.finale_state - 1) < 3 && !combat_classic()) {
         groove_draw();                               /* NEW CE: the groove draw */
         return;
     }
+#endif
     switch (g_LampMeter.finale_state) {
     case 1:
         row = (g_LampMeter.col[0].count - 1) & 0xFF;
@@ -472,8 +485,10 @@ void LampMeter_Init(void)
     MeterColumn *col;
 
     memset(&g_LampMeter, 0, 0xEE);
+#if BAG2CE
     if (!combat_classic())                       /* NEW CE: an empty groove bar for every REBALANCE match; */
         memset(&G, 0, sizeof G);                 /* CLASSIC never reads it and keeps the retail calls */
+#endif
     g_LampMatchPlayers = 0;
     g_LampMatchLatched = 0;
     if (g_GameType == 3) {

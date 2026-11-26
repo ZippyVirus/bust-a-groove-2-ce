@@ -26,6 +26,7 @@
 #include "../readable/bag2_game_flow_types.h"
 
 #include "match_bss.h"
+#include "bag2ce.h"      /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 #include "combat.h"     /* NEW CE: combat rebalance meter (Phase 1) */
 /* Outside that span: their own address-marked externs. */
 extern s32 g_XaClock;             /* @0x8008A354 */
@@ -52,6 +53,13 @@ extern void Sfx_Play(int id, int a, int b, int c);       /* exe 8002D230 */
 extern void Score_UpdateTier(int side);                  /* Game Flow 800986A8 */
 extern void Dancer_StartVibration(void *actor);          /* Game Flow 800976AC */
 extern void CE_TimingNext(void);                         /* timing_display.c, then Command_SelectNext */
+extern void Command_SelectNext(void);                    /* Game Flow 80099280 (retail D6's last call, 8009C5EC) */
+#if BAG2CE
+#define CPU_LEVEL (S->cpu_level)                         /* CE: each side's level (DEBUG CPU LEVEL) */
+#else
+#define CPU_LEVEL g_CpuLevel                             /* retail: the one global level */
+#define g_CpuLevel AT(u8, 0x8005FB51u)
+#endif
 
 #define CMD_JAMMER  0x6E
 #define CMD_DODGE   0xAA
@@ -76,8 +84,12 @@ static int big_move_voice(const u8 *actor)
  * expression gave a garbage clip that stopped the game in the clip routine (Frida as P2). */
 static int end_pose(const u8 *actor)
 {
+#if BAG2CE
     int n = g_EndPoseCount[actor[4]];
     return (n ? rand() % n : 0) + 0x65;
+#else
+    return rand() % g_EndPoseCount[actor[4]] + 0x65;   /* retail */
+#endif
 }
 
 /* D6b, the CPU part: decide what a CPU side entered this bar. */
@@ -97,8 +109,8 @@ static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming,
     J->entered_cmd = S->command_id;
     J->first_mask = S->first_mask;
     S->result_kind = 1;
-    /* CE: S->cpu_level per side (retail g_CpuLevel). */
-    if (rand() % ((S->cpu_level >> 2) + 0x5A) < 0x47)
+    /* CE: S->cpu_level per side (retail g_CpuLevel): CPU_LEVEL. */
+    if (rand() % ((CPU_LEVEL >> 2) + 0x5A) < 0x47)
         J->timing_offset = g_JudgeWindowGood;
     else {
         J->timing_offset = g_JudgeWindowPerfect;
@@ -106,22 +118,22 @@ static void cpu_judge(int s, MatchSide *S, SideAnim *J, u8 *actor, int incoming,
     }
     /* NEW CE (user amendment 2026-11-23): under REVISED rules a CPU answers with chance (level + CB_CPU_ANSWER_ADD)
      * / 200; retail (and CLASSIC) + 0x3C, 80% at level 100, set when a Good answer still lost points. */
-    if (incoming && rand() % 200 < S->cpu_level + (classic ? 0x3C : CB_CPU_ANSWER_ADD)) {
+    if (incoming && rand() % 200 < CPU_LEVEL + (classic ? 0x3C : CB_CPU_ANSWER_ADD)) {
         /* answer the incoming attack: Dodge or Jammer */
-        v = (S->cpu_level + 0x32 < rand() % 0x118) ? CMD_DODGE : CMD_JAMMER;
+        v = (CPU_LEVEL + 0x32 < rand() % 0x118) ? CMD_DODGE : CMD_JAMMER;
         /* NEW CE (plan 7.3, Rebalance): against a heavy, a CPU that read it answers with R2 (Block or Dodge)
          * instead of R1 with probability level / 128. 2026-11-20 (user spec s65): chosen without looking at its
          * own timing roll above, so a Good answer is a Block and only a Just one is a Dodge (until then the switch
          * was made only after a Good roll, as if the CPU knew its timing before choosing). The incoming attack
          * is the opponent's or its own reflected. */
         if (!classic && v == CMD_JAMMER &&
-            CE_Combat[incoming == 1 ? s ^ 1 : s].flight == 2 && (rand() & 127) < S->cpu_level)
+            CE_Combat[incoming == 1 ? s ^ 1 : s].flight == 2 && (rand() & 127) < CPU_LEVEL)
             v = CMD_DODGE;
     } else {
         /* maybe start an attack in a "both" section */
         /* NEW CE (plan 7.3): Rebalance launches on Combat_CpuLaunch(s) in 32; Classic on 1 in 32 */
         if (g_SectionTurn != 3 || S->attack_stock == 0 || (rand() & 0x1F) >= (classic ? 1 : Combat_CpuLaunch(s)) ||
-            rand() % 0x5A >= S->cpu_level + 0x1E)
+            rand() % 0x5A >= CPU_LEVEL + 0x1E)
             return;
         if (actor[4] == 6 && actor[0] == 0)
             return;                       /* Pander as the campaign boss never attacks */
@@ -146,7 +158,11 @@ void Match_JudgeBar(int human0, int human1)
         return;
 
     human[0] = human0; human[1] = human1;
+#if BAG2CE
     classic = Combat_Classic();                   /* NEW CE: DEBUG COMBAT RULES; Classic = vanilla below */
+#else
+    classic = 1;                                  /* retail: every !classic block below is NEW CE */
+#endif
     if (human0) PadJudge_FinishBar(0, g_MatchSide[0].command_id);
     if (human1) PadJudge_FinishBar(1, g_MatchSide[1].command_id);
 
@@ -332,9 +348,17 @@ void Match_JudgeBar(int human0, int human1)
             idle[s] = S->attack_state == 0;
             if (launch[s] == 0) continue;
             /* NEW CE: no launch while the opponent is knocked down (plan 9.1; never under Classic) */
+#if BAG2CE
             if (long_section && S->attack_stock != 0 && idle[s] && !CE_Combat[s ^ 1].kd_bars) {
+#else
+            if (long_section && S->attack_stock != 0 && idle[s]) {
+#endif
                 if (g_GameType != 3) {            /* Practice never spends stock */
+#if BAG2CE
                     Combat_Spend(s, launch[s]);   /* NEW CE: was attack_stock--; the meter pays */
+#else
+                    S->attack_stock--;
+#endif
                     S->attack_state = 1;
                     S->attack_power = 1;
                     S->attack_timer = b11 - b3;
@@ -439,9 +463,15 @@ void Match_JudgeBar(int human0, int human1)
             points = 1;
         }
         if (g_BonusBars[s] != 0) points <<= 1;
+#if BAG2CE
         g_Score[s] += Combat_Points(s, points, cmd);   /* NEW CE: curse and siphon (none under Classic) */
+#else
+        g_Score[s] += points;
+#endif
         Score_UpdateTier(s);
+#if BAG2CE
         Combat_OnAward(s, cmd);                   /* NEW CE: meter for a completed command (plan 5.2) */
+#endif
 
         if (cmd < 0x2B || (u32)(cmd - 0x32) < 0x1F || (u32)(cmd - 0x7C) < 6) {
             S->last_result = cmd;
@@ -475,6 +505,10 @@ void Match_JudgeBar(int human0, int human1)
             g_MatchSide[s].timer_0x24 = (u16)g_BeatTimes[g_BarBeat + 7] - (u16)g_BeatTimes[g_BarBeat + 3];
     if (g_BonusBars[0] != 0) g_BonusBars[0]--;
     if (g_BonusBars[1] != 0) g_BonusBars[1]--;
+#if BAG2CE
     Combat_EndBar();                              /* NEW CE: knockdown countdown (none under Classic) */
-    CE_TimingNext();
+    CE_TimingNext();                              /* CE: the timing feedback, then Command_SelectNext */
+#else
+    Command_SelectNext();
+#endif
 }

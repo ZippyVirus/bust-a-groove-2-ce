@@ -27,6 +27,7 @@
  */
 #include "../readable/bag2_game_flow_types.h"
 #include "match_bss.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 
 /* ---- match BSS (8005E2E8..80060E3F, one base) not yet in match_bss.h ---- */
 #define g_BeatIndex         AT(s16, 0x8005F7C0u)
@@ -124,6 +125,12 @@ extern void Combat_Row(int side, const u16 *seq, u32 *icons); /* combat.c, NEW C
 extern void Groove_Latch(int matched);                  /* combat.c, NEW CE 2026-11-25 (the draw prize) */
 extern u32 *g_PrimNextPtr;                                    /* @0x80052E10 */
 extern u8   CE_TimingMode;                                   /* timing_display.c: 0 hides the feedback row */
+/* retail callees of the sites CE wraps (BAG2CE 0) */
+extern void PadJudge_ReadBar(int side, int command, int judge_time);    /* exe 80011C3C */
+extern void Cpu_AdvanceCommandInput(MatchSide *side, SideAnim *anim);   /* 80099DC0 (match_setup.c) */
+extern void Hud_DrawReady_N(void);                           /* 80092A10 */
+extern void Hud_DrawGo_N(void);                              /* 80092B28 */
+extern void Hud_DrawStageNumber_N(int stage);                /* 80092C44 */
 
 /* NEW CE (plan 6.4): Pander's Gravity mirrors (level 1) or rotates (level 2) the drawn row. Since the P4 space
  * round (2026-11-22) Pander's effect module does it on the row's packets (combat_fx_module.c, Gravity's row);
@@ -133,6 +140,7 @@ extern u8   CE_TimingMode;                                   /* timing_display.c
 
 #define CLIP_HOLD 0xF8000000u          /* clip_param: play to the end */
 
+#if BAG2CE
 /* CE: Options DEBUG CPU LEVEL override of a side (exe 800527FC + side, 0xFF = OFF), read through an
  * address the relink does not take for a VsNames reader (as cpu_level.c and combat.c do). */
 static int cpu_override(int s)
@@ -141,6 +149,7 @@ static int cpu_override(int s)
     __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
     return *(volatile u8 *)(end - 0x44 + s);
 }
+#endif
 
 /* D0/D5: a launched attack's flight timers run down by the frame step. */
 static void decay_timers(void)
@@ -365,10 +374,12 @@ static void beat_engine(void)
     t = g_GameType;
     h0 = (t == 2 || g_ActiveSide == 0) && t != 0;
     h1 = (t == 2 || g_ActiveSide != 0) && t != 0;
+#if BAG2CE
     if ((u32)t < 3) {                                  /* CE: DEBUG CPU LEVEL overrides */
         h0 &= cpu_override(0) == 0xFF;
         h1 &= cpu_override(1) == 0xFF;
     }
+#endif
     /* judgement frame: the bar's 4th beat minus the good window */
     bb = g_BarBeat;
     jt = g_BeatTimes[bb + 3];
@@ -379,10 +390,17 @@ static void beat_engine(void)
         g_SideAnim[0].steps_latched = g_SideAnim[0].steps_entered;
         g_SideAnim[1].steps_latched = g_SideAnim[1].steps_entered;
     }
+#if BAG2CE /* CE: the timing feedback records around the retail calls (hooks 8009AC6C/88, 8009ACA4/C0) */
     if (h0) CE_TimingRead(0, g_MatchSide[0].command_id, jt);
     else    CE_TimingCpu(&g_MatchSide[0], &g_SideAnim[0]);
     if (h1) CE_TimingRead(1, g_MatchSide[1].command_id, jt);
     else    CE_TimingCpu(&g_MatchSide[1], &g_SideAnim[1]);
+#else
+    if (h0) PadJudge_ReadBar(0, g_MatchSide[0].command_id, jt);
+    else    Cpu_AdvanceCommandInput(&g_MatchSide[0], &g_SideAnim[0]);
+    if (h1) PadJudge_ReadBar(1, g_MatchSide[1].command_id, jt);
+    else    Cpu_AdvanceCommandInput(&g_MatchSide[1], &g_SideAnim[1]);
+#endif
     decay_timers();
     Match_JudgeBar(h0, h1);                            /* D6 */
 }
@@ -460,7 +478,18 @@ static void ready_go(void)
         for (s = 0; s < 2; s++)                        /* idle clip 0x6A once a clip ends */
             if ((Actor_GetAnimStatus(CTRL(s)) & 1) && g_SideAnim[s].next_clip < 0)
                 set_clip(&g_SideAnim[s], 0x6A);
+#if BAG2CE
     CE_IntroHud(t);                                    /* CE: READY / GO / STAGE n and the song title */
+#else
+    if (t > 0) {                                       /* retail: GO, READY, or the 1P stage number */
+        if (g_BeatIndex > 0 && g_SectionBeatsLeft < 2)
+            Hud_DrawGo_N();
+        else if (g_BeatIndex > 0 && g_SectionBeatsLeft < 5)
+            Hud_DrawReady_N();
+        else if (g_GameType == 1 && t >= 0x0F && t < 0x258)
+            Hud_DrawStageNumber_N(g_StagesCleared + 1);
+    }
+#endif
 }
 
 /* H: phase 7, Fever Time or the shared dance. Returns the next sub-step, or -1 for none. */
@@ -580,8 +609,15 @@ void Match_Frame(void)
     g_SideAnim[1].cur_clip = -1;
     if (g_BonusLatched == 0 && g_LampMatchPlayers < 0) {
         g_BonusLatched = 1;
+#if BAG2CE
         Groove_Latch(g_LampMatchLatched);   /* retail: 8 double bars per matched side; NEW CE 2026-11-25 (REBALANCE,
                                              * user decision): the draw's winner gets CB_GROOVE_PRIZE_BARS and a level */
+#else
+        if (g_LampMatchLatched & 1)          /* retail: 8 double bars per matched side */
+            g_BonusBars[0] = 8;
+        if (g_LampMatchLatched & 2)
+            g_BonusBars[1] = 8;
+#endif
     }
 
     /* D. the beat engine, only in phases 2, 3 and 7 while the song lasts */
@@ -606,13 +642,17 @@ void Match_Frame(void)
                     u16 id = g_MatchSide[s].command_id;
                     int row = ch * 8 + g_PlayerCommandMode[s] * 2 + s;
                     const u16 *seq = id < 50 ? g_CommandTableShort[row][id] : g_CommandTableLong[row][id - 50];
+#if BAG2CE
                     u8 mode = CE_TimingMode;
                     u32 *icons = g_PrimNextPtr;
                     if (Combat_Gravity(s) > 1)           /* NEW CE: a rotated row hides the timing feedback */
                         CE_TimingMode = 0;
+#endif
                     Hud_DrawCommandRow_N(s ? 0x11D : 0x1E, 0x71, seq, s);
+#if BAG2CE
                     Combat_Row(s, seq, icons);           /* NEW CE: the status module's row hook (P4) */
                     CE_TimingMode = mode;
+#endif
                 }
             } else
                 g_SideAnim[s].input_gauge_x = -1;

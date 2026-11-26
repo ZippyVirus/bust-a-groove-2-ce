@@ -17,6 +17,7 @@
  * Rebuilt for space.
  */
 #include "match_bss.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 #include "combat.h"                          /* NEW CE: groove level (Tier_Update) */
 
 #define g_WaitCondE520      AT(s32, 0x8005E520u)
@@ -541,12 +542,24 @@ void Hiro_PlayVoice(int side)
     Sfx_Play(id & 0xFFFF, -1, -1, -1);
 }
 
-/* The command level from the score: thresholds {4500, 9300, 14100, 18900} x N / 256 (unsigned compare).
+/* Score_UpdateTier 800986A8 (152 B). Retail: the command level is the number of thresholds
+ * {4500, 9300, 14100, 18900} x N / 256 (g_ScoreTierThresholds 80052794, N = g_ChartScoringBeats; signed product,
+ * unsigned compare) the side's score reaches, stored as g_MatchSide[side].level. Vanilla and shipped CE proven by
+ * tools/prove_game_flow.py (2026-11-26).
  * NEW CE (plan 10.2, Phase 3): under Rebalance, outside Practice, the same loop reads the side's groove
  * points (combat.c Combat_OnAward) against {16, 32, 48, 64} x N / 256 and the level never falls, so theft
  * and curses no longer cost command access. Classic and Practice keep the score level. */
 void Tier_Update(int side)
 {
+#if !BAG2CE
+    /* retail 800986A8 */
+    MATCH_BSS;
+    u32 score = (u32)g_Score[side];
+    int i;
+    for (i = 0; i < 4; i++)
+        if (score < (u32)(g_ScoreTierThresholds[i] * g_ChartScoringBeats / 256)) break;
+    g_MatchSide[side].level = i;
+#else /* NEW CE: the groove source and the never-falling level (the retail loop and store stay inside) */
     MATCH_BSS;
     static const s16 Groove[4] = {CB_LEVEL_1, CB_LEVEL_2, CB_LEVEL_3, CB_LEVEL_4};
     MatchSide *S = &g_MatchSide[side];
@@ -559,6 +572,7 @@ void Tier_Update(int side)
         CE_LevelUp[side] = 1;                    /* NEW CE 2026-11-25: restart the chain at the new level */
     if (!groove || i > S->level)
         S->level = i;
+#endif
 }
 
 /* Start the stage's XA song (track = the scene's stage) once nothing plays; 1 when the stream has moved. */

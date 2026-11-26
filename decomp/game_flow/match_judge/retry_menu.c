@@ -15,6 +15,7 @@
  * PracticeScreensDifferential). Rebuilt for space.
  */
 #include "match_bss.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 #include "retry_menu.h"
 
 #define g_PadStatus         ARR(u16, 0x800606FCu)
@@ -44,10 +45,12 @@ int Pad_PressedConnected(u32 *pressed)
         /* CE (candidate 2026-11-20, tools/versus_cpu_pad_check.py; in this C since the 2026-11-22 merge): while P2 is
          * the locked VERSUS CPU (VERSUS_CPU[0] = 2, exe 8001F7DE, initialised data the relink does not move), only
          * controller 1 counts, for both its pressed buttons and the connected test */
+#if BAG2CE
         if (*(volatile u8 *)0x8001F7DEu == 2) {
             *pressed = g_Pad[1];
             return pad_ok(g_PadStatus[0]);
         }
+#endif
         *pressed = g_Pad[1] | g_Pad[5];
         return pad_ok(g_PadStatus[0]) && pad_ok(g_PadStatus[1]);
     }

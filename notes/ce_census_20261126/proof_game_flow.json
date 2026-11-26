@@ -1,0 +1,466 @@
+{
+ "module_id": "dbi_4",
+ "module": "Game Flow",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
+ "states": 2000,
+ "retail": {
+  "80099280": {
+   "unit": "CommandSelect",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8008FA3C": {
+   "unit": "LampMeter",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800905B8": {
+   "unit": "LampMeter",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8008F864": {
+   "unit": "LampMeter",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009DB04": {
+   "unit": "PracticeScreens",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009DDE0": {
+   "unit": "PracticeScreens",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80091C00": {
+   "unit": "HudPopup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093AD4": {
+   "unit": "HudPopups",
+   "result": "fail",
+   "states": 2000,
+   "detail": "state 0: calls differ\n native   []\n compiled [('CE_TimingNext',)]"
+  },
+  "80093954": {
+   "unit": "HudPopups",
+   "result": "fail",
+   "states": 2000,
+   "detail": "state 0: 2 bytes differ, first at 8009EE42 (02/01), 8009EE49 (02/01)"
+  },
+  "80096E04": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800988CC": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098F04": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099190": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009E5D0": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097834": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80096A58": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800976E4": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097778": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800977B4": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800977F4": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097AAC": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097B14": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800986A8": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098740": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098834": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098864": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098894": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009D65C": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009D7B8": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009747C": {
+   "unit": "RetryMenu",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009752C": {
+   "unit": "RetryMenu",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009A058": {
+   "unit": "MatchFrame",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099748": {
+   "unit": "MatchSetup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099DC0": {
+   "unit": "MatchSetup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009999C": {
+   "unit": "ChartLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099B5C": {
+   "unit": "SceneLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009D824": {
+   "unit": "SceneLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800962F4": {
+   "unit": "SceneLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  }
+ },
+ "ce": {
+  "80099280": {
+   "unit": "CommandSelect",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8008FA3C": {
+   "unit": "LampMeter",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800905B8": {
+   "unit": "LampMeter",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8008F864": {
+   "unit": "LampMeter",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009DB04": {
+   "unit": "PracticeScreens",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009DDE0": {
+   "unit": "PracticeScreens",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80091C00": {
+   "unit": "HudPopup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093AD4": {
+   "unit": "HudPopups",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093954": {
+   "unit": "HudPopups",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80096E04": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800988CC": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098F04": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099190": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009E5D0": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097834": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80096A58": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800976E4": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097778": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800977B4": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800977F4": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097AAC": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097B14": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800986A8": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098740": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098834": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098864": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098894": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009D65C": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009D7B8": {
+   "unit": "MatchFlow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009747C": {
+   "unit": "RetryMenu",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009752C": {
+   "unit": "RetryMenu",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009A058": {
+   "unit": "MatchFrame",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099748": {
+   "unit": "MatchSetup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099DC0": {
+   "unit": "MatchSetup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009999C": {
+   "unit": "ChartLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80099B5C": {
+   "unit": "SceneLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009D824": {
+   "unit": "SceneLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800962F4": {
+   "unit": "SceneLoad",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  }
+ }
+}

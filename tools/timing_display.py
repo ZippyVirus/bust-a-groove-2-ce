@@ -251,6 +251,7 @@ BINDINGS.update(memset=0x8004B5CC, Font_DrawNumber=0x8001FC48, Sfx_StopAll=0x800
     Chart_Load=0x8009999C, Practice_LoadScene=0x8009D824,
     VsMatch_LoadScene=0x80099B5C, Sound_SetReverb=0x8002D494, RotMatrix=0x8004633C, SetRotMatrix=0x80045F4C, ApplyRotMatrixLV=0x80045C3C)
 # match_frame.c calls Game Flow routines at their native entries (some are compiled C elsewhere): '_N' names.
+BINDINGS.update(Hud_DrawReady_N=0x80092A10, Hud_DrawGo_N=0x80092B28, Hud_DrawStageNumber_N=0x80092C44)  # proof builds
 BINDINGS.update(Pause_UpdateMenu_N=0x8009752C, Match_StartMusic_N=0x80098740, Match_WaitIntroTime_N=0x80098834,
     Match_WaitBeatIndex_N=0x80098864, Match_WaitBeatPassed_N=0x80098894, MatchEnd_DecideWinner_N=0x800988CC,
     MatchEnd_WaitIdleAndBranch_N=0x80098F04, FeverTime_Begin=0x8009901C, FeverTime_Update_N=0x80099190,
@@ -337,7 +338,7 @@ def roster_state():
 def inputs():
     paths = [SOURCE, SOURCE.with_name('song_title_data.h'), Path(__file__), MATCH_JUDGE, COMMAND_SELECT, LAMP_METER, PRACTICE_SCREENS, HUD_POPUP, HUD_POPUPS, MATCH_FLOW, RETRY_MENU, RETRY_MENU.with_suffix('.h'), COMBAT, COMBAT.with_suffix('.h'), METER_HUD,
         MATCH_FRAME, MATCH_SETUP, MATCH_LOAD,
-        COMBAT.with_name('combat_tuning.h'), COMBAT.with_name('combat_fx.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
+        COMBAT.with_name('combat_tuning.h'), COMBAT.with_name('combat_fx.h'), COMBAT.with_name('bag2ce.h'), ROOT/'tools/combat/combat_tuning.json', MATCH_BSS, ROOT/'tools/options_menus/remap_policy.h', *[ROOT/'decomp/game_flow/readable'/s for s in
         ('bag2_game_flow_types.h', 'game_flow_globals.h', 'bag2_game_flow_externals.h')]]
     out = {str(p.relative_to(ROOT)).replace('\\', '/'): digest(p.read_bytes()) for p in paths}
     out['native_tables:RosterState'] = f'{roster_state():08X}'
@@ -404,9 +405,10 @@ def pack(items, capacities, budget=None):
     raise ValueError(f'Timing HUD needs {sum(n for _,n in items)} bytes; cannot fit reviewed slots')
 
 
-def compile_code(work=None, override=None):
+def compile_code(work=None, override=None, defines=()):
     """Compile and place all units. `work` and `override` ({source: replacement path}) are for
-    tests (tools/test_match_judge_decomp.py); the importer uses the defaults."""
+    tests (tools/test_match_judge_decomp.py); the importer uses the defaults. `defines` (proof builds,
+    tools/prove_game_flow.py) adds compiler flags such as -DBAG2CE=0: the vanilla USA routines."""
     WORK = work or globals()['WORK']; override = override or {}
     WORK.mkdir(parents=True, exist_ok=True); tc = toolchain()
     obj, elf, ld = WORK/'timing.o', WORK/'timing.linked', WORK/'timing.ld'
@@ -414,7 +416,7 @@ def compile_code(work=None, override=None):
         '-fno-pic','-G0','-Oz','-std=c11','-ffreestanding','-fno-builtin','-fno-common',
         '-fno-stack-protector','-fno-unwind-tables','-fno-asynchronous-unwind-tables',
         '-ffunction-sections','-fdata-sections','-fno-ipa-sra','-Wall','-Werror',
-        f'-DROSTER_STATE=0x{roster_state():08X}u']
+        f'-DROSTER_STATE=0x{roster_state():08X}u', *defines]
     objects, sections = [], []
     for source, extra in SOURCES.items():
         o = obj if source == SOURCE else WORK/(source.stem+'.o')
