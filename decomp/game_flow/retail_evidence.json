@@ -174,18 +174,39 @@
   }
  },
  "Hud_AnimateAttackStock": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_DrawAttackStockP1": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_DrawAttackStockP2": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -231,12 +252,26 @@
   }
  },
  "Hud_DrawMatchOverlay": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_DrawNameLabel": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -249,12 +284,26 @@
   }
  },
  "Hud_DrawScorePanelP1": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "Hud_DrawScorePanelP2": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -267,6 +316,13 @@
   }
  },
  "Hud_ResetMatchState": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -465,12 +521,26 @@
   }
  },
  "PolyGT4_DrawGradientRect": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
   }
  },
  "PolyGT4_DrawGradientRectMirrored": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"

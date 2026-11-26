@@ -141,9 +141,110 @@ INCLUDE_ASM(const s32, "game_flow", Result_DrawP2Wins);
 
 INCLUDE_ASM(const s32, "game_flow", Result_DrawDraw);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_ResetMatchState);
+extern s16 D_8009EE00;                /* result banner timer (frames of match step 5) */
+extern u8 D_8009EE10[] __attribute__((aligned(16)));  /* two 0x14-byte score panel records: +0 left rgb, +4 right rgb,
+                                       * +8 / +0xC current right / left rgb, +0x10 s16 timer, +0x12 s16 effect */
+extern u8 D_8009EE40[];               /* attack-stock animator of side 0 (7 bytes; side 1 at 8009EE47) */
+extern u8 D_8009EE70[];               /* two 6-byte button pop-ups: +5 active */
+extern u8 D_8009EF70[];               /* two 0x226-byte pop-up sides */
+extern u8 D_8009EE50[] __attribute__((aligned(16)));  /* (game_flow.h) the two score counters */
+void LampMeter_Init(void);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawMatchOverlay);
+/* 80093954 (384 B) Retail: reset the match HUD: banner timer, both sides' score panels (current colours
+ * blue 0x7F), attack-stock animators (shown 2), score counters, pop-up sides and button pop-ups; then the
+ * lamp meter. Bytes +3/+7/+0xB/+0xF of a panel record are left as they are. */
+void Hud_ResetMatchState(void)
+{
+    s32 side;
+    D_8009EE00 = 0;
+    for (side = 0; side < 2; side++) {
+        u8 *fx = D_8009EE10 + side * 0x14;
+        u8 *st = D_8009EE40 + side * 7;
+        u8 *sc = D_8009EE50 + side * 0x10;
+        fx[0x0] = 0;
+        fx[0x1] = 0;
+        fx[0x2] = 0;
+        fx[0x4] = 0;
+        fx[0x5] = 0;
+        fx[0x6] = 0;
+        fx[0xC] = 0;
+        fx[0xD] = 0;
+        fx[0xE] = 0x7F;
+        fx[0x8] = 0;
+        fx[0x9] = 0;
+        fx[0xA] = 0x7F;
+        *(s16 *)(fx + 0x12) = 0;
+        *(s16 *)(fx + 0x10) = 0;
+        st[2] = 2;
+        st[3] = 0;
+        st[4] = 0;
+        st[0] = 0;
+        st[1] = 0;
+        st[5] = 0;
+        st[6] = 0;
+        *(s32 *)(sc + 0x0) = 0;
+        *(s32 *)(sc + 0x4) = 0;
+        *(s32 *)(sc + 0x8) = 0;
+        *(s16 *)(sc + 0xC) = 0;
+        HudPopup_ResetSide(D_8009EF70 + side * 0x226);
+        D_8009EE70[side * 6 + 5] = 0;
+    }
+    LampMeter_Init();
+}
+
+void Hud_DrawBothSides(void);
+void Result_DrawLose1P(void);
+void Result_DrawWin1P(void);
+void Result_DrawP1Wins(void);
+void Result_DrawP2Wins(void);
+void Result_DrawDraw(void);
+
+/* 80093AD4 (460 B) Retail: the match overlay. Practice (game type 3): only the active side's pop-ups and
+ * button pop-up. Otherwise both sides' HUD before step 6, and in steps 4..5 the result banner (VS: P1 WINS /
+ * P2 WINS / DRAW; 1P: WIN or LOSE by the active side, DRAW); in step 5 it hides after 140 frames. */
+void Hud_DrawMatchOverlay(void)
+{
+    s32 step;
+    u8 w;
+    if (g_GameType == 3) {
+        HudPopup_UpdateSide(g_ActiveSide, g_MatchSide[(s8)g_ActiveSide * 0x32 + 0x16]);
+        Hud_DrawButtonPopup(g_ActiveSide);
+        return;
+    }
+    if (g_FlowStep < 6)
+        Hud_DrawBothSides();
+    step = g_FlowStep;
+    if ((u32)(step - 4) >= 2)
+        return;
+    if (step == 5) {
+        s16 t = (u16)D_8009EE00 + (u16)g_FrameStep;
+        D_8009EE00 = t;
+        if (!(t < 0x8C)) {
+            D_8009EE00 = 0x8C;
+            return;
+        }
+    }
+    w = g_MatchWinner;
+    if (g_GameType == 2) {
+        if (w == 2)
+            Result_DrawP2Wins();
+        else if (w < 3) {
+            if (w == 1)
+                Result_DrawP1Wins();
+        } else if (w == 3)
+            Result_DrawDraw();
+    } else {
+        if (w == 0)
+            return;
+        if (w < 3) {
+            if (w == (s8)g_ActiveSide + 1)
+                Result_DrawWin1P();
+            else
+                Result_DrawLose1P();
+        } else if (w == 3)
+            Result_DrawDraw();
+    }
+}
 
 /* 80093CA0 (232 B) Retail: the per-frame match HUD: name labels, scores, score panels, attack stocks,
  * pop-ups, the lamp meter (handler table 8009EB18 by the byte at 8009EF69) and the button pop-ups. */
@@ -164,11 +265,108 @@ void Hud_DrawBothSides(void)
     Hud_DrawButtonPopup(1);
 }
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawNameLabel);
+/* Retail inline idiom (PsyQ addPrim): link a primitive at the head of an ordering-table entry. */
+static inline __attribute__((always_inline)) void hud_link_prim(u32 *ot, void *prim)
+{
+    u32 *p = (u32 *)prim;
+    __asm__ volatile("" ::: "memory");   /* retail reads the entry after every field store (they may alias) */
+    *p = (*p & 0xFF000000) | (*ot & 0xFFFFFF);
+    *ot = (*ot & 0xFF000000) | ((u32)p & 0xFFFFFF);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawScorePanelP1);
+extern s16 g_SinTable[];              /* 8004F800, 4096 entries, 1.0 = 0x1000 */
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawScorePanelP2);
+/* Retail inline idiom (five HUD routines): the hit-shake offset of a score panel record while its effect
+ * (+0x12) is 2: amplitude (0x60 - timer) / 8 horizontally, / 16 vertically, angle timer * 0x200. */
+static inline __attribute__((always_inline)) void hud_shake(const u8 *fx, s32 *dx, s32 *dy)
+{
+    s32 t = *(const s16 *)(fx + 0x10);
+    s32 left = 0x60 - t;
+    s32 a = ((u32)t << 9) & 0xFFF;
+    *dx = (s32)((u32)((left >> 3) * g_SinTable[a]) << 4) >> 16;
+    *dy = (s32)((u32)((left >> 4) * g_SinTable[a + 0x400]) << 4) >> 16;
+}
+
+extern u8 *g_Actors[];                /* 8 bytes per side: +0 the dancer (+4 character, +6 costume) */
+extern u8 *g_CharTexSlots[];          /* 19 texture-sprite pointers per side, indexed by character */
+extern u8 NameLabel_Records[] __attribute__((aligned(4)));  /* 6-byte records {u, v, w, h, u16 sprite}, [costume 18][character] */
+extern u16 NameLabel_AnchorX[2];
+extern u8 NameLabel_ClutRowByMode[];
+extern u8 g_PlayerCommandMode[];
+extern u16 D_80056010;                /* g_HudSprites[1] clut */
+void SetSprt(void *p);
+
+/* 80093D88 (540 B) Retail: the dancer's name label (DR_TPAGE + SPRT, ordering-table slot 0) at y 198; the
+ * right side's label ends at its anchor (x = anchor - width * side), the clut row follows the command mode. */
+void Hud_DrawNameLabel(s32 side_arg)
+{
+    u32 side = side_arg & 0xFF;
+    u8 *actor = g_Actors[side * 2];
+    u8 *mode = g_PrimNext;
+    u8 *sp = mode + 8;
+    u8 chr = actor[4];
+    u8 costume = actor[6];
+    u8 *rec = NameLabel_Records + chr * 6 + costume * 0x6C;
+    u8 *tex;
+    s16 x;
+    g_PrimNext = sp + 0x14;
+    tex = g_CharTexSlots[side * 19 + chr] + *(u16 *)(rec + 4) * 0x30;
+    x = NameLabel_AnchorX[side] - rec[2] * side;
+    SetSprt(sp);
+    sp[4] = 0x80;
+    sp[5] = 0x80;
+    sp[6] = 0x80;
+    *(s16 *)(sp + 0x8) = x;
+    *(s16 *)(sp + 0xA) = 0xC6;
+    sp[0xC] = tex[0xE] + rec[0];
+    sp[0xD] = tex[0xF] + rec[1];
+    *(u16 *)(sp + 0xE) = D_80056010 + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
+    *(s16 *)(sp + 0x10) = rec[2];
+    *(s16 *)(sp + 0x12) = rec[3];
+    SetDrawTPage(mode, 1, 1, *(u16 *)(tex + 0x16));
+    hud_link_prim(g_OrderingTableTop, sp);
+    hud_link_prim(g_OrderingTableTop, mode);
+}
+
+extern u8 g_HudSprites[] __attribute__((aligned(4)));  /* 80055FCC, 0x30-byte sprite records: +0xE u, +0xF v, +0x14 clut,
+                                       * +0x16 tpage */
+void Hud_UpdateScorePanelColors(s32 side, u8 *left, u8 *right);
+/* A colour passed by value (byte aligned: the retail callers copy it with lwl/lwr, the callees home it in the
+ * argument area and read its bytes). */
+typedef struct { u8 r, g, b, cd; } HudRgb;
+void PolyGT4_DrawGradientRect(HudRgb c0, HudRgb c1, HudRgb c2, HudRgb c3, s32 x, s32 y, s32 u, s32 v, s32 clut,
+                              s32 w, s32 h, s32 tpage, s32 abr, u32 *ot);
+void PolyGT4_DrawGradientRectMirrored(HudRgb c0, HudRgb c1, HudRgb c2, HudRgb c3, s32 x, s32 y, s32 u, s32 v,
+                                      s32 clut, s32 w, s32 h, s32 tpage, s32 abr, u32 *ot);
+
+/* 80093FA4 (344 B) Retail: P1 score panel: update its colours, then a 200x20 gradient (left colour on the
+ * left edge) at (18, 202) minus the shake offset, ordering-table slot 1. */
+void Hud_DrawScorePanelP1(void)
+{
+    u8 *fx = D_8009EE10;
+    s32 dx = 0, dy = 0;
+    if (*(s16 *)(fx + 0x12) == 2)
+        hud_shake(fx, &dx, &dy);
+    Hud_UpdateScorePanelColors(0, fx, fx + 4);
+    PolyGT4_DrawGradientRect(*(HudRgb *)fx, *(HudRgb *)(fx + 4), *(HudRgb *)fx, *(HudRgb *)(fx + 4),
+                             (s16)(0x12 - dx), (s16)(0xCA - dy), g_HudSprites[0xE], (u8)(g_HudSprites[0xF] + 0x98),
+                             (u16)(*(u16 *)(g_HudSprites + 0xD4) + 0x40), 0xC8, 0x14,
+                             *(u16 *)(g_HudSprites + 0x16), 0, g_OrderingTableTop + 1);
+}
+
+/* 800940FC (336 B) Retail: P2 score panel, mirrored, at (294, 202) plus the shake offset. */
+void Hud_DrawScorePanelP2(void)
+{
+    u8 *fx = D_8009EE10;
+    s32 dx = 0, dy = 0;
+    if (*(s16 *)(fx + 0x26) == 2)
+        hud_shake(fx + 0x14, &dx, &dy);
+    Hud_UpdateScorePanelColors(1, fx + 0x14, fx + 0x18);
+    PolyGT4_DrawGradientRectMirrored(*(HudRgb *)(fx + 0x14), *(HudRgb *)(fx + 0x18), *(HudRgb *)(fx + 0x14),
+                                     *(HudRgb *)(fx + 0x18), (s16)(dx + 0x126), (s16)(dy + 0xCA), g_HudSprites[0xE],
+                                     (u8)(g_HudSprites[0xF] + 0x98), (u16)(*(u16 *)(g_HudSprites + 0xD4) + 0x40),
+                                     0xC8, 0x14, *(u16 *)(g_HudSprites + 0x16), 0, g_OrderingTableTop + 1);
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hud_UpdateScorePanelColors);
 
@@ -176,15 +374,247 @@ INCLUDE_ASM(const s32, "game_flow", Hud_ScoreColorForScore);
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawScore);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawAttackStockP1);
+extern u8 D_8005FC33;                 /* g_MatchSide[0] +0x1B: attack stock */
+extern u8 D_8005FC65;                 /* g_MatchSide[1] +0x1B */
+extern u8 D_8009EE47[];               /* attack-stock animator of side 1 */
+void Hud_AnimateAttackStock(s32 stock, u8 *anim);
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawAttackStockP2);
+/* 80095004 (492 B) Retail: P1 attack-stock icon (DR_TPAGE + SPRT 23x14, ordering-table slot 0) at
+ * (24, 205) minus the shake offset; u and clut row from the animator. */
+void Hud_DrawAttackStockP1(void)
+{
+    s32 dx = 0, dy = 0;
+    u8 *mode, *sp;
+    if (*(s16 *)(D_8009EE10 + 0x12) == 2)
+        hud_shake(D_8009EE10, &dx, &dy);
+    Hud_AnimateAttackStock(D_8005FC33, D_8009EE40);
+    mode = g_PrimNext;
+    sp = mode + 8;
+    g_PrimNext = sp + 0x14;
+    SetSprt(sp);
+    sp[4] = 0x80;
+    sp[5] = 0x80;
+    sp[6] = 0x80;
+    *(s16 *)(sp + 0x8) = 0x18 - dx;
+    *(s16 *)(sp + 0xA) = 0xCD - dy;
+    sp[0xC] = g_HudSprites[0xE] + (D_8009EE40[0] + 2);
+    sp[0xD] = g_HudSprites[0xF] + 0xAC;
+    *(s16 *)(sp + 0x10) = 0x17;
+    *(s16 *)(sp + 0x12) = 0xE;
+    *(u16 *)(sp + 0xE) = *(u16 *)(g_HudSprites + 0x134) + (D_8009EE40[1] << 6);
+    SetDrawTPage(mode, 1, 1, *(u16 *)(g_HudSprites + 0x16));
+    hud_link_prim(g_OrderingTableTop, sp);
+    hud_link_prim(g_OrderingTableTop, mode);
+}
 
-INCLUDE_ASM(const s32, "game_flow", Hud_AnimateAttackStock);
+void SetPolyFT4(void *p);
 
-INCLUDE_ASM(const s32, "game_flow", PolyGT4_DrawGradientRect);
+/* 800951F0 (484 B) Retail: P2 attack-stock icon, mirrored (POLY_FT4 with u running right to left) at
+ * (465, 205) plus the shake offset, ordering-table slot 0. */
+void Hud_DrawAttackStockP2(void)
+{
+    s32 dx = 0, dy = 0;
+    u8 *p;
+    u8 *anim = D_8009EE47 - 7;
+    u8 uv;
+    s16 xy;
+    if (*(s16 *)(D_8009EE10 + 0x26) == 2)
+        hud_shake(D_8009EE10 + 0x14, &dx, &dy);
+    Hud_AnimateAttackStock(D_8005FC65, D_8009EE47);
+    p = g_PrimNext;
+    g_PrimNext = p + 0x28;
+    SetPolyFT4(p);
+    p[4] = 0x80;
+    p[5] = 0x80;
+    p[6] = 0x80;
+    uv = g_HudSprites[0xE] + anim[7] + 1;
+    p[0x24] = uv;
+    p[0x14] = uv;
+    uv = g_HudSprites[0xF] + 0xAC;
+    p[0x15] = uv;
+    p[0x0D] = uv;
+    uv = g_HudSprites[0xE] + anim[7] + 0x19;
+    p[0x1C] = uv;
+    p[0x0C] = uv;
+    xy = dx + 0x1D1;
+    *(s16 *)(p + 0x18) = xy;
+    *(s16 *)(p + 0x08) = xy;
+    xy = dy + 0xCD;
+    *(s16 *)(p + 0x12) = xy;
+    *(s16 *)(p + 0x0A) = xy;
+    xy = dx + 0x1E9;
+    *(s16 *)(p + 0x20) = xy;
+    *(s16 *)(p + 0x10) = xy;
+    xy = dy + 0xDB;
+    *(s16 *)(p + 0x22) = xy;
+    *(s16 *)(p + 0x1A) = xy;
+    *(u16 *)(p + 0x16) = *(u16 *)(g_HudSprites + 0x16);
+    uv = g_HudSprites[0xF] + 0xBA;
+    p[0x25] = uv;
+    p[0x1D] = uv;
+    *(u16 *)(p + 0xE) = *(u16 *)(g_HudSprites + 0x134) + (anim[8] << 6);
+    hud_link_prim(g_OrderingTableTop, p);
+}
 
-INCLUDE_ASM(const s32, "game_flow", PolyGT4_DrawGradientRectMirrored);
+extern u8 Stock_U[];                  /* 8009EC38 {0x36, 0x1C, 0, 0}: icon u by stock */
+extern u8 D_8009EC39;                 /* Stock_U[1] */
+extern u8 StockIdle_PaletteBase[];
+extern u8 StockIdle_PaletteCycle[];
+extern u8 StockIdle_FrameCount[];     /* {1, 6, 6, 0}: a stock of 3 divides by zero (retail) */
+extern u8 StockLose_PaletteBase[];    /* read at [shown - 1] */
+extern u8 StockLose_Steps[];          /* read at [shown - 1] */
+
+/* 800953D4 (332 B) Retail: animate an attack-stock icon {u, clut row, shown, frame, lose step, idle timer,
+ * lose timer}. While the shown stock equals the real one, cycle the idle palette every 12 frames; otherwise
+ * play the losing steps, then show one less. Timers add the low byte of the frame step. */
+void Hud_AnimateAttackStock(s32 stock, u8 *a)
+{
+    u8 shown = a[2];
+    u8 t;
+    if (shown == (u8)stock) {
+        a[0] = Stock_U[shown];
+        a[1] = StockIdle_PaletteBase[shown] + StockIdle_PaletteCycle[a[3]];
+        t = a[5] + *(u8 *)&g_FrameStep;
+        a[5] = t;
+        if (t >= 12) {
+            a[3] = (s32)(a[3] + 1) % (s32)StockIdle_FrameCount[shown];
+            a[5] = 0;
+        }
+    } else {
+        u8 step = a[4];
+        a[0] = D_8009EC39;
+        a[1] = StockLose_PaletteBase[a[2] - 1] + step;
+        t = a[6] + *(u8 *)&g_FrameStep;
+        a[6] = t;
+        if (t >= 12) {
+            step = step + 1;
+            a[4] = step;
+            if (!(step < StockLose_Steps[a[2] - 1])) {
+                a[4] = 0;
+                a[3] = 0;
+                a[5] = 0;
+                a[2] = shown - 1;
+            }
+            a[6] = 0;
+        }
+    }
+}
+
+void SetPolyGT4(void *p);
+void SetSemiTrans(void *p, s32 abe);
+
+/* 80095520 (484 B) Retail: a Gouraud-shaded textured rectangle (POLY_GT4): colours by value
+ * (c0 top-left, c1 top-right, c2 bottom-left, c3 bottom-right); abr 0 opaque, else semi-transparent
+ * with blend mode abr - 1 in the texture page. Linked at *ot. */
+void PolyGT4_DrawGradientRect(HudRgb c0, HudRgb c1, HudRgb c2, HudRgb c3, s32 x_arg, s32 y_arg, s32 u_arg, s32 v_arg,
+                              s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
+{
+    u8 *p = g_PrimNext;
+    s16 x, y, w, h;
+    u8 u, v;
+    u16 tpage;
+    g_PrimNext = p + 0x34;
+    SetPolyGT4(p);
+    if (abr != 0)
+        SetSemiTrans(p, 1);
+    /* the stack arguments are read after the calls */
+    tpage = tpage_arg;
+    if (abr != 0)
+        tpage = tpage | ((abr - 1) << 5);
+    x = x_arg;
+    y = y_arg;
+    w = w_arg;
+    h = h_arg;
+    u = u_arg;
+    v = v_arg;
+    p[0x04] = c0.r;
+    p[0x05] = c0.g;
+    p[0x06] = c0.b;
+    p[0x10] = c1.r;
+    p[0x11] = c1.g;
+    p[0x12] = c1.b;
+    p[0x1C] = c2.r;
+    p[0x1D] = c2.g;
+    p[0x1E] = c2.b;
+    p[0x28] = c3.r;
+    p[0x29] = c3.g;
+    p[0x2A] = c3.b;
+    p[0x0C] = u;
+    p[0x24] = u;
+    p[0x18] = u + w;
+    p[0x30] = u + w;
+    p[0x0D] = v;
+    p[0x19] = v;
+    p[0x25] = v + h;
+    p[0x31] = v + h;
+    *(u16 *)(p + 0x0E) = clut;
+    *(u16 *)(p + 0x1A) = tpage;
+    *(s16 *)(p + 0x08) = x;
+    *(s16 *)(p + 0x20) = x;
+    *(s16 *)(p + 0x14) = x + w;
+    *(s16 *)(p + 0x2C) = x + w;
+    *(s16 *)(p + 0x0A) = y;
+    *(s16 *)(p + 0x16) = y;
+    *(s16 *)(p + 0x22) = y + h;
+    *(s16 *)(p + 0x2E) = y + h;
+    hud_link_prim(ot, p);
+}
+
+/* 80095704 (496 B) Retail: PolyGT4_DrawGradientRect flipped horizontally: c0/c1 and c2/c3 trade
+ * sides and u runs from u + w - 1 (left) down to u (right). */
+void PolyGT4_DrawGradientRectMirrored(HudRgb c0, HudRgb c1, HudRgb c2, HudRgb c3, s32 x_arg, s32 y_arg, s32 u_arg,
+                                      s32 v_arg, s32 clut, s32 w_arg, s32 h_arg, s32 tpage_arg, s32 abr, u32 *ot)
+{
+    u8 *p = g_PrimNext;
+    s16 x, y, w, h;
+    u8 u, v;
+    u16 tpage;
+    g_PrimNext = p + 0x34;
+    SetPolyGT4(p);
+    if (abr != 0)
+        SetSemiTrans(p, 1);
+    /* the stack arguments are read after the calls */
+    tpage = tpage_arg;
+    if (abr != 0)
+        tpage = tpage | ((abr - 1) << 5);
+    x = x_arg;
+    y = y_arg;
+    w = w_arg;
+    h = h_arg;
+    u = u_arg;
+    v = v_arg;
+    p[0x04] = c1.r;
+    p[0x05] = c1.g;
+    p[0x06] = c1.b;
+    p[0x10] = c0.r;
+    p[0x11] = c0.g;
+    p[0x12] = c0.b;
+    p[0x1C] = c3.r;
+    p[0x1D] = c3.g;
+    p[0x1E] = c3.b;
+    p[0x28] = c2.r;
+    p[0x29] = c2.g;
+    p[0x2A] = c2.b;
+    p[0x0C] = u + w - 1;
+    p[0x24] = u + w - 1;
+    p[0x18] = u;
+    p[0x30] = u;
+    p[0x0D] = v;
+    p[0x19] = v;
+    p[0x25] = v + h;
+    p[0x31] = v + h;
+    *(u16 *)(p + 0x0E) = clut;
+    *(u16 *)(p + 0x1A) = tpage;
+    *(s16 *)(p + 0x08) = x;
+    *(s16 *)(p + 0x20) = x;
+    *(s16 *)(p + 0x14) = x + w;
+    *(s16 *)(p + 0x2C) = x + w;
+    *(s16 *)(p + 0x0A) = y;
+    *(s16 *)(p + 0x16) = y;
+    *(s16 *)(p + 0x22) = y + h;
+    *(s16 *)(p + 0x2E) = y + h;
+    hud_link_prim(ot, p);
+}
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawButtonPopup);
 

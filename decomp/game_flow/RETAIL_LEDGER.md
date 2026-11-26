@@ -6,8 +6,8 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 ## Counts
 
 - Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 36, asm: 66); code bytes 61500, of which C 3656.
-- Verification of functions: asm relocated, checked 1: 58, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 24, none: 8.
+- Functions: 102 (C: 46, asm: 56); code bytes 61480, of which C 7988.
+- Verification of functions: asm relocated, checked 1: 48, differential 13 captured: 4, differential 26 synthetic: 7, differential 39 captured: 1, differential 52 captured: 34, none: 8.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -181,29 +181,29 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8009380C` | `80093920` | 276 | function | Result_DrawDraw | asm | asm relocated, checked 1 | Likely |  |
 | `80093920` | `80093950` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
 | `80093950` | `80093954` | 4 | gap | gap_80093950 | asm-data | none |  | unlabelled bytes |
-| `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
-| `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
-| `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |
-| `80093D84` | `80093FA0` | 540 | function | Hud_DrawNameLabel | asm | asm relocated, checked 1 | Confirmed |  |
-| `80093FA0` | `800940F8` | 344 | function | Hud_DrawScorePanelP1 | asm | asm relocated, checked 1 | Likely |  |
-| `800940F8` | `80094248` | 336 | function | Hud_DrawScorePanelP2 | asm | asm relocated, checked 1 | Likely |  |
-| `80094248` | `800946D4` | 1164 | function | Hud_UpdateScorePanelColors | asm | asm relocated, checked 1 | Likely |  |
-| `800946D4` | `80094B40` | 1132 | function | Hud_ScoreColorForScore | asm | asm relocated, checked 1 | Likely |  |
-| `80094B40` | `80095000` | 1216 | function | Hud_DrawScore | asm | asm relocated, checked 1 | Likely |  |
-| `80095000` | `800951EC` | 492 | function | Hud_DrawAttackStockP1 | asm | asm relocated, checked 1 | Likely |  |
-| `800951EC` | `800953D0` | 484 | function | Hud_DrawAttackStockP2 | asm | asm relocated, checked 1 | Likely |  |
-| `800953D0` | `8009551C` | 332 | function | Hud_AnimateAttackStock | asm | asm relocated, checked 1 | Likely |  |
-| `8009551C` | `80095700` | 484 | function | PolyGT4_DrawGradientRect | asm | asm relocated, checked 1 | Confirmed |  |
-| `80095700` | `800958F0` | 496 | function | PolyGT4_DrawGradientRectMirrored | asm | asm relocated, checked 1 | Confirmed |  |
-| `800958F0` | `80095F8C` | 1692 | function | Hud_DrawButtonPopup | asm | asm relocated, checked 1 | Likely |  |
-| `80095F8C` | `800962E8` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
-| `800962E8` | `800962F0` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
-| `800962F0` | `800966A0` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
-| `800966A0` | `800968C8` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
-| `800968C8` | `80096A54` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
-| `80096A54` | `80096A90` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
-| `80096A90` | `80096E00` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
-| `80096E00` | `80096E04` | 4 | gap | gap_80096E00 | asm-data | none |  | unlabelled bytes |
+| `80093954` | `80093A58` | 260 | function | Hud_ResetMatchState | C | differential 52 captured | Likely |  |
+| `80093A58` | `80093C18` | 448 | function | Hud_DrawMatchOverlay | C | differential 52 captured | Likely |  |
+| `80093C18` | `80093CFC` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |
+| `80093CFC` | `80093F1C` | 544 | function | Hud_DrawNameLabel | C | differential 52 captured | Confirmed |  |
+| `80093F1C` | `80094084` | 360 | function | Hud_DrawScorePanelP1 | C | differential 52 captured | Likely |  |
+| `80094084` | `800941D8` | 340 | function | Hud_DrawScorePanelP2 | C | differential 52 captured | Likely |  |
+| `800941D8` | `80094664` | 1164 | function | Hud_UpdateScorePanelColors | asm | asm relocated, checked 1 | Likely |  |
+| `80094664` | `80094AD0` | 1132 | function | Hud_ScoreColorForScore | asm | asm relocated, checked 1 | Likely |  |
+| `80094AD0` | `80094F90` | 1216 | function | Hud_DrawScore | asm | asm relocated, checked 1 | Likely |  |
+| `80094F90` | `80095194` | 516 | function | Hud_DrawAttackStockP1 | C | differential 52 captured | Likely |  |
+| `80095194` | `800953B8` | 548 | function | Hud_DrawAttackStockP2 | C | differential 52 captured | Likely |  |
+| `800953B8` | `800954E8` | 304 | function | Hud_AnimateAttackStock | C | differential 52 captured | Likely |  |
+| `800954E8` | `800956E0` | 504 | function | PolyGT4_DrawGradientRect | C | differential 52 captured | Confirmed |  |
+| `800956E0` | `800958DC` | 508 | function | PolyGT4_DrawGradientRectMirrored | C | differential 52 captured | Confirmed |  |
+| `800958DC` | `80095F78` | 1692 | function | Hud_DrawButtonPopup | asm | asm relocated, checked 1 | Likely |  |
+| `80095F78` | `800962D4` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
+| `800962D4` | `800962DC` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
+| `800962DC` | `8009668C` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
+| `8009668C` | `800968B4` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
+| `800968B4` | `80096A40` | 396 | function | Campaign_RecordClearUnlocks | asm | none | Likely |  |
+| `80096A40` | `80096A7C` | 60 | function | Match_StopAudio | C | differential 52 captured | Likely |  |
+| `80096A7C` | `80096DEC` | 880 | function | GameFlow_FinishMatch | asm | asm relocated, checked 1 | Likely |  |
+| `80096DEC` | `80096E04` | 24 | gap | gap_80096DEC | asm-data | none |  | unlabelled bytes |
 | `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | asm | asm relocated, checked 1 | Confirmed |  |
 | `800972BC` | `80097378` | 188 | function | GameFlow_Init | C | differential 52 captured | Confirmed |  |
 | `80097378` | `80097444` | 204 | function | Pad_ReadPressedCheckConnected | C | differential 52 captured | Likely |  |
