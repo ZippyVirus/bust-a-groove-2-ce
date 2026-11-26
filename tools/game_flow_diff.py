@@ -127,10 +127,13 @@ class Machine:
         ram[BASE & 0x1FFFFF:(BASE & 0x1FFFFF) + len(img.body)] = img.body
         exe = img.exe
         load, size = struct.unpack_from('<I', exe, 0x18)[0], struct.unpack_from('<I', exe, 0x1C)[0]
-        # text + data only: the file's last 0x520 bytes (8005E2E0..8005E800) are BSS (g_FlowPhase, g_GameType,
-        # g_SideAnim, ...); loading them would replace the captured state (and its fuzz) with zeros
-        size = min(size, EXE_HI - load)
-        ram[load & 0x1FFFFF:(load & 0x1FFFFF) + size] = exe[0x800:0x800 + size]
+        # A capture already holds the running retail executable: its code is byte-identical to the file, and its
+        # data/BSS (save block, prim pointer, sprite table, g_FlowPhase, g_GameType, ...) is the captured state.
+        # Reloading the file would reset that state (and its fuzz) to the file's initial values, so the file is
+        # loaded only into a RAM image that does not hold the executable yet.
+        lo = load & 0x1FFFFF
+        if not any(ram[lo:lo + 0x1000]):
+            ram[lo:lo + size] = exe[0x800:0x800 + size]
         mu.mem_write(0, bytes(ram))
         mu.mem_write(0x1F800000 & 0x1FFFFFFF, spad)
         for i, n in enumerate(REGS):

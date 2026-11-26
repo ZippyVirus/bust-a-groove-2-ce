@@ -1,7 +1,8 @@
 #include "common.h"
 #include "game_flow.h"
 
-extern u8 D_8009EE80[];              /* lamp meter: three 0x4C-byte lanes, then state bytes +0xE4..+0xEC */
+extern u8 g_HudSprites[] __attribute__((aligned(4)));   /* HUD sprite table: +0xE/+0xF u/v base, +0x16 tpage, +0xA4/+0xD4 cluts */
+extern u8 D_8009EE80[] __attribute__((aligned(4)));   /* lamp meter: three 0x4C-byte lanes, then state bytes +0xE4..+0xEC */
 extern u8 g_LampMatchPlayers;
 extern u8 g_LampMatchLatched;
 void *memset(void *p, s32 c, u32 n);
@@ -58,9 +59,367 @@ void LampMeter_Init(void)
 
 INCLUDE_RODATA(const s32, "game_flow", D_8008F6C0);
 
-INCLUDE_ASM(const s32, "game_flow", LampMeter_Update);
+extern u8 LampFinaleDelay[];         /* 8009E928: two 3x3 tables of fly-out delays */
+extern s16 g_SinTable[];             /* 4096 entries, 4096 = 1.0 */
+void PolyFT4_DrawRotScaledCentered(s32 r, s32 g, s32 b, s32 x, s32 y, s32 u, s32 v, s32 clut, s32 w, s32 h,
+                                   s32 tpage, s32 scale, s32 angle, u32 *ot);
 
-INCLUDE_ASM(const s32, "game_flow", LampMeter_UpdateMatchFinale);
+extern u8 LampFlyoffDir[];           /* 8009E920: two rows of three spin directions */
+
+/* 8008FA3C (2940 B) Retail: the per-frame lamp-meter handler. A lane chosen by a side's hit (+0xE4 / +0xE5 =
+ * 6 + lane) rotates its target count (+0x48, 1..3) and lights one more lamp (+0x49, the new lamp's state 3);
+ * a lane already holding three lamps instead queues a clear (+0x4A) and launches its three fly-off records
+ * (+0x4B, records at +0/+0xC/+0x18 state 1). The second side's hit on the same lane as the first lights its lamp
+ * in state 1 and launches nothing. After any hit: when all three targets match, the match is on (+0xE8) with
+ * the hitters' lanes (+0xE6/+0xE7 = pick / 6); both picks clear. Then per lane: the fly-off records spin out
+ * (states 1-3; the first record also empties the lit lamps, refilling as many as were queued with states
+ * 3, 1, -1...) and stop after three finish (state 4); the lit lamps flash in (1-2), pulse (3-4: scale 2 - 2 cos,
+ * 5: 2 - sin), the third lamp ending its pulse with a clear queued relaunches the fly-offs, and steady lamps
+ * (6) are counted. With the match on, it is decided (+0xE9) once every lane's steady count equals its target.
+ * Retail quirks kept: state 1 of a fly-off clears +0 (not its timer +2), and fly-off state 3 spins by
+ * +0xB * frame step^2 * 32. */
+void LampMeter_Update(void)
+{
+    u8 *m = D_8009EE80;
+    u8 u0 = g_HudSprites[0xE] + 0xF0, v0 = g_HudSprites[0xF] + 0xF8;
+    u8 steady[3];
+    u8 *lane, *lamp;
+    s32 l, j, n;
+    if (m[0xE4] >= 6) {
+        lane = m + (m[0xE4] - 6) * 0x4C;
+        lane[0x48] = lane[0x48] % 3 + 1;
+        n = lane[0x49];
+        if (n == 3) {
+            lane[0x4B] = 1;
+            lane[0x22] = 1;
+            lane[0x16] = 1;
+            lane[0x0A] = 1;
+            lane[0x4A]++;
+        } else {
+            lane[0x49] = n + 1;
+            lane[0x22 + (u8)(n + 1) * 12] = 3;
+        }
+    }
+    if (m[0xE5] >= 6) {
+        lane = m + (m[0xE5] - 6) * 0x4C;
+        lane[0x48] = lane[0x48] % 3 + 1;
+        n = lane[0x49];
+        if (n == 3) {
+            lane[0x4A]++;
+            if (m[0xE4] != m[0xE5]) {
+                lane[0x4B] = 1;
+                lane[0x22] = 1;
+                lane[0x16] = 1;
+                lane[0x0A] = 1;
+            }
+        } else {
+            lane[0x49] = n + 1;
+            lamp = lane + (u8)(n + 1) * 12 + 0x18;
+            lamp[0xA] = 3;
+            if (m[0xE4] == m[0xE5])
+                lamp[0xA] = 1;
+        }
+    }
+    if ((m[0xE4] | m[0xE5]) != 0) {
+        if (m[0x48] == m[0x94] && m[0x48] == m[0xE0]) {
+            u8 a = m[0xE4], b = m[0xE5];
+            m[0xE8] = 1;
+            m[0xE6] = a / 6;
+            m[0xE7] = b / 6;
+        }
+        m[0xE4] = 0;
+        m[0xE5] = 0;
+    }
+    for (l = 0; l < 3; l++) {
+        u8 finished = 0;
+        s32 r;
+        lane = m + l * 0x4C;
+        r = rand() & 1;
+        for (j = 0; j < lane[0x4B] * 3; j++) {
+            s16 x = l * 16 + 0xEF;
+            s16 y = 219 - j * 7;
+            u16 clut = *(u16 *)(g_HudSprites + 0x44) + ((l + 1) << 6);
+            s16 m1, t, dur, rot;
+            lamp = lane + j * 12;
+            switch (lamp[0xA]) {
+            case 1:
+                *(s16 *)(lamp + 4) = 8;
+                *(s16 *)(lamp + 0) = 0;
+                *(s16 *)(lamp + 8) = 0;
+                lamp[0xB] = LampFlyoffDir[j + r * 3];
+                lamp[0xA]++;
+                if (lane[0x4A] != 0) {
+                    lane[0x49] = 0;
+                    lane[0x46] = 0;
+                    lane[0x3A] = 0;
+                    lane[0x2E] = 0;
+                    do {
+                        n = lane[0x49];
+                        lane[0x2E + n * 12] = 3 - n * 2;
+                        lane[0x4A]--;
+                        lane[0x49] = n + 1;
+                    } while (lane[0x4A] != 0);
+                }
+                /* fall through */
+            case 2:
+                m1 = (j + 1) * (lamp[0xB] << 3);
+                t = *(s16 *)(lamp + 2);
+                dur = *(s16 *)(lamp + 4);
+                rot = (*(u16 *)(lamp + 8) + lamp[0xB] * (g_FrameStep << 5)) & 0xFFF;
+                *(s16 *)(lamp + 8) = rot;
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (m1 * t) / dur), (s16)(y - (t << 4) / dur),
+                                              u0, v0, clut, 0xF, 6, *(u16 *)(g_HudSprites + 0x16), 0x1000,
+                                              *(s16 *)(lamp + 8), g_OrderingTableTop);
+                t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                *(s16 *)(lamp + 2) = t;
+                if (t >= *(s16 *)(lamp + 4)) {
+                    *(s16 *)(lamp + 2) = 0;
+                    *(s16 *)(lamp + 4) = 0x18;
+                    lamp[0xA]++;
+                }
+                break;
+            case 3:
+                m1 = (j + 1) * (lamp[0xB] << 3);
+                t = *(s16 *)(lamp + 2);
+                dur = *(s16 *)(lamp + 4);
+                rot = (*(u16 *)(lamp + 8) + lamp[0xB] * (g_FrameStep << 5) * g_FrameStep) & 0xFFF;
+                *(s16 *)(lamp + 8) = rot;
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)((s16)(x + m1) + (m1 * t) / dur),
+                                              (s16)(y + (t * 83) / dur), u0, v0, clut, 0xF, 6,
+                                              *(u16 *)(g_HudSprites + 0x16), 0x1000, *(s16 *)(lamp + 8),
+                                              g_OrderingTableTop);
+                t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                *(s16 *)(lamp + 2) = t;
+                if (t >= *(s16 *)(lamp + 4)) {
+                    *(s16 *)(lamp + 2) = 0;
+                    *(s16 *)(lamp + 4) = 0;
+                    lamp[0xA]++;
+                }
+                break;
+            case 4:
+                if (++finished >= 3)
+                    lane[0x4B] = 0;
+                break;
+            }
+        }
+        steady[l] = 0;
+        for (j = 0; j < lane[0x49]; j++) {
+            s16 x = l * 16 + 0xEF;
+            s16 y = 219 - j * 7;
+            u16 clut = *(u16 *)(g_HudSprites + 0x44) + ((l + 1) << 6);
+            s16 t;
+            lamp = lane + 0x24 + j * 12;
+            switch (lamp[0xA]) {
+            case 1:
+                *(s16 *)(lamp + 2) = 0;
+                *(s16 *)(lamp + 4) = 6;
+                lamp[0xA]++;
+                /* fall through */
+            case 2:
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                              *(u16 *)(g_HudSprites + 0x16), 0x1000, 0, g_OrderingTableTop);
+                t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                *(s16 *)(lamp + 2) = t;
+                if (t >= *(s16 *)(lamp + 4))
+                    lamp[0xA]++;
+                break;
+            case 3:
+                *(s16 *)(lamp + 2) = 0;
+                *(s16 *)(lamp + 4) = 0x10;
+                *(s16 *)(lamp + 6) = 0;
+                *(s16 *)(lamp + 8) = 0;
+                lamp[0xA]++;
+                /* fall through */
+            case 4:
+                *(s16 *)(lamp + 6) =
+                    0x2000 - g_SinTable[(((*(s16 *)(lamp + 2) << 10) / *(s16 *)(lamp + 4)) & 0xFFF) + 0x400] * 2;
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                              *(u16 *)(g_HudSprites + 0x16), *(s16 *)(lamp + 6), 0,
+                                              g_OrderingTableTop);
+                t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                *(s16 *)(lamp + 2) = t;
+                if (t >= *(s16 *)(lamp + 4)) {
+                    *(s16 *)(lamp + 6) = 0x2000;
+                    *(s16 *)(lamp + 2) = 0;
+                    *(s16 *)(lamp + 4) = 0x10;
+                    lamp[0xA]++;
+                }
+                break;
+            case 5:
+                *(s16 *)(lamp + 6) =
+                    0x2000 - g_SinTable[((*(s16 *)(lamp + 2) << 10) / *(s16 *)(lamp + 4)) & 0xFFF];
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                              *(u16 *)(g_HudSprites + 0x16), *(s16 *)(lamp + 6), 0,
+                                              g_OrderingTableTop);
+                t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                *(s16 *)(lamp + 2) = t;
+                if (t >= *(s16 *)(lamp + 4)) {
+                    *(s16 *)(lamp + 6) = 0x1000;
+                    lamp[0xA]++;
+                    if (j == 2 && lane[0x4A] != 0) {
+                        lane[0x4B] = 1;
+                        lane[0x49] = 0;
+                        lane[0x22] = 1;
+                        lane[0x16] = 1;
+                        lane[0x0A] = 1;
+                    }
+                }
+                break;
+            case 6:
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                              *(u16 *)(g_HudSprites + 0x16), 0x1000, 0, g_OrderingTableTop);
+                steady[l]++;
+                break;
+            }
+        }
+    }
+    if (m[0xE8] == 1 && m[0x48] + m[0x94] + m[0xE0] == steady[0] + steady[1] + steady[2])
+        m[0xE9] = 1;
+}
+
+/* 800905B8 (2288 B) Retail: lamp-meter handler of the 1P lamp-match finale (state +0xEA). 1: the last lamp of
+ * lane 0 starts a 32-tick pulse, the match players (+0xE6 + 2 * +0xE7) are latched. 2: all three lanes draw
+ * their lamps (lane i at x 0xEF + 16 i, lamp j at y 219 - 7 j; the top one pulses with 1 + sin) until the
+ * pulse has run +0xEC times (then once per round); with no players (-1) on to 3. 3: every lamp of every lane
+ * gets a fly-out delay (LampFinaleDelay, a random one of two tables), a random spin direction and state 1.
+ * 4: lamps wait their delay x 8, fly up and out (2), drop away (3), then count as done (4); a lane with all its
+ * lamps done stops (+0x4B), and when all three have stopped the finale ends (state 0). Retail quirks kept:
+ * every lane uses lane 0's lamp count (+0x48), and the spin step is (+0xB as unsigned) * frame step * 32. */
+void LampMeter_UpdateMatchFinale(void)
+{
+    u8 *m = D_8009EE80;
+    u8 u0 = g_HudSprites[0xE] + 0xF0, v0 = g_HudSprites[0xF] + 0xF8;
+    s32 i, j, k;
+    u8 *lamp;
+    switch (m[0xEA]) {
+    case 1:
+        k = (u8)(m[0x48] - 1);
+        lamp = m + 0x24 + k * 12;
+        *(s16 *)(lamp + 2) = 0;
+        *(s16 *)(lamp + 4) = 0x20;
+        m[0xEB] = 0;
+        g_LampMatchPlayers = g_LampMatchLatched = m[0xE6] + m[0xE7] * 2;
+        m[0xEA]++;
+        /* fall through */
+    case 2: {
+        s32 a;
+        s16 y, scale, t;
+        k = (u8)(m[0x48] - 1);
+        lamp = m + 0x24 + k * 12;
+        a = (*(s16 *)(lamp + 2) << 11) / *(s16 *)(lamp + 4);
+        y = 219 - k * 7;
+        scale = (u16)g_SinTable[a & 0xFFF] + 0x1000;
+        for (i = 0; i < 3; i++) {
+            s16 x = i * 16 + 0xEF;
+            u16 clut = *(u16 *)(g_HudSprites + 0x44) + ((i + 1) << 6);
+            PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, *(u16 *)(g_HudSprites + 0x16),
+                                          scale, 0, g_OrderingTableTop);
+            for (j = 0; j < k; j++)
+                PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, (s16)(219 - j * 7), u0, v0, clut, 0xF, 6,
+                                              *(u16 *)(g_HudSprites + 0x16), 0x1000, 0, g_OrderingTableTop);
+            t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+            *(s16 *)(lamp + 2) = t;
+            if (t >= *(s16 *)(lamp + 4)) {
+                *(s16 *)(lamp + 2) = 0;
+                *(s16 *)(lamp + 4) = 0x20;
+                if ((u8)++m[0xEB] >= m[0xEC]) {
+                    m[0xEB] = 0;
+                    m[0xEC] = 1;
+                    if ((s8)g_LampMatchPlayers == -1)
+                        m[0xEA]++;
+                }
+            }
+        }
+        return;
+    }
+    case 3: {
+        s32 r = rand() & 1;
+        u8 *lane = m;
+        for (i = 0; i < 3; i++, lane += 0x4C) {
+            u8 *delay = LampFinaleDelay + r * 9 + i * 3;
+            lane[0x4B] = 1;
+            j = m[0x48] - 1;
+            for (lamp = lane + 0x24 + j * 12; j >= 0; j--, lamp -= 12) {
+                *(s16 *)(lamp + 2) = 0;
+                *(s16 *)(lamp + 4) = *delay++;
+                lamp[0xB] = 1 - (rand() & 1) * 2;
+                *(s16 *)(lamp + 6) = 0x1000;
+                lamp[0xA] = 1;
+            }
+        }
+        m[0xEA]++;
+    }
+        /* fall through */
+    case 4:
+        for (i = 0; i < 3; i++) {
+            u8 *lane = m + i * 0x4C;
+            u8 done = 0;
+            for (j = 0; j < m[0x48]; j++) {
+                s16 x = i * 16 + 0xEF;
+                s16 y = 219 - j * 7;
+                u16 clut = *(u16 *)(g_HudSprites + 0x44) + ((i + 1) << 6);
+                s16 m1, t, dur, rot;
+                lamp = lane + 0x24 + j * 12;
+                switch (lamp[0xA]) {
+                case 1:
+                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
+                                                  *(u16 *)(g_HudSprites + 0x16), 0x1000, 0, g_OrderingTableTop);
+                    t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                    *(s16 *)(lamp + 2) = t;
+                    if (t >= *(s16 *)(lamp + 4) * 8) {
+                        *(s16 *)(lamp + 2) = 0;
+                        *(s16 *)(lamp + 4) = 0x18;
+                        lamp[0xA]++;
+                    }
+                    break;
+                case 2:
+                    m1 = (j + 1) * (lamp[0xB] << 4);
+                    t = *(s16 *)(lamp + 2);
+                    dur = *(s16 *)(lamp + 4);
+                    rot = (*(u16 *)(lamp + 8) + lamp[0xB] * (g_FrameStep << 5)) & 0xFFF;
+                    *(s16 *)(lamp + 8) = rot;
+                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (m1 * t) / dur),
+                                                  (s16)(y - (t << 5) / dur), u0, v0, clut, 0xF, 6,
+                                                  *(u16 *)(g_HudSprites + 0x16), 0x1000, *(s16 *)(lamp + 8),
+                                                  g_OrderingTableTop);
+                    t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                    *(s16 *)(lamp + 2) = t;
+                    if (t >= *(s16 *)(lamp + 4)) {
+                        *(s16 *)(lamp + 2) = 0;
+                        *(s16 *)(lamp + 4) = 0x24;
+                        lamp[0xA]++;
+                    }
+                    break;
+                case 3:
+                    m1 = (j + 1) * (lamp[0xB] << 4);
+                    t = *(s16 *)(lamp + 2);
+                    dur = *(s16 *)(lamp + 4);
+                    rot = (*(u16 *)(lamp + 8) + lamp[0xB] * (g_FrameStep << 5)) & 0xFFF;
+                    *(s16 *)(lamp + 8) = rot;
+                    PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)((s16)(x + m1) + (m1 * t) / dur),
+                                                  (s16)(y + (t * 83) / dur), u0, v0, clut, 0xF, 6,
+                                                  *(u16 *)(g_HudSprites + 0x16), 0x1000, *(s16 *)(lamp + 8),
+                                                  g_OrderingTableTop);
+                    t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
+                    *(s16 *)(lamp + 2) = t;
+                    if (t >= *(s16 *)(lamp + 4)) {
+                        *(s16 *)(lamp + 2) = 0;
+                        *(s16 *)(lamp + 4) = 0;
+                        lamp[0xA]++;
+                    }
+                    break;
+                case 4:
+                    if (++done >= m[0x48])
+                        lane[0x4B] = 0;
+                    break;
+                }
+            }
+        }
+        if ((m[0x4B] | m[0x97] | m[0xE3]) == 0)
+            m[0xEA] = 0;
+        return;
+    }
+}
 
 INCLUDE_ASM(const s32, "game_flow", PolyFT4_DrawRotScaledCentered);
 
@@ -248,7 +607,6 @@ const char Str_CONTOROLLER[] = "CONTOROLLER";
 const char Str_CONTROLLER[] = "CONTROLLER";
 const char Str_REMOVED[] = "REMOVED";
 extern u8 RetryMenu_Palette[2];
-extern u8 g_HudSprites[] __attribute__((aligned(4)));   /* HUD sprite table: +0xE/+0xF u/v base, +0x16 tpage, +0xA4/+0xD4 cluts */
 void SetSprt(void *p);
 void SetSemiTrans(void *p, s32 abe);
 s32 Font_TextWidth(const char *text, s32 font);
