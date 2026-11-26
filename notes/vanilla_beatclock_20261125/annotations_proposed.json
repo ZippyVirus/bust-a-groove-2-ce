@@ -1,0 +1,380 @@
+[
+ {
+  "component": "Main Executable",
+  "address": "8001ED0C",
+  "name": "Game_VSyncCallback",
+  "confidence": "Likely",
+  "evidence": "Behaviour Confirmed: registered by Game_Main 8001E8A0..8001E8A8 with VSyncCallback 800403AC; body Pad_Read(80060700) 8001ED18, 800229FC 8001ED20, 8005E7B0++ 8001ED2C..8001ED38, g_XaClock 8008A354++ 8001ED3C..8001ED48. Name Likely."
+ },
+ {
+  "component": "Main Executable",
+  "address": "800229FC",
+  "name": "PadHistory_Record",
+  "confidence": "Likely",
+  "evidence": "g_PadHistoryIndex 800606F8 = (idx+1) % 0x94 (80022A00..80022A24), copies 80060700.. into ring 8005FDB8 + idx*8 and +0x4A0 (80022A2C..80022AB0). Called only from the VSync callback 8001ED20."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8002A798",
+  "name": "State33_ChangeMode",
+  "confidence": "Likely",
+  "evidence": "No direct caller (state-table entry). Xa_Stop 8002A7A0, ModeOverlay_Load(80060CC4) 8002A7B0, Sfx_StopAll 8002A7B8, g_GlobalState 8005E7B4 = 80060CC0 8002A7C4..8002A7D0. Every mode change stops XA without a fade."
+ },
+ {
+  "component": "Main Executable",
+  "address": "800356F8",
+  "name": "Xa_Stop",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Xa_StopNow 80035700; 8008A350 = -1 80035714; 8008A348 = 0 8003571C; 8008A35D = 0 80035728; g_XaClock = 0 80035730; 8008A358 = -1 80035738; 8008A34C = -1 8003574C; CdControl(CdlMute) 80035748."
+ },
+ {
+  "component": "Main Executable",
+  "address": "80035760",
+  "name": "Xa_Play",
+  "confidence": "Confirmed",
+  "evidence": "RETAIL form: refuses track >= 32 (80035774 slti 0x20, not 224 as in CE) or while 8008A350 != -1; CdlSetfilter {1, track&7} 800357E0, CdlSetmode 0xC8 800357F8, CdlReadS at 8008A338 + 4*(track/8) retried 8003582C..80035834 (CE: 80038988 table), CdlDemute 80035840; 8008A350 = track, 8008A348 = loop&1, 8008A358 = 8008A34C = packed CdlLOC, g_XaClock = 0 80035888; returns 0."
+ },
+ {
+  "component": "Main Executable",
+  "address": "800359F8",
+  "name": "Xa_PollPosition",
+  "confidence": "Confirmed",
+  "evidence": "Only from Xa_Update(1) 80035ABC. Idle: 8008A34C = -1 80035A20. Else CdControlB(CdlGetlocL 0x10, 0, 8008A328) 80035A34; if result[1] >= 0 (signed byte): 8008A34C = r0<<16 | r1<<8 | r2 80035A4C..80035A68."
+ },
+ {
+  "component": "Main Executable",
+  "address": "80035AA8",
+  "name": "Xa_Update",
+  "confidence": "Confirmed",
+  "evidence": "retail USA static 2026-11-25 (notes/vanilla_beatclock_20261125). Called once per game frame with g_XaWaitStart 8005F7C4 (Game Flow 80096E2C, 8009D670, 8009E5E8; exe 8001E71C). poll==1 -> Xa_PollPosition. Length: g_XaClock/60 >= 80056B88[track] (retail track-seconds table) -> loop flag ? Xa_Play(track,1) : Xa_StopNow 80035B44. Fade: flags bit 1, 8008A331 counts down, volume (left<<12)*8008A35C/8008A330>>12, at 0 Xa_StopNow 80035B78."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A328",
+  "name": "g_XaGetlocResult",
+  "confidence": "Confirmed",
+  "evidence": "8-byte CdlGetlocL result buffer (Xa_PollPosition 80035A28..80035A54)."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A330",
+  "name": "g_XaFadeLength",
+  "confidence": "Confirmed",
+  "evidence": "Xa_RequestFade 80035A8C; divisor in Xa_Update 80035BA8..80035BB0; zeroed 80035B74."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A331",
+  "name": "g_XaFadeLeft",
+  "confidence": "Confirmed",
+  "evidence": "Xa_RequestFade 80035A98; decremented in Xa_Update 80035B88; zeroed 80035B7C."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A332",
+  "name": "g_XaMasterVolume",
+  "confidence": "Confirmed",
+  "evidence": "Xa_Init stores 0x7F 800356D8; Xa_ApplyTrackVolume multiplies it 80035BF4; Options writers exe 80024D0C/80025BEC, e2 800970BC.. (Likely the music-volume option)."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A338",
+  "name": "g_XaFilePosRetail",
+  "confidence": "Confirmed",
+  "evidence": "RETAIL: 4 CdlLOC entries (BUST2_01..04.XA) filled by Xa_Init 8003569C..800356AC from CdSearchFile; read by Xa_Play 8003580C..8003582C and Xa_SeekFile 80035958. CE moved this to 80038988 (28 entries)."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A348",
+  "name": "g_XaFlags",
+  "confidence": "Confirmed",
+  "evidence": "bit0 loop at length end (Xa_Play 80035854, tested 80035B24), bit1 fade active (Xa_RequestFade 80035A9C, tested 80035B54); zeroed by Xa_Stop 8003571C and Xa_StopNow 8003591C."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A34C",
+  "name": "g_XaCurPos",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Unknown (game_flow annotation). Last CD position packed BCD mm<<16|ss<<8|ff: Xa_Play 8003589C (= start), Xa_PollPosition 80035A68 (CdlGetlocL), -1 at 8003574C/80035A20. Compared unsigned with g_XaStartSnapshot to detect the stream start (800987E8, 80099128, 8009DD74)."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A350",
+  "name": "g_XaTrackPlaying",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Track 0..31 streaming or -1: writers 80035714, 80035850, 8003590C, 80035B30."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A354",
+  "name": "g_XaClock",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. NOT a CD-derived counter: +1 in the VSync interrupt callback 8001ED48 (60/s); zeroed by Xa_Stop 80035730, Xa_Play 80035888, Xa_StopNow 80035914, Match_StartMusic 800987A0 (every frame of step 0), FeverTime_Begin 80099130, PracticeResult_StartReplayMusic 8009DD18, ending e3 80092B60. Beat engine, pad judge and song length all compare against it."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A358",
+  "name": "g_XaStartPos",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Unknown. Packed CdlLOC of the track file start: Xa_Play 80035874/80035898; -1 by Xa_Stop 80035738."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A35C",
+  "name": "g_XaTrackVolume",
+  "confidence": "Confirmed",
+  "evidence": "master * 80056BC8[track] / 127 (Xa_ApplyTrackVolume 80035C2C); re-applied by Xa_StopNow 80035900 after a fade; fade numerator 80035B94."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8008A35D",
+  "name": "g_XaChannel",
+  "confidence": "Confirmed",
+  "evidence": "track & 7 at Xa_Play 800357E4; 0 at Xa_Stop 80035728."
+ },
+ {
+  "component": "Main Executable",
+  "address": "80056B78",
+  "name": "g_XaFileNames",
+  "confidence": "Confirmed",
+  "evidence": "Four pointers to \"\\XA\\BUST2_01.XA;1\"..\"\\XA\\BUST2_04.XA;1\" (80010E3C..80010E00), searched by Xa_Init 80035678..80035684."
+ },
+ {
+  "component": "Main Executable",
+  "address": "80056B88",
+  "name": "g_XaTrackSeconds",
+  "confidence": "Confirmed",
+  "evidence": "RETAIL DATA (CE overwrites it with XaMap_Lookup code): 32 u16 play lengths in seconds, read by Xa_Update 80035AEC..80035AF8 against g_XaClock/60. Values: 152 136 164 152 154 170 160 174 146 145 141 156 260 260 260 260 1 1 164 1 154 170 1 174 1 1 1 1 43 1 5 172."
+ },
+ {
+  "component": "Main Executable",
+  "address": "80056BC8",
+  "name": "g_XaTrackLevel",
+  "confidence": "Confirmed",
+  "evidence": "RETAIL DATA (CE overwrites it with XaMap_StubFile code): 32 per-track level bytes, Xa_ApplyTrackVolume 80035BF0..80035C00."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8005E7B0",
+  "name": "g_VblankCount",
+  "confidence": "Confirmed",
+  "evidence": "+1 in the VSync callback 8001ED38; zeroed by Game_Main 8001EC00; Game_Main stores its per-frame delta to 8005E6BC (8001EA48..8001EA64)."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8005E6CC",
+  "name": "g_VSyncInterval",
+  "confidence": "Likely",
+  "evidence": "Game_Main 8001EA30 passes it to VSync 8004010C. Game Flow sets 2 when the song starts (80098790, 80098820) and 0 at match setup (800965B0, 80099CD8, 8009D9F0), GameFlow_Init 800972E8 and Match_ReplayReset 8003226C. Replaces game_flow g_UnknownE6CC."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8005E6B8",
+  "name": "g_SoundMono",
+  "confidence": "Likely",
+  "evidence": "Xa_ApplyCdMixVolume 800359A8: 0 -> straight stereo CdlATV, else halved gain on all four paths."
+ },
+ {
+  "component": "Main Executable",
+  "address": "8004F274",
+  "name": "g_FeverChart",
+  "confidence": "Confirmed",
+  "evidence": "g_ChartTable 8004F280[12]; header {98, 778, 32, 0}, one section 0x0320 then 0xFFFF; loaded by FeverTime_Begin Chart_Load(12) 80099150."
+ },
+ {
+  "component": "Main Executable",
+  "address": "80052E14",
+  "name": "g_PracticeStageRemap",
+  "confidence": "Confirmed",
+  "evidence": "Practice_LoadScene 8009D96C..8009D980 reads byte [stage-12] for stages >= 12: 5, 2, 10, 7 -> 8008A308 (scene stage and XA track)."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8008F7D4",
+  "name": "g_MatchStepTable",
+  "confidence": "Confirmed",
+  "evidence": "Jump table for g_FlowStep 0..9 in Match_UpdateFrame 8009A0C8..8009A0DC: 8009A0E4 8009A108 8009A118 8009A128 8009A138 8009A148 8009A158 8009A168 8009A180 8009A178."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8008F7A4",
+  "name": "g_SongEndSubStepTable",
+  "confidence": "Likely",
+  "evidence": "MatchEnd_DecideWinner 8009890C..80098924 jumps through it by g_FlowSubStep 0..5."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005F7C4",
+  "name": "g_XaWaitStart",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Unknown. 1 between a song request and the first detected CD movement: set 800964B4/80099BE0/8009D8A8/80099100/8009DD3C, cleared 80098800/80099148/8009DD8C/80097304/8009D7EC/8009E8E4. Passed to Xa_Update (poll); blocks g_BeatIndex at 8009A2A8; blocks Practice recording 8009E6A4."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005F7D4",
+  "name": "g_XaStartSnapshot",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Unknown. = g_XaStartPos after Xa_Play (800987DC, 8009911C, 8009DD64); song considered started when it is < g_XaCurPos (unsigned)."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005F7C8",
+  "name": "g_MatchMusicStarted",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Set 8009880C (CD moved) or 80098784 (0x78-tick fallback); cleared 800965A8, 80099CD0, 8009D9E8, 80032270 (Match_ReplayReset), 8009730C. Match_UpdateFrame returns early at 8009A0F8 while 0."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005F7C0",
+  "name": "g_BeatIndex",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Count of beats whose tick has passed: ++ at 8009A2C0 when g_XaClock >= g_BeatTimes[i] and g_XaWaitStart == 0, only for steps 2/3/7 and while <= g_ChartTotalBeats; 0 by Chart_Load 80099A84."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FBDA",
+  "name": "g_BeatAheadIndex",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. ++ at 8009A38C when g_XaClock + 4 >= g_BeatTimes[i] (not gated by g_XaWaitStart); drives sections; Match_WaitBeatIndex compares it with g_ChartIntroBeats."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FBB4",
+  "name": "g_BeatPosition",
+  "confidence": "Likely",
+  "evidence": "8.8 fixed beat counter of the early beat: (ahead<<8) + (FramesSinceAheadBeat<<8)/(BT[ahead]-BT[ahead-1]) at 8009AAD0..8009AB30. Upgrade from Unknown."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FC01",
+  "name": "g_BarJudged",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. 0 at each bar start 8009A308 and Chart_Load 80099AA4; 1 after PadJudge_FinishBar 8009AF04; judge gate 8009AD48."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FBC8",
+  "name": "g_JudgeTick",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Cleared each frame 8009A1B0, by Pause_CheckOpen 800974FC and Chart_Load 80099B44; 1 at 8009AF08 on the bar judgement frame."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FB40",
+  "name": "g_BeatTick",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Cleared 8009A1A8 / 800974EC / 80099B34; 1 at 8009A2DC on the frame g_BeatIndex advances."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FBC9",
+  "name": "g_BarTick",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Cleared 8009A1B4 / 80097504 / 80099B4C; 1 at 8009A2E8 at bar start."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FBF6",
+  "name": "g_BeatAheadTick",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Cleared 8009A1AC / 800974F4 / 80099B3C; 1 at 8009A394."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FB74",
+  "name": "g_BarBeat",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. = old g_BeatIndex at bar start 8009A2F8; 0 by Chart_Load 80099A74; judge reads g_BeatTimes[g_BarBeat+3] 8009AD64..8009AD78."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FB5A",
+  "name": "g_ChartFirstBeatFrame",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Chart header h0 (Chart_Load 80099A10); Match_WaitIntroTime step 1 -> 2 when g_XaClock >= it (8009883C..80098858)."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FCA2",
+  "name": "g_ChartTotalBeats",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Header h2 (80099A1C); Match_WaitBeatPassed step 3 -> 4 when it < g_BeatIndex (8009889C..800988C0); beat path skipped when exceeded (8009A23C..8009A248)."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FBCC",
+  "name": "g_ChartIntroBeats",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Header h3 (80099A30); Match_WaitBeatIndex step 2 -> 3 (8009886C..80098888)."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8005FC02",
+  "name": "g_MatchFinished",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Set 1 by MatchEnd_WaitIdleAndBranch 80098F28 once g_XaTrackPlaying == -1 (song stopped by its length); cleared by Match_ResetState 8009980C; Practice_Update enters the replay on it 8009E844."
+ },
+ {
+  "component": "Game Flow",
+  "address": "80098740",
+  "name": "Match_StartMusic",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Step 0: zero g_XaClock every call 800987A0; Xa_ApplyTrackVolume + Xa_Play(8008A308, 0) when idle; when g_XaStartSnapshot < g_XaCurPos: g_XaWaitStart = 0, started = 1, step 1, 8005E6CC = 2 (80098800..80098820); 0x78-tick fallback sets only started/8005E6CC."
+ },
+ {
+  "component": "Game Flow",
+  "address": "80098834",
+  "name": "Match_WaitIntroTime",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. step = 2 when g_XaClock >= 8005FB5A."
+ },
+ {
+  "component": "Game Flow",
+  "address": "80098864",
+  "name": "Match_WaitBeatIndex",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. step = 3 when 8005FBDA >= 8005FBCC."
+ },
+ {
+  "component": "Game Flow",
+  "address": "80098894",
+  "name": "Match_WaitBeatPassed",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. substep = 0, step = 4 when 8005FCA2 < 8005F7C0."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8009747C",
+  "name": "Pause_CheckOpen",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Opens on START or pad lost (80097498..800974B8): Xa_RequestFade(0x3C), Sfx_StopAll, Sfx 0x10B, ticks 0, substep 0, g_PauseActive = 1, choice 0."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8009752C",
+  "name": "Pause_UpdateMenu",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Only Up/Down/confirm(0x840) are read (80097570..800975D8): RETRY or QUIT; there is no resume path. RETRY 800975F8..80097624, QUIT 8009762C..80097684, both reset phase/step/substep 8009768C..80097694."
+ },
+ {
+  "component": "Game Flow",
+  "address": "80099748",
+  "name": "Match_ResetState",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. Writes listed in beat_engine_retail.c s5: g_PauseActive 800997E0, g_QueuedBeatSound -1 800997E8, g_MatchFinished 8009980C, per-side scores and records 80099818..80099950, Command_SelectNext 80099958, PadJudge_ResetSides 80099960."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8009DD08",
+  "name": "PracticeResult_StartReplayMusic",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. g_XaClock = 0 each call 8009DD18; Xa_Play(8008A308, 0) with g_XaWaitStart = 1 8009DD3C..8009DD4C; step 1 when g_XaStartSnapshot < g_XaCurPos 8009DD70..8009DD94."
+ },
+ {
+  "component": "Game Flow",
+  "address": "8009DDA8",
+  "name": "PracticeResult_WaitReplayEnd",
+  "confidence": "Confirmed",
+  "evidence": "Upgrade from Likely. When g_XaTrackPlaying == -1: replay cursor 801CC500+0x804 = 0, step 0 (8009DDC4/8009DDC8) -> replay loops."
+ }
+]

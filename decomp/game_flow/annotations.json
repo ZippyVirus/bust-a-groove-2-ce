@@ -452,16 +452,16 @@
      "entry": "8009747C",
      "name": "Pause_CheckOpen",
      "prototype": "void Pause_CheckOpen(void)",
-     "confidence": "Likely",
-     "evidence": "Opens when START is pressed or Pad_ReadPressedCheckConnected != 1; fades XA (0x3C), stops voices (FUN_8002cf88), plays SFX 0x10B, sets 0x8005FC07 = 1; Match_UpdateFrame then runs only Pause_UpdateMenu while it is set.",
+     "confidence": "Confirmed",
+     "evidence": "Opens when START is pressed or Pad_ReadPressedCheckConnected != 1; fades XA (0x3C), stops voices (FUN_8002cf88), plays SFX 0x10B, sets 0x8005FC07 = 1; Match_UpdateFrame then runs only Pause_UpdateMenu while it is set. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Opens on START or pad lost (80097498..800974B8): Xa_RequestFade(0x3C), Sfx_StopAll, Sfx 0x10B, ticks 0, substep 0, g_PauseActive = 1, choice 0. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Pause trigger during play (sub-states 0..3 from GameFlow_Update; also called by the VS/other updates 8009D65C/8009E5D0). Clears per-frame judge flags 0x8005FB40/FBF6/FBC8/FBC9, the flow timer and the pause cursor."
     },
     {
      "entry": "8009752C",
      "name": "Pause_UpdateMenu",
      "prototype": "void Pause_UpdateMenu(void)",
-     "confidence": "Likely",
-     "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): confirm (mask 0x840): RETRY = Sfx_StopAll, sfx 0x17, 8005FC92 = 1, Match_ReplayReset 80031E70 (800975F8..80097620); QUIT = 8002CE88(2), sfx, 8002D574(0,0), 33 / mode 4 / next 6 (8009762C..80097680); both set phase/step/substep 0.",
+     "confidence": "Confirmed",
+     "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): confirm (mask 0x840): RETRY = Sfx_StopAll, sfx 0x17, 8005FC92 = 1, Match_ReplayReset 80031E70 (800975F8..80097620); QUIT = 8002CE88(2), sfx, 8002D574(0,0), 33 / mode 4 / next 6 (8009762C..80097680); both set phase/step/substep 0. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Only Up/Down/confirm(0x840) are read (80097570..800975D8): RETRY or QUIT; there is no resume path. RETRY 800975F8..80097624, QUIT 8009762C..80097684, both reset phase/step/substep 8009768C..80097694. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Two-entry pause menu: retry the match or quit to the title. Both choices blank the display (FUN_8002c9cc), play SFX 0x17 and reset phase/sub-state/timer to 0 so the setup phase runs again (or the transition takes over)."
     },
     {
@@ -596,32 +596,32 @@
      "entry": "80098740",
      "name": "Match_StartMusic",
      "prototype": "void Match_StartMusic(void)",
-     "confidence": "Likely",
-     "evidence": "Match_UpdateFrame sub-state 0. Plays XA track 0x8008A308 when 0x8008A350 == -1, clears 0x8008A354 each frame, sets 0x8005F7C8 and sub-state 1 once *0x8005F7D4 < *0x8008A34C; fallback after 0x78 frames.",
+     "confidence": "Confirmed",
+     "evidence": "Match_UpdateFrame sub-state 0. Plays XA track 0x8008A308 when 0x8008A350 == -1, clears 0x8008A354 each frame, sets 0x8005F7C8 and sub-state 1 once *0x8005F7D4 < *0x8008A34C; fallback after 0x78 frames. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Step 0: zero g_XaClock every call 800987A0; Xa_ApplyTrackVolume + Xa_Play(8008A308, 0) when idle; when g_XaStartSnapshot < g_XaCurPos: g_XaWaitStart = 0, started = 1, step 1, 8005E6CC = 2 (80098800..80098820); 0x78-tick fallback sets only started/8005E6CC. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Starts the match song and waits until it is running; Match_UpdateFrame returns early until 0x8005F7C8 is set."
     },
     {
      "entry": "80098834",
      "name": "Match_WaitIntroTime",
      "prototype": "void Match_WaitIntroTime(void)",
-     "confidence": "Likely",
-     "evidence": "Sub-state 1: g_FlowStep = 2 once g_XaClock (0x8008A354) >= (s16)0x8005FB5A.",
+     "confidence": "Confirmed",
+     "evidence": "Sub-state 1: g_FlowStep = 2 once g_XaClock (0x8008A354) >= (s16)0x8005FB5A. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. step = 2 when g_XaClock >= 8005FB5A. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Waits for an XA time before the next start step."
     },
     {
      "entry": "80098864",
      "name": "Match_WaitBeatIndex",
      "prototype": "void Match_WaitBeatIndex(void)",
-     "confidence": "Likely",
-     "evidence": "Sub-state 2: g_FlowStep = 3 once (s16)0x8005FBDA >= (s16)0x8005FBCC.",
+     "confidence": "Confirmed",
+     "evidence": "Sub-state 2: g_FlowStep = 3 once (s16)0x8005FBDA >= (s16)0x8005FBCC. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. step = 3 when 8005FBDA >= 8005FBCC. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Waits for the judge beat counter."
     },
     {
      "entry": "80098894",
      "name": "Match_WaitBeatPassed",
      "prototype": "void Match_WaitBeatPassed(void)",
-     "confidence": "Likely",
-     "evidence": "Sub-state 3: g_FlowStep = 4 and g_FlowSubStep = 0 once (s16)0x8005F7C0 > (s16)0x8005FCA2. Sub-state 4 handler MatchEnd_DecideWinner starts LoopSfx_FadeSwell (0x64,0x55,0x14).",
+     "confidence": "Confirmed",
+     "evidence": "Sub-state 3: g_FlowStep = 4 and g_FlowSubStep = 0 once (s16)0x8005F7C0 > (s16)0x8005FCA2. Sub-state 4 handler MatchEnd_DecideWinner starts LoopSfx_FadeSwell (0x64,0x55,0x14). RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. substep = 0, step = 4 when 8005FCA2 < 8005F7C0. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Waits until the beat index passes a limit, then hands over to sub-state 4 (probably the end of the dance; not verified)."
     },
     {
@@ -676,8 +676,8 @@
      "entry": "80099748",
      "name": "Match_ResetState",
      "prototype": "void Match_ResetState(void)",
-     "confidence": "Likely",
-     "evidence": "Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0, finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824 path) and from Match_Prepare.",
+     "confidence": "Confirmed",
+     "evidence": "Straight-line clears of score 0x8005FBE8, winner 0x8005FB89, Fever mode 0x8005FBB0, finish-combo and rate counters later shown by PracticeResult_DrawAndInput, and every field of the two 0x32-byte 0x8005FC18 records. Called at the end of both scene loaders (80099D58, 8009D824 path) and from Match_Prepare. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Writes listed in beat_engine_retail.c s5: g_PauseActive 800997E0, g_QueuedBeatSound -1 800997E8, g_MatchFinished 8009980C, per-side scores and records 80099818..80099950, Command_SelectNext 80099958, PadJudge_ResetSides 80099960. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Resets per-match state before play: flags (0x8005FC80, FC07 pause, FC02 finished, FC81, FB52/53, FBCA, F7C2 = 0xFFFF), both sides' score, combo and rate counters, and both MatchSide records (+0x00 = -1, +0x1B = 2, +0x2F = 0xFF, rest 0, used flags cleared). Then picks the first commands (Command_SelectNext), calls PadJudge_ResetSides and sets 0x8005E2F2/0x8005E316 to -1."
     },
     {
@@ -756,16 +756,16 @@
      "entry": "8009DD08",
      "name": "PracticeResult_StartReplayMusic",
      "prototype": "void PracticeResult_StartReplayMusic(void)",
-     "confidence": "Likely",
-     "evidence": "PracticeResult_Update step 0. Clears 0x8008A354, plays XA track = 0x8008A308 (stage byte) when 0x8008A350 == -1, then waits for 0x8005F7D4 < 0x8008A34C (unsigned) like FeverTime_Begin.",
+     "confidence": "Confirmed",
+     "evidence": "PracticeResult_Update step 0. Clears 0x8008A354, plays XA track = 0x8008A308 (stage byte) when 0x8008A350 == -1, then waits for 0x8005F7D4 < 0x8008A34C (unsigned) like FeverTime_Begin. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. g_XaClock = 0 each call 8009DD18; Xa_Play(8008A308, 0) with g_XaWaitStart = 1 8009DD3C..8009DD4C; step 1 when g_XaStartSnapshot < g_XaCurPos 8009DD70..8009DD94. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Results-screen replay, step 0: restarts the stage song and holds the XA clock at 0 until the stream moves, then clears the XA wait flag and moves to step 1 (replay)."
     },
     {
      "entry": "8009DDA8",
      "name": "PracticeResult_WaitReplayEnd",
      "prototype": "void PracticeResult_WaitReplayEnd(void)",
-     "confidence": "Likely",
-     "evidence": "PracticeResult_Update step 1; when 0x8008A350 == -1 stores 0 to *0x801CC500 + 0x804 and 0x8005E7BC.",
+     "confidence": "Confirmed",
+     "evidence": "PracticeResult_Update step 1; when 0x8008A350 == -1 stores 0 to *0x801CC500 + 0x804 and 0x8005E7BC. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. When g_XaTrackPlaying == -1: replay cursor 801CC500+0x804 = 0, step 0 (8009DDC4/8009DDC8) -> replay loops. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
      "comment": "Results-screen replay, step 1: when the song has ended, rewinds the record playback index and returns to step 0 so the replay loops."
     },
     {
@@ -1779,8 +1779,8 @@
    "address": "8005F7C0",
    "name": "g_BeatIndex",
    "type": "short",
-   "confidence": "Likely",
-   "evidence": "notes/FRIDA_TESTER_FIXES.md '8005F7C0 is a beat index'; advanced in 8009A058 against the beat-time table 0x8005F7E0; Sfx_PlayQueuedOnBeat tests (& 3) == 2.",
+   "confidence": "Confirmed",
+   "evidence": "notes/FRIDA_TESTER_FIXES.md '8005F7C0 is a beat index'; advanced in 8009A058 against the beat-time table 0x8005F7E0; Sfx_PlayQueuedOnBeat tests (& 3) == 2. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Count of beats whose tick has passed: ++ at 8009A2C0 when g_XaClock >= g_BeatTimes[i] and g_XaWaitStart == 0, only for steps 2/3/7 and while <= g_ChartTotalBeats; 0 by Chart_Load 80099A84. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": "Index into the beat-time table."
   },
   {
@@ -1795,16 +1795,16 @@
    "address": "8005F7C4",
    "name": "g_XaWaitStart",
    "type": "int",
-   "confidence": "Unknown",
-   "evidence": "Passed to Xa_Update (1 -> FUN_800359f8); set to 1 around Xa_Play and to 0 once 0x8005F7D4 < 0x8008A34C.",
+   "confidence": "Confirmed",
+   "evidence": "Passed to Xa_Update (1 -> FUN_800359f8); set to 1 around Xa_Play and to 0 once 0x8005F7D4 < 0x8008A34C. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Unknown. 1 between a song request and the first detected CD movement: set 800964B4/80099BE0/8009D8A8/80099100/8009DD3C, cleared 80098800/80099148/8009DD8C/80097304/8009D7EC/8009E8E4. Passed to Xa_Update (poll); blocks g_BeatIndex at 8009A2A8; blocks Practice recording 8009E6A4. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": "1 while waiting for an XA stream to start; Practice records only when 0. | Other readings: C: Argument of the per-frame Xa_Update. Meaning Unknown. / D: XA control argument (1 during loading)."
   },
   {
    "address": "8005F7C8",
    "name": "g_MatchMusicStarted",
    "type": "char",
-   "confidence": "Likely",
-   "evidence": "Match_StartMusic sets it when XA starts (8008A34C check) or after 0x78 frames; 8009A058 case 0 returns early while it is 0; 800966A4 requires it for sub-state 8.",
+   "confidence": "Confirmed",
+   "evidence": "Match_StartMusic sets it when XA starts (8008A34C check) or after 0x78 frames; 8009A058 case 0 returns early while it is 0; 800966A4 requires it for sub-state 8. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Set 8009880C (CD moved) or 80098784 (0x78-tick fallback); cleared 800965A8, 80099CD0, 8009D9E8, 80032270 (Match_ReplayReset), 8009730C. Match_UpdateFrame returns early at 8009A0F8 while 0. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": "Gate for the per-frame match logic in Match_UpdateFrame. | Other readings: C: Enables the CONTINUE countdown (probably set on a 1P loss). / E: Different meaning from the JPN 0x8005F7C8 in docs/RESEARCH.md."
   },
   {
@@ -1819,8 +1819,8 @@
    "address": "8005F7D4",
    "name": "g_XaStartSnapshot",
    "type": "u32",
-   "confidence": "Unknown",
-   "evidence": "Match_StartMusic stores *0x8008A358 right after Xa_Play and later compares it (unsigned) with *0x8008A34C.",
+   "confidence": "Confirmed",
+   "evidence": "Match_StartMusic stores *0x8008A358 right after Xa_Play and later compares it (unsigned) with *0x8008A34C. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Unknown. = g_XaStartPos after Xa_Play (800987DC, 8009911C, 8009DD64); song considered started when it is < g_XaCurPos (unsigned). Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": "Copy of an XA driver word taken when the song is requested."
   },
   {
@@ -1843,8 +1843,8 @@
    "address": "8005FB40",
    "name": "g_BeatTick",
    "type": "u8",
-   "confidence": "Likely",
-   "evidence": "cleared each frame, 1 on the frame a beat passes",
+   "confidence": "Confirmed",
+   "evidence": "cleared each frame, 1 on the frame a beat passes RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Cleared 8009A1A8 / 800974EC / 80099B34; 1 at 8009A2DC on the frame g_BeatIndex advances. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -1931,8 +1931,8 @@
    "address": "8005FB5A",
    "name": "g_ChartFirstBeatFrame",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "chart h0 (8009999C); phase 1 ends at it",
+   "confidence": "Confirmed",
+   "evidence": "chart h0 (8009999C); phase 1 ends at it RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Chart header h0 (Chart_Load 80099A10); Match_WaitIntroTime step 1 -> 2 when g_XaClock >= it (8009883C..80098858). Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": " | Other readings: D: XA time to wait before sub-state 2. / E: XA clock frames."
   },
   {
@@ -1987,8 +1987,8 @@
    "address": "8005FB74",
    "name": "g_BarBeat",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "= g_BeatIndex at each bar start ((i-1)&3 == 0)",
+   "confidence": "Confirmed",
+   "evidence": "= g_BeatIndex at each bar start ((i-1)&3 == 0) RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. = old g_BeatIndex at bar start 8009A2F8; 0 by Chart_Load 80099A74; judge reads g_BeatTimes[g_BarBeat+3] 8009AD64..8009AD78. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": "First beat index of the current bar."
   },
   {
@@ -2059,8 +2059,8 @@
    "address": "8005FBB4",
    "name": "g_BeatPosition",
    "type": "int",
-   "confidence": "Unknown",
-   "evidence": "Cpu_AdvanceCommandInput compares (value & 0x3FF) with thresholds 128..896; cleared by Chart_Load.",
+   "confidence": "Likely",
+   "evidence": "Cpu_AdvanceCommandInput compares (value & 0x3FF) with thresholds 128..896; cleared by Chart_Load. RETAIL-2026-11-25-BEATCLOCK: 8.8 fixed beat counter of the early beat: (ahead<<8) + (FramesSinceAheadBeat<<8)/(BT[ahead]-BT[ahead-1]) at 8009AAD0..8009AB30. Upgrade from Unknown. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": "Low 10 bits look like 1/1024 beat."
   },
   {
@@ -2107,16 +2107,16 @@
    "address": "8005FBC8",
    "name": "g_JudgeTick",
    "type": "u8",
-   "confidence": "Likely",
-   "evidence": "cleared each frame, 1 on the bar's judgement frame",
+   "confidence": "Confirmed",
+   "evidence": "cleared each frame, 1 on the bar's judgement frame RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Cleared each frame 8009A1B0, by Pause_CheckOpen 800974FC and Chart_Load 80099B44; 1 at 8009AF08 on the bar judgement frame. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": " | Other readings: A: Non-zero on frames where the beat judgement updated the per-side records at 0x8005FC18. / C: Enables the pressed-button pop-ups. Exact phase Unknown."
   },
   {
    "address": "8005FBC9",
    "name": "g_BarTick",
    "type": "u8",
-   "confidence": "Likely",
-   "evidence": "cleared each frame, 1 at bar start",
+   "confidence": "Confirmed",
+   "evidence": "cleared each frame, 1 at bar start RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Cleared 8009A1B4 / 80097504 / 80099B4C; 1 at 8009A2E8 at bar start. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -2131,8 +2131,8 @@
    "address": "8005FBCC",
    "name": "g_ChartIntroBeats",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "chart h3 (8009999C); phase 2 ends at it",
+   "confidence": "Confirmed",
+   "evidence": "chart h3 (8009999C); phase 2 ends at it RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Header h3 (80099A30); Match_WaitBeatIndex step 2 -> 3 (8009886C..80098888). Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -2155,8 +2155,8 @@
    "address": "8005FBDA",
    "name": "g_BeatAheadIndex",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "incremented when g_BeatTimes[i] <= timer + 4; drives the section countdown",
+   "confidence": "Confirmed",
+   "evidence": "incremented when g_BeatTimes[i] <= timer + 4; drives the section countdown RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. ++ at 8009A38C when g_XaClock + 4 >= g_BeatTimes[i] (not gated by g_XaWaitStart); drives sections; Match_WaitBeatIndex compares it with g_ChartIntroBeats. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": " | Other readings: D: Beat counter of the judge."
   },
   {
@@ -2211,8 +2211,8 @@
    "address": "8005FBF6",
    "name": "g_BeatAheadTick",
    "type": "u8",
-   "confidence": "Likely",
-   "evidence": "cleared each frame, 1 when the early beat passes",
+   "confidence": "Confirmed",
+   "evidence": "cleared each frame, 1 when the early beat passes RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Cleared 8009A1AC / 800974F4 / 80099B3C; 1 at 8009A394. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -2227,16 +2227,16 @@
    "address": "8005FC01",
    "name": "g_BarJudged",
    "type": "u8",
-   "confidence": "Likely",
-   "evidence": "0 at bar start, 1 after the judgement",
+   "confidence": "Confirmed",
+   "evidence": "0 at bar start, 1 after the judgement RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. 0 at each bar start 8009A308 and Chart_Load 80099AA4; 1 after PadJudge_FinishBar 8009AF04; judge gate 8009AD48. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
    "address": "8005FC02",
    "name": "g_MatchFinished",
    "type": "char",
-   "confidence": "Likely",
-   "evidence": "Set by MatchEnd_WaitIdleAndBranch when the song stops; Practice_Update opens results on it; cleared by Match_ResetState.",
+   "confidence": "Confirmed",
+   "evidence": "Set by MatchEnd_WaitIdleAndBranch when the song stops; Practice_Update opens results on it; cleared by Match_ResetState. RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Set 1 by MatchEnd_WaitIdleAndBranch 80098F28 once g_XaTrackPlaying == -1 (song stopped by its length); cleared by Match_ResetState 8009980C; Practice_Update enters the replay on it 8009E844. Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -2419,8 +2419,8 @@
    "address": "8005FCA2",
    "name": "g_ChartTotalBeats",
    "type": "s16",
-   "confidence": "Likely",
-   "evidence": "chart h2 (8009999C); phase 3 ends when g_BeatIndex > it",
+   "confidence": "Confirmed",
+   "evidence": "chart h2 (8009999C); phase 3 ends when g_BeatIndex > it RETAIL-2026-11-25-BEATCLOCK: Upgrade from Likely. Header h2 (80099A1C); Match_WaitBeatPassed step 3 -> 4 when it < g_BeatIndex (8009889C..800988C0); beat path skipped when exceeded (8009A23C..8009A248). Live checks: notes/vanilla_beatclock_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -2822,6 +2822,20 @@
    "confidence": "Unknown",
    "evidence": "Polled as a wait condition in the scene/practice loaders.",
    "comment": "Unknown wait condition."
+  },
+  {
+   "address": "8008F7D4",
+   "component": "Game Flow",
+   "name": "g_MatchStepTable",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-BEATCLOCK: Jump table for g_FlowStep 0..9 in Match_UpdateFrame 8009A0C8..8009A0DC: 8009A0E4 8009A108 8009A118 8009A128 8009A138 8009A148 8009A158 8009A168 8009A180 8009A178. Live checks: notes/vanilla_beatclock_20261125/TRACE.md."
+  },
+  {
+   "address": "8008F7A4",
+   "component": "Game Flow",
+   "name": "g_SongEndSubStepTable",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-BEATCLOCK: MatchEnd_DecideWinner 8009890C..80098924 jumps through it by g_FlowSubStep 0..5. Live checks: notes/vanilla_beatclock_20261125/TRACE.md."
   }
  ]
 }

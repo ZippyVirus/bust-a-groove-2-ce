@@ -1,0 +1,95 @@
+SLUS_011.59 sha256 9b30dfd0b3a9c1caf30397d83ea718b2638931004dd12c1518aeaea68a5d22ab
+g_XaFileNames 80056B78: ['\\XA\\BUST2_01.XA;1', '\\XA\\BUST2_02.XA;1', '\\XA\\BUST2_03.XA;1', '\\XA\\BUST2_04.XA;1']
+track  file          ch  len_s(80056B88)  vol(80056BC8)
+    0  BUST2_01.XA   0     152            170
+    1  BUST2_01.XA   1     136            165
+    2  BUST2_01.XA   2     164            165
+    3  BUST2_01.XA   3     152            165
+    4  BUST2_01.XA   4     154            170
+    5  BUST2_01.XA   5     170            165
+    6  BUST2_01.XA   6     160            165
+    7  BUST2_01.XA   7     174            165
+    8  BUST2_02.XA   0     146            190
+    9  BUST2_02.XA   1     145            165
+   10  BUST2_02.XA   2     141            165
+   11  BUST2_02.XA   3     156            190
+   12  BUST2_02.XA   4     260            160
+   13  BUST2_02.XA   5     260            160
+   14  BUST2_02.XA   6     260            160
+   15  BUST2_02.XA   7     260            160
+   16  BUST2_03.XA   0       1            200
+   17  BUST2_03.XA   1       1            165
+   18  BUST2_03.XA   2     164            165
+   19  BUST2_03.XA   3       1            165
+   20  BUST2_03.XA   4     154            170
+   21  BUST2_03.XA   5     170            165
+   22  BUST2_03.XA   6       1            165
+   23  BUST2_03.XA   7     174            165
+   24  BUST2_04.XA   0       1            165
+   25  BUST2_04.XA   1       1            165
+   26  BUST2_04.XA   2       1            165
+   27  BUST2_04.XA   3       1            165
+   28  BUST2_04.XA   4      43            160
+   29  BUST2_04.XA   5       1            165
+   30  BUST2_04.XA   6       5            160
+   31  BUST2_04.XA   7     172            185
+
+XA channel scan (audio sectors per channel; double speed = 150 sectors/s, 8 channels -> 18.75/s each)
+BUST2_01.XA size=63090688 sha256=d100b1000cd97e996f4774f44bd9fbb5d9fbed2317f53598a62a6db3ee73a171
+  ch0 track 0 audio_sectors= 2941 last_sector=23520 ~156.9 s   table 152 s
+  ch1 track 1 audio_sectors= 2652 last_sector=21209 ~141.4 s   table 136 s
+  ch2 track 2 audio_sectors= 3152 last_sector=25210 ~168.1 s   table 164 s
+  ch3 track 3 audio_sectors= 2935 last_sector=23475 ~156.5 s   table 152 s
+  ch4 track 4 audio_sectors= 2869 last_sector=22948 ~153.0 s   table 154 s
+  ch5 track 5 audio_sectors= 3300 last_sector=26397 ~176.0 s   table 170 s
+  ch6 track 6 audio_sectors= 3075 last_sector=24598 ~164.0 s   table 160 s
+  ch7 track 7 audio_sectors= 3376 last_sector=27007 ~180.1 s   table 174 s
+BUST2_02.XA size=92692480 sha256=bd64b144b71436e3b68d5c445a0bc38f120e6009ae46aa23020ccfee64bdc9f5
+  ch0 track 8 audio_sectors= 2828 last_sector=22616 ~150.8 s   table 146 s
+  ch1 track 9 audio_sectors= 2807 last_sector=22449 ~149.7 s   table 145 s
+  ch2 track10 audio_sectors= 2738 last_sector=21898 ~146.0 s   table 141 s
+  ch3 track11 audio_sectors= 3160 last_sector=25275 ~168.5 s   table 156 s
+  ch4 track12 audio_sectors= 4960 last_sector=39676 ~264.5 s   table 260 s
+  ch5 track13 audio_sectors= 4960 last_sector=39677 ~264.5 s   table 260 s
+  ch6 track14 audio_sectors= 4960 last_sector=39678 ~264.5 s   table 260 s
+  ch7 track15 audio_sectors= 4960 last_sector=39679 ~264.5 s   table 260 s
+BUST2_03.XA size=63445760 sha256=0be2c8542a3f9927f7629166167803254413835c4cf299340e4ddb249290ef83
+  ch0 track16 audio_sectors=  833 last_sector= 6656 ~44.4 s   table 1 s
+  ch1 track17 audio_sectors=  833 last_sector= 6657 ~44.4 s   table 1 s
+  ch2 track18 audio_sectors= 3171 last_sector=25362 ~169.1 s   table 164 s
+  ch3 track19 audio_sectors=  833 last_sector= 6659 ~44.4 s   table 1 s
+  ch4 track20 audio_sectors= 2987 last_sector=23892 ~159.3 s   table 154 s
+  ch5 track21 audio_sectors= 3314 last_sector=26509 ~176.7 s   table 170 s
+  ch6 track22 audio_sectors=  833 last_sector= 6662 ~44.4 s   table 1 s
+  ch7 track23 audio_sectors= 3395 last_sector=27159 ~181.1 s   table 174 s
+BUST2_04.XA size=62025472 sha256=94c449d171d7d869ecf1ab718bf19a93a67f2f1bfc5e3dbb916a3c0e301e49f8
+  ch0 track24 audio_sectors=  833 last_sector= 6656 ~44.4 s   table 1 s
+  ch1 track25 audio_sectors=  833 last_sector= 6657 ~44.4 s   table 1 s
+  ch2 track26 audio_sectors=  833 last_sector= 6658 ~44.4 s   table 1 s
+  ch3 track27 audio_sectors=  833 last_sector= 6659 ~44.4 s   table 1 s
+  ch4 track28 audio_sectors=  833 last_sector= 6660 ~44.4 s   table 43 s
+  ch5 track29 audio_sectors=  833 last_sector= 6661 ~44.4 s   table 1 s
+  ch6 track30 audio_sectors=  143 last_sector= 1142 ~7.6 s   table 5 s
+  ch7 track31 audio_sectors= 3319 last_sector=26551 ~177.0 s   table 172 s
+
+Fever (table index 12, exe) chart at 8004F274: h0 first-beat frame=98 h1 duration=778 h2 total beats=32 h3 intro beats=0
+  frames/beat 24.3125 (148.07 BPM at 60 ticks/s)
+  sections (type:beats): 3:32  sum 32
+  BeatTimes[0..8] [98, 122, 147, 171, 195, 220, 244, 268, 293]
+  h3 = 0: Match_WaitBeatIndex moves step 2 -> 3 on its first call
+  BeatTimes[h2-1=31] = 852, BeatTimes[h2=32] = 876 (song-end trigger)
+  BarFrames0 = BT[4]-BT[0] = 97, BarJudgeOffset0 = BT[3]-BT[0] = 73
+
+e242_0.ovl sha256 072796043ebc87a13f107fd39d8b344f07ca4ab9d48a9aa20d75aab187838800
+
+Shorty (stage kind 5, e242/0) chart at 801E3EF0: h0 first-beat frame=482 h1 duration=9093 h2 total beats=304 h3 intro beats=16
+  frames/beat 29.9112 (120.36 BPM at 60 ticks/s)
+  sections (type:beats): 0:16 3:48 1:16 2:16 3:48 2:16 1:16 3:32 1:16 2:16 3:64  sum 304
+  BeatTimes[0..8] [482, 512, 542, 572, 602, 632, 661, 691, 721]
+  g_BeatAheadIndex reaches h3=16 when clock + 4 >= BeatTimes[15] = 931 -> step 2 -> 3 at clock >= 927
+  BeatTimes[h2-1=303] = 9545, BeatTimes[h2=304] = 9575 (song-end trigger)
+  BarFrames0 = BT[4]-BT[0] = 120, BarJudgeOffset0 = BT[3]-BT[0] = 90
+
+g_ChartTable 8004F280[0..12]: ['0x801e5240', '0x801e3774', '0x801e4348', '0x801e1d84', '0x801e67e0', '0x801e3ef0', '0x801e269c', '0x801e41cc', '0x801e40b0', '0x801e2510', '0x801e260c', '0x801e61b4', '0x8004f274']
+g_StageInit 80055F98[5] = 0x801e2e14 (Shorty init 801E2E14 -> kind 5)
+Practice stage remap 80052E14[stage-12] for stages 12..15: [5, 2, 10, 7]
