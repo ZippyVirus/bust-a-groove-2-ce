@@ -42,4 +42,6 @@ VIEWER raised AdES at 80093428 with 800931D8 = 801D2970.
 - The module-slot branch carries its own fix of the same bug (09aa536, mode id word at 8008F6C0 plus a load-delay
   nop). When that branch meets combat, take combat's `tools/combat/fx_modules.py` (4af4d1c) and drop 09aa536's stub;
   its build-time `load_use_hazards()` check could be kept as an extra guard.
-- Emulator closed after the runs (see the module-slot handoff's cleanup procedure).
+- Emulator: PID 42896 (MCP 2472) shut down over MCP, then two normal window closes did not exit it (likely a
+  confirmation prompt); with emulation stopped and identity rechecked, only that PID was terminated. Exited,
+  listener closed. Other sessions' instances untouched.
