@@ -27,7 +27,8 @@ typedef struct MatchSide {
     u16 prev_first_mask;    /* +06 final button of the previous command. Likely */
     u8  command_len;        /* +08 button masks in the command; CPU fails if steps < len-1. Likely */
     u8  special_used_a[3];  /* +09 used flags for special candidates 0x8004ED94[3] (specials 0x32..0x34). Likely */
-    u8  special_used_b[6];  /* +0C used flags for candidates 0x8004ED9C[6]. Likely */
+    u8  special_used_b[6];  /* +0C used flags for candidates 0x8004ED9C[6]. Likely. Retail quirk: Match_UpdateFrame
+                             * marks the 0x41.. specials here too ([(id - 0x41) >> 2]), never in special_used_c */
     u8  special_used_c[4];  /* +12 used flags for candidates 0x8004EDA4[4]. Likely */
     s16 streak;             /* +16 consecutive-move counter; >= 3 starts pop-up word streak-3; drives reactions 0x0F..0x13. Likely */
     s16 last_result;        /* +18 previous bar's judged command; picks the next command in the pair table 0x8009EC98. Confirmed */
@@ -38,10 +39,11 @@ typedef struct MatchSide {
     s16 sitout_bars;        /* +20 bars this side does not dance; nonzero -> command 0. Likely */
     s16 recover_bars;       /* +22 bars the dancer is busy after a hit (3) or a two-bar move (2); while 0 the hit
                              * flag +2E clears, while < 2 last_attacker resets. Likely */
-    s16 timer_0x24;         /* +24 set to one bar each judged bar while attack_state != 0; decays by g_FrameStep.
-                             * No reader in Game Flow or the main executable (2026-11-06 xrefs); probably read by
-                             * stage/character overlays. Unknown */
-    s16 attack_power;       /* +26 1 at launch, +1 per counter; odd = travelling to the opponent. Likely */
+    s16 attack_bar_timer;   /* +24 set to one bar each judged bar while attack_state != 0; decays by g_FrameStep
+                             * (clamped only below 0). No reader in Game Flow or the main executable (2026-11-06
+                             * xrefs); probably read by stage/character overlays. Unknown */
+    u16 attack_power;       /* +26 1 at launch, +1 per counter; odd = travelling to the opponent. Likely.
+                             * u16: Match_UpdateFrame tests it with lhu; the point formula reads it signed */
     u8  big_move;           /* +28 1 = big move this bar, skip attack classification. Likely */
     u8  miss;               /* +29 bar missed; shows "MISS" pop-up and grey CLUT row. Likely */
     u8  result_kind;        /* +2A 0 none, 1 move, 2 attack/dodge command. Likely */
@@ -50,17 +52,16 @@ typedef struct MatchSide {
     u8  hit_flag_a;         /* +2D landed hit this bar; cleared at every judged bar. No main-exe reader; read by
                              * character overlays (decomp/hamm/hamm_burger.c). Likely */
     u8  hit_flag_b;         /* +2E hit; next solo turn goes to the other side; suppresses a miss pop-up. Likely */
-    u8  last_attacker;      /* +2F character that hit this side, 0xFF none. Likely */
+    s8  last_attacker;      /* +2F character that hit this side, -1 none (stored 0xFF, compared signed). Likely */
     u8  cpu_level;          /* +30 cleared at match reset; no retail reader (CE reuses it for a per-side CPU level) */
     s8  cpu_variant;        /* +31 CPU timing variant for this command, 0 = not chosen. Likely */
 } MatchSide;
 
 /* Per-side dancer animation / input record, 0x8005E2E8 + side*0x24 (g_SideAnim). */
 typedef struct SideAnim {
-    s32 field_0x00;         /* +00 window_open: XA clock from which presses count, = clock + g_InputWindowDelay at
-                             * PadJudge_OpenWindow (80011700). Confirmed 2026-11-06 (name kept for compiled users) */
-    s32 field_0x04;         /* +04 last_read_clock: XA clock of the last PadJudge_ReadBar, 0 at window open.
-                             * Confirmed 2026-11-06 */
+    s32 window_open;        /* +00 XA clock from which presses count, = clock + g_InputWindowDelay at
+                             * PadJudge_OpenWindow (80011700). Confirmed 2026-11-06 */
+    s32 last_read_clock;    /* +04 XA clock of the last PadJudge_ReadBar, 0 at window open. Confirmed 2026-11-06 */
     s16 input_time;         /* +08 bar-relative frame of the last input, <0 none (0 for CPU). Likely */
     s16 input_gauge_x;      /* +0A gauge X cached by TimingGauge_Draw; -1 when the bar is hidden. Likely */
     s16 timing_offset;      /* +0C input timing error in frames. Likely */
@@ -79,6 +80,21 @@ typedef struct SideAnim {
     s16 pending_event;      /* +20 actor event sent with the next clip (exe 80030600). Confirmed */
     u8  pad_0x22[2];        /* +22 */
 } SideAnim;
+
+/* Pad record per side, 0x8005FD60 + side*8 (g_Pad). Bits follow the PsyQ pad layout (Start 0x800). */
+typedef struct PadState {
+    u16 held;               /* +0 buttons held */
+    u16 pressed;            /* +2 buttons newly pressed this frame */
+    u16 unk_04;             /* +4 not read in Game Flow. Unknown */
+    u16 unk_06;             /* +6 */
+} PadState;
+
+/* Sound voice slot, 0x8006EEE8 + slot*8 (g_SoundSlots). Only +0 is read in Game Flow: MatchEnd_DecideWinner
+ * waits on slot 14 after Sfx_PlayInSlot(14, ...); MatchEnd_WaitIdleAndBranch on slots 14, 17 and 18. */
+typedef struct SoundSlot {
+    u16 id;                 /* +0 sound id playing in the slot, 0xFFFF = free. Likely */
+    u8  unk_02[6];          /* +2 not read here. Unknown */
+} SoundSlot;
 
 typedef struct SpecialClipEntry {
     u8 cmd;                 /* +0 command id */
@@ -264,5 +280,9 @@ GF_ASSERT(popup_glyph, sizeof(PopupGlyph) == 0x20);
 GF_ASSERT(hud_popup, sizeof(HudPopup) == 0x112);
 GF_ASSERT(hud_popup_side, sizeof(HudPopupSide) == 0x226);
 GF_ASSERT(practice_record, sizeof(PracticeRecord) == 0x808);
+GF_ASSERT(sound_slot, sizeof(SoundSlot) == 8);
+GF_ASSERT(pad_state, sizeof(PadState) == 8);
+GF_ASSERT(special_clip_entry, sizeof(SpecialClipEntry) == 4);
+GF_ASSERT(route_branch, sizeof(RouteBranch) == 8);
 
 #endif

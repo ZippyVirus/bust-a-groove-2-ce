@@ -26,7 +26,7 @@ extern s16 g_ChartTotalBeats;
 extern s16 g_BeatAheadIndex;
 extern s16 g_BarFrames;
 extern u8 g_PauseChoice;
-extern u8 *g_PracticeRecord;         /* 801CC500 */
+extern PracticeRecord *g_PracticeRecord;   /* 801CC500 */
 extern s16 g_LoopSfxFadeMode;
 extern u8 g_LoopSfxFadeTarget;
 extern u8 g_LoopSfxFadeEnd;
@@ -47,7 +47,8 @@ extern u8 g_GaugeX[7];               /* 801CC4E8: the same marks in pixels */
 extern u8 g_JudgeWindowGood;
 extern u8 g_JudgeWindowPerfect;
 extern s16 g_BarJudgeOffset;         /* 8005F7CA (read as a byte by the gauge) */
-extern u8 g_MatchSide[];             /* two 0x32-byte side records */
+extern MatchSide g_MatchSide[2] __attribute__((aligned(4)));   /* 8005FC18 */
+extern SideAnim g_SideAnim[2];       /* 8005E2E8 */
 extern u8 g_NextOverlayMode;         /* 80060CC4 */
 extern s32 g_NextState;              /* 80060CC0 */
 extern s16 g_QueuedBeatSound;        /* 8005F7C2, -1 = none */
@@ -72,7 +73,10 @@ void SetDrawTPage(void *p, s32 dfe, s32 dtd, s32 tpage);
 /* ---- batch 3 (2026-11-25) ---- */
 extern s8 g_ChallengerFlag;          /* read signed (lb) by VsMatch_Exit */
 extern u8 g_StageSkipEnabled;
-extern u8 D_8004F650[];              /* the save block (g_Save): +0x1F.. eighteen unlock bytes */
+/* the save block g_Save (8004F650), by its parts (notes/native_ids/SAVE_BLOCK.md) */
+extern u8 g_SaveUnlockFlags[8];      /* 8004F667 = +0x17: character unlocks (objects 6, 11..17); +0x0D + id for a secret id */
+extern u8 g_SaveDanceViewFlags[18];  /* 8004F66F = +0x1F: per-character campaign clears */
+extern u8 g_SaveRouteCleared[4];     /* 8004F681 = +0x31: routes A-D cleared */
 extern u8 g_MatchWinner;             /* 0 none, else winning side + 1 */
 extern u8 g_ActiveSide;
 extern s32 g_TotalScore;
@@ -88,7 +92,7 @@ void Xa_ApplyTrackVolume(s32 track);
 void Xa_Play(s32 track, s32 mode);
 
 /* ---- batch 4 (2026-11-25) ---- */
-extern u16 g_Pad[];                  /* 8-byte record per side: +2 pressed */
+extern PadState g_Pad[2];            /* 8005FD60 */
 extern u16 g_PadStatus[2];           /* low byte 0 = ok, high nibble 4 / 7 = pad type */
 extern s32 g_FrameStep;              /* frames per update (read as lw and lhu) */
 extern void **g_ChallengerTextSets[]; /* 80052B40 */
