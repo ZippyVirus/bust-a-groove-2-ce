@@ -389,7 +389,7 @@
      "name": "Match_Prepare",
      "prototype": "void Match_Prepare(void)",
      "confidence": "Likely",
-     "evidence": "Called by 80096E04 when 0x8005E7B8 == 0; ends by setting 0x8005E7B8 = 1 (Match_Update). notes/DEBUG_MENU_CLAUDE_HANDOFF.md and notes/RANDOM_OPPONENTS_RESEARCH.md: route[row*17+node] -> 0x8005FB56, opponent -> 0x8005FB90[other], node state >= 2 secret, mirror costume. Packs 0x8008A318/9 and stage byte 0x8008A308, calls the scene loader 0x80033324(0)/(1) (docs/ANSWER_KEY_STAGES.md). CE sites 80096374..80096564 per gf_ce_sites.txt; retail/CE byte diff over the slice shows exactly those 16 words.",
+     "evidence": "Called by 80096E04 when 0x8005E7B8 == 0; ends by setting 0x8005E7B8 = 1 (Match_Update). notes/DEBUG_MENU_CLAUDE_HANDOFF.md and notes/RANDOM_OPPONENTS_RESEARCH.md: route[row*17+node] -> 0x8005FB56, opponent -> 0x8005FB90[other], node state >= 2 secret, mirror costume. Packs 0x8008A318/9 and stage byte 0x8008A308, calls the scene loader 0x80033324(0)/(1) (docs/ANSWER_KEY_STAGES.md). CE sites 80096374..80096564 per gf_ce_sites.txt; retail/CE byte diff over the slice shows exactly those 16 words. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): step 0 Hud_ResetMatchState/Xa_Stop, g_RetryRequested -> step 3 (800964A8..800964C0); step 1 Match_LoadSharedArchive(800DDF88, 800DDF98), 8008A318/9, 8008A314 = 80155234, 8008A310 = 800DDF98, 8008A304 = 8009F3C0, 8008A308 = g_StageId, Scene_LoadStep(0) (800964D4..80096578); step 2 Scene_LoadStep(1) until 0; step 3 Camera_InitMatch, 80029088 x4, 8009999C(kind), sound bank 800527C0[stage], clears 8005FC92, phase 1 (8009659C..80096680).",
      "comment": "Prepares the next match in four sub-steps (0x8005E7BC): stop audio (or skip loading on retry), start the scene load with the packed dancer bytes and stage byte, poll the loader, then initialise the match objects and switch to phase 1. On first entry (0x8005E7C0 == 0) it picks the CPU opponent from the route table, applies the node-9 secret and the mirror-costume rule. CE: random-rivals remap (jal 0x800187B0) and per-route secret (0x8009EC70), Frida CPU costume (jal 0x800187E8 -> 0x800449EC), costume<<5 packing, and the CE stage choice (Ghidra edit jal 0x8002D944, frida_runtime.s selected_stage)."
     },
     {
@@ -421,7 +421,7 @@
      "name": "GameFlow_FinishMatch",
      "prototype": "void GameFlow_FinishMatch(void)",
      "confidence": "Likely",
-     "evidence": "Called only from GameFlow_Update when g_FlowPhase (0x8005E7B8) == 2. notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'Flow overlay completion function 0x80096A94' (winner check 0x80096B14, final nodes 7/12/16, queued transition 33/3/26); notes/RANDOM_OPPONENTS_RESEARCH.md node advance via branch table 0x8009EC80 and node-9 secret table 0x8009EC70.",
+     "evidence": "Called only from GameFlow_Update when g_FlowPhase (0x8005E7B8) == 2. notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'Flow overlay completion function 0x80096A94' (winner check 0x80096B14, final nodes 7/12/16, queued transition 33/3/26); notes/RANDOM_OPPONENTS_RESEARCH.md node advance via branch table 0x8009EC80 and node-9 secret table 0x8009EC70. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): g_FlowPhase = 0 on every path (80096ACC); challenger 33/2/16 + g_GameType 2; win at node 7/12/16 -> state 32 with queued 33/3/26 (80096BB0..80096BEC), other win -> next node (full reload); retry flag -> Sfx_StopAll + Match_ReplayReset (80096D58..80096D70); game over -> 33 / 4 / 30 or 6 (80096D80..80096DEC).",
      "comment": "Resolves the end of a 1P match. Challenger joined: requests VS (state 33, overlay mode 2, next 16, g_GameType 2). Active side won: adds the match score to g_TotalScore, sets the route branch flags, then either queues the ending (nodes 7/12/16 via Campaign_RecordClearUnlocks and 0x80060A40/44/48 = 33/26/3) or advances g_RouteNode through Route_BranchTable and marks g_RouteNodeState (2 = node-9 secret encounter when the route's secret is still locked). Lost: retry if g_RetryRequested, else state 33 overlay mode 4 with next state 30 (score above 0x8004F6CC) or 6 (title)."
     },
     {
@@ -437,7 +437,7 @@
      "name": "GameFlow_Init",
      "prototype": "void GameFlow_Init(void)",
      "confidence": "Confirmed",
-     "evidence": "State-14 retail entry (notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 14 = 800972BC game-flow initialization'); ends with g_GlobalState = 15 (0x8009736C..80097378).",
+     "evidence": "State-14 retail entry (notes/DEBUG_MENU_CLAUDE_HANDOFF.md 'state 14 = 800972BC game-flow initialization'); ends with g_GlobalState = 15 (0x8009736C..80097378). retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): g_GameType = 1 (800972E0), clears 8005FB71 and 8005FC92, state 15 (80097378).",
      "comment": "Initialises the 1P game flow: g_GameType = 1, reverb (3,127,127), clears XA/music/challenger/continue flags, enables the stage skip only when all 18 bytes of g_SaveDanceViewFlags are nonzero, resets phase/sub-state/timer and switches to state 15. Retail code; in CE the state-14 table entry first goes through the exe stub at 80018920 (tools/build_debug_stage_select.py; ending-viewer stub per notes/OPTIONS_TWEAKS_IMPLEMENTATION.md) before reaching this entry."
     },
     {
@@ -461,7 +461,7 @@
      "name": "Pause_UpdateMenu",
      "prototype": "void Pause_UpdateMenu(void)",
      "confidence": "Likely",
-     "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6.",
+     "evidence": "Called by Match_UpdateFrame while 0x8005FC07 != 0. Up/Down set cursor 0/1 (SFX 0x18), RetryMenu_Draw(cursor) draws; START/Cross confirms: 0 sets g_RetryRequested and resets dancers, 1 closes banks and requests state 33 / mode 4 / next 6. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): confirm (mask 0x840): RETRY = Sfx_StopAll, sfx 0x17, 8005FC92 = 1, Match_ReplayReset 80031E70 (800975F8..80097620); QUIT = 8002CE88(2), sfx, 8002D574(0,0), 33 / mode 4 / next 6 (8009762C..80097680); both set phase/step/substep 0.",
      "comment": "Two-entry pause menu: retry the match or quit to the title. Both choices blank the display (FUN_8002c9cc), play SFX 0x17 and reset phase/sub-state/timer to 0 so the setup phase runs again (or the transition takes over)."
     },
     {
@@ -693,7 +693,7 @@
      "name": "VsMatch_LoadScene",
      "prototype": "void VsMatch_LoadScene(void)",
      "confidence": "Likely",
-     "evidence": "Called only by VsMatch_Update (state 19) for phase 0. Fills scene-loader inputs 0x8008A318/19 (char|costume<<5, FRIDA notes 'A318/A319 = 0x20/0x40'), 0x8008A308 stage (docs/ANSWER_KEY_STAGES.md), then FUN_80033324 (scene loader, docs/RESEARCH.md) start/poll. CE sites 80099C34/3C/50/58 from frida_slot_bin.patch.",
+     "evidence": "Called only by VsMatch_Update (state 19) for phase 0. Fills scene-loader inputs 0x8008A318/19 (char|costume<<5, FRIDA notes 'A318/A319 = 0x20/0x40'), 0x8008A308 stage (docs/ANSWER_KEY_STAGES.md), then FUN_80033324 (scene loader, docs/RESEARCH.md) start/poll. CE sites 80099C34/3C/50/58 from frida_slot_bin.patch. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): step 1 (80099BFC..80099CA8) identical to Match_Prepare step 1 (same four buffers); step 0 skips to 3 on 8005FC92 (80099BD4).",
      "comment": "Phase-0 handler of the VS state, stepped by 0x8005E7BC: stops music, then (unless a retry 0x8005FC92 skips it) loads the stage and both dancers through the scene loader, packing character + (costume << 5) for each side. CE: retail added 0x20 only for costume 1; the Frida patch packs costume << 5 so costumes 2/3 survive. Step 3 binds the four dancer objects at 0x80060CC8 (FUN_80029088), loads the stage chart, initialises the 0x8005E2E8 control records, resets the match, sets the stage mix level and enters play phase 1."
     },
     {
@@ -717,7 +717,7 @@
      "name": "VsMatch_Exit",
      "prototype": "void VsMatch_Exit(void)",
      "confidence": "Likely",
-     "evidence": "VsMatch_Update phase 2. Writes g_GlobalState 0x21 with mode 2 / next state 16 (docs/RESEARCH.md: mode 2 = character select) or g_GlobalState 14 (Game Flow init) when g_ChallengerFlag 0x8005FB71 and a winner are set, swapping g_ActiveSide if side^1 won.",
+     "evidence": "VsMatch_Update phase 2. Writes g_GlobalState 0x21 with mode 2 / next state 16 (docs/RESEARCH.md: mode 2 = character select) or g_GlobalState 14 (Game Flow init) when g_ChallengerFlag 0x8005FB71 and a winner are set, swapping g_ActiveSide if side^1 won. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): challenger win -> g_GlobalState 14 directly (8009D61C..8009D624), no state 33 and no reload.",
      "comment": "Leaves the VS match: display cleanup (FUN_8002c9cc), FUN_8002cf88, mix level 0, sound banks from 2 closed, 0x8005E6B4 = 1. A normal VS match returns to character select (overlay mode 2, state 16). A challenger match returns to state 14 to continue the 1P route with the winner as the active side (clearing 0x8005FBA4 when the side changes)."
     },
     {
@@ -741,7 +741,7 @@
      "name": "Practice_LoadScene",
      "prototype": "void Practice_LoadScene(void)",
      "confidence": "Likely",
-     "evidence": "Called only by Practice_Update (state 23) phase 0. Same structure as VsMatch_LoadScene but writes 0xFF for the inactive side's 0x8008A318/19, remaps stage >= 12 via 0x80052E08 (8009D950-8009D980) and sets up the record buffer 0x801CC500 = 0x80060E40[side^1]. CE sites 8009D904/0C/34/3C from frida_slot_bin.patch.",
+     "evidence": "Called only by Practice_Update (state 23) phase 0. Same structure as VsMatch_LoadScene but writes 0xFF for the inactive side's 0x8008A318/19, remaps stage >= 12 via 0x80052E08 (8009D950-8009D980) and sets up the record buffer 0x801CC500 = 0x80060E40[side^1]. CE sites 8009D904/0C/34/3C from frida_slot_bin.patch. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/match_lifecycle_retail.c): one side 0xFF by g_ActiveSide (8009D8E0..8009D94C), stage >= 12 remapped (8009D960..8009D980); Scene_LoadStep then starts at sub-step 13 (entry 12 for game type 3).",
      "comment": "Phase-0 handler of the Practice state: loads the stage and only the active side's dancer (character + (costume << 5), CE packing; the other slot is 0xFF). Stage ids >= 12 go through table 0x80052E08 before the scene loader. Step 3 points the Practice record buffer at the inactive side's data area and clears its count, then initialises exactly like the VS loader."
     },
     {
@@ -2500,7 +2500,7 @@
    "name": "g_StageObject",
    "type": "pointer",
    "confidence": "Likely",
-   "evidence": "800962F4 passes *(u8*)*0x8008A2C8 to Chart_Load; notes/FRIDA_PORT_RESEARCH.md 'builds the stage object *0x8008A2C8'; tools/frida_stage_ovl.py 'C stage object pointer'.",
+   "evidence": "800962F4 passes *(u8*)*0x8008A2C8 to Chart_Load; notes/FRIDA_PORT_RESEARCH.md 'builds the stage object *0x8008A2C8'; tools/frida_stage_ovl.py 'C stage object pointer'. LIVE-2026-11-25-LIFECYCLE: live value 800B5D0C on Shorty's stage (1P and VS): the record follows the stage model at 8009F3C0; zeroed by the next top-level install.",
    "comment": "Current stage object; first byte = stage number (80096E04 compares it with 11). | Other readings: D: Stage object; byte 0 = stage kind. / E: Byte 0 = chart/stage id. / F: Byte 0 = stage id (Likely)."
   },
   {

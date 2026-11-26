@@ -1,0 +1,18 @@
+; retail SLUS_011.59 8002CF88..8002CFCC  voice slot release
+8002CF88: 27BDFFE8  addiu   sp, sp, -0x18 
+8002CF8C: AFBF0010  sw      ra, 0x10(sp) 
+8002CF90: 0C00EC27  jal     0x8003b09c 
+8002CF94: 00002021  move    a0, zero 
+8002CF98: 3404FFFF  ori     a0, zero, 0xffff 
+8002CF9C: 24030017  addiu   v1, zero, 0x17 
+8002CFA0: 3C028007  lui     v0, 0x8007 
+8002CFA4: 2442EEE8  addiu   v0, v0, -0x1118 ; =8006EEE8
+8002CFA8: 244200B8  addiu   v0, v0, 0xb8 ; =800700B8
+8002CFAC: A4440000  sh      a0, (v0) 
+8002CFB0: 2463FFFF  addiu   v1, v1, -1 
+8002CFB4: 0461FFFD  bgez    v1, 0x8002cfac 
+8002CFB8: 2442FFF8  addiu   v0, v0, -8 ; =8006FFF8
+8002CFBC: 8FBF0010  lw      ra, 0x10(sp) 
+8002CFC0: 00000000  nop      
+8002CFC4: 03E00008  jr      ra 
+8002CFC8: 27BD0018  addiu   sp, sp, 0x18 

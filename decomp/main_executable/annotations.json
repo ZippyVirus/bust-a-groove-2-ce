@@ -472,7 +472,7 @@
    "component": "Main Executable",
    "name": "Match_ReplayReset",
    "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): reruns g_CharInit 800549FC[slot*19+id] (800321AC..800321D8) and g_StageInit[kind](8008A300) (800321F0..80032234) in place; callers Pause RETRY 8009761C, CONTINUE 80096D70, Practice RETRY 8009E264. No archive read follows (Match_Prepare step 0 jumps to step 3 on 8005FC92)."
+   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): reruns g_CharInit 800549FC[slot*19+id] (800321AC..800321D8) and g_StageInit[kind](8008A300) (800321F0..80032234) in place; callers Pause RETRY 8009761C, CONTINUE 80096D70, Practice RETRY 8009E264. No archive read follows (Match_Prepare step 0 jumps to step 3 on 8005FC92). LIVE-2026-11-25-LIFECYCLE: live: RETRY re-runs the stage init (80032234, v0 801E2E14, a0 800DDF88) with no archive read or install."
   },
   {
    "address": "80022BE4",
@@ -514,7 +514,7 @@
    "component": "Main Executable",
    "name": "Scene_LoadStep",
    "confidence": "Likely",
-   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): a0 == 0 starts (sub-step 13 if a side is 0xFF, else 0; dest = *8008A310), a0 != 0 runs one sub-step of table 80010DA0: 0/1 P1 overlay pkg (80056778) -> 8003235C, 2/3 P2 -> 80032508, 4/5 stage pkg (80056958, 80056974 for stage 6) -> 800326F8, 6/7 P1 model (80056850) to *8008A310 -> 80032AC0, 8/9 P2 model to *8008A314, 10 loading-screen wait, 11 80032D34 + 800329B4 (first stage init), 12 done, 13/14 entry 12 (Practice) or 7 -> 80032FBC."
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry. retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): a0 == 0 starts (sub-step 13 if a side is 0xFF, else 0; dest = *8008A310), a0 != 0 runs one sub-step of table 80010DA0: 0/1 P1 overlay pkg (80056778) -> 8003235C, 2/3 P2 -> 80032508, 4/5 stage pkg (80056958, 80056974 for stage 6) -> 800326F8, 6/7 P1 model (80056850) to *8008A310 -> 80032AC0, 8/9 P2 model to *8008A314, 10 loading-screen wait, 11 80032D34 + 800329B4 (first stage init), 12 done, 13/14 entry 12 (Practice) or 7 -> 80032FBC. LIVE-2026-11-25-LIFECYCLE: live: drives the P1/P2/stage package reads and installs in order 93,106,242 (Heat P1, Shorty P2, stage 5), then model packages 129/142."
   },
   {
    "address": "800313EC",
@@ -818,7 +818,7 @@
    "component": "Main Executable",
    "name": "Archive_StartRead",
    "confidence": "Confirmed",
-   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c; it returns the size rounded up to 16 bytes. Only row 13 (Character Select 8009284C) sees a change, 4 bytes (notes/character_capacity/research/size_users.py)."
+   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c; it returns the size rounded up to 16 bytes. Only row 13 (Character Select 8009284C) sees a change, 4 bytes (notes/character_capacity/research/size_users.py). LIVE-2026-11-25-LIFECYCLE: live: full read list of the 1P and VS flows (entries 0,1,2,9,14,5,13,4,8,93,106,242,129,142; VS adds 61,80); none between RETRY and play."
   },
   {
    "address": "8001F69C",
@@ -1372,7 +1372,7 @@
    "component": "Main Executable",
    "name": "ModeOverlay_Load",
    "confidence": "Confirmed",
-   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): frame 0x15068; mode < 5: Archive_LoadEntry(80052CBC[mode], sp+0x10) until DBI_ magic (8002A6FC..8002A710), else read to sp+0xA830, BPE check, Bpe_Decompress to sp+0x10 (8002A720..8002A764); Overlay_Install(buf, 80010E50[0] = 8008F6C0) (8002A768). Only caller state 33 (8002A7B0). The load buffer is the stack RAM the renderer work areas use (sp 801EAF48 by the static chain)."
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): frame 0x15068; mode < 5: Archive_LoadEntry(80052CBC[mode], sp+0x10) until DBI_ magic (8002A6FC..8002A710), else read to sp+0xA830, BPE check, Bpe_Decompress to sp+0x10 (8002A720..8002A764); Overlay_Install(buf, 80010E50[0] = 8008F6C0) (8002A768). Only caller state 33 (8002A7B0). The load buffer is the stack RAM the renderer work areas use (sp 801EAF48 by the static chain). LIVE-2026-11-25-LIFECYCLE: cold-booted retail runs life1/life2/vs1 (notes/vanilla_lifecycle_20261125/TRACE.md): sp 801EAF48, buffer 801EAF58, entries 2/5/4 for modes 4/2/0, installs at 8008F6C0 with zero ends 80191CEA/801BBF4C/801CC509."
   },
   {
    "address": "8002A798",
@@ -1386,7 +1386,7 @@
    "component": "Main Executable",
    "name": "Overlay_Install",
    "confidence": "Confirmed",
-   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): (dbi, dest): memcpy(dest, dbi+12, dbi[1]) (8001F80C), zero dbi[2] bytes after it (byte loop 8001F814..8001F830), DrawSync(0), EnterCriticalSection, FlushCache, ExitCriticalSection (8001F834..8001F84C). Callers: 8002A76C (top-level, 8008F6C0), 800323B0 (P1 801CC510), 8003255C (P2 801D3B64), 80032734 (stage 801DB1B8). For top-level overlays dbi[2] is the whole working area (entry 4 zero-fills 8009EDFB..801CC508)."
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): (dbi, dest): memcpy(dest, dbi+12, dbi[1]) (8001F80C), zero dbi[2] bytes after it (byte loop 8001F814..8001F830), DrawSync(0), EnterCriticalSection, FlushCache, ExitCriticalSection (8001F834..8001F84C). Callers: 8002A76C (top-level, 8008F6C0), 800323B0 (P1 801CC510), 8003255C (P2 801D3B64), 80032734 (stage 801DB1B8). For top-level overlays dbi[2] is the whole working area (entry 4 zero-fills 8009EDFB..801CC508). LIVE-2026-11-25-LIFECYCLE: live: every DBI install of select->match->Retry->Quit recorded at this entry (src, dst, header); slots 801CC510/801D3B64/801DB1B8 from call sites 800323B8/80032564/8003273C; body+zero = observed zero end."
   },
   {
    "address": "8001F884",
@@ -1400,7 +1400,7 @@
    "component": "Main Executable",
    "name": "Game_Main",
    "confidence": "Confirmed",
-   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): entered from startup 80038310 with sp = 0x80200000 (800382A8..800382BC: word 0x00200000 at 80038320 | 0x80000000; SYSTEM.CNF STACK is overridden); init, Archive_OpenToc 8001F454, clears the flow words and g_GlobalState (8001E934..8001E948), then loops calling g_StateTable[g_GlobalState] (8001E980..8001E998 / 8001EB68..8001EB84). Frame 0x38."
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): entered from startup 80038310 with sp = 0x80200000 (800382A8..800382BC: word 0x00200000 at 80038320 | 0x80000000; SYSTEM.CNF STACK is overridden); init, Archive_OpenToc 8001F454, clears the flow words and g_GlobalState (8001E934..8001E948), then loops calling g_StateTable[g_GlobalState] (8001E980..8001E998 / 8001EB68..8001EB84). Frame 0x38. LIVE-2026-11-25-LIFECYCLE: live: entered with sp 80200000 (not SYSTEM.CNF 801FFF00)."
   },
   {
    "address": "8003235C",
@@ -1428,7 +1428,7 @@
    "component": "Main Executable",
    "name": "Stage_RunInit",
    "confidence": "Confirmed",
-   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): 8008A300 = heap; 80031C1C; 8002F0E8(g_StageObject); returns g_StageInit[kind](heap) - heap via table 80055F98 (80031DF8..80031E38). Only caller Scene_FinishActors 800329B4 (80032A9C): the first run of the stage init callback."
+   "evidence": "retail USA bytes 2026-11-25 (notes/vanilla_lifecycle_20261125, readable/mode_lifecycle_retail.c): 8008A300 = heap; 80031C1C; 8002F0E8(g_StageObject); returns g_StageInit[kind](heap) - heap via table 80055F98 (80031DF8..80031E38). Only caller Scene_FinishActors 800329B4 (80032A9C): the first run of the stage init callback. LIVE-2026-11-25-LIFECYCLE: live: first stage init jalr v0 801E2E14, a0 800B5D0C (1P and VS)."
   },
   {
    "address": "8002F1A8",

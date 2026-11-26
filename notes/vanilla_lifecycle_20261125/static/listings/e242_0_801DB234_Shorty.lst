@@ -1,0 +1,86 @@
+; retail e242_0 payload at 801DB1B8, 801DB234..801DB388  Shorty stage reset (init helper)
+801DB234: 27BDFFE0  addiu   sp, sp, -0x20 
+801DB238: AFB10014  sw      s1, 0x14(sp) 
+801DB23C: 00808821  move    s1, a0 
+801DB240: 00002021  move    a0, zero 
+801DB244: 3C02801E  lui     v0, 0x801e 
+801DB248: 3C03801E  lui     v1, 0x801e 
+801DB24C: A040663C  sb      zero, 0x663c(v0) ; [801E663C]
+801DB250: 3C02801E  lui     v0, 0x801e 
+801DB254: A060663D  sb      zero, 0x663d(v1) ; [801E663D]
+801DB258: 3C03801E  lui     v1, 0x801e 
+801DB25C: A040663E  sb      zero, 0x663e(v0) ; [801E663E]
+801DB260: 3C02801E  lui     v0, 0x801e 
+801DB264: A060663F  sb      zero, 0x663f(v1) ; [801E663F]
+801DB268: 3C03801E  lui     v1, 0x801e 
+801DB26C: A0406640  sb      zero, 0x6640(v0) ; [801E6640]
+801DB270: 3C02801E  lui     v0, 0x801e 
+801DB274: A0606641  sb      zero, 0x6641(v1) ; [801E6641]
+801DB278: 3C03801E  lui     v1, 0x801e 
+801DB27C: A0406642  sb      zero, 0x6642(v0) ; [801E6642]
+801DB280: 3C02801E  lui     v0, 0x801e 
+801DB284: A0606643  sb      zero, 0x6643(v1) ; [801E6643]
+801DB288: 3C03801E  lui     v1, 0x801e 
+801DB28C: 3C05801E  lui     a1, 0x801e 
+801DB290: A0406644  sb      zero, 0x6644(v0) ; [801E6644]
+801DB294: 24020001  addiu   v0, zero, 1 
+801DB298: 3C06801E  lui     a2, 0x801e 
+801DB29C: A0A26648  sb      v0, 0x6648(a1) ; [801E6648]
+801DB2A0: 2402028A  addiu   v0, zero, 0x28a 
+801DB2A4: A0606645  sb      zero, 0x6645(v1) ; [801E6645]
+801DB2A8: 3C03801E  lui     v1, 0x801e 
+801DB2AC: AFBF0018  sw      ra, 0x18(sp) 
+801DB2B0: AFB00010  sw      s0, 0x10(sp) 
+801DB2B4: A4C26646  sh      v0, 0x6646(a2) ; [801E6646]
+801DB2B8: 0C07829F  jal     0x801e0a7c 
+801DB2BC: A06067D8  sb      zero, 0x67d8(v1) ; [801E67D8]
+801DB2C0: 0C076E3D  jal     0x801db8f4 
+801DB2C4: 02202021  move    a0, s1 
+801DB2C8: 0C07767B  jal     0x801dd9ec 
+801DB2CC: 00008021  move    s0, zero 
+801DB2D0: 0C077304  jal     0x801dcc10 
+801DB2D4: 02002021  move    a0, s0 
+801DB2D8: 26100001  addiu   s0, s0, 1 
+801DB2DC: 2A020020  slti    v0, s0, 0x20 
+801DB2E0: 1440FFFB  bnez    v0, 0x801db2d0 
+801DB2E4: 00000000  nop      
+801DB2E8: 0C077F1F  jal     0x801dfc7c 
+801DB2EC: 00000000  nop      
+801DB2F0: 0C0777C9  jal     0x801ddf24 
+801DB2F4: 02202021  move    a0, s1 
+801DB2F8: 0C077B1A  jal     0x801dec68 
+801DB2FC: 00000000  nop      
+801DB300: 0C076EE1  jal     0x801dbb84 
+801DB304: 00000000  nop      
+801DB308: 0C076FA1  jal     0x801dbe84 
+801DB30C: 00000000  nop      
+801DB310: 0C0770C7  jal     0x801dc31c 
+801DB314: 00000000  nop      
+801DB318: 0C07718E  jal     0x801dc638 
+801DB31C: 00000000  nop      
+801DB320: 0C07739E  jal     0x801dce78 
+801DB324: 00000000  nop      
+801DB328: 0C077500  jal     0x801dd400 
+801DB32C: 00000000  nop      
+801DB330: 0C07835C  jal     0x801e0d70 
+801DB334: 00002021  move    a0, zero 
+801DB338: 0C078659  jal     0x801e1964 
+801DB33C: 00000000  nop      
+801DB340: 0C07873E  jal     0x801e1cf8 
+801DB344: 00000000  nop      
+801DB348: 0C078814  jal     0x801e2050 
+801DB34C: 00000000  nop      
+801DB350: 3C04801E  lui     a0, 0x801e 
+801DB354: 0C077779  jal     0x801ddde4 
+801DB358: 24844A94  addiu   a0, a0, 0x4a94 ; =801E4A94
+801DB35C: 3C04801E  lui     a0, 0x801e 
+801DB360: 0C0779C7  jal     0x801de71c 
+801DB364: 24844AB4  addiu   a0, a0, 0x4ab4 ; =801E4AB4
+801DB368: 00002021  move    a0, zero 
+801DB36C: 0C0783DD  jal     0x801e0f74 
+801DB370: 24050005  addiu   a1, zero, 5 
+801DB374: 8FBF0018  lw      ra, 0x18(sp) 
+801DB378: 8FB10014  lw      s1, 0x14(sp) 
+801DB37C: 8FB00010  lw      s0, 0x10(sp) 
+801DB380: 03E00008  jr      ra 
+801DB384: 27BD0020  addiu   sp, sp, 0x20 
