@@ -55,6 +55,49 @@ python tools/game_flow_capture.py --cue <disc> [--attach]     # retail input cap
 - Built disc, batches 1-4 (36 routines in C, commit 6bcd5595 overlay): cold boot, 1P match to game over, title, second
   1P match running: no fault.
 
-## Status and next steps
+- Complete overlay (all routines C, commit 7555009a, overlay body sha256
+  `49f238863b590f20f9e4db4c2ce69fde7db72362c5f2bb3eea9764d5b1058e05`), disc `BAG2_build/tests/gameflow-retail-full/
+  GAMEFLOW_USA.bin` sha256 `0aa6cd09bdf78bcb1491e10672b92488be08f5e1d4bc9946aeb6cb9073016ad6` (31 BUST2.BIN sectors
+  differ from retail, all inside entry 4; loader contract checked: 17 pinned entries at their retail addresses, data
+  8009E920 0x4DC, BSS 8009EDFC 0x5C0, code ends by 8009E920). Cold boot, private DuckStation (port 2491), no exception
+  (cop0 Cause INT at every check):
+  - attract demo (HUD, scores, command rows, combo counter drawn);
+  - 1P matches lost through the continue countdown and game over back to the title (twice);
+  - pause mid-match, RETRY/QUIT menu drawn, Retry restarts the match (step 2);
+  - ending handoff: route node poked to 7 and P1's score held above P2's until the match ended; GameFlow_FinishMatch
+    took state 33 into the ending (state 27, Stage Play), the credits played;
+  - challenger VS: pad 2 Start during a 1P match, VS select, VS match (state 19), back to 1P, title;
+  - Practice: match, result screen (RESULT / FINISH COMBO / DANCE RATE / JUST COMMAND RATE / POINTS, RETRY/QUIT), QUIT
+    back to the title menu.
 
-See RETAIL_LEDGER.md for per-routine status. Remaining work is tracked there.
+## Status
+
+- All 102 routines of the retail overlay (99 named, HudPopup_JitterNone and three empty stubs) are C, plus seven static
+  helpers split out of Match_UpdateFrame. No routine executes extracted retail assembly.
+- Differential suite (`--cases 4 --fuzz 12`): 102 of 102 pass; Match_UpdateFrame 396 captured cases at fuzz 32.
+  89 routines on captured retail states, 13 on synthetic states only (no capture reached them): see the ledger.
+- Exact byte matches: none claimed (modern GCC 12, `-O2 -G0 -fno-reorder-blocks -fno-inline-small-functions
+  -fno-inline-functions-called-once -fno-ipa-ra`, a few routine-level attributes to keep frame sizes or fit pinned slots).
+- Annotations (decomp/game_flow/annotations.json) name the retail C and its evidence for every routine.
+
+## Remaining gaps and decisions
+
+1. **Data tables are not C.** 8009E920..8009EDFB (1,243 bytes: glyph definitions, lamp/route/command/CPU/voice tables,
+   the two handler tables) and the rodata word at 8008F6C0 are still extracted from the retail archive at build time
+   (asm/data, never committed). The project rule forbids committing extracted game bytes; converting them to C arrays
+   means committing that data as source. Needs a decision.
+2. **Paths covered only by scratch scripts.** The agents' path-forcing and stack-argument fuzz scripts (session scratchpad,
+   not in the repository) reached branches the suite does not (stage 11, continue countdown, Fever, mid-flight glyphs,
+   challenger, stage skip, route branching, lamp states, controller removed). Their results are recorded as
+   `path_forcing` / `questions` in retail_evidence.json; the scripts should become a committed tool.
+3. **Harness limits.** A call argument pointing into the routine's own stack frame counts as equal when both point into
+   their frames (buffers filled by stubbed calls); stack arguments that some retail call site sets from a saved
+   register are not compared (e.g. Font_DrawText's y/font/text); Hud_DrawBothSides' frame is 8 bytes smaller than
+   retail, so stack addresses passed to RotMatrix differ when a glyph is mid-flight (layout, not behaviour).
+4. **Inputs not captured from retail play:** Fever Time, the win/draw result screens, Campaign_RecordClearUnlocks,
+   VsMatch_Update and a few others run only on synthetic or forced states.
+5. **Not done:** real hardware; a full campaign won by play (the ending was reached by a RAM poke of the route node and
+   scores); Ghidra renames in the shared Studio project (not touched); a fresh-checkout build (inputs come from the
+   primary checkout's extracted/ and tools through bag2_decomp.project_file).
+
+Parallel work, merged here: branches claude/gameflow-a..e-20261126 (worktrees C:/workspace/gfd-a..e-20261126).
