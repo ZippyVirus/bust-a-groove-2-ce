@@ -12,7 +12,6 @@ after --per-function captures the breakpoint is removed. Menus are driven throug
 <out>/answers.txt, as notes/module_slot_20261123/tools/ds.py does (one MCP client per emulator).
 """
 import argparse
-import csv
 import json
 import sys
 import time
@@ -22,7 +21,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 from duckstation_http import NativeMCP          # noqa: E402
-from game_flow_diff import entry_kind           # noqa: E402  genuine-entry check (call / jalr / tail)
+from game_flow_diff import entry_kind, retail_symbols   # noqa: E402  genuine-entry check, retail entries
+import bag2_decomp as D                         # noqa: E402
 
 ap = argparse.ArgumentParser()
 ap.add_argument('--port', type=int, default=2491)
@@ -39,21 +39,15 @@ ap.add_argument('--only', default='', help='comma list of routine names (default
 a = ap.parse_args()
 
 
-def project(rel):
-    for f in (ROOT, *ROOT.parents):
-        if (f / rel).exists():
-            return f / rel
-    raise SystemExit(f'{rel} not found')
-
-
-CUE = Path(a.cue) if a.cue else project('roms/Bust A Groove 2 (USA).cue')
+CUE = Path(a.cue) if a.cue else D.project_file('roms/Bust A Groove 2 (USA).cue')   # worktrees: primary checkout
 OUT = Path(a.out); OUT.mkdir(parents=True, exist_ok=True)
 sys.path.insert(0, str(Path(r'C:\workspace\module-slot-20261123\notes\module_slot_20261123\tools')))
 from emu_guard import require_own              # noqa: E402
 print('emulator', require_own(a.port, a.emu_dir), 'disc', CUE, flush=True)
 
-FUNCS = {int(r['start'], 16): r['name'] for r in csv.DictReader(open(ROOT / 'decomp/game_flow/retail_ledger.csv'))
-         if r['kind'] == 'function'}
+# Retail entry addresses from the split itself: the ledger's start column is the BUILT layout once routines relink.
+FUNCS = {address: name for name, (address, _size, is_func) in retail_symbols().items()
+         if is_func and not 0x8008F6C0 <= address < 0x8008F864}          # 8008F6C0..: strings and jump tables
 if a.only:
     keep = set(a.only.split(','))
     FUNCS = {k: v for k, v in FUNCS.items() if v in keep}
