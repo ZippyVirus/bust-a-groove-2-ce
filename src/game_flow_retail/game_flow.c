@@ -891,7 +891,46 @@ void VsMatch_LoadScene(void)
     }
 }
 
-INCLUDE_ASM(const s32, "game_flow", Cpu_AdvanceCommandInput);
+extern u8 D_8009ED90[];              /* CPU press-count ranges by command length - 2 */
+extern u8 g_CpuLevel;                /* 8005FB51 */
+extern u16 CpuTiming_Len2[], CpuTiming_Len3[], CpuTiming_Len4[], CpuTiming_Len5[], CpuTiming_Len6[],
+    CpuTiming_Len7[];                /* 8009ED2C..: press beat positions, (len - 1) per count */
+
+/* 80099DC0 (664 B) Retail: CPU input for a side (side record, CPU state). Once per command the CPU picks a
+ * count 1..range (rand() % D_8009ED90[len - 2] + 1, side +0x31). Per frame step a rand() % ((level + 50) * 8)
+ * of 0 makes it fumble (+0x10 = -1). +0xE clears. While its position +0x10 is below len - 1 it advances once
+ * the beat position (& 0x3FF) reaches the timing table entry [(len - 1) * (count - 1) + position].
+ * Retail quirk: a length above 7 takes no table entry and compares with the caller's $s2 (kept here). */
+void Cpu_AdvanceCommandInput(u8 *side, u8 *cpu)
+{
+    s32 stale, pos, beat, at, i;
+    u32 len;
+    __asm__ volatile("move %0, $18" : "=r"(stale));
+    if ((s8)side[0x31] == 0 && side[8] >= 2)
+        side[0x31] = rand() % D_8009ED90[side[8] - 2] + 1;
+    for (i = 0; i < g_FrameStep; i++)
+        if (rand() % ((g_CpuLevel + 0x32) * 8) <= 0)
+            cpu[0x10] = 0xFF;
+    cpu[0xE] = 0;
+    pos = (s8)cpu[0x10];
+    if (pos < 0)
+        return;
+    len = side[8];
+    if (!(pos < (s32)len - 1) || len < 2)
+        return;
+    beat = g_BeatPosition & 0x3FF;
+    switch (len - 2) {
+    case 0: at = CpuTiming_Len2[(s8)cpu[0x10] + ((s8)side[0x31] - 1) * 1]; break;
+    case 1: at = CpuTiming_Len3[(s8)cpu[0x10] + ((s8)side[0x31] - 1) * 2]; break;
+    case 2: at = CpuTiming_Len4[(s8)cpu[0x10] + ((s8)side[0x31] - 1) * 3]; break;
+    case 3: at = CpuTiming_Len5[(s8)cpu[0x10] + ((s8)side[0x31] - 1) * 4]; break;
+    case 4: at = CpuTiming_Len6[(s8)cpu[0x10] + ((s8)side[0x31] - 1) * 5]; break;
+    case 5: at = CpuTiming_Len7[(s8)cpu[0x10] + ((s8)side[0x31] - 1) * 6]; break;
+    default: at = stale; break;
+    }
+    if (!(beat < at))
+        cpu[0x10] += 1;
+}
 
 INCLUDE_ASM(const s32, "game_flow", Match_UpdateFrame);
 
@@ -979,7 +1018,88 @@ void VsMatch_Init(void)
     g_GlobalState = 0x13;
 }
 
-INCLUDE_ASM(const s32, "game_flow", Practice_LoadScene);
+extern u8 D_80052E14[];              /* Practice scene stage for stage ids 12.. */
+extern u8 *g_SideWorkBuffer[2];      /* per side: the practice record */
+
+/* 8009D824 (736 B) Retail: Practice phase 0, load the scene (steps, as VsMatch_LoadScene). Step 1 packs only
+ * the active side's character (+0x20 for costume 1; the other side 0xFF); stage ids from 12 map through
+ * D_80052E14. Step 3 takes the other side's work buffer as the practice record (count +0x800 = 0). */
+void Practice_LoadScene(void)
+{
+    switch (g_FlowStep) {
+    case 0:
+        Hud_ResetMatchState();
+        Xa_Stop();
+        g_XaWaitStart = 1;
+        if ((s8)g_RetryRequested != 0) {
+            g_FlowStep = 3;
+            break;
+        }
+        Sfx_StopAll();
+        g_FlowStep = 1;
+        /* fall through */
+    case 1: {
+        s32 c;
+        Frame_ResetGraphics();
+        Match_LoadSharedArchive(D_800DDF88, D_800DDF98);
+        if ((s8)g_ActiveSide == 0) {
+            c = g_PlayerCharacter[0];
+            if (g_PlayerCostume[0] == 1)
+                c += 0x20;
+            g_PackedPlayer = c;
+            D_8008A319 = 0xFF;
+        } else {
+            c = g_PlayerCharacter[1];
+            if (g_PlayerCostume[1] == 1)
+                c += 0x20;
+            D_8008A319 = c;
+            g_PackedPlayer = 0xFF;
+        }
+        g_SceneStage = *(u8 *)&g_StageId;
+        if (g_SceneStage >= 0xC)
+            g_SceneStage = D_80052E14[g_SceneStage - 0xC];
+        g_SceneParam310 = D_800DDF98;
+        g_SceneParam314 = D_80155234;
+        g_SceneParam304 = D_8009F3C0;
+        Scene_LoadStep(0);
+        g_FlowStep = 2;
+    }
+        /* fall through */
+    case 2:
+        if (Scene_LoadStep(1) == 0)
+            g_FlowStep = 3;
+        break;
+    case 3: {
+        u8 *rec;
+        g_MatchTimer = 0;
+        g_MatchMusicStarted = 0;
+        g_UnknownE6CC = 0;
+        rec = g_SideWorkBuffer[(s8)(g_ActiveSide ^ 1)];
+        g_PracticeRecord = rec;
+        *(s32 *)(rec + 0x800) = 0;
+        Camera_InitMatch();
+        Actor_BindData(g_SideAnimCtrl, g_Actors[0]);
+        Actor_BindData(g_SideAnimCtrl + 0x98, g_Actors[2]);
+        Actor_BindData(g_SideAnimCtrl + 0x4C, g_Actors[1]);
+        Actor_BindData(g_SideAnimCtrl + 0xE4, g_Actors[3]);
+        Chart_Load(*g_StageObject);
+        *(s16 *)(g_SideAnim + 0x18) = 0x6A;
+        *(s32 *)(g_SideAnim + 0x1C) = 0xF8000000;
+        *(s16 *)(g_SideAnim + 0x20) = 0;
+        *(s16 *)(g_SideAnim + 0x3C) = 0x6A;
+        *(s32 *)(g_SideAnim + 0x40) = 0xF8000000;
+        *(s16 *)(g_SideAnim + 0x44) = 0;
+        Match_ResetState();
+        Sound_SetMixLevel(g_StageMixLevel[g_StageId], g_StageMixLevel[g_StageId]);
+        LoopSfx_StartPair();
+        g_RetryRequested = 0;
+        g_FlowPhase = 1;
+        g_FlowStep = 0;
+        g_FlowSubStep = 0;
+        break;
+    }
+    }
+}
 
 extern s16 Practice_HudColumnX[2];   /* 8009EDF8: side 1 reads past the image end (retail quirk) */
 extern const char Str_POINTS[], Str_REST_TIMES[];
@@ -1046,7 +1166,77 @@ INCLUDE_RODATA(const s32, "game_flow", Str_REST_TIMES);
 
 INCLUDE_ASM(const s32, "game_flow", PracticeResult_DrawAndInput);
 
-INCLUDE_ASM(const s32, "game_flow", PracticeResult_Update);
+extern s32 g_PracticeResultFade;     /* 801CC504 */
+void Exe_FrameUpdateA(void);         /* 8001361C */
+void Exe_FrameUpdateB(void);         /* 8002F1EC */
+void SetTile(void *p);
+void SetSemiTrans(void *p, s32 abe);
+void Actor_RequestClip(void *ctrl, s32 mode, s32 clip, s32 speed, s32 data);   /* 80027B10 */
+void PracticeResult_StartReplayMusic(void) __attribute__((noinline));
+void PracticeResult_WaitReplayEnd(void) __attribute__((noinline));
+void PracticeResult_DrawAndInput(void) __attribute__((noinline));
+
+/* 8009E2F0 (632 B) Retail: Practice result every frame. Step 0 restarts the replay music, step 1 waits for
+ * its end; the frame updates and the result screen run, the fade (+4 per frame step, max 64) darkens the
+ * screen with a semi-transparent 512x240 tile (+ its DR_TPAGE) on ordering-table slot 0. During the replay
+ * (step 1) the next recorded clip of the record (+0x800 count, +0x804 index, 8-byte entries: frame, clip,
+ * data) plays on the active side once the XA clock reaches its frame; otherwise the side gets clip request
+ * mode 0. */
+void PracticeResult_Update(void)
+{
+    s32 clip = -1, data;
+    u32 *p, *t, *ot;
+    u8 fade;
+    switch (g_FlowStep) {
+    case 0:
+        PracticeResult_StartReplayMusic();
+        break;
+    case 1:
+        PracticeResult_WaitReplayEnd();
+        break;
+    }
+    Exe_FrameUpdateA();
+    Exe_FrameUpdateB();
+    PracticeResult_DrawAndInput();
+    g_PracticeResultFade += g_FrameStep * 4;
+    if (g_PracticeResultFade > 0x40)
+        g_PracticeResultFade = 0x40;
+    p = (u32 *)g_PrimNext;
+    t = p + 2;
+    g_PrimNext = (u8 *)(t + 4);
+    SetDrawTPage(p, 1, 1, 0x40);
+    SetTile(t);
+    SetSemiTrans(t, 1);
+    fade = (u8)g_PracticeResultFade;
+    *(s16 *)((u8 *)t + 0xE) = 0xF0;
+    *(s16 *)((u8 *)t + 0xC) = 0x200;
+    ((u8 *)t)[6] = fade;
+    ((u8 *)t)[5] = fade;
+    ((u8 *)t)[4] = fade;
+    *(s16 *)((u8 *)t + 8) = 0;
+    *(s16 *)((u8 *)t + 0xA) = 0;
+    ot = g_OrderingTableTop;
+    t[0] = (t[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
+    ot[0] = (ot[0] & 0xFF000000) | ((u32)t & 0xFFFFFF);
+    p[0] = (p[0] & 0xFF000000) | (ot[0] & 0xFFFFFF);
+    ot[0] = (ot[0] & 0xFF000000) | ((u32)p & 0xFFFFFF);
+    if (g_FlowStep == 1) {
+        u8 *rec = g_PracticeRecord;
+        s32 i = *(s32 *)(rec + 0x804);
+        if (i < *(s32 *)(rec + 0x800)) {
+            u8 *e = rec + i * 8;
+            if (!(g_XaClock < *(u16 *)e)) {
+                clip = *(s16 *)(e + 2);
+                data = *(s32 *)(e + 4);
+                *(s32 *)(rec + 0x804) = i + 1;
+            }
+        }
+    }
+    if (clip >= 0)
+        Actor_RequestClip(g_SideAnimCtrl + (s8)g_ActiveSide * 0x98, 1, clip, 0x1000, data);
+    else
+        Actor_RequestClip(g_SideAnimCtrl + (s8)g_ActiveSide * 0x98, 0, 0, 0x1000, 0);
+}
 
 /* 8009E568 (104 B) Retail: leave Practice for the title menu (state 33 -> mode 4, state 6). */
 void Practice_ExitToMenu(void)

@@ -39,6 +39,28 @@
   }
  },
  "Cpu_AdvanceCommandInput": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "$s2",
+    "g_BeatPosition",
+    "g_CpuLevel",
+    "g_FrameStep",
+    "g_MatchSide",
+    "g_SideAnim"
+   ],
+   "result": "pass",
+   "retail_blocks": "18/19",
+   "states": "captured",
+   "stubbed": [],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -626,6 +648,31 @@
   }
  },
  "PracticeResult_Update": {
+  "differential": {
+   "cases": 39,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_FrameStep",
+    "g_PracticeResultFade",
+    "g_XaClock"
+   ],
+   "result": "pass",
+   "retail_blocks": "8/8",
+   "states": "captured",
+   "stubbed": [
+    "PracticeResult_StartReplayMusic",
+    "PracticeResult_WaitReplayEnd",
+    "PracticeResult_DrawAndInput"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -684,6 +731,32 @@
   }
  },
  "Practice_LoadScene": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "path_forcing": {
+   "forced": [
+    "g_ActiveSide",
+    "g_FlowStep",
+    "g_PlayerCostume",
+    "g_RetryRequested",
+    "g_StageId"
+   ],
+   "result": "pass",
+   "retail_blocks": "13/13",
+   "states": "captured",
+   "stubbed": [
+    "Hud_ResetMatchState",
+    "Chart_Load",
+    "Match_ResetState",
+    "LoopSfx_StartPair"
+   ],
+   "trials": 300
+  },
   "relocation_check": {
    "cases": 1,
    "result": "pass"

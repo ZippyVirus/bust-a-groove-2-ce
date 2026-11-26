@@ -6,8 +6,8 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 ## Counts
 
 - Rows: 243 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 45, asm: 57); code bytes 61392, of which C 7496.
-- Verification of functions: asm relocated, checked 1: 51, differential 13 captured: 5, differential 26 synthetic: 9, differential 39 captured: 1, differential 52 captured: 30, none: 6.
+- Functions: 102 (C: 48, asm: 54); code bytes 61348, of which C 9484.
+- Verification of functions: asm relocated, checked 1: 48, differential 13 captured: 5, differential 26 captured: 1, differential 26 synthetic: 9, differential 39 captured: 2, differential 52 captured: 31, none: 6.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -129,7 +129,7 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8008F79B` | `8008F79C` | 1 | gap | gap_8008F79B | asm-data | none |  | zero padding |
 | `8008F79C` | `8008F7A4` | 8 | rodata | Str_REMOVED | asm-data | none | Confirmed |  |
 | `8008F7A4` | `8008F7BC` | 24 | rodata | MatchEnd_DecideWinner_JumpTable | asm-data | none | Confirmed |  |
-| `8008F7BC` | `8008F7D4` | 24 | rodata | jtbl_8008F7BC | asm-data | none |  |  |
+| `8008F7BC` | `8008F7D4` | 24 | gap | gap_8008F7BC | asm-data | none |  | unlabelled bytes |
 | `8008F7D4` | `8008F7FC` | 40 | rodata | MatchStep_JumpTable | asm-data | none | Confirmed |  |
 | `8008F7FC` | `8008F804` | 8 | rodata | Str_LEVEL | asm-data | none | Confirmed |  |
 | `8008F804` | `8008F80C` | 8 | rodata | Str_POINTS | asm-data | none | Confirmed |  |
@@ -178,8 +178,7 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `800933D0` | `800935EC` | 540 | function | Result_DrawP1Wins | asm | none | Likely |  |
 | `800935EC` | `8009380C` | 544 | function | Result_DrawP2Wins | asm | none | Likely |  |
 | `8009380C` | `80093920` | 276 | function | Result_DrawDraw | asm | asm relocated, checked 1 | Likely |  |
-| `80093920` | `80093950` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
-| `80093950` | `80093954` | 4 | gap | gap_80093950 | asm-data | none |  | unlabelled bytes |
+| `80093920` | `80093954` | 52 | gap | gap_80093920 | asm-data | none |  | unlabelled bytes |
 | `80093954` | `80093AD4` | 384 | function | Hud_ResetMatchState | asm | asm relocated, checked 1 | Likely |  |
 | `80093AD4` | `80093CA0` | 460 | function | Hud_DrawMatchOverlay | asm | asm relocated, checked 1 | Likely |  |
 | `80093CA0` | `80093D84` | 228 | function | Hud_DrawBothSides | C | differential 52 captured | Likely |  |
@@ -242,21 +241,22 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8009993C` | `8009999C` | 96 | gap | gap_8009993C | asm-data | none |  | unlabelled bytes |
 | `8009999C` | `80099B48` | 428 | function | Chart_Load | C | differential 52 captured | Likely |  |
 | `80099B48` | `80099DA0` | 600 | function | VsMatch_LoadScene | C | differential 52 captured | Likely |  |
-| `80099DA0` | `8009A038` | 664 | function | Cpu_AdvanceCommandInput | asm | asm relocated, checked 1 | Likely |  |
-| `8009A038` | `8009A058` | 32 | gap | gap_8009A038 | asm-data | none |  | unlabelled bytes |
+| `80099DA0` | `8009A04C` | 684 | function | Cpu_AdvanceCommandInput | C | differential 52 captured | Likely |  |
+| `8009A04C` | `8009A058` | 12 | gap | gap_8009A04C | asm-data | none |  | unlabelled bytes |
 | `8009A058` | `8009D594` | 13628 | function | Match_UpdateFrame | asm | asm relocated, checked 1 | Likely |  |
 | `8009D594` | `8009D65C` | 200 | function | VsMatch_Exit | C | differential 52 captured | Likely |  |
 | `8009D65C` | `8009D7B4` | 344 | function | VsMatch_Update | C | differential 26 synthetic | Likely |  |
 | `8009D7B4` | `8009D7B8` | 4 | gap | gap_8009D7B4 | asm-data | none |  | unlabelled bytes |
 | `8009D7B8` | `8009D824` | 108 | function | VsMatch_Init | C | differential 13 captured | Likely |  |
-| `8009D824` | `8009DB04` | 736 | function | Practice_LoadScene | asm | asm relocated, checked 1 | Likely |  |
-| `8009DB04` | `8009DD18` | 532 | function | Practice_DrawHud | C | differential 52 captured | Likely |  |
-| `8009DD18` | `8009DDC4` | 172 | function | PracticeResult_StartReplayMusic | C | differential 13 captured | Likely |  |
-| `8009DDC4` | `8009DDD0` | 12 | function | PracticeResult_ResetChoice | C | differential 13 captured | Likely |  |
-| `8009DDD0` | `8009E2E0` | 1296 | function | PracticeResult_DrawAndInput | asm | asm relocated, checked 1 | Likely |  |
-| `8009E2E0` | `8009E558` | 632 | function | PracticeResult_Update | asm | asm relocated, checked 1 | Likely |  |
-| `8009E558` | `8009E5C0` | 104 | function | Practice_ExitToMenu | C | differential 26 synthetic | Likely |  |
-| `8009E5C0` | `8009E5D0` | 16 | gap | gap_8009E5C0 | asm-data | none |  | unlabelled bytes |
+| `8009D824` | `8009DAF0` | 716 | function | Practice_LoadScene | C | differential 26 captured | Likely |  |
+| `8009DAF0` | `8009DD04` | 532 | function | Practice_DrawHud | C | differential 52 captured | Likely |  |
+| `8009DD04` | `8009DDB0` | 172 | function | PracticeResult_StartReplayMusic | C | differential 13 captured | Likely |  |
+| `8009DDB0` | `8009DDE0` | 48 | function | PracticeResult_WaitReplayEnd | C | differential 39 captured | Likely |  |
+| `8009DDE0` | `8009DDEC` | 12 | function | PracticeResult_ResetChoice | C | differential 13 captured | Likely |  |
+| `8009DDEC` | `8009E2FC` | 1296 | function | PracticeResult_DrawAndInput | asm | asm relocated, checked 1 | Likely |  |
+| `8009E2FC` | `8009E548` | 588 | function | PracticeResult_Update | C | differential 39 captured | Likely |  |
+| `8009E548` | `8009E5B0` | 104 | function | Practice_ExitToMenu | C | differential 26 synthetic | Likely |  |
+| `8009E5B0` | `8009E5D0` | 32 | gap | gap_8009E5B0 | asm-data | none |  | unlabelled bytes |
 | `8009E5D0` | `8009E8AC` | 732 | function | Practice_Update | asm | asm relocated, checked 1 | Likely |  |
 | `8009E8AC` | `8009E920` | 116 | function | Practice_Init | C | differential 13 captured | Likely |  |
 | `8009E920` | `8009E928` | 8 | data | LampFlyoffDir | asm-data | none | Confirmed |  |
