@@ -102,14 +102,14 @@ State realism fixes found by the proof (both recorded in the runner): MatchSide.
 | Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
 |---|---|---|---|---|---|---|---|---|
 | Game Flow | 97 | 36 | 0 | 2 | 32 | 27 | 0 | 0 |
-| Main Executable | 231 | 5 | 0 | 0 | 79 | 36 | 9 | 102 |
+| Main Executable | 231 | 6 | 0 | 0 | 78 | 36 | 9 | 102 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
 | Character overlays (P1/P2 copies) | 186 | 0 | 0 | 0 | 2 | 29 | 3 | 152 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 18 | 0 | 0 | 0 | 9 | 3 | 0 | 6 |
-| **All** | 614 | 41 | 0 | 2 | 134 | 154 | 13 | 270 |
+| **All** | 614 | 42 | 0 | 2 | 133 | 154 | 13 | 270 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -137,6 +137,7 @@ and decompression can be modelled stubs. Unit modules go in tools/proof_units/ (
 | 8002FF80 | TimTable_LoadCore | readable/tim_table_load.c (new) | pass | pass | none |
 | 800302CC | TimTable_DecompressUpload | readable/tim_table_load.c (new) | pass | pass | none |
 | 8003227C | SharedArchive_LoadEntry8 | readable/tim_table_load.c (new) | pass | pass | none |
+| 80031E70 | Match_ReplayReset | readable/replay_reset.c (new) | pass | pass | none (it re-runs every character overlay's Setup, the routine the effect-module stub patches) |
 
 1,000 states each; mutation checks: the Sfx remap constant and the UV mask are both detected.
 
@@ -147,10 +148,12 @@ are no longer moved to 0x2E00..0x2E07. Not changed here (the proof pins the ship
 
 Still open in the combat inventory: Actor_RequestClip 80027B10 (1,374 instructions; in progress, separate agent,
 tools/proof_units/actor_request_clip.py), the character-overlay Setup routines patched by tools/combat/fx_modules.py
-stub(), Actor_LoadModelPackage 80030A4C (1 CE word) and Match_ReplayReset 80031E70, the Stage Play ending event
+stub() (needs the overlay harness: the Character overlays component), Actor_LoadModelPackage 80030A4C (1 CE word), the Stage Play ending event
 handlers, StagePanel_DrawPreview 80093610 / StageCursor_Input 8009105C (select), hud_popups.c / meter_hud.c (waiting
-for the combat session's commit), the boot font-palette upload (g_FontSheets). New executable name for Studio:
-Records_IndexPointers 800140EC (annotations; apply with ApplyAnnotations, own CodeBrowser port). Regenerate the
+for the combat session's commit), the boot font-palette upload (g_FontSheets). New executable names for Studio
+(annotations; apply with ApplyAnnotations, own CodeBrowser port): Records_IndexPointers 800140EC, Model_ResetRowScale
+80031E50 (Confirmed), Actor_ResetPoseB 80019D18, Stage_ResetObjects 80031C1C, Stage_ResetObject 8002F0E8 (Speculative,
+from their call sites). Regenerate the
 context packs (`python tools/context_pack.py`) after it.
 
 ## Fixed oracle

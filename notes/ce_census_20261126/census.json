@@ -10697,7 +10697,8 @@
     "Confirmed"
    ],
    "c_files": [
-    "decomp/game_flow/match_judge/match_load.c"
+    "decomp/game_flow/match_judge/match_load.c",
+    "decomp/main_executable/readable/replay_reset.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
@@ -11280,17 +11281,22 @@
     "Match_ReplayReset"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/frida_stage/readable/camera.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
-    "decomp/main_executable/readable/battle_support.c"
+    "decomp/main_executable/readable/battle_support.c",
+    "decomp/main_executable/readable/replay_reset.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Main Executable",

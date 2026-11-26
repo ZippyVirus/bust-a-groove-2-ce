@@ -477,8 +477,9 @@
    "address": "80031E70",
    "component": "Main Executable",
    "name": "Match_ReplayReset",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: Frame_ResetGraphics; per side with a dancer: flags, motion words, scale 0x1000, spawn transform/root restored (+0x1514.. -> +0x14E4.., +0x1524.. -> +0x14B8..), model node reset 80031E50 (character-specific node offsets 8, 11, 13, 17), companion actor likewise, per-character init 0x800549FC[side*19+character]; then stage reset 8002F0E8 and stage-kind callback 0x80055F98. Called on retry/continue. readable/battle_support.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Match_ReplayReset (decomp/main_executable/readable/replay_reset.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states)."
   },
   {
    "address": "80022BE4",
@@ -1429,6 +1430,34 @@
    "name": "Records_IndexPointers",
    "confidence": "Likely",
    "evidence": "Walks length-prefixed records (u32 length, data rounded down to words) from a0 until a zero length, storing a pointer to the data of each record in the array a1; returns the count. Called by SharedArchive_LoadEntry8 (tim_table_load.c)."
+  },
+  {
+   "address": "80031E50",
+   "component": "Main Executable",
+   "name": "Model_ResetRowScale",
+   "confidence": "Confirmed",
+   "evidence": "Stores 0x1000 at a0+8, +0xC, +0x10 (the three scale words of a model row); its v0 spill to the stack is never read. Match_ReplayReset (replay_reset.c)."
+  },
+  {
+   "address": "80019D18",
+   "component": "Main Executable",
+   "name": "Actor_ResetPoseB",
+   "confidence": "Speculative",
+   "evidence": "Called by Match_ReplayReset right after it restores the rest pose fields of a dancer or companion (replay_reset.c); body not decompiled yet."
+  },
+  {
+   "address": "80031C1C",
+   "component": "Main Executable",
+   "name": "Stage_ResetObjects",
+   "confidence": "Speculative",
+   "evidence": "Called by Match_ReplayReset and Stage_RunInit before the stage INIT (replay_reset.c, overlay_loader.c); body not decompiled yet."
+  },
+  {
+   "address": "8002F0E8",
+   "component": "Main Executable",
+   "name": "Stage_ResetObject",
+   "confidence": "Speculative",
+   "evidence": "Called with g_StageObject by Match_ReplayReset and Stage_RunInit before the stage INIT; body not decompiled yet."
   }
  ],
  "globals": [

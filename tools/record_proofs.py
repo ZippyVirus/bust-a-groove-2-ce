@@ -16,7 +16,17 @@ TOOLS = {'dbi_4': 'tools/prove_game_flow.py', 'main': 'tools/prove_exe.py'}
 # routines a proof names that had no annotation yet (name, evidence)
 NEW = {'main': {'800140EC': ('Records_IndexPointers', 'Walks length-prefixed records (u32 length, data rounded down to '
                              'words) from a0 until a zero length, storing a pointer to the data of each record in the '
-                             'array a1; returns the count. Called by SharedArchive_LoadEntry8 (tim_table_load.c).')}}
+                             'array a1; returns the count. Called by SharedArchive_LoadEntry8 (tim_table_load.c).',
+                             'Likely'),
+                '80031E50': ('Model_ResetRowScale', 'Stores 0x1000 at a0+8, +0xC, +0x10 (the three scale words of a '
+                             'model row); its v0 spill to the stack is never read. Match_ReplayReset (replay_reset.c).',
+                             'Confirmed'),
+                '80019D18': ('Actor_ResetPoseB', 'Called by Match_ReplayReset right after it restores the rest pose '
+                             'fields of a dancer or companion (replay_reset.c); body not decompiled yet.', 'Speculative'),
+                '80031C1C': ('Stage_ResetObjects', 'Called by Match_ReplayReset and Stage_RunInit before the stage '
+                             'INIT (replay_reset.c, overlay_loader.c); body not decompiled yet.', 'Speculative'),
+                '8002F0E8': ('Stage_ResetObject', 'Called with g_StageObject by Match_ReplayReset and Stage_RunInit '
+                             'before the stage INIT; body not decompiled yet.', 'Speculative')}}
 
 
 def entries(ann):
@@ -39,9 +49,9 @@ def main():
         changed = 0
         mid = d.get('module_id')
         known = {(f.get('entry') or f.get('address')).upper() for f in entries(ann)}
-        for e, (name, why) in NEW.get(mid, {}).items():
+        for e, (name, why, conf) in NEW.get(mid, {}).items():
             if e not in known:
-                ann['externals'].append(dict(address=e, component='Main Executable', name=name, confidence='Likely',
+                ann['externals'].append(dict(address=e, component='Main Executable', name=name, confidence=conf,
                                              evidence=why))
         for f in entries(ann):
             e = (f.get('entry') or f.get('address')).upper()
