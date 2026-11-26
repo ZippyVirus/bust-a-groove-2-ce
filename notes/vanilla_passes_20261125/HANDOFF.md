@@ -71,3 +71,24 @@ existing ApplyAnnotations workflow under the Studio lock when integrating.
 ## Emulator
 
 Task instance `C:/workspace/ds_vanilla_render_20261125`, PID 42832, MCP 2525: emulation shut down over MCP (no card writes pending), window did not close on request, the verified PID was ended; process and listener gone (checked). The runtime folder and its private card remain on disk; the anchor save state of the render replay is in its `savestates/`.
+
+## Instruction update (read at candidate commit 760826b45da2d1bf066dddcbf52429ea0b26b121)
+
+Rule "Verify the vanilla component before changing it" (AGENTS.md, CLAUDE.md, MULTI_LLM_WORKFLOW.md,
+DECOMPILATION_ARCHITECTURE_PLAN.md at 760826b): finish and verify each component a CE change touches against
+untouched USA retail, commit that baseline separately, record its commit in the task handoff, then base the CE
+change on it. Single commit author, no co-author trailers (all seven commits here: author ZippyVirus, none).
+
+Vanilla baseline commits from this task (no CE code in any of them): render path ca4665e, lifecycle a89b0a0,
+beat clock 50c0653, jammer 918a1e1, camera e3edfa1, ending ef91c919.
+
+Before the BAG2CE widescreen change, the declared component (stage render path: Camera_BuildView,
+Exe_FrameUpdateB, Object_BuildMatrices, Stage_DrawNodeList/Node, Mesh_Draw, Mesh_TransformVertices,
+Mesh_LightNormals, the 32 primitive renderers 80036230..8003804C; plus Shorty's stage overlay entry 242/0 if the
+fix touches it) still has these gaps, to close and commit as a separate retail baseline first:
+- renderers: only types 5 and 27 run differentially; the other 30 (incl. 26) read or listed only;
+- Mesh_LightNormals (NCDT/NCDS/CDP, needs GTE model support) and Object_BuildMatrices not run differentially;
+- Stage_UpdateTimeline 8002FC80 not decompiled;
+- Shorty overlay: only callbacks, the step dispatcher's tunnel steps and the node-flag writers are read;
+- exact byte matching is not claimed anywhere (functional evidence only) and must stay a separate record;
+- Ghidra renames and context-pack refresh not applied (shared Studio; do it under the Studio lock).
