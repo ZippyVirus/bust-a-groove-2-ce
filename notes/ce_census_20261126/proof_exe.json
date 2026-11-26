@@ -197,5 +197,31 @@
    "source": "decomp/main_executable/readable/replay_reset.c",
    "detail": null
   }
+ },
+ "overlay_routines": {
+  "Columbo - Costume 1 - P1|801CDC58": {
+   "module": "Columbo - Costume 1 - P1",
+   "entry": "801CDC58",
+   "unit": "Columbo_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/columbo_setup.c",
+   "retail": "pass",
+   "retail_states": 500,
+   "ce": "pass",
+   "ce_states": 500,
+   "final": "pass",
+   "final_states": 500
+  },
+  "Columbo - Costume 1 - P2|801D52AC": {
+   "module": "Columbo - Costume 1 - P2",
+   "entry": "801D52AC",
+   "unit": "Columbo_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/columbo_setup.c",
+   "retail": "pass",
+   "retail_states": 500,
+   "ce": "pass",
+   "ce_states": 500,
+   "final": "pass",
+   "final_states": 500
+  }
  }
 }

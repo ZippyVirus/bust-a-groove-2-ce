@@ -58,10 +58,19 @@ SCRATCH = [R.UC_MIPS_REG_V1, R.UC_MIPS_REG_T0, R.UC_MIPS_REG_T1, R.UC_MIPS_REG_T
 
 
 # ---- compile ---------------------------------------------------------------------------------------------------
-def addresses(src_text):
-    """{name: address} from declarations with an address comment in the source."""
+def addresses(src_text, ovl_base=None):
+    """{name: address} from declarations with an address comment in the source; `/* ovl+0x11F0 */` is relative to
+    the overlay copy's base (character overlays: one C for the P1 and P2 copies)."""
     out = {}
     for line in src_text.splitlines():
+        mo = re.search(r'/\*[^*]*?\bovl\+0x([0-9A-Fa-f]+)', line)
+        if mo and ovl_base is not None:
+            decl = line.split('/*')[0]
+            names = [n for n in re.findall(r'\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*(?:\(|;|,|\[)', decl)
+                     if n not in ('extern', 'const', 'void', 'int', 'static', 'struct')]
+            if names:
+                out.setdefault(names[0], ovl_base + int(mo[1], 16))
+            continue
         m = re.search(r'/\*[^*]*?\b(?:0x)?(80[0-9A-Fa-f]{6})\b', line)
         if not m or '(' not in line.split('/*')[0] and 'extern' not in line:
             continue
@@ -93,7 +102,7 @@ def linked(a):
     return relayout.linked(a)
 
 
-def compile_unit(src, defines, work, extra_symbols=None, translate=None):
+def compile_unit(src, defines, work, extra_symbols=None, translate=None, ovl_base=None):
     """(blob bytes, {symbol: address}) for `src` linked at BLOB."""
     work.mkdir(parents=True, exist_ok=True)
     obj, elf, ld = work / 'u.o', work / 'u.elf', work / 'u.ld'
@@ -103,11 +112,15 @@ def compile_unit(src, defines, work, extra_symbols=None, translate=None):
                     '-o', str(obj)], check=True)
     undef = [l.split()[-1] for l in subprocess.run([str(NM), '-u', str(obj)], capture_output=True, text=True,
                                                     check=True).stdout.splitlines() if l.strip()]
-    table = {**addresses(Path(src).read_text(encoding='utf-8')), **(extra_symbols or {})}
+    # the source's own address comments win over extra symbols (the CE pool names only fill what the source leaves)
+    table = {**(extra_symbols or {}), **addresses(Path(src).read_text(encoding='utf-8'), ovl_base)}
     missing = [u for u in undef if u not in table]
     if missing:
         raise SystemExit(f'{src}: no address for {missing} (add an address comment to the declaration)')
     tr = translate or (lambda a: a)
+    if ovl_base is not None:                     # the copy's own code and data never move in the relink
+        tr0 = tr
+        tr = lambda a: a if ovl_base <= a < ovl_base + 0x7654 else tr0(a)
     ld.write_text('OUTPUT_ARCH(mips)\n' + ''.join(f'{u} = 0x{tr(table[u]):08X};\n' for u in undef) +
                   f'SECTIONS {{ . = 0x{BLOB:08X}; .text : {{ *(.text*) }} .rodata : {{ *(.rodata*) }} '
                   '.data : { *(.data*) *(.sdata*) } .bss : { *(.bss*) *(.sbss*) *(COMMON) } '
@@ -264,15 +277,55 @@ def translated_state(fn):
     return inner
 
 
+_COPIES = {}
+
+
+def overlay_copy(mode, image_dir, name):
+    """The bytes of one overlay copy (a code module name, e.g. 'Heat - Costume 1 - P1') in a reference."""
+    key = (mode, str(image_dir))
+    if key not in _COPIES:
+        if mode == 'retail':
+            inv = json.loads((ROOT / 'notes/vanilla_inventory_20261102/inventory.json').read_text(encoding='utf-8-sig'))
+            bust = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+            _COPIES[key] = {al['name']: dbi_code(resolve(bust, al['path']))
+                            for m in inv['module_inventory'] for al in (m.get('aliases') or []) if al.get('path')
+                            and m['base'] in ('801CC510', '801D3B64')}
+        else:
+            import relayout
+            src = image_dir if mode == 'final' else {'SLUS_011.59': image_dir / 'prelink/SLUS_011.59',
+                                                    'BUST2.BIN': image_dir / 'prelink/BUST2.BIN'}
+            _COPIES[key] = {n: d for n, b, d in relayout.load(src)[2] if b in (0x801CC510, 0x801D3B64)}
+    return _COPIES[key][name]
+
+
+def fx_defines(body, base):
+    """-DFX_SIDE / -DFX_HEADER of a copy's effect-module stub (tools/prove_fx_setup.py), if it has one."""
+    import prove_fx_setup as F
+    found = F.stubs_in('', base, body)
+    side = F.BASES[base]
+    return [f'-DFX_SIDE={side}', f'-DFX_HEADER=0x{found[0][1]:08X}u'] if found else []
+
+
 def run_unit(unit, mode, image_dir, states, work):
     defines = {'retail': ['-DBAG2CE=0'], 'ce': ['-DBAG2CE=1'], 'final': ['-DBAG2CE=1', '-DBAG2CE_LINKED=1']}[mode]
-    blob, syms = compile_unit(unit['source'], defines, work / f'{unit["name"]}_{mode}',
-                              translate=linked if mode == 'final' else None)
+    body = None
+    if unit.get('overlay'):
+        base = unit['ovl_base']
+        body = overlay_copy(mode, image_dir, unit['overlay'])
+        defines = defines + [f'-DOVL_BASE=0x{base:08X}u'] + ([] if mode == 'retail' else fx_defines(body, base))
+    pool = {}
+    if mode != 'retail':                         # the pool symbols the CE C may name (CE_FxMod, CE_FxModTag, ...)
+        pool = {k: v for k, v in json.loads((image_dir / 'imported_symbols.json').read_text())['symbols'].items()
+                if isinstance(v, int) and not k.startswith('.')}
+    blob, syms = compile_unit(unit['source'], defines, work / f'{unit["name"]}_{mode}', extra_symbols=pool,
+                              translate=linked if mode == 'final' else None, ovl_base=unit.get('ovl_base'))
     if mode == 'final':
         st = translated_state(unit['state'])
         extra = unit.get('final_extra')          # CE-only state (roster ids, link-time tables), final addresses
         unit = dict(unit, state=(lambda rng: extra(rng, st(rng))) if extra else st)
     ram = base_image(mode, image_dir)
+    if body is not None:
+        ram[unit['ovl_base'] & 0x1FFFFF:(unit['ovl_base'] & 0x1FFFFF) + len(body)] = body
     ref_img = bytes(ram)
     ram[BLOB & 0x1FFFFF:(BLOB & 0x1FFFFF) + len(blob)] = blob
     c_img = bytes(ram)
@@ -410,6 +463,17 @@ def main():
                 problem = run_unit(u, mode, a.image, a.states, work)
             except (RuntimeError, SystemExit, subprocess.CalledProcessError) as ex:
                 problem = f'error: {ex}'
+            if u.get('overlay'):                 # per overlay copy: notes/.../proof_exe.json overlay_routines
+                orow = out.setdefault('overlay_routines', {}).setdefault(
+                    f'{u["overlay"]}|{u["entry"]:08X}', dict(module=u['overlay'], entry=f'{u["entry"]:08X}',
+                                                             unit=u['name'], source=Path(u['source']).relative_to(ROOT).as_posix()))
+                orow[mode] = 'pass' if problem is None else 'fail'
+                orow[f'{mode}_states'] = a.states
+                if problem:
+                    orow[f'{mode}_detail'] = problem[:1000]
+                print(f'{mode:6} {u["name"]:24} {u["entry"]:08X} {"pass" if problem is None else "FAIL " + problem[:300]}',
+                      flush=True)
+                continue
             rows[f'{u["entry"]:08X}'] = dict(unit=u['name'], result='pass' if problem is None else 'fail',
                                              states=a.states, source=str(Path(u['source']).relative_to(ROOT)).replace('\\', '/'),
                                              detail=None if problem is None else problem[:2000])

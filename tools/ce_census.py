@@ -122,6 +122,13 @@ def proof_results():
     alias = {al['name']: m['id'] for m in inv['module_inventory'] for al in (m.get('aliases') or [dict(name=m['name'])])}
     for p in sorted(OUT.glob('proof_*.json')):
         d = json.loads(p.read_text(encoding='utf-8'))
+        for row in d.get('overlay_routines', {}).values():   # per overlay copy routine (tools/prove_exe.py units)
+            mid = alias.get(row['module'])
+            if mid:
+                for mode in ('retail', 'ce', 'final'):
+                    if mode in row:
+                        prev = out.setdefault((mid, row['entry']), {}).get(mode)
+                        out[(mid, row['entry'])][mode] = 'fail' if 'fail' in (prev, row[mode]) else 'pass'
         if 'copies' in d:                    # per overlay copy (tools/prove_fx_setup.py): module name -> entry, modes
             for name, row in d['copies'].items():
                 mid = alias.get(name)

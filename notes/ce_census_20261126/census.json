@@ -7193,10 +7193,13 @@
    "words": 4,
    "names": [],
    "confidence": [],
-   "c_files": [],
+   "c_files": [
+    "decomp/character_overlays/setup/columbo_setup.c"
+   ],
    "tests": [],
-   "status": "CE proven",
+   "status": "proven",
    "proof": {
+    "retail": "pass",
     "ce": "pass",
     "final": "pass"
    }
@@ -7213,11 +7216,13 @@
    "names": [],
    "confidence": [],
    "c_files": [
+    "decomp/character_overlays/setup/columbo_setup.c",
     "decomp/endings/readable/ending_identity.c"
    ],
    "tests": [],
-   "status": "CE proven",
+   "status": "proven",
    "proof": {
+    "retail": "pass",
     "ce": "pass",
     "final": "pass"
    }
