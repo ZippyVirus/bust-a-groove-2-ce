@@ -1,0 +1,79 @@
+{
+ "mode": "roster1p",
+ "image": "C:\\Bust a Groove 2 CE\\BAG2_build\\candidate\\BAG2CE_USA.cue",
+ "endpoint": "http://127.0.0.1:2481/mcp",
+ "checks": [
+  {
+   "name": "campaign id 36 as P1: dances past beat 8",
+   "ok": true,
+   "beats": [
+    9,
+    24
+   ],
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "campaign: slot 25 bound to id 40",
+   "ok": true,
+   "got": {
+    "overlay": 557,
+    "model": 559,
+    "fever": 561,
+    "name": "COLUMBO"
+   },
+   "window": {
+    "tex": [
+     44229,
+     9420
+    ],
+    "alt_tex": [
+     44303,
+     9416
+    ],
+    "model": [
+     37475,
+     16989
+    ],
+    "alt_model": [
+     37670,
+     16989
+    ],
+    "fever": [
+     37803,
+     4086
+    ]
+   },
+   "packed": "0x19",
+   "roster": "28202820"
+  },
+  {
+   "name": "campaign: P1 stored as slot 25",
+   "ok": true,
+   "p": [
+    [
+     25,
+     0
+    ],
+    [
+     26,
+     0
+    ]
+   ]
+  }
+ ],
+ "shots": [
+  "roster1p_01_1p_select.png",
+  "roster1p_02_1p_after_commit.png",
+  "roster1p_03_1p_map.png",
+  "roster1p_04_1p_match.png"
+ ]
+}

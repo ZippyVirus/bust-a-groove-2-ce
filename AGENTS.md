@@ -45,6 +45,8 @@ branch name (`claude/cranky-goldwasser-ad65ef`, `claude/project-thread-y54bvn`,
 `claude/widescreen-edge-cull-20261114`). Commit subjects state the change, never
 "WIP", "update" or "changes". `tools/git-hooks/pre-commit` enforces the branch
 rule (`git config core.hooksPath tools/git-hooks`); do not bypass it.
+Use a single commit author. Never add co-author credit or a `Co-authored-by`
+trailer, including credit added automatically by an LLM client.
 
 For simultaneous clients, read `docs/MULTI_LLM_WORKFLOW.md` first. Use separate
 worktrees, explicit emulator endpoints and serialized Studio transactions. The
@@ -141,15 +143,33 @@ for assets, allocations and the CE base. Prefer the named Ghidra data/instructio
 workflow for adjustments in mapped ranges still owned by Studio. For a
 source-owned range, change its source and use its established importer.
 
-## Decompile while adding features (user rule, 2026-11-01)
+## Verify the vanilla component before changing it
 
-Decompile, do not merely recompile. While adding any feature, decompile the
-original BAG2 logic it touches that is not yet verified: readable C reconciled
-with the current bytes, names with Confirmed/Likely/Unknown and evidence in the
-decomp annotations (`decomp/*/annotations.json`), Ghidra renames, then refresh
-the context packs. Never build new code around an original routine you have not
-read. New CE code stays clearly marked as new, never presented as decompiled
-original. Commit the decompilation together with the feature.
+This rule applies to every LLM and client. Before changing or extending an
+existing BAG2 component, identify its retail owner, entry points, and code and
+data ranges. Choose a real component boundary with documented interfaces and a
+way to verify it independently. When the task calls for a whole overlay, that
+overlay is the component.
+
+Complete and verify the vanilla USA decompilation of that component before
+starting the CE change. Reuse verified reconstructions and fill the remaining
+gaps against untouched retail MIPS. Account for every routine, code-linked
+table, and external interface in the declared component. Use readable C or
+documented assembly and validate the reconstruction with differential tests or
+reproducible retail traces appropriate to the component. Record functional
+equivalence and exact byte matches as separate evidence.
+
+Apply this rule to each component whose behavior or implementation changes.
+For dependencies used through existing interfaces, verify the interfaces and
+record unresolved assumptions. If a component's retail baseline is still
+unverified, record the specific gap and continue the decompilation before
+implementing the affected change.
+
+Update the decomp annotations (`decomp/*/annotations.json`) with
+Confirmed/Likely/Unknown names and evidence, apply verified Ghidra renames, and
+refresh the relevant context packs. Commit the verified retail baseline
+separately. Then implement the CE change, keep its provenance explicit, and
+check it against the retail baseline and the pinned CE candidate.
 
 ## Reusable development tools
 

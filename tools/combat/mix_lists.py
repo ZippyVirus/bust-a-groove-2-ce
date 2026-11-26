@@ -45,7 +45,7 @@ NAMES = ['Heat', 'Strike', 'Comet', 'Tsutomu', 'Kelly', 'Shorty', 'Pander', 'Kit
 STUDIO_NAME = {'Chichi & Sally': 'Chichi and Sally'}
 ASSETS = {'Pinky': 'pinky', 'Gas-O': 'gaso', 'Burger Dog': 'bdog', 'Heat (BAG1)': 'heat1', 'Strike (BAG1)': 'strike1',
           'Kelly (BAG1)': 'kelly1', 'Shorty (BAG1)': 'shorty1', 'Hiro (BAG1)': 'hiro1', 'Kitty-N (BAG1)': 'kittyn1',
-          'Capoeira (BAG1)': 'capoeira1', 'Robo-Z (BAG1)': 'robo1'}
+          'Capoeira (BAG1)': 'capoeira1', 'Robo-Z (BAG1)': 'robo1', 'Columbo (BAG1)': 'columbo1'}
 
 
 def mix_masks(lists):

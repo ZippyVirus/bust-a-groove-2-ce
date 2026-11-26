@@ -1,0 +1,25 @@
+﻿FAIL slot 25 bound to Columbo (1G) {'dancer': '', 'packed': '0x0', 'window': (0, 0), 'file': (37475, 16989)}
+{'t': 0.3, 'beat': 0, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [None, None]}
+{'t': 26.96, 'beat': 5, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [74, 6]}
+{'t': 28.74, 'beat': 8, 'p1': {'attack_state': 2, 'power': 2, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [78, 77]}
+{'t': 31.23, 'beat': 13, 'p1': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [89, 11]}
+{'t': 32.98, 'beat': 16, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [89, 21]}
+{'t': 36.53, 'beat': 24, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [74, 53]}
+{'t': 38.87, 'beat': 29, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [74, 89]}
+{'t': 69.63, 'beat': 96, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [78, 89]}
+{'t': 71.73, 'beat': 101, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [66, 89]}
+{'t': 86.21, 'beat': 133, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [74, 6]}
+{'t': 88.57, 'beat': 137, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [74, 89]}
+{'t': 90.32, 'beat': 141, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [79, 89]}
+{'t': 92.13, 'beat': 145, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [74, 89]}
+{'t': 94.45, 'beat': 149, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [74, 89]}
+{'t': 114.13, 'beat': 192, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [78, 89]}
+{'t': 115.88, 'beat': 196, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [66, 89]}
+{'t': 145.11, 'beat': 260, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [74, 6]}
+{'t': 147.41, 'beat': 265, 'p1': {'attack_state': 2, 'power': 2, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 0}, 'clips': [78, 77]}
+{'t': 151.54, 'beat': 273, 'p1': {'attack_state': 1, 'power': 1, 'hit': 0, 'stock': 1}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [74, 89]}
+{'t': 160.45, 'beat': 292, 'p1': {'attack_state': 0, 'power': 0, 'hit': 0, 'stock': 2}, 'p2': {'attack_state': 0, 'power': 0, 'hit': 1, 'stock': 0}, 'clips': [78, 89]}
+PASS Columbo launched attacks {'n': 7}
+PASS a countered attack came back (reflect) 
+PASS his hits flagged on the victim 
+FAILED: ['slot 25 bound to Columbo (1G)']

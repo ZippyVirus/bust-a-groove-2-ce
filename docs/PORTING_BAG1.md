@@ -766,6 +766,10 @@ save record (records +0x94, inside the checksum) and in `Song_Ram` (linked 80061
 Every ported song's XA track needs an entry in `NAMES` in `tools/song_title.py` (arcade
 capitals, lettered from the arcade glyphs when the arcade has no strip), then
 `python tools/song_title.py`, `timing_display.py --apply` under the Studio lock and an export.
+**The title text lives off screen, in VRAM rows 240..255 (x 0..511) and 496..511 (x 32..511)**, the 16 rows under each
+240-line frame buffer (`song_title.py` bands A/B). Retail and BAG1 leave them unused, so a port never knew they were
+shown. Any ported code that textures from a frame buffer (a 16-bit tpage at x < 512) must keep its v range within
+0..239, including before its own rectangle is first set (Hiro (1G)'s TV, 2026-11-25, below).
 A JP alternate track gets its own entry (the variant groups of `tools/soundtrack_songs.json` list both). Use the
 **simplified** titles (user rule): the US title for US recordings, the romanized JP title for
 JP recordings, no subtitles.
@@ -1443,6 +1447,13 @@ BAG1 Hiro (id 8, `P_HIRO*`, `ST_HIRO`) on BAG2 Hiro (template 8), Hiro's variant
   BAG1's address and the first frame took a bus error (native Hiro froze on the stage too). `hiro1_stage.SPILLED_LO`
   rewrites them; `test_hiro1_stage.test_no_unrelocated_lo_half` scans the relocated body for any memory/addiu
   immediate equal to the low half of a mapped BAG1 address. Run that scan on every new stage.
+- **A TV that copies the last frame must not reach rows 240..255 (2026-11-25).** In floor mode 0 the same routine draws
+  the monitor as a POLY_FT4 textured from the previous frame's buffer (GetTPage(16-bit, x, parity ? 0 : 256)), with
+  u/v/w/h from bss 801E4692. Only entering mode 0 from another mode sets them (rows 71..167); INIT leaves the mode at 0,
+  so through the intro they are zero, u+w-1 / v+h-1 wrap to 0xFF and the TV showed all 256 rows, the bottom 16 being the
+  song-title text (a stripe of glyphs under the picture). `hiro1_stage.TV_RECT_PRESET` writes {0, 0, 0x100, 0xF0} into
+  the package's bss (whole frame, visible rows only); `test_hiro1_stage.test_tv_samples_only_visible_rows`; readable C
+  `decomp/hiro1/stage/tv_monitor.c`. When porting a stage, grep its calls for GetTPage (BAG1 8004F96C) with mode 2.
 - **Fever row with four slots** (BAG2 Hiro's row 21, like Kelly's): two BAG1 routines fill it a, b, a, b.
 - **Retail row 13 must keep its size.** Character Select reads its compressed package at 80096FCC and decompresses to just
   after it (80096FCC + rounded size = 800F8CF8); CE loads rows 40/43/212 into the dead compressed copy up to 800F8CF8
@@ -1529,6 +1540,36 @@ Per-port records: `notes/robo1_port/` (PLAN, STAGE, OVERLAY, research/STAGE11_BA
   results unchanged elsewhere, tested side by side).
 - Table pitfalls: CharAnimBlock (80056704) is u16[18][2] (Robo-Z Gold's Fever row is 28, not 47); the retail id-11
   HUD label reads ROBO-Z GOLD (the port crops ROBO-Z).
+
+### Columbo (BAG1) ("Columbo (1G)", roster id 40, 2026-11-25): a clone on a shared roster stage
+
+The last BAG1 character. Per-port records: `notes/columbo1_port/` (PLAN, OVERLAY, HANDOFF). Shared rules that came out of it:
+- **A clone's overlay can be its base's code.** BAG1 Columbo (id 12, `P_PET_*`) is BAG1 Shorty's clone: his overlay's
+  node map, candy attack and its eleven helpers are byte-identical (masked) to routines in her file
+  (`notes/columbo1_port/research/cmp_shorty.py`). Compile the base port's C again with variant macros (one candy
+  implementation, `decomp/shorty1/overlay/shorty1_attack.c`), and prove the base port's bytes unchanged.
+- **A character may share a roster character's stage** (`stage: {"shared": "Shorty (BAG1)"}`): `roster.stage_entry`
+  now resolves a roster host's own stage (row, call, track, host values, stride), so both records load the same
+  stage; the song pick keys on the host's track (the `soundtrack_songs.json` group lists him as an owner). Like Burger
+  Dog he has no stage row, id or ring slot (stage 27, roster id 40's, stays unused).
+- **Roster ids may skip a number**: id 39 (rows 632..638) is left to the unmerged Banbi slot. Record rows and icons are
+  per id, so a gap costs nothing.
+- **BAG2's id-12 executable branches are the companion's** (8002C0B8 pose hook for side + 2, 800308C4 node map in
+  Actor_LoadCompanion), so a roster slot on template 12 needs no `template_branches`. BAG1's id-12 branches are the
+  floor offset -64 (800309D0, `bag1_draw_offset`) and the companion loader's direct node-map call (800392A0).
+- **His model TIMs are Shorty's sheets** (P_PET_A1 children 4/5 = P_SYOWA1 4/5). The HUD label strip may cover her
+  body texels, which his model never samples: `columbo1_assets.label_place` checks his UVs and the code's texel areas
+  (candy sprite, blink frames) instead of empty texels.
+- **The rival pool holds nine entries** (user, 2026-11-25: "expand the pool"). Entry k is pool bit 23 + k (24 + k
+  until then): bit 23 is the reserved / RANDOM cell's, which is never a pool member. The save bits did not move
+  (old cards keep their entries); entry 8 (Columbo (1G), [12, 40]) is bit 7 of save +0x3A. PoolEntries is 20 bytes.
+  A tenth entry needs a wider pool word (select_pool.c, select_variants.c). Rival-pool and port-registry tests cover it.
+- **Pool editor split icons** (user, 2026-11-25): a family with a BAG2 self and a 1st Groove entry shows the BAG2 self
+  on the icon's left half and the 1st Groove entry on its right half (select_variants.c `pool_icons`, table
+  `pool_split` generated by tools/select_variants.py): only one chosen draws the other half again at POOL_DIM (a
+  subtractive tile also darkened the background at the icon's transparent corners). The package gained two pieces from
+  the SOUNDTRACK package's spare room: `.ext4` 800E6F48..800E7000 (robo_bits; select_soundtrack.PACKAGE_LIMIT moved
+  down, 4 bytes left there) and `.ext5` 800ECFA0..800ED000 (current; GAPS['b'] shortened, 4 bytes left).
 
 ### Giant Robo-Z on either side (2026-11-14, both Robo stages): shared findings
 
@@ -1639,7 +1680,7 @@ duration and level entries already exist. A channel plays as long as its file, a
 Any channel that is silent in the retail ending file may take a port song (`xa_extend.eligible`). The ending backstory
 themes that once owned some channels and moved tracks on channels 2/4/5/7 were removed 2026-11-13.
 
-**Rival pool.** A character without its own select object needs a `pool_entries` entry (`[family object, route value]`, at most 8). Entries 2..7 are saved in `cleared[27]`
+**Rival pool.** A character without its own select object needs a `pool_entries` entry (`[family object, route value]`, at most 9 since 2026-11-25). Entries 2..7 are saved in `cleared[27]`
 bits 0..5, which old cards hold as zero, meaning not in the pool.
 
 **Select.** Ids in a variant are `identity`. The 24 cells are not growing, see the open question in `DESIGN.md` section 8.

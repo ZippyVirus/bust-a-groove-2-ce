@@ -72,7 +72,9 @@ ones `ce_c.py` uses. `BAG2_MIPS_BIN` and `BAG2_PROJECT` override where they and 
 | `tools/bag2_decomp.py`, `tools/bag2_decomp_status.py` | yes | the driver and the status table |
 | `BAG2_build/decomp/<program>/` | **no** | bytes, symbol list, assembly, splat's C listing, linker script, objects, ELF |
 
-Never commit the assembly or the extracted bytes: they are game code.
+Game bytes may be committed (user rule, 2026-11-26): retail data the source needs, such as an overlay's data tables
+converted to C, belongs in `src/` like any other source. `BAG2_build/decomp/<program>/` itself stays uncommitted
+because `split` regenerates it from the inputs, not because it holds game data.
 
 ## Converting a function
 

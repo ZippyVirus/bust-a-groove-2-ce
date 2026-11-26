@@ -370,6 +370,7 @@ class Pool(unittest.TestCase):
         self.assertEqual(entries(families['Hiro']), 2)      # BAG2 Hiro and Hiro (BAG1), 2026-11-13
         self.assertEqual(entries(families['Kitty-N']), 2)   # BAG2 Kitty-N and Kitty-N (BAG1), 2026-11-13
         self.assertEqual(entries(families['Capoeira']), 2)  # BAG2 Capoeira and Capoeira (BAG1), 2026-11-13
+        self.assertEqual(entries(families['Columbo']), 2)   # BAG2 Columbo and Columbo (BAG1), 2026-11-25
         for name in ('Frida', 'Hamm', 'Pinky', 'Gas-O', 'Burger Dog'):
             self.assertEqual(entries(families[name]), 1, name)
 

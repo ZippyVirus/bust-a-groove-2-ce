@@ -53,7 +53,7 @@ after the shared pause byte in both). The counter only alternates a floor colour
 Order check (Confirmed): BAG2 Scene_LoadStep writes actor light defaults (80034310 -> 80032AC0) before the stage INIT
 (800344AC -> 800329B4 -> 80031DE0 -> INIT), so his light matrices stay, and actors exist when INIT runs.
 
-## 4. Floor emblem (NEW CE logic, the only behaviour change)
+## 4. Floor emblem (NEW CE logic; the other behaviour change is the TV preset, s9)
 
 Floor-pattern case 3 (801E25C0) picks a random dancer and shows his emblem: BAG1 indexes 801E461C (14 bytes) by BAG1
 id; values 0..11 select a 64x64 emblem of TIM child 6 (Heat, Frida, Strike, Hamm, Kelly's bunny, Shorty, Hiro's "I
@@ -117,3 +117,28 @@ Rebuild: `ce_build.py build --experiment community --out BAG2_build/tests/hiro1`
 | rosterfull: Hiro (1G) (slot 25) CPU 80 v CPU on stage 22, whole match | PASS: state 15 -> 33 after the song (track 206), back to OPTION MODE (Debug route); 36 P1 clips incl. attack 74; peak scores 21680 / 13160 (hype 2 reached by play); one garbage anchor sample before the actor initialised, as Shorty's |
 
 Not checked: side-by-side with BAG1, the emblem picture for each opponent, VS / 1P campaign on this stage, Practice.
+
+## 9. The frame-buffer TV and the stripe under it (2026-11-25)
+
+User report: "the corrupted stripe of pixels at the bottom of the tv" (screenshot taken during the intro, the song
+title showing). Readable C: `decomp/hiro1/stage/tv_monitor.c`; task notes and runtime evidence: `notes/hiro_tv_20261125/`.
+
+**What the TV is (Confirmed: listing + runtime).** Floor mode 0 of the floor machine 801E23EC draws the monitor (four
+corners at 801E4758) as one POLY_FT4 textured from the buffer drawn in the previous frame: `GetTPage(2, 0, x,
+parity ? 0 : 256)` (801E2988..801E29C4, 16-bit), brightness 0x40/0x50 by frame-counter bit 0, UVs (u, v)..(u+w-1,
+v+h-1) from the halfwords u/x, v, w, h at bss 801E4692/94/96/98 (801E29D8..801E2A30). Modes 1..3 draw the letter grids
+instead (801E287C). A runtime frame aimed at the frame showed a live copy of the screen, HUD included.
+
+**Cause (Confirmed).** Only case 0 (801E24AC..801E24E8: mode 0 entered from another mode, at a 512-frame boundary)
+stores the rectangle: u = (rand & 1) << 8, v 0x47, w 0x100, h 0x61 (rows 71..167). INIT calls the machine with -1
+(801E4364), which resets the mode to 0 and the letters but not the rectangle, so from the first frame the TV draws with
+bss zero: u+w-1 and v+h-1 wrap to 0xFF and it samples all 256 rows of the left half. Runtime (candidate B4AA5B6F, VS
+Hiro (1G) v CPU Hiro (1G) on stage 22): 801E4690.. read all zero through the intro and the first modes (0 -> 1 -> 3);
+the VRAM dump shows the buffers at y 0 and 256 and CE's song-title text in rows 240..255 / 496..511
+(`tools/song_title.py` band A/B, added 2026-11-12). Those 16 rows are the stripe. BAG1 left them unused.
+
+**Fix (NEW CE data).** `hiro1_stage.preset_tv_rect` writes `TV_RECT_PRESET` = {0, 0, 0x100, 0xF0} into the package's
+bss (asserted: inside bss, zero in BAG1, the only stores are case 0's four `sh`). The opening TV keeps BAG1's whole-frame
+picture of the left half, cut to the 240 visible rows (about 6 % taller); case 0 later switches to the band as in BAG1.
+Test `test_hiro1_stage.test_tv_samples_only_visible_rows`. Shared rule in `docs/PORTING_BAG1.md` s5 (song titles) and
+the Hiro section.

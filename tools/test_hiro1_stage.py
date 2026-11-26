@@ -177,6 +177,21 @@ class Hiro1StageTests(unittest.TestCase):
             self.assertEqual(word(self.at(pc), 0) & 0xFFFF, 0x2E10, hex(pc))       # BAG2 packet pointer 80052E10
         self.assertEqual(word(self.at(S.SPILLED_HI[0]), 0), S.SPILLED_HI[1])      # lui t8, 0x8005 kept
 
+    def test_tv_samples_only_visible_rows(self):
+        """The frame-buffer TV never samples rows 240..255 (2026-11-25: the song-title text stored there showed as a
+        stripe along the bottom of the TV until floor mode 0 first set its rectangle; STAGE.md s9)."""
+        u, v, w, h = struct.unpack('<4H', self.at(S.TV_RECT, 8))
+        self.assertEqual((u, v, w, h), S.TV_RECT_PRESET)
+        self.assertEqual(self.orig[S.TV_RECT-S.OLD:S.TV_RECT-S.OLD+8], bytes(8))      # BAG1: bss zero
+        self.assertLessEqual(v+h, S.VISIBLE_ROWS)
+        self.assertEqual((u & 0xFF)+(w & 0xFF)-1 & 0xFF, 0xFF)                       # whole 256-wide half
+        self.assertEqual(S.tv_rect_stores(self.full, base=S.BASE), list(S.TV_RECT_STORES))
+        case0 = [word(self.at(pc), 0) for pc in (0x801E24C8, 0x801E24D4, 0x801E24E0)]  # addiu v0, zero, imm
+        self.assertEqual(case0, [0x24020047, 0x24020100, 0x24020061])                 # rows 71..167 later
+        self.assertLessEqual(0x47+0x61, S.VISIBLE_ROWS)
+        # Exactly the four sites write it: GetTPage's x (801E299C/801E29B4) and the UV bytes read it.
+        self.assertEqual(word(self.at(0x801E29C4), 0), 0xA6820016)                    # sh v0, 0x16(s4): tpage
+
     def test_texture_records_and_private_layout(self):
         recs = self.full[S.TEX-S.BASE:S.TEX-S.BASE+(S.TEX_COUNT+1)*48]
         self.assertEqual([word(recs, 48*i) for i in range(S.TEX_COUNT+1)], [0x80010D54]*5+[0x80010D50])

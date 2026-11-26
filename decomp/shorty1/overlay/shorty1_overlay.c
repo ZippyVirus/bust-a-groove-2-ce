@@ -29,6 +29,7 @@
  * runtime-tested.
  */
 #include "shorty1_attack.h"
+#include "columbo_map.h"
 
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -212,29 +213,16 @@ void shorty1_attack(u8 *chr, int value, int frames)
  * pose hook 801D0920 from 8002C0D4) land in this overlay. No such actor exists for a roster character; if
  * one ever did, these return instead of running into other code. NEW CE code (no BAG1 counterpart). */
 /* BAG1 801DA9F0 (Columbo's node map; BAG1's executable calls it for id 12 at 800392B8, BAG2's companion loader
- * Actor_LoadCompanion 80030704 calls +0x282C directly). BAG1 +0x36B4 -> BAG2 +0x7CC, +0x36D2 -> +0x7EA,
- * +0x36F2/3 -> +0x80A/B; +0x80C/D (BAG2-only feet pair) = 7, 5: his legs 2->6->7 and 3->4->5, the nodes BAG2's own
- * Columbo map writes (801CED3C). Checked against the BAG1 bytes 801DA9F0..801DAA98 (notes/shorty1_port/TEMPLATE_BRANCHES.md s3).
- * Written without static tables: this block's room holds code only.
+ * Actor_LoadCompanion 80030704 calls +0x282C directly): columbo_map.h, shared with Columbo (1G) (2026-11-25).
+ * Checked against the BAG1 bytes 801DA9F0..801DAA98 (notes/shorty1_port/TEMPLATE_BRANCHES.md s3).
  * His actor shares her clip block and has its own clip tables, built by the same loader routines: the aliased slots
  * are empty in his tables too. Once he is released the executable repeats her clip requests on him (Actor_RequestClip
  * 800289D4), and a request for an empty slot divides by its frame count in 8002AA5C: `break` at 8002AB14, the game
  * stops (runtime 2026-11-10, her clip 12 at beat 144). So his tables take the same aliases here. */
 void shorty1_columbo_map(u8 *chr)
 {
-    u8 *r1 = chr + 0x7CC, *r3 = chr + 0x7EA;
-    int i;
-
     clip_aliases(chr);
-    for (i = 0; i < 14; i++)
-        r1[i] = (u8)i;                 /* root 1/2 tracks 0..13 */
-    r1[14] = 16;
-    r3[0] = 0; r3[1] = 2; r3[2] = 3; r3[3] = 12;
-    r3[4] = 13; r3[5] = 14; r3[6] = 5; r3[7] = 7;
-    chr[0x80A] = 12;                   /* BAG1 +0x36F2 */
-    chr[0x80B] = 8;                    /* BAG1 +0x36F3 */
-    chr[0x80C] = 7;
-    chr[0x80D] = 5;
+    columbo_track_map(chr);
 }
 
 void shorty1_columbo_pose(u8 *chr)

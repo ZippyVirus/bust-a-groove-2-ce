@@ -69,7 +69,7 @@ class Limits(unittest.TestCase):
             self.assertIn(e['stage'], ring, e['port'])
 
     def test_pool_entries_fit(self):
-        self.assertLessEqual(len(P.POOL_ENTRIES), 8)
+        self.assertLessEqual(len(P.POOL_ENTRIES), roster.POOL_ENTRY_MAX)   # 9 since 2026-11-25 (pool bits 23..31)
 
     def test_campaign_icon_calls_the_roster_routine(self):
         import campaign_icons
@@ -131,10 +131,10 @@ class Built(unittest.TestCase):
 
     def test_pool_entries_table(self):
         at_table = at(N.reserved('PoolEntries'))
-        table = self.exe[at_table:at_table + 16]
+        table = self.exe[at_table:at_table + 20]
         for k, (obj, route) in enumerate(P.POOL_ENTRIES):
             self.assertEqual((table[k * 2], table[k * 2 + 1]), (obj, route))
-        for k in range(len(P.POOL_ENTRIES), 8):
+        for k in range(len(P.POOL_ENTRIES), 10):
             self.assertEqual((table[k * 2], table[k * 2 + 1]), (0xFF, 0xFF))
 
 
