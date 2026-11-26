@@ -127,6 +127,9 @@ class Machine:
         ram[BASE & 0x1FFFFF:(BASE & 0x1FFFFF) + len(img.body)] = img.body
         exe = img.exe
         load, size = struct.unpack_from('<I', exe, 0x18)[0], struct.unpack_from('<I', exe, 0x1C)[0]
+        # text + data only: the file's zero padding past EXE_HI would overwrite the captured BSS (8005E2E0..
+        # 8005E800: g_GameType, g_FlowPhase/Step/SubStep, ...), hiding the captured and fuzzed values there
+        size = min(size, EXE_HI - load)
         ram[load & 0x1FFFFF:(load & 0x1FFFFF) + size] = exe[0x800:0x800 + size]
         mu.mem_write(0, bytes(ram))
         mu.mem_write(0x1F800000 & 0x1FFFFFFF, spad)
