@@ -20,6 +20,20 @@
       "name": "g_ShortyTunnelPhase",
       "confidence": "Confirmed",
       "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: s8; set at 801DB5B8 (step 11), cleared at 801DB638 (step 15) and by the init 801DB2BC; Exe_FrameUpdateB 8002F3D8 forces objects 4..7 while nonzero. Live: objects 4..7 are the tunnel wall meshes (types 26/27)."
+    },
+    {
+      "address": "801E4365",
+      "component": "Stage Overlays",
+      "name": "g_ShortyStep",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Copy of the u8 at 801E4A94+0x10 (waypoint index of the moving object 801E4A94, advanced by 801DE8A8 at +8 * g_FrameStep), +1 when 801E6643 == 1; step 11 sets the tunnel flag 801E67D8 (801DB5B8), step 15 clears it (801DB638). Frame-time driven, not a beat/flow event; the captured cold boots all reached step 11 at beat 90, each meeting a different random shot. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801E71A0",
+      "component": "Stage Overlays",
+      "name": "g_HeatSoloPoolCut",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Heat overlay byte set by script cases 801DF8E0/801DF8F0; with 801E71A1 (801DF8C4/801DF8D4) it shrinks the exe's Heat long-solo pool (800171E0..800172C4). Meaning of the script command Unknown. Live checks: notes/vanilla_camera_20261125/TRACE.md."
     }
   ],
   "externals": [
@@ -71,6 +85,20 @@
       "name": "ShortyStage_AnimateNodeGroup",
       "confidence": "Likely",
       "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: writes per-node draw flags of nodes 1..5 (0/1) and their OT bias (bias[0] or 0x180), and nodes 2, 4, 24, 28, 30 (static/ovl_nodewrites.py)."
+    },
+    {
+      "address": "801E24C4",
+      "component": "Stage Overlays",
+      "name": "Shorty_StageEventCamera",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Shorty overlay, first call of the pre-draw dispatcher (801DB458): on 8005FB64 fills type 0, slot 15/16/17, 8/8/4 beats by cue 8005FB46 0/1/2; cue 1 sets 8005FC14 = 1; cue 0 enables 8005FBE6 and feeds 8005FBE0 from object 801E4AB4 in rig-local space (801E26F4/801E2770). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801DC8E0",
+      "component": "Stage Overlays",
+      "name": "Heat_StageEventCamera",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Heat overlay, from the pre-draw body 801DC2B4 (801DC2BC): cue 0/1 -> type 2 (orbit 0x12C) 4 beats; cue 2 -> type 0 slot 27 4 beats; 8005FBE6 = 0. Live checks: notes/vanilla_camera_20261125/TRACE.md."
     }
   ],
   "sections": [

@@ -2135,8 +2135,8 @@
    "address": "8005FBCA",
    "name": "g_ResultPosesStarted",
    "type": "u8",
-   "confidence": "Unknown",
-   "evidence": "set 1 when phase 4 plays the result clips",
+   "confidence": "Likely",
+   "evidence": "set 1 when phase 4 plays the result clips RETAIL-2026-11-25-CAMERA: Set at 8009CF18 with g_FlowStep = 5 (8009CF10); rising edge starts Camera_StartResultShot (exe 80013CB4..80013CD8). Live checks: notes/vanilla_camera_20261125/TRACE.md.",
    "comment": ""
   },
   {
@@ -2831,8 +2831,8 @@
    "address": "8005E520",
    "name": "g_WaitCondE520",
    "type": "s32",
-   "confidence": "Unknown",
-   "evidence": "Polled as a wait condition in the scene/practice loaders.",
+   "confidence": "Confirmed",
+   "evidence": "Polled as a wait condition in the scene/practice loaders. RETAIL-2026-11-25-CAMERA: MatchEnd_WaitIdleAndBranch waits for 0 (80098F90..80098F98) before Fever/continue/exit: the result shot must finish. Live checks: notes/vanilla_camera_20261125/TRACE.md. (this pass names it g_CamMode; existing name kept)",
    "comment": "Unknown wait condition."
   },
   {

@@ -1,0 +1,479 @@
+exe 80012F34: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 800131B4: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 8001332C: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 8001355C: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 80013654: 8C43E4CC  lw      v1, -0x1b34(v0) ; [8005E4CC]
+exe 80013684: 8EA2E520  lw      v0, -0x1ae0(s5) ; [8005E520]
+exe 800136AC: 8EA2E520  lw      v0, -0x1ae0(s5) ; [8005E520]
+exe 800136C8: 8C62E538  lw      v0, -0x1ac8(v1) ; [8005E538]
+exe 800136CC: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+exe 800136D0: AC82E4F0  sw      v0, -0x1b10(a0) ; [8005E4F0]
+exe 800136D4: 2484E4F0  addiu   a0, a0, -0x1b10 ; =8005E4F0
+exe 800136F8: 8C44E4A8  lw      a0, -0x1b58(v0) ; [8005E4A8]
+exe 800136FC: 2442E4A8  addiu   v0, v0, -0x1b58 ; =8005E4A8
+exe 80013700: AC64E550  sw      a0, -0x1ab0(v1) ; [8005E550]
+exe 80013710: 2463E550  addiu   v1, v1, -0x1ab0 ; =8005E550
+exe 80013768: 9043E525  lbu     v1, -0x1adb(v0) ; [8005E525]
+exe 800137A4: A242E525  sb      v0, -0x1adb(s2) ; [8005E525]
+exe 800137AC: A060E44E  sb      zero, -0x1bb2(v1) ; [8005E44E]
+exe 800137BC: A242E525  sb      v0, -0x1adb(s2) ; [8005E525]
+exe 800137C4: A0A2E44E  sb      v0, -0x1bb2(a1) ; [8005E44E]
+exe 8001380C: A242E525  sb      v0, -0x1adb(s2) ; [8005E525]
+exe 80013814: A0A2E44E  sb      v0, -0x1bb2(a1) ; [8005E44E]
+exe 8001383C: A0A2E44E  sb      v0, -0x1bb2(a1) ; [8005E44E]
+exe 80013884: 8443E424  lh      v1, -0x1bdc(v0) ; [8005E424]
+exe 80013894: 8FC2E41C  lw      v0, -0x1be4(fp) ; [8005E41C]
+exe 800138B4: 2626E458  addiu   a2, s1, -0x1ba8 ; =8005E458
+exe 800138D8: AC64E538  sw      a0, -0x1ac8(v1) ; [8005E538]
+exe 800138DC: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+exe 80013908: AC64E4A8  sw      a0, -0x1b58(v1) ; [8005E4A8]
+exe 8001391C: 2463E4A8  addiu   v1, v1, -0x1b58 ; =8005E4A8
+exe 80013930: 2626E458  addiu   a2, s1, -0x1ba8 ; =8005E458
+exe 80013934: 9242E525  lbu     v0, -0x1adb(s2) ; [8005E525]
+exe 800139B4: 2626E458  addiu   a2, s1, -0x1ba8 ; =8005E458
+exe 80013A64: 9082E426  lbu     v0, -0x1bda(a0) ; [8005E426]
+exe 80013AA0: 2623E458  addiu   v1, s1, -0x1ba8 ; =8005E458
+exe 80013AB8: 8C44E538  lw      a0, -0x1ac8(v0) ; [8005E538]
+exe 80013ABC: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 80013AE8: 8C44E4A8  lw      a0, -0x1b58(v0) ; [8005E4A8]
+exe 80013AEC: 2442E4A8  addiu   v0, v0, -0x1b58 ; =8005E4A8
+exe 80013B10: 2626E458  addiu   a2, s1, -0x1ba8 ; =8005E458
+exe 80013B44: 8FC2E41C  lw      v0, -0x1be4(fp) ; [8005E41C]
+exe 80013B68: 9242E525  lbu     v0, -0x1adb(s2) ; [8005E525]
+exe 80013C1C: 8043E3E8  lb      v1, -0x1c18(v0) ; [8005E3E8]
+exe 80013C38: 8FC3E41C  lw      v1, -0x1be4(fp) ; [8005E41C]
+exe 80013C68: 8E82E420  lw      v0, -0x1be0(s4) ; [8005E420]
+exe 80013CC4: 9202E419  lbu     v0, -0x1be7(s0) ; [8005E419]
+exe 80013D4C: A202E419  sb      v0, -0x1be7(s0) ; [8005E419]
+exe 80013D54: A043E418  sb      v1, -0x1be8(v0) ; [8005E418]
+exe 80013D58: AFC4E41C  sw      a0, -0x1be4(fp) ; [8005E41C]
+exe 80013D5C: AE85E420  sw      a1, -0x1be0(s4) ; [8005E420]
+exe 80013D68: AC43E4BC  sw      v1, -0x1b44(v0) ; [8005E4BC]
+exe 80013D6C: 8EA3E520  lw      v1, -0x1ae0(s5) ; [8005E520]
+exe 80013DE8: 8C43E4C8  lw      v1, -0x1b38(v0) ; [8005E4C8]
+exe 80013E58: AC60E4F0  sw      zero, -0x1b10(v1) ; [8005E4F0]
+exe 80013E5C: 2463E4F0  addiu   v1, v1, -0x1b10 ; =8005E4F0
+exe 80013E7C: AC40E550  sw      zero, -0x1ab0(v0) ; [8005E550]
+exe 80013E80: 2442E550  addiu   v0, v0, -0x1ab0 ; =8005E550
+exe 80013E94: AC60E4C0  sw      zero, -0x1b40(v1) ; [8005E4C0]
+exe 80013E9C: A040E4C4  sb      zero, -0x1b3c(v0) ; [8005E4C4]
+exe 80013EA4: A460E548  sh      zero, -0x1ab8(v1) ; [8005E548]
+exe 80013EE0: AE02E4CC  sw      v0, -0x1b34(s0) ; [8005E4CC]
+exe 80013F14: AC40E3C0  sw      zero, -0x1c40(v0) ; [8005E3C0]
+exe 80013F20: A082E427  sb      v0, -0x1bd9(a0) ; [8005E427]
+exe 80013F28: AC60E4C8  sw      zero, -0x1b38(v1) ; [8005E4C8]
+exe 80013F30: A040E419  sb      zero, -0x1be7(v0) ; [8005E419]
+exe 80013F38: A060E418  sb      zero, -0x1be8(v1) ; [8005E418]
+exe 80013F40: AC40E41C  sw      zero, -0x1be4(v0) ; [8005E41C]
+exe 80013F48: AC60E420  sw      zero, -0x1be0(v1) ; [8005E420]
+exe 80013F50: A440E424  sh      zero, -0x1bdc(v0) ; [8005E424]
+exe 80013F58: A040E525  sb      zero, -0x1adb(v0) ; [8005E525]
+exe 80013F60: A060E44C  sb      zero, -0x1bb4(v1) ; [8005E44C]
+exe 80013F68: A040E426  sb      zero, -0x1bda(v0) ; [8005E426]
+exe 80013F70: AE00E4CC  sw      zero, -0x1b34(s0) ; [8005E4CC]
+exe 80013F78: A462E49C  sh      v0, -0x1b64(v1) ; [8005E49C]
+exe 80014314: A462E49C  sh      v0, -0x1b64(v1) ; [8005E49C]
+exe 800144CC: A448E49C  sh      t0, -0x1b64(v0) ; [8005E49C]
+exe 80014548: A462E49C  sh      v0, -0x1b64(v1) ; [8005E49C]
+exe 80014554: A050E427  sb      s0, -0x1bd9(v0) ; [8005E427]
+exe 80014594: A482E49C  sh      v0, -0x1b64(a0) ; [8005E49C]
+exe 8001459C: AC60E520  sw      zero, -0x1ae0(v1) ; [8005E520]
+exe 800145A4: AC40E4A0  sw      zero, -0x1b60(v0) ; [8005E4A0]
+exe 800145AC: AC60E4B8  sw      zero, -0x1b48(v1) ; [8005E4B8]
+exe 800145B4: 8C44E4F0  lw      a0, -0x1b10(v0) ; [8005E4F0]
+exe 800145B8: 2442E4F0  addiu   v0, v0, -0x1b10 ; =8005E4F0
+exe 800145C0: AC64E538  sw      a0, -0x1ac8(v1) ; [8005E538]
+exe 800145C4: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+exe 800145E8: 8C43E550  lw      v1, -0x1ab0(v0) ; [8005E550]
+exe 800145EC: 2442E550  addiu   v0, v0, -0x1ab0 ; =8005E550
+exe 800145F0: AC83E4A8  sw      v1, -0x1b58(a0) ; [8005E4A8]
+exe 80014600: 2484E4A8  addiu   a0, a0, -0x1b58 ; =8005E4A8
+exe 8001461C: AC40E560  sw      zero, -0x1aa0(v0) ; [8005E560]
+exe 80014648: 8043E3E8  lb      v1, -0x1c18(v0) ; [8005E3E8]
+exe 80014668: 2484E4A8  addiu   a0, a0, -0x1b58 ; =8005E4A8
+exe 800146C0: AC82E520  sw      v0, -0x1ae0(a0) ; [8005E520]
+exe 800146C8: AC67E4A0  sw      a3, -0x1b60(v1) ; [8005E4A0]
+exe 800146D0: AC40E428  sw      zero, -0x1bd8(v0) ; [8005E428]
+exe 800146FC: AC62E42C  sw      v0, -0x1bd4(v1) ; [8005E42C]
+exe 80014708: AC62E42C  sw      v0, -0x1bd4(v1) ; [8005E42C]
+exe 80014714: AC82E438  sw      v0, -0x1bc8(a0) ; [8005E438]
+exe 8001471C: 2484E438  addiu   a0, a0, -0x1bc8 ; =8005E438
+exe 80014740: 2483E438  addiu   v1, a0, -0x1bc8 ; =8005E438
+exe 8001475C: 8C43E428  lw      v1, -0x1bd8(v0) ; [8005E428]
+exe 80014770: 8EE4E4A0  lw      a0, -0x1b60(s7) ; [8005E4A0]
+exe 80014790: 8EE4E4A0  lw      a0, -0x1b60(s7) ; [8005E4A0]
+exe 800147BC: 2452E538  addiu   s2, v0, -0x1ac8 ; =8005E538
+exe 800147C4: 26B4E4A8  addiu   s4, s5, -0x1b58 ; =8005E4A8
+exe 800147CC: 8FC5E428  lw      a1, -0x1bd8(fp) ; [8005E428]
+exe 800147D0: 8C43E538  lw      v1, -0x1ac8(v0) ; [8005E538]
+exe 800147E0: 8EA8E4A8  lw      t0, -0x1b58(s5) ; [8005E4A8]
+exe 800147F0: 8E70E560  lw      s0, -0x1aa0(s3) ; [8005E560]
+exe 80014818: 8EE4E4A0  lw      a0, -0x1b60(s7) ; [8005E4A0]
+exe 80014864: 8E62E560  lw      v0, -0x1aa0(s3) ; [8005E560]
+exe 8001487C: AE70E560  sw      s0, -0x1aa0(s3) ; [8005E560]
+exe 80014888: 8C44E42C  lw      a0, -0x1bd4(v0) ; [8005E42C]
+exe 80014898: 8FC2E428  lw      v0, -0x1bd8(fp) ; [8005E428]
+exe 8001489C: 8EE5E4A0  lw      a1, -0x1b60(s7) ; [8005E4A0]
+exe 800148A8: AFC2E428  sw      v0, -0x1bd8(fp) ; [8005E428]
+exe 800148C4: AC40E520  sw      zero, -0x1ae0(v0) ; [8005E520]
+exe 800148C8: AEE0E4A0  sw      zero, -0x1b60(s7) ; [8005E4A0]
+exe 800148D0: 2445E438  addiu   a1, v0, -0x1bc8 ; =8005E438
+exe 800148F0: 8C43E538  lw      v1, -0x1ac8(v0) ; [8005E538]
+exe 800148F4: 8CC4E438  lw      a0, -0x1bc8(a2) ; [8005E438]
+exe 80014900: AC43E538  sw      v1, -0x1ac8(v0) ; [8005E538]
+exe 80014918: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 80014944: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 80014970: 8EA2E4A8  lw      v0, -0x1b58(s5) ; [8005E4A8]
+exe 80014974: 8C83E438  lw      v1, -0x1bc8(a0) ; [8005E438]
+exe 80014980: AEA2E4A8  sw      v0, -0x1b58(s5) ; [8005E4A8]
+exe 80014994: 26A2E4A8  addiu   v0, s5, -0x1b58 ; =8005E4A8
+exe 800149BC: 26A2E4A8  addiu   v0, s5, -0x1b58 ; =8005E4A8
+exe 800149E4: 26A5E4A8  addiu   a1, s5, -0x1b58 ; =8005E4A8
+exe 800149F0: 8C83E528  lw      v1, -0x1ad8(a0) ; [8005E528]
+exe 80014A1C: 8043E3E8  lb      v1, -0x1c18(v0) ; [8005E3E8]
+exe 80014A38: 26A4E4A8  addiu   a0, s5, -0x1b58 ; =8005E4A8
+exe 80014A9C: AC74E520  sw      s4, -0x1ae0(v1) ; [8005E520]
+exe 80014AA4: AC50E4B8  sw      s0, -0x1b48(v0) ; [8005E4B8]
+exe 80014AB0: AC60E448  sw      zero, -0x1bb8(v1) ; [8005E448]
+exe 80014ADC: A070E44C  sb      s0, -0x1bb4(v1) ; [8005E44C]
+exe 80014AE0: 9083E44D  lbu     v1, -0x1bb3(a0) ; [8005E44D]
+exe 80014B28: 8C44E4CC  lw      a0, -0x1b34(v0) ; [8005E4CC]
+exe 80014B74: 8C44E41C  lw      a0, -0x1be4(v0) ; [8005E41C]
+exe 80014B7C: AC65E414  sw      a1, -0x1bec(v1) ; [8005E414]
+exe 80014B90: 8043E3E9  lb      v1, -0x1c17(v0) ; [8005E3E9]
+exe 80014BA4: 8C44E3C8  lw      a0, -0x1c38(v0) ; [8005E3C8]
+exe 80014BA8: 2442E3C8  addiu   v0, v0, -0x1c38 ; =8005E3C8
+exe 80014BAC: AC64E538  sw      a0, -0x1ac8(v1) ; [8005E538]
+exe 80014BB0: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+exe 80014BD4: 8C44E3D8  lw      a0, -0x1c28(v0) ; [8005E3D8]
+exe 80014BD8: 2442E3D8  addiu   v0, v0, -0x1c28 ; =8005E3D8
+exe 80014BDC: AC64E4A8  sw      a0, -0x1b58(v1) ; [8005E4A8]
+exe 80014BEC: 2463E4A8  addiu   v1, v1, -0x1b58 ; =8005E4A8
+exe 80014C04: 2446E4F0  addiu   a2, v0, -0x1b10 ; =8005E4F0
+exe 80014C0C: 8C43E4F0  lw      v1, -0x1b10(v0) ; [8005E4F0]
+exe 80014C3C: 8CA4E448  lw      a0, -0x1bb8(a1) ; [8005E448]
+exe 80014C54: ACA4E448  sw      a0, -0x1bb8(a1) ; [8005E448]
+exe 80014C58: 8C44E4B8  lw      a0, -0x1b48(v0) ; [8005E4B8]
+exe 80014C98: 9043E525  lbu     v1, -0x1adb(v0) ; [8005E525]
+exe 80014CA8: 8605E424  lh      a1, -0x1bdc(s0) ; [8005E424]
+exe 80014D04: 8445E45A  lh      a1, -0x1ba6(v0) ; [8005E45A]
+exe 80014D54: 8602E424  lh      v0, -0x1bdc(s0) ; [8005E424]
+exe 80014DC0: 2484E4A8  addiu   a0, a0, -0x1b58 ; =8005E4A8
+exe 80014DCC: 8CA2E448  lw      v0, -0x1bb8(a1) ; [8005E448]
+exe 80014DE8: 8043E427  lb      v1, -0x1bd9(v0) ; [8005E427]
+exe 80014E14: AC82E538  sw      v0, -0x1ac8(a0) ; [8005E538]
+exe 80014E18: 2484E538  addiu   a0, a0, -0x1ac8 ; =8005E538
+exe 80014E30: 80A2E427  lb      v0, -0x1bd9(a1) ; [8005E427]
+exe 80014E80: 8043E3E8  lb      v1, -0x1c18(v0) ; [8005E3E8]
+exe 80014E8C: 2449E3E8  addiu   t1, v0, -0x1c18 ; =8005E3E8
+exe 80014E90: 2548E4A8  addiu   t0, t2, -0x1b58 ; =8005E4A8
+exe 80014E9C: 8D43E4A8  lw      v1, -0x1b58(t2) ; [8005E4A8]
+exe 80014EA0: 8CC4E538  lw      a0, -0x1ac8(a2) ; [8005E538]
+exe 80014EB4: 24C7E538  addiu   a3, a2, -0x1ac8 ; =8005E538
+exe 80014EB8: AD43E4A8  sw      v1, -0x1b58(t2) ; [8005E4A8]
+exe 80014EDC: ACC4E538  sw      a0, -0x1ac8(a2) ; [8005E538]
+exe 80014F30: 2544E4A8  addiu   a0, t2, -0x1b58 ; =8005E4A8
+exe 80014F7C: 8C44E538  lw      a0, -0x1ac8(v0) ; [8005E538]
+exe 80014F80: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 80014FAC: 8C44E4A8  lw      a0, -0x1b58(v0) ; [8005E4A8]
+exe 80014FB0: 2442E4A8  addiu   v0, v0, -0x1b58 ; =8005E4A8
+exe 80015000: AC82E520  sw      v0, -0x1ae0(a0) ; [8005E520]
+exe 80015074: AC40E520  sw      zero, -0x1ae0(v0) ; [8005E520]
+exe 800150BC: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 800150E4: 2610E4A8  addiu   s0, s0, -0x1b58 ; =8005E4A8
+exe 80015114: 8D64E4C8  lw      a0, -0x1b38(t3) ; [8005E4C8]
+exe 800151C8: 8D89E4A8  lw      t1, -0x1b58(t4) ; [8005E4A8]
+exe 800151E4: 2586E4A8  addiu   a2, t4, -0x1b58 ; =8005E4A8
+exe 800151EC: AD64E4C8  sw      a0, -0x1b38(t3) ; [8005E4C8]
+exe 800151F8: 2564E538  addiu   a0, t3, -0x1ac8 ; =8005E538
+exe 800151FC: 8D68E538  lw      t0, -0x1ac8(t3) ; [8005E538]
+exe 80015210: AD89E4A8  sw      t1, -0x1b58(t4) ; [8005E4A8]
+exe 80015224: AD68E538  sw      t0, -0x1ac8(t3) ; [8005E538]
+exe 80015480: AC40E528  sw      zero, -0x1ad8(v0) ; [8005E528]
+exe 800154BC: AC60E528  sw      zero, -0x1ad8(v1) ; [8005E528]
+exe 80015500: AEC0E528  sw      zero, -0x1ad8(s6) ; [8005E528]
+exe 800155D8: AEC2E528  sw      v0, -0x1ad8(s6) ; [8005E528]
+exe 800156EC: 9043E418  lbu     v1, -0x1be8(v0) ; [8005E418]
+exe 80015BC4: 9043E418  lbu     v1, -0x1be8(v0) ; [8005E418]
+exe 80016218: 2613E4A8  addiu   s3, s0, -0x1b58 ; =8005E4A8
+exe 8001622C: 8E02E4A8  lw      v0, -0x1b58(s0) ; [8005E4A8]
+exe 8001623C: 2485E538  addiu   a1, a0, -0x1ac8 ; =8005E538
+exe 80016240: AC82E538  sw      v0, -0x1ac8(a0) ; [8005E538]
+exe 800162B0: 8CC3E3C8  lw      v1, -0x1c38(a2) ; [8005E3C8]
+exe 800162B4: 8CE2E538  lw      v0, -0x1ac8(a3) ; [8005E538]
+exe 800162C8: 24C6E3C8  addiu   a2, a2, -0x1c38 ; =8005E3C8
+exe 800162CC: 24E7E538  addiu   a3, a3, -0x1ac8 ; =8005E538
+exe 8001631C: AC62E4BC  sw      v0, -0x1b44(v1) ; [8005E4BC]
+exe 8001632C: 24E8E538  addiu   t0, a3, -0x1ac8 ; =8005E538
+exe 80016334: 8CC2E3C8  lw      v0, -0x1c38(a2) ; [8005E3C8]
+exe 80016338: 24C6E3C8  addiu   a2, a2, -0x1c38 ; =8005E3C8
+exe 8001633C: 8CE3E538  lw      v1, -0x1ac8(a3) ; [8005E538]
+exe 80016360: ACE3E538  sw      v1, -0x1ac8(a3) ; [8005E538]
+exe 80016388: 24E8E4A8  addiu   t0, a3, -0x1b58 ; =8005E4A8
+exe 8001638C: 8CC2E3D8  lw      v0, -0x1c28(a2) ; [8005E3D8]
+exe 80016390: 24C6E3D8  addiu   a2, a2, -0x1c28 ; =8005E3D8
+exe 80016394: 8CE3E4A8  lw      v1, -0x1b58(a3) ; [8005E4A8]
+exe 800163B4: ACE3E4A8  sw      v1, -0x1b58(a3) ; [8005E4A8]
+exe 80016428: A040E525  sb      zero, -0x1adb(v0) ; [8005E525]
+exe 80016434: A082E44E  sb      v0, -0x1bb2(a0) ; [8005E44E]
+exe 8001643C: AC60E560  sw      zero, -0x1aa0(v1) ; [8005E560]
+exe 80016444: 9044E525  lbu     a0, -0x1adb(v0) ; [8005E525]
+exe 80016458: 8043E44E  lb      v1, -0x1bb2(v0) ; [8005E44E]
+exe 80016518: 2605E3D8  addiu   a1, s0, -0x1c28 ; =8005E3D8
+exe 8001653C: AC43E3D8  sw      v1, -0x1c28(v0) ; [8005E3D8]
+exe 80016544: 2446E3D8  addiu   a2, v0, -0x1c28 ; =8005E3D8
+exe 8001655C: 2466E3C8  addiu   a2, v1, -0x1c38 ; =8005E3C8
+exe 80016564: 8E02E3D8  lw      v0, -0x1c28(s0) ; [8005E3D8]
+exe 80016574: 2610E3D8  addiu   s0, s0, -0x1c28 ; =8005E3D8
+exe 80016578: AC62E3C8  sw      v0, -0x1c38(v1) ; [8005E3C8]
+exe 80016610: 92A2E44E  lbu     v0, -0x1bb2(s5) ; [8005E44E]
+exe 80016620: A2A2E44E  sb      v0, -0x1bb2(s5) ; [8005E44E]
+exe 80016628: 2549E3D8  addiu   t1, t2, -0x1c28 ; =8005E3D8
+exe 80016638: AD40E3D8  sw      zero, -0x1c28(t2) ; [8005E3D8]
+exe 8001665C: 8C82E4F0  lw      v0, -0x1b10(a0) ; [8005E4F0]
+exe 80016660: 2484E4F0  addiu   a0, a0, -0x1b10 ; =8005E4F0
+exe 80016668: ACC2E3C8  sw      v0, -0x1c38(a2) ; [8005E3C8]
+exe 80016674: 24C6E3C8  addiu   a2, a2, -0x1c38 ; =8005E3C8
+exe 8001667C: 24A2E550  addiu   v0, a1, -0x1ab0 ; =8005E550
+exe 80016688: 8CA7E550  lw      a3, -0x1ab0(a1) ; [8005E550]
+exe 800166A0: AD47E3D8  sw      a3, -0x1c28(t2) ; [8005E3D8]
+exe 800166B4: AC40E3C8  sw      zero, -0x1c38(v0) ; [8005E3C8]
+exe 800166B8: 2442E3C8  addiu   v0, v0, -0x1c38 ; =8005E3C8
+exe 8001671C: AC62E438  sw      v0, -0x1bc8(v1) ; [8005E438]
+exe 80016724: 2463E438  addiu   v1, v1, -0x1bc8 ; =8005E438
+exe 80016734: ACA2E520  sw      v0, -0x1ae0(a1) ; [8005E520]
+exe 80016744: AC4AE4A0  sw      t2, -0x1b60(v0) ; [8005E4A0]
+exe 800167A8: ACA2E42C  sw      v0, -0x1bd4(a1) ; [8005E42C]
+exe 800167C0: AC83E428  sw      v1, -0x1bd8(a0) ; [8005E428]
+exe 800167E8: AC82E42C  sw      v0, -0x1bd4(a0) ; [8005E42C]
+exe 800167FC: ACA3E428  sw      v1, -0x1bd8(a1) ; [8005E428]
+exe 80016908: 8CA5E3C0  lw      a1, -0x1c40(a1) ; [8005E3C0]
+exe 8001692C: ACE2E3C0  sw      v0, -0x1c40(a3) ; [8005E3C0]
+exe 8001696C: 8CA3E3C0  lw      v1, -0x1c40(a1) ; [8005E3C0]
+exe 80016978: 8CA3E3C0  lw      v1, -0x1c40(a1) ; [8005E3C0]
+exe 8001699C: ACE2E3C0  sw      v0, -0x1c40(a3) ; [8005E3C0]
+exe 800169B4: 8EA2E414  lw      v0, -0x1bec(s5) ; [8005E414]
+exe 800169C8: 8CE4E3C0  lw      a0, -0x1c40(a3) ; [8005E3C0]
+exe 800169E4: 8CE2E3C0  lw      v0, -0x1c40(a3) ; [8005E3C0]
+exe 80016A04: 26D2E538  addiu   s2, s6, -0x1ac8 ; =8005E538
+exe 80016A08: 26F3E4A8  addiu   s3, s7, -0x1b58 ; =8005E4A8
+exe 80016A14: 8EA4E414  lw      a0, -0x1bec(s5) ; [8005E414]
+exe 80016A18: 8EC2E538  lw      v0, -0x1ac8(s6) ; [8005E538]
+exe 80016A28: 8EE9E4A8  lw      t1, -0x1b58(s7) ; [8005E4A8]
+exe 80016A68: 8EA4E414  lw      a0, -0x1bec(s5) ; [8005E414]
+exe 80016A6C: 8EC2E538  lw      v0, -0x1ac8(s6) ; [8005E538]
+exe 80016A7C: 8EE9E4A8  lw      t1, -0x1b58(s7) ; [8005E4A8]
+exe 80016AEC: 8EC2E538  lw      v0, -0x1ac8(s6) ; [8005E538]
+exe 80016AF0: 8EE6E4A8  lw      a2, -0x1b58(s7) ; [8005E4A8]
+exe 80016B08: AFC2E3C8  sw      v0, -0x1c38(fp) ; [8005E3C8]
+exe 80016B0C: 27C2E3C8  addiu   v0, fp, -0x1c38 ; =8005E3C8
+exe 80016B30: AC46E3D8  sw      a2, -0x1c28(v0) ; [8005E3D8]
+exe 80016B60: 2442E3D8  addiu   v0, v0, -0x1c28 ; =8005E3D8
+exe 80016B70: AEC6E538  sw      a2, -0x1ac8(s6) ; [8005E538]
+exe 80016B80: AEEAE4A8  sw      t2, -0x1b58(s7) ; [8005E4A8]
+exe 80016C10: 2605E538  addiu   a1, s0, -0x1ac8 ; =8005E538
+exe 80016C20: 2645E4A8  addiu   a1, s2, -0x1b58 ; =8005E4A8
+exe 80016C3C: 2602E538  addiu   v0, s0, -0x1ac8 ; =8005E538
+exe 80016C40: 8E03E538  lw      v1, -0x1ac8(s0) ; [8005E538]
+exe 80016C48: AE23E3C8  sw      v1, -0x1c38(s1) ; [8005E3C8]
+exe 80016C58: 2623E3C8  addiu   v1, s1, -0x1c38 ; =8005E3C8
+exe 80016C68: 8E47E4A8  lw      a3, -0x1b58(s2) ; [8005E4A8]
+exe 80016C6C: 2642E4A8  addiu   v0, s2, -0x1b58 ; =8005E4A8
+exe 80016C70: AE07E3D8  sw      a3, -0x1c28(s0) ; [8005E3D8]
+exe 80016C80: 2603E3D8  addiu   v1, s0, -0x1c28 ; =8005E3D8
+exe 80016CC8: 2625E3C8  addiu   a1, s1, -0x1c38 ; =8005E3C8
+exe 80016CCC: 8E22E3C8  lw      v0, -0x1c38(s1) ; [8005E3C8]
+exe 80016CD0: 8E03E3D8  lw      v1, -0x1c28(s0) ; [8005E3D8]
+exe 80016CDC: AE22E3C8  sw      v0, -0x1c38(s1) ; [8005E3C8]
+exe 80016CE0: AE03E3D8  sw      v1, -0x1c28(s0) ; [8005E3D8]
+exe 80016CE8: 2625E3C8  addiu   a1, s1, -0x1c38 ; =8005E3C8
+exe 80016CF0: 2606E3D8  addiu   a2, s0, -0x1c28 ; =8005E3D8
+exe 80016D9C: 24A5E538  addiu   a1, a1, -0x1ac8 ; =8005E538
+exe 80016DB0: 24A5E4A8  addiu   a1, a1, -0x1b58 ; =8005E4A8
+exe 80016E64: 8043E3E8  lb      v1, -0x1c18(v0) ; [8005E3E8]
+exe 80016EA0: 8C64E4CC  lw      a0, -0x1b34(v1) ; [8005E4CC]
+exe 80016ECC: AC62E4CC  sw      v0, -0x1b34(v1) ; [8005E4CC]
+exe 80016ED8: AC64E520  sw      a0, -0x1ae0(v1) ; [8005E520]
+exe 80016EE8: AC62E4CC  sw      v0, -0x1b34(v1) ; [8005E4CC]
+exe 80016EF4: 8C44E538  lw      a0, -0x1ac8(v0) ; [8005E538]
+exe 80016EF8: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 80016EFC: AC64E4F0  sw      a0, -0x1b10(v1) ; [8005E4F0]
+exe 80016F00: 2463E4F0  addiu   v1, v1, -0x1b10 ; =8005E4F0
+exe 80016F24: 8C44E4A8  lw      a0, -0x1b58(v0) ; [8005E4A8]
+exe 80016F28: 2442E4A8  addiu   v0, v0, -0x1b58 ; =8005E4A8
+exe 80016F2C: AC64E550  sw      a0, -0x1ab0(v1) ; [8005E550]
+exe 80016F3C: 2463E550  addiu   v1, v1, -0x1ab0 ; =8005E550
+exe 80016F54: 8064E3E8  lb      a0, -0x1c18(v1) ; [8005E3E8]
+exe 80016F78: 9083E426  lbu     v1, -0x1bda(a0) ; [8005E426]
+exe 80016F8C: A082E426  sb      v0, -0x1bda(a0) ; [8005E426]
+exe 800178B4: 24C6E538  addiu   a2, a2, -0x1ac8 ; =8005E538
+exe 800178B8: 24E7E4A8  addiu   a3, a3, -0x1b58 ; =8005E4A8
+exe 800178CC: 8444E49C  lh      a0, -0x1b64(v0) ; [8005E49C]
+exe 800178DC: AC43E560  sw      v1, -0x1aa0(v0) ; [8005E560]
+exe 800178F8: 8D88E538  lw      t0, -0x1ac8(t4) ; [8005E538]
+exe 80017904: 258AE538  addiu   t2, t4, -0x1ac8 ; =8005E538
+exe 80017930: 8D65E4A8  lw      a1, -0x1b58(t3) ; [8005E4A8]
+exe 8001793C: 2569E4A8  addiu   t1, t3, -0x1b58 ; =8005E4A8
+exe 80017964: AD88E538  sw      t0, -0x1ac8(t4) ; [8005E538]
+exe 8001797C: AD65E4A8  sw      a1, -0x1b58(t3) ; [8005E4A8]
+exe 800179B4: 8C62E538  lw      v0, -0x1ac8(v1) ; [8005E538]
+exe 800179C4: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+exe 80017A18: A602E530  sh      v0, -0x1ad0(s0) ; [8005E530]
+exe 80017A20: 2610E530  addiu   s0, s0, -0x1ad0 ; =8005E530
+exe 80017A60: 8C62E538  lw      v0, -0x1ac8(v1) ; [8005E538]
+exe 80017A64: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+exe 80017A98: 9043E4C4  lbu     v1, -0x1b3c(v0) ; [8005E4C4]
+exe 80017AA8: 9462E548  lhu     v0, -0x1ab8(v1) ; [8005E548]
+exe 80017ABC: 8462E548  lh      v0, -0x1ab8(v1) ; [8005E548]
+exe 80017AD4: 2484E530  addiu   a0, a0, -0x1ad0 ; =8005E530
+exe 80017AE0: 2605E500  addiu   a1, s0, -0x1b00 ; =8005E500
+exe 80017AF0: 8C64E560  lw      a0, -0x1aa0(v1) ; [8005E560]
+exe 80017B10: 2630E500  addiu   s0, s1, -0x1b00 ; =8005E500
+exe 80017B18: 8C43E4C0  lw      v1, -0x1b40(v0) ; [8005E4C0]
+exe 80017B24: 2630E500  addiu   s0, s1, -0x1b00 ; =8005E500
+exe 80017C68: 8043E3E8  lb      v1, -0x1c18(v0) ; [8005E3E8]
+exe 80017C74: 2442E3E8  addiu   v0, v0, -0x1c18 ; =8005E3E8
+exe 80017C7C: 8C43E4CC  lw      v1, -0x1b34(v0) ; [8005E4CC]
+exe 80017CA8: 2450E4D0  addiu   s0, v0, -0x1b30 ; =8005E4D0
+exe 80017CCC: 2450E4D0  addiu   s0, v0, -0x1b30 ; =8005E4D0
+exe 80017CD8: 2625E500  addiu   a1, s1, -0x1b00 ; =8005E500
+exe 80017E54: 2484E500  addiu   a0, a0, -0x1b00 ; =8005E500
+exe 80017F58: 2452E488  addiu   s2, v0, -0x1b78 ; =8005E488
+exe 80017F6C: 2452E478  addiu   s2, v0, -0x1b88 ; =8005E478
+exe 80017F74: 2452E468  addiu   s2, v0, -0x1b98 ; =8005E468
+exe 80017F84: A082E44D  sb      v0, -0x1bb3(a0) ; [8005E44D]
+exe 80017F8C: AC73E494  sw      s3, -0x1b6c(v1) ; [8005E494]
+exe 80017F90: AC52E498  sw      s2, -0x1b68(v0) ; [8005E498]
+exe 80018028: 8C44E494  lw      a0, -0x1b6c(v0) ; [8005E494]
+exe 80018048: 8C44E498  lw      a0, -0x1b68(v0) ; [8005E498]
+exe 80018098: A060E524  sb      zero, -0x1adc(v1) ; [8005E524]
+exe 800180A0: A040E3E8  sb      zero, -0x1c18(v0) ; [8005E3E8]
+exe 800180B0: 2442E3E8  addiu   v0, v0, -0x1c18 ; =8005E3E8
+exe 800181A8: 24C6E538  addiu   a2, a2, -0x1ac8 ; =8005E538
+exe 800181FC: AC40E520  sw      zero, -0x1ae0(v0) ; [8005E520]
+exe 80018204: 2603E3E8  addiu   v1, s0, -0x1c18 ; =8005E3E8
+exe 80018214: 2603E3E8  addiu   v1, s0, -0x1c18 ; =8005E3E8
+exe 80018224: 2603E3E8  addiu   v1, s0, -0x1c18 ; =8005E3E8
+exe 8001825C: 2603E3E8  addiu   v1, s0, -0x1c18 ; =8005E3E8
+exe 800182CC: 24C3E3E8  addiu   v1, a2, -0x1c18 ; =8005E3E8
+exe 800182E0: 24C3E3E8  addiu   v1, a2, -0x1c18 ; =8005E3E8
+exe 800182E4: 24C2E3E8  addiu   v0, a2, -0x1c18 ; =8005E3E8
+exe 80018300: A0C3E3E8  sb      v1, -0x1c18(a2) ; [8005E3E8]
+exe 80018304: 24C6E3E8  addiu   a2, a2, -0x1c18 ; =8005E3E8
+exe 80018310: A043E524  sb      v1, -0x1adc(v0) ; [8005E524]
+exe 8001836C: AC43E4A8  sw      v1, -0x1b58(v0) ; [8005E4A8]
+exe 80018378: 2442E4A8  addiu   v0, v0, -0x1b58 ; =8005E4A8
+exe 800183B8: 2442E3E8  addiu   v0, v0, -0x1c18 ; =8005E3E8
+exe 800183D4: 2484E404  addiu   a0, a0, -0x1bfc ; =8005E404
+exe 800183F4: 8C82E3EC  lw      v0, -0x1c14(a0) ; [8005E3EC]
+exe 8001840C: 9043E525  lbu     v1, -0x1adb(v0) ; [8005E525]
+exe 80018440: 2452E3E8  addiu   s2, v0, -0x1c18 ; =8005E3E8
+exe 8001847C: 2691E538  addiu   s1, s4, -0x1ac8 ; =8005E538
+exe 80018494: 2670E4A8  addiu   s0, s3, -0x1b58 ; =8005E4A8
+exe 800184B8: 2482E3C8  addiu   v0, a0, -0x1c38 ; =8005E3C8
+exe 800184C0: 24A3E3D8  addiu   v1, a1, -0x1c28 ; =8005E3D8
+exe 800184C4: 8C86E3C8  lw      a2, -0x1c38(a0) ; [8005E3C8]
+exe 800184D4: 8CA9E3D8  lw      t1, -0x1c28(a1) ; [8005E3D8]
+exe 800184E8: AC40E560  sw      zero, -0x1aa0(v0) ; [8005E560]
+exe 800184EC: AE86E538  sw      a2, -0x1ac8(s4) ; [8005E538]
+exe 800184FC: AE69E4A8  sw      t1, -0x1b58(s3) ; [8005E4A8]
+exe 80018518: A040E524  sb      zero, -0x1adc(v0) ; [8005E524]
+exe 8001852C: AC82E41C  sw      v0, -0x1be4(a0) ; [8005E41C]
+exe 80018554: AC44E420  sw      a0, -0x1be0(v0) ; [8005E420]
+exe 80018564: 2462E458  addiu   v0, v1, -0x1ba8 ; =8005E458
+exe 80018580: A460E458  sh      zero, -0x1ba8(v1) ; [8005E458]
+exe 80018588: 2484E458  addiu   a0, a0, -0x1ba8 ; =8005E458
+exe 800185B4: 2444E458  addiu   a0, v0, -0x1ba8 ; =8005E458
+exe 80018740: 8465E462  lh      a1, -0x1b9e(v1) ; [8005E462]
+exe 80019778: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 80019A0C: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 80019BD8: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 8001AA7C: 2457E500  addiu   s7, v0, -0x1b00 ; =8005E500
+exe 8001ACD4: 8446E500  lh      a2, -0x1b00(v0) ; [8005E500]
+exe 8001AD28: 2444E4D0  addiu   a0, v0, -0x1b30 ; =8005E4D0
+exe 8001D0D4: 2445E568  addiu   a1, v0, -0x1a98 ; =8005E568
+exe 8001D164: 2456E568  addiu   s6, v0, -0x1a98 ; =8005E568
+exe 8001D224: 9462E568  lhu     v0, -0x1a98(v1) ; [8005E568]
+exe 80027AD4: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 80028F34: 2450E4D0  addiu   s0, v0, -0x1b30 ; =8005E4D0
+exe 80028FA0: 2442E538  addiu   v0, v0, -0x1ac8 ; =8005E538
+exe 8002A1B4: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 8002A520: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 8002BE6C: 2484E4D0  addiu   a0, a0, -0x1b30 ; =8005E4D0
+exe 8002BED0: 2633E4D0  addiu   s3, s1, -0x1b30 ; =8005E4D0
+exe 8002C60C: 8C43E53C  lw      v1, -0x1ac4(v0) ; [8005E53C]
+exe 8002DB7C: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+exe 8002E318: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+exe 8002E5BC: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+exe 8002EC94: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+exe 8002ED28: 8C43E560  lw      v1, -0x1aa0(v0) ; [8005E560]
+exe 8002F264: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+exe 8002F730: 9043E525  lbu     v1, -0x1adb(v0) ; [8005E525]
+exe 8002FEE4: 8C42E4BC  lw      v0, -0x1b44(v0) ; [8005E4BC]
+e4.ovl 80098F90: 8C43E520  lw      v1, -0x1ae0(v0) ; [8005E520]
+e234_0.ovl 801DC348: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e234_0.ovl 801DC3AC: 24C6E500  addiu   a2, a2, -0x1b00 ; =8005E500
+e234_0.ovl 801DC664: 24C2E538  addiu   v0, a2, -0x1ac8 ; =8005E538
+e234_0.ovl 801DC68C: 24C3E538  addiu   v1, a2, -0x1ac8 ; =8005E538
+e234_0.ovl 801DC690: 8CC2E538  lw      v0, -0x1ac8(a2) ; [8005E538]
+e234_0.ovl 801DC6E0: 24C3E538  addiu   v1, a2, -0x1ac8 ; =8005E538
+e234_0.ovl 801DCCE0: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e234_0.ovl 801DE610: 2442E500  addiu   v0, v0, -0x1b00 ; =8005E500
+e234_0.ovl 801DE8A8: 8C43E53C  lw      v1, -0x1ac4(v0) ; [8005E53C]
+e234_0.ovl 801DEA7C: 8C43E53C  lw      v1, -0x1ac4(v0) ; [8005E53C]
+e234_0.ovl 801DECEC: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e234_0.ovl 801DF8FC: A040E4C4  sb      zero, -0x1b3c(v0) ; [8005E4C4]
+e234_0.ovl 801DF90C: A062E4C4  sb      v0, -0x1b3c(v1) ; [8005E4C4]
+e234_0.ovl 801E0610: 9482E532  lhu     v0, -0x1ace(a0) ; [8005E532]
+e234_0.ovl 801E09B4: 8C62E53C  lw      v0, -0x1ac4(v1) ; [8005E53C]
+e234_0.ovl 801E4FA4: 8C62E538  lw      v0, -0x1ac8(v1) ; [8005E538]
+e234_0.ovl 801E4FA8: 2463E538  addiu   v1, v1, -0x1ac8 ; =8005E538
+e234_0.ovl 801E4FDC: 9043E4C4  lbu     v1, -0x1b3c(v0) ; [8005E4C4]
+e234_0.ovl 801E4FF0: 9462E548  lhu     v0, -0x1ab8(v1) ; [8005E548]
+e234_0.ovl 801E5008: 8462E548  lh      v0, -0x1ab8(v1) ; [8005E548]
+e234_0.ovl 801E502C: 8C50E560  lw      s0, -0x1aa0(v0) ; [8005E560]
+e234_0.ovl 801E5048: 8C43E4C0  lw      v1, -0x1b40(v0) ; [8005E4C0]
+e234_0.ovl 801E5058: 2484E530  addiu   a0, a0, -0x1ad0 ; =8005E530
+e242_0.ovl 801DB6B0: A040E4C4  sb      zero, -0x1b3c(v0) ; [8005E4C4]
+e242_0.ovl 801DB734: A064E4C4  sb      a0, -0x1b3c(v1) ; [8005E4C4]
+e242_0.ovl 801DD0A0: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801DE52C: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801DF494: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801DF930: 24E6E4D0  addiu   a2, a3, -0x1b30 ; =8005E4D0
+e242_0.ovl 801DF968: 8CEFE4D0  lw      t7, -0x1b30(a3) ; [8005E4D0]
+e242_0.ovl 801E0314: 24E2E4D0  addiu   v0, a3, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E0348: 8CECE4D0  lw      t4, -0x1b30(a3) ; [8005E4D0]
+e242_0.ovl 801E072C: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E13AC: 2442E500  addiu   v0, v0, -0x1b00 ; =8005E500
+e242_0.ovl 801E1404: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E1464: 8C62E4CC  lw      v0, -0x1b34(v1) ; [8005E4CC]
+e242_0.ovl 801E1474: 9462E532  lhu     v0, -0x1ace(v1) ; [8005E532]
+e242_0.ovl 801E1484: 9462E532  lhu     v0, -0x1ace(v1) ; [8005E532]
+e242_0.ovl 801E1F14: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E234C: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E2934: 8C43E53C  lw      v1, -0x1ac4(v0) ; [8005E53C]
+e242_0.ovl 801E296C: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E3220: 2462E4D0  addiu   v0, v1, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E322C: 8C66E4D0  lw      a2, -0x1b30(v1) ; [8005E4D0]
+e242_0.ovl 801E3404: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e242_0.ovl 801E3BC4: 8C44E560  lw      a0, -0x1aa0(v0) ; [8005E560]
+e233_0.ovl 801DB800: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801DCCE4: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801DD34C: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801DDDF0: 2462E4D0  addiu   v0, v1, -0x1b30 ; =8005E4D0
+e233_0.ovl 801DDDF8: 8C65E4D0  lw      a1, -0x1b30(v1) ; [8005E4D0]
+e233_0.ovl 801DE2A8: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801DF488: 24A3E4D0  addiu   v1, a1, -0x1b30 ; =8005E4D0
+e233_0.ovl 801DF49C: 8CA2E4D0  lw      v0, -0x1b30(a1) ; [8005E4D0]
+e233_0.ovl 801DFBD4: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E0CEC: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E10BC: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E2068: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E237C: 2442E500  addiu   v0, v0, -0x1b00 ; =8005E500
+e233_0.ovl 801E23D8: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E244C: 9443E532  lhu     v1, -0x1ace(v0) ; [8005E532]
+e233_0.ovl 801E28DC: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E3258: 2462E4D0  addiu   v0, v1, -0x1b30 ; =8005E4D0
+e233_0.ovl 801E325C: 8C66E4D0  lw      a2, -0x1b30(v1) ; [8005E4D0]
+e233_0.ovl 801E350C: 8C43E53C  lw      v1, -0x1ac4(v0) ; [8005E53C]
+e233_0.ovl 801E3544: 2610E4D0  addiu   s0, s0, -0x1b30 ; =8005E4D0

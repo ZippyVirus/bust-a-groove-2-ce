@@ -7,7 +7,7 @@
    "component": "Main Executable",
    "name": "Camera_UpdateAttackTarget",
    "confidence": "Confirmed",
-   "evidence": "Studio decompilation 2026-10-26: owner byte 8005E525 selects P1/P2/both; mode2/submode1 calls this target update before easing and final stage callback. Targets actor center/height via80014068, eye target plus rotated1800, hold8005E44E. Both BAG1 directors omitted this owner gate and overwrote the eased pose. See notes/attack_camera_20261026/HANDOFF.md."
+   "evidence": "Studio decompilation 2026-10-26: owner byte 8005E525 selects P1/P2/both; mode2/submode1 calls this target update before easing and final stage callback. Targets actor center/height via80014068, eye target plus rotated1800, hold8005E44E. Both BAG1 directors omitted this owner gate and overwrote the eased pose. See notes/attack_camera_20261026/HANDOFF.md. RETAIL-2026-11-25-CAMERA: Retail re-read agrees: both MatchSide attack_timer (8005FC36/8005FC68) 0 -> owner 0, hold -1, roll 0; owner 1/2 with hold > 0: goal = attacker camera target, eye = target + (0,0,0x708) (RotMatrix of zero angles), y >= 0x1F4, hold--; else wide default goal. Live checks: notes/vanilla_camera_20261125/TRACE.md."
   },
   {
    "address": "800359A0",
@@ -521,7 +521,7 @@
    "component": "Main Executable",
    "name": "Fever_LoadStep",
    "confidence": "Likely",
-   "evidence": "(0) start loading the Fever routine, (1) poll (notes/FRIDA_PORT_RESEARCH.md section 12)."
+   "evidence": "(0) start loading the Fever routine, (1) poll (notes/FRIDA_PORT_RESEARCH.md section 12). RETAIL-2026-11-25-CAMERA: Rename of Fever_LoadStep: loads entry 80056704[character*2 + g_FeverMode-1] (BUST2.BIN 0x13..0x32) into *8008A30C+0x5BC; child 0 clips appended to dancer 8008A31C (800314F0..800315FC); child 1 camera paths appended to the shared list 8005E668 (80031674..800316C8). Callers Game Flow 800990C8 (a0 0), 800990D8 (a0 1); exe 8003507C/80035090. Live checks: notes/vanilla_camera_20261125/TRACE.md. (this pass names it FeverPackage_Load; existing name kept)"
   },
   {
    "address": "80011C3C",
@@ -541,8 +541,8 @@
    "address": "8001361C",
    "component": "Main Executable",
    "name": "Exe_FrameUpdateA",
-   "confidence": "Likely",
-   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags. 2026-11-06: role Likely = per-frame match camera director. With game type not 3..5, section none/both and owner 0x8005E525 == 0: P1 attack_state 8005FC44 only -> owner 1, P2 8005FC76 only -> owner 2, both -> owner 3 (hold 0x8005E44E 30/30/0; stage kind 11: 25). Then solo-turn, result and Fever shots and Camera_BuildView. Name kept for continuity; readable/battle_support.c."
+   "confidence": "Confirmed",
+   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags. 2026-11-06: role Likely = per-frame match camera director. With game type not 3..5, section none/both and owner 0x8005E525 == 0: P1 attack_state 8005FC44 only -> owner 1, P2 8005FC76 only -> owner 2, both -> owner 3 (hold 0x8005E44E 30/30/0; stage kind 11: 25). Then solo-turn, result and Fever shots and Camera_BuildView. Name kept for continuity; readable/battle_support.c. RETAIL-2026-11-25-CAMERA: Keep the name; it is the match camera director. Stage_RunUpdate 80013644; intro hand-over 80013654..8001371C; game types 3..5 skip the director 80013724; attack owner 80013740..8001383C; pre-solo cut arm/restore 80013880..80013B0C (not kinds 5/11); stage-event shot 80013BE4..80013C2C; section shot 80013C34..80013CAC; result shot edge 80013CB4..80013CD8; Fever 80013CE0..80013D34; mode dispatch 80013D6C..80013DD8; fade 80013DDC; shake 80013DF8; Camera_BuildView 80013E18. Live checks: notes/vanilla_camera_20261125/TRACE.md."
   },
   {
    "address": "8002F1EC",
@@ -795,7 +795,7 @@
    "component": "Main Executable",
    "name": "Camera_StartResultShot",
    "confidence": "Confirmed",
-   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
+   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/. RETAIL-2026-11-25-CAMERA: Retail re-read: winner from 8005FB89; draw -> Camera_Reset; slots ordinary 0x18+rand%3 (winner) / 0x15+rand%3 (other dancer when only the winner's actor byte +7 is set); Shorty 0xD+rand%2 (flags 0xF0) / 0xB+rand%2; stage 11 7/4+rand%3; speed -0x400; 8004F41C pose table sets 8005E528 and x/z shifts. Live checks: notes/vanilla_camera_20261125/TRACE.md.",
    "comment": "Confirmed result camera dispatcher: selects path slots 24..26 for host stage zero and calls Camera_PlayPath at -1024 (quarter path frame per game frame). Native paths are 60 frames; a repeated 240-frame BAG1 dance path caused the long ported-stage result wait."
   },
   {
@@ -803,7 +803,7 @@
    "component": "Main Executable",
    "name": "Camera_PlayPath",
    "confidence": "Confirmed",
-   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
+   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/. RETAIL-2026-11-25-CAMERA: Retail re-read: start sets mode 1, path 8005E4A0, time 8005E428 = 0, step 8005E42C = (count<<12)/speed or -speed, offset 8005E438; update samples/interpolates keys (LoadAverage12 800479DC), time += step*g_FrameStep, mode 0 at the end, offset per flag bits 0x02..0x80, mirror 0x100, look-at. [R] step 0x402, offset flags 0x17E on a P2 solo. Live checks: notes/vanilla_camera_20261125/TRACE.md.",
    "comment": "Confirmed camera path player: a non-null path starts mode 1 at 8005E520; a null path advances its fixed-point frame and clears mode at path end. Negative duration is direct fixed-point speed, so -1024 plays at quarter speed. MatchEnd_WaitIdleAndBranch waits for mode zero."
   },
   {
@@ -942,15 +942,15 @@
   {
    "name": "Camera_PlaySlot",
    "confidence": "Confirmed",
-   "evidence": "Listing: index below 0x100 reads the stage object list +0xA4, else the shared list *8005E668 + 4 at index - 0x100, then Camera_PlayPath. Read for the BAG1 Fever camera work 2026-11-02.",
+   "evidence": "Listing: index below 0x100 reads the stage object list +0xA4, else the shared list *8005E668 + 4 at index - 0x100, then Camera_PlayPath. Read for the BAG1 Fever camera work 2026-11-02. RETAIL-2026-11-25-CAMERA: Retail re-read (was Studio/CE): slot < 0x100 -> *(stage+0xA4)[slot]; else (*(*8005E668+4))[slot-0x100]. Scale 8005E49C from 8004F324/8004F35C/8004F394 (kinds 0/3/7), shared: 8004F3CC/8004F3DC/0x299 (FeverMode 1, kinds 0/3/11) or 8004F3EC/8004F404. [R] Shorty solos: scale 0x100, step 0x402. Live checks: notes/vanilla_camera_20261125/TRACE.md.",
    "comment": "Plays a camera path by index; sets the shot length byte 8005E49C from per-stage tables, by g_FeverMode for index >= 0x100.",
    "address": "80014328",
    "component": "Main Executable"
   },
   {
    "name": "Camera_FeverShots",
-   "confidence": "Likely",
-   "evidence": "Called from Exe_FrameUpdateA 80013D08 when g_FeverStarted and g_FeverMode 1. Same picker as BAG1 800190E0: a random shared path at a beat interval, never the same twice.",
+   "confidence": "Confirmed",
+   "evidence": "Called from Exe_FrameUpdateA 80013D08 when g_FeverStarted and g_FeverMode 1. Same picker as BAG1 800190E0: a random shared path at a beat interval, never the same twice. RETAIL-2026-11-25-CAMERA: Retail: g_FeverMode 1. First frame init 8005E3A0..A6, 8004F53C = (rand&3)==0. Every 8 beats (beat&7==1 past the Fever intro beats): shared 0x101..0x106 over 8 beats, no repeat (ordinary); Shorty: Camera_PlayPathWindow on stage slots from 8004F540; beat >= 0x20: finale 0x100 (Shorty 0x107/0x108). Supersedes the Likely entry. Live checks: notes/vanilla_camera_20261125/TRACE.md.",
    "comment": "Native Fever camera. On ported stages BAG1 handler 800190E0 overrides its pose (notes/heat1_port/FEVER.md).",
    "address": "800156E8",
    "component": "Main Executable"
@@ -1162,8 +1162,8 @@
    "address": "80013E50",
    "component": "Main Executable",
    "name": "Camera_InitMatch",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). Called by Match_Prepare, VsMatch_LoadScene, Practice_LoadScene. readable/battle_support.c."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). Called by Match_Prepare, VsMatch_LoadScene, Practice_LoadScene. readable/battle_support.c. RETAIL-2026-11-25-CAMERA: Retail listing: home eye (0,0x1F5,0xA6A) / target (0,0x1F5,0); zeroes 8005E4C0, 8005E4C4, 8005E548; Camera_Reset; intro = stage slot 0 via 80014300 at speed -0x400 (80013EF4..80013F04), Dance View on stage kind 0 calls Camera_StartDance instead; resets director state; srand(rand*GetRCnt(2)); 80017F18, 80018560, 80018088. Callers Game Flow 800965AC, 80099CD4, 8009DA18. Live checks: notes/vanilla_camera_20261125/TRACE.md."
   },
   {
    "address": "8001DFAC",
@@ -1639,6 +1639,272 @@
    "name": "Effect_UpdateCounterRing",
    "confidence": "Likely",
    "evidence": "RETAIL-2026-11-25-JAMMER: Actor_UpdateEffect target for id 0x15 (800101F0[20]); updates actor+0x1726 (80018DF0..80018E18); 80019470 (called at 80018FAC) clears +0x1724 at 80019660. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "800140EC",
+   "component": "Main Executable",
+   "name": "Blob_BuildIndex",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Walks {u32 size; data} records until size 0 (delay-slot a0+=4), stores data pointers, returns count. Used for the stage path list (80031AC4), the shared list (8003230C, 800316A4) and clips. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014124",
+   "component": "Main Executable",
+   "name": "CameraPath_ReadKey",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: u16 count, u16 w: w&0xFFF -> 8006EE84; format = word>>30; bit0 clear -> fixed target at +4, keys at +0xA; key strides 6/12/8/14 (eye, +target, +roll); mirror flag negates eye.x/target.x (800142D0). All 18 Shorty, 28 Heat, 30 Comet paths decode (static/paths.py). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014300",
+   "component": "Main Executable",
+   "name": "Camera_PlayPathUnscaled",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005E49C = 0x100 then Camera_PlayPath; only caller Camera_InitMatch 80013F00. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8001452C",
+   "component": "Main Executable",
+   "name": "Camera_StartTrack",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005E49C = 0x100, Camera_Track(a0), 8005E427 = a2. Callers 80016C8C, 80016EBC, 80016EE4 (sub 1), 8001823C, 80018274 (sub 3). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014564",
+   "component": "Main Executable",
+   "name": "Camera_BlendTo",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Wrapper of 80014F54; callers 80016CEC, 80016D60, 80016DCC, 80016DE8 (all 30 ticks). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014584",
+   "component": "Main Executable",
+   "name": "Camera_Reset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Scale 0x100, mode 0, path 0, track 0, eye = 8005E4F0, target = 8005E550, Camera_LookAt, roll 0. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014628",
+   "component": "Main Executable",
+   "name": "Camera_HoldUpdate",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Mode 0 handler (80013DD4): outside solos and while 8005E3E8, 8001834C then Camera_LookAt. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014A6C",
+   "component": "Main Executable",
+   "name": "Camera_Track",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Mode 2. Start: sub 1 dance rail (8005E414 = stage path 8005E44D + deck pick; flip 8004F41A), sub 3 stage-event orbit. Update: sub 1 pre-solo orbit cut / flash triggers, Camera_UpdateRailGoal, Camera_UpdateAttackTarget, Camera_EaseToGoal (1/8), look-at; sub 2 dancer close-up (no retail caller found); sub 3 1/8 ease to 8005E3F4/8005E404. [R] sub 1 in both sections. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80014F54",
+   "component": "Main Executable",
+   "name": "Camera_Blend",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Mode 4: linear lerp of eye and target from 8005E378/88 to 8005E358/68 over 8005E39C ticks (timer 8005E398), mode 0 at the end. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80015BC0",
+   "component": "Main Executable",
+   "name": "Camera_FeverMode2Shots",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: g_FeverMode != 1 (80013D34, not stage 11): scripts 8004F59C[rand%3] of {who, beats}; shared slots 0x100+0..7 (Shorty 0xB..0x12) by 4-/8-beat pools, finals 0x108/0x109/0x10A (Shorty 0x113/0x114/0x115). Name pending the meaning of FeverMode 2. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800160D4",
+   "component": "Main Executable",
+   "name": "Camera_RandomOrbitCut",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Random yaw/pitch and distance (0x30E..0x130D) around Actor_GetCameraTarget(dancer[a0]); eye/target scaled by stage s16 +4; look-at. Callers 80014CF8 (pre-solo, 2 beats after arming), 8001772C/800177E4 (Fever finale). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800162A8",
+   "component": "Main Executable",
+   "name": "Camera_UpdateGoalDistance",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005E4BC = SquareRoot0(|8005E3C8 - eye|^2); 8005E4BC = -1 each frame at 80013D68; read at 8002FEE4 (not traced). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80016328",
+   "component": "Main Executable",
+   "name": "Camera_EaseToGoal",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: eye += (8005E3C8-eye)>>3, target += (8005E3D8-target)>>3. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800166EC",
+   "component": "Main Executable",
+   "name": "Camera_PlayPathWindow",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Plays keys [start/parts, (start+len)/parts) of a path over `ticks`; caller 80015B78 (Shorty Fever) with parts 16, len 8. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80016808",
+   "component": "Main Executable",
+   "name": "CameraOffset_SetDefaultFlags",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: offset->flags = 0x7E unless stage kind 11. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80016830",
+   "component": "Main Executable",
+   "name": "Camera_UpdateRailGoal",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Lean target from (P2-P1)/3*2 quantised by 8004F5AC {0,0x3E8,0x7D0,0xBB8,0xFA0}, 8005E3C0 eased 1/8; rail 8005E414 sampled at (keys-1)*(0x1000+-lean)/2 into 8005E3C8/8005E3D8; live pose restored. [R] 8005E3C0 = 993 / 1950..1993. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80016BA8",
+   "component": "Main Executable",
+   "name": "Camera_StartDance",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Intro end: kind 5 converts eye/target to the rig frame (80017E8C/80017EB8); Camera_StartTrack(1); Camera_UpdateRailGoal(0,0); Camera_BlendTo(30, goal). Game types 3/4: fixed 30-tick blends to 8004F5B8/8004F5C8 and 8004F5D8. Callers 80013694, 80013EDC. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80016E0C",
+   "component": "Main Executable",
+   "name": "Camera_StartSectionShot",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Turn 0/3: resume (8005E4CC 2->3) or restart the rail; turn 1/2: per-kind solo slot (Heat 0xF+rand%6 / 4..14 minus 9; Shorty 4+rand%7 or eligibility rows 8004F5E1/8004F611; default 0xF+rand%6 / 4+rand%11) over 8/16/20 beats, target = soloist, P2 mirrored (flags 0x17E). [R] Shorty P2 solos slots 6, 9, 10 over 16 beats. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800176C0",
+   "component": "Main Executable",
+   "name": "Camera_FeverFinaleCuts",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 1 Fever in 4 on ordinary stages: beats 0x1D..0x1F measure frames per beat into 8004F648 (=frames/12+1); beat 0x20: every 8004F648-th call Camera_Reset + Camera_RandomOrbitCut(winner). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800177FC",
+   "component": "Main Executable",
+   "name": "Camera_DancersMidpoint",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: x/z average of Actor_GetWorldCenter of both dancers, y average of their heights (+0x1538). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8001789C",
+   "component": "Main Executable",
+   "name": "CameraPath_SampleKey",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: CameraPath_ReadKey into eye 8005E538 / target 8005E4A8, roll 8005E560, then 800178F0(8005E49C). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800178F0",
+   "component": "Main Executable",
+   "name": "Camera_ScaleEyeTarget",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: eye and target *= a0 >> 8. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80017998",
+   "component": "Main Executable",
+   "name": "Camera_LookAt",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: angles.x = -ratan2(dy, sqrt(dx^2+dz^2)), angles.y = -ratan2(dz, dx) + 0x400, angles.z = 0x800 into 8005E530. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80017E8C",
+   "component": "Main Executable",
+   "name": "Stage_GetRigInverse",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: TransposeMatrix(stage+0x34, out) (800462FC swaps off-diagonals). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80017EB8",
+   "component": "Main Executable",
+   "name": "Stage_ToRigLocal",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: ApplyMatrixLV(m, v - stage+0x48..0x50, out). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80017F18",
+   "component": "Main Executable",
+   "name": "Camera_InitRailDeck",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005E44D = 1 (0x10 kind 11), deck 8005E468/8005E478 (kind 5)/8005E488 of 3 shuffled; [R] 8005E478 = {2,1,0} / {1,0,2}. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8001801C",
+   "component": "Main Executable",
+   "name": "Camera_NextRailSlot",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Cursor 8004F64C = (cursor+1) % 8005E494; returns deck[cursor]. [R] rails 1..3 change at each both-section start. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80018088",
+   "component": "Main Executable",
+   "name": "Camera_ClearStageEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005E524 = 0, 8005E3E8 struct cleared, goals from 80052020. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800180E4",
+   "component": "Main Executable",
+   "name": "Camera_StartStageEventShot",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005FBA8 type via 80010180: 0 PlaySlot(8005FBA1, 8005FBAB beats, flags 0); 1..4 orbit distance 0x4B0/0x12C/0x258/0x320 + Camera_StartTrack(3); 5 eye to the slot's last key, mode 0. Sets 8005E3E8 active, keep_view (0 on kinds 3, 5, ...), end beat, no_rig = 8005FC14==1. Caller 80013C10. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8001834C",
+   "component": "Main Executable",
+   "name": "Camera_ApplyEventLookTarget",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: If 8005FBE6: target = 8005FBE0/E2/E4. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8001838C",
+   "component": "Main Executable",
+   "name": "Camera_SetEventLookGoal",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Event goal target 8005E404 = 8005FBE0.. if 8005FBE6 else Camera_DancersMidpoint. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800183E8",
+   "component": "Main Executable",
+   "name": "Camera_UpdateStageEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Ends the event (80018434) when 8005E3EC < g_BeatIndex or 8005E525 != 0. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80018434",
+   "component": "Main Executable",
+   "name": "Camera_EndStageEvent",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: If no_rig: eye/target into the rig frame, and unless keep_view snap to 8005E3C8/8005E3D8; clears the event; 8005E41C = 0xFF (forces a section shot), 8005E420 = 8005FB48. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80018560",
+   "component": "Main Executable",
+   "name": "ScreenFade_Reset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Zeroes 8005E458..8005E462. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80018584",
+   "component": "Main Executable",
+   "name": "ScreenFlash_Start",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 8005E45C mode 2, level 0, speed 0x36, blend 1 (ramps up to 0x100 then stops). Caller 80014D4C (pre-solo flash beat). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "800185AC",
+   "component": "Main Executable",
+   "name": "ScreenFade_Update",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Modes 1 (fade down), 2 (ramp up, stop at 0x100), 3 (hold); draws with 80018680. Called each frame at 80013DDC. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80018680",
+   "component": "Main Executable",
+   "name": "ScreenFade_Draw",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: DR_MODE + 512x240 TILE, grey = level, semi-transparency mode 8005E462, linked into the current OT. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "80031740",
+   "component": "Main Executable",
+   "name": "Stage_LoadItems",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Copies stage items s2 (model), s2+1 (camera paths) and for kinds 1/2 s2+2 into the record; builds +0xA4 path index and +0xA0 count (80031AC4..80031AD0). [R] Shorty count 18. Live checks: notes/vanilla_camera_20261125/TRACE.md."
   }
  ],
  "globals": [
@@ -2311,7 +2577,7 @@
    "component": "Main Executable",
    "name": "g_CameraDistance",
    "confidence": "Confirmed",
-   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: s16 subtracted from the third view translation term in Camera_BuildView (80017AC4)."
+   "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: s16 subtracted from the third view translation term in Camera_BuildView (80017AC4). RETAIL-2026-11-25-CAMERA: Only retail exe write is sh zero at 80013EA4 (Camera_InitMatch); no overlay write in Game Flow, Heat, Comet or Shorty; [R] 0 in every captured Shorty tunnel frame -> the 8005E4C4 quartering has no visible effect in retail. Live checks: notes/vanilla_camera_20261125/TRACE.md."
   },
   {
    "address": "8005E4C4",
@@ -2522,6 +2788,251 @@
    "name": "g_SideAnimCtrl",
    "confidence": "Confirmed",
    "evidence": "RETAIL-2026-11-25-JAMMER: Anim controllers 80060CC8 + side*0x98 (Match_UpdateFrame 8009D3AC, +0x98 at 8009D4F8), companion at +0x4C (Actor_RequestClip 80027B84: 80060D14 + side*0x98). +0 actor, +0x10 fraction, +0x14 step, +0x18 frames left, +0x1C/+0x20 clip_param and ticks left, +0x40/+0x44 reaction follow-up. Retail USA bytes 2026-11-25, notes/vanilla_jammer_20261125 (static only). Live checks: notes/vanilla_jammer_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E338",
+   "component": "Main Executable",
+   "name": "g_CamPreSoloEye",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Saved at arming (80013AB8..80013AE0), restored at 800138D8 (eye; target pair 8005E348). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E358",
+   "component": "Main Executable",
+   "name": "g_CamBlendToEye",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Camera_Blend goal eye (80014FDC); 8005E368 goal target, 8005E378/8005E388 from eye/target, 8005E398 timer, 8005E39C ticks. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E3A0",
+   "component": "Main Executable",
+   "name": "g_CamFeverPick",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Fever shot picker: +0 base slot, +1 count, +2 finale/late slot, +3 last pick (s8), +4 s16 finale state, +6 winner side (800156E8). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E3C0",
+   "component": "Main Executable",
+   "name": "g_CamLean",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Rail lean, eased 1/8 toward quantised score difference (80016830). [R]. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E3C8",
+   "component": "Main Executable",
+   "name": "g_CamGoalEye",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Goal of the 1/8 easing (80016328); 8005E3D8 = g_CamGoalTarget. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E3E8",
+   "component": "Main Executable",
+   "name": "g_StageEventCam",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: +0 active, +1 keep_view_at_end, +2 s16 no_rig, +4 end beat, +8 orbit distance, +0xC goal eye, +0x1C goal target (800180E4, 80018434, 80014C00, 80014E7C). Camera_BuildView reads +0/+2 for the stage-rig gate. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E414",
+   "component": "Main Executable",
+   "name": "g_CamRailPath",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Rail path chosen at track start (80014B7C). [R] slots 1..3. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E418",
+   "component": "Main Executable",
+   "name": "g_CamPrevFever",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Edge detector of 8005FC81 (80013D54); 8005E419 = previous 8005FBCA (80013D4C). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E41C",
+   "component": "Main Executable",
+   "name": "g_CamPrevTurn",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Previous g_SectionTurn (80013D58); 0xFF forces a section shot (8001852C); 8005E420 previous g_SectionBeatsLeft. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E424",
+   "component": "Main Executable",
+   "name": "g_CamPreSoloBeat",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Beat when the pre-solo cut was armed (80013A94); orbit cut at +2 beats (80014CE0..80014CF8); cleared at the solo (800138D4). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E426",
+   "component": "Main Executable",
+   "name": "g_CamP1SoloCount",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Incremented on P1 solo shots, saturating at 2 (80016F74..80016F8C); column of 8004F2EC. [R] 1. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E428",
+   "component": "Main Executable",
+   "name": "g_CamPathTime",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: key<<12|frac (Camera_PlayPath). [R]. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E42C",
+   "component": "Main Executable",
+   "name": "g_CamPathStep",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Per-tick step (800146FC/80014708). [R] 0x402 = 120 keys over 479 ticks (16 beats). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E438",
+   "component": "Main Executable",
+   "name": "g_CamPathOffset",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: VEC4 with flags at +0xC (8005E444): 0x02/04/08 eye xyz, 0x10/20/40 target xyz, 0x80 target y += 8005E528, 0x100 mirror X. [R] 0x17E on P2 solos. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E44D",
+   "component": "Main Executable",
+   "name": "g_CamRailBase",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: First rail slot, 1 (0x10 on kind 11) (80017F84). [R] 1. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E44E",
+   "component": "Main Executable",
+   "name": "g_CamAttackHold",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 30 (25 on some stage-11 cases) at attack start; decremented per call in 800163DC. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E458",
+   "component": "Main Executable",
+   "name": "g_ScreenFade",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: +2 flash beat (pre-solo, random), +4 mode, +6 level, +8 speed, +0xA blend (80018560..80018680). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E49C",
+   "component": "Main Executable",
+   "name": "g_CamPathScale",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Scale applied to every sampled key (800178CC); per-stage tables in Camera_PlaySlot. [R] 0x100 on Shorty. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E4A0",
+   "component": "Main Executable",
+   "name": "g_CamPath",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Path being played; cleared when it ends (800148C8). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E4B8",
+   "component": "Main Executable",
+   "name": "g_CamTrackSub",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Camera_Track submode (80014AA4). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E4CC",
+   "component": "Main Executable",
+   "name": "g_CamIntroState",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 0 intro path, 1 blend to the rail (80013698), 2 blended (800136C4), 3 director running (80016ECC/80016EE8). Gate in Camera_BuildView for kind 5. [R] 3. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E4F0",
+   "component": "Main Executable",
+   "name": "g_CamHomeEye",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: (0,0x1F5,0xA6A) at init; dance start view at 800136D0 / 80016EFC; used by Camera_Reset; 8005E550 = g_CamHomeTarget. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E520",
+   "component": "Main Executable",
+   "name": "g_CamMode",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 0 hold, 1 path, 2 track, 4 blend (dispatch 80013D6C..80013DD8); Game Flow waits for 0 at 80098F90. Replaces g_WaitCondE520 (Unknown). [R] 1/2. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E525",
+   "component": "Main Executable",
+   "name": "g_CamAttackOwner",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 0, 1 P1, 2 P2, 3 both, from MatchSide attack_state 8005FC44/8005FC76 (80013778..8001383C); cleared when both attack timers are 0 (80016428). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005E528",
+   "component": "Main Executable",
+   "name": "g_CamTargetLift",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Added to target.y by offset flag 0x80 (800149F0); set by the result shot from a pose node (800155D8). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F2E8",
+   "component": "Main Executable",
+   "name": "g_CamWinnerSide",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Written by Camera_StartResultShot (0/1/-1), read by the Fever pickers. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F2EC",
+   "component": "Main Executable",
+   "name": "g_PreSoloCutEnable",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: u8[13][3] by stage kind and 8005E426: 1 for kinds 0..11, 0 for kind 12 (80013A54..80013A80). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F324",
+   "component": "Main Executable",
+   "name": "g_HeatShotScale",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: u16[27] path scale for stage kind 0 (8001438C); 8004F35C kind 3, 8004F394 kind 7; shared: 8004F3CC/8004F3DC (Fever mode 1), 8004F3EC/8004F404. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F540",
+   "component": "Main Executable",
+   "name": "g_ShortyFeverWindows",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: u8 pairs {stage slot, start sixteenth}: (4,2)(5,7)(6,7)(7,2)(8,2)(9,7)(10,3) (80015B40..80015B78). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F59C",
+   "component": "Main Executable",
+   "name": "g_FeverMode2Scripts",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: 3 pointers to {s16 who, s16 beats} lists ending -1 (80015C44..80015C78). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F5AC",
+   "component": "Main Executable",
+   "name": "g_CamLeanSteps",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: u16 run {0,0x3E8,0x7D0,0xBB8,0xFA0,0xFFFF} read with stride 2 (800168A0..800169AC). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F41A",
+   "component": "Main Executable",
+   "name": "g_CamRailFlip",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Rail direction flip (80014AEC..80014B54), passed to Camera_UpdateRailGoal (80014D84). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8004F64C",
+   "component": "Main Executable",
+   "name": "g_CamRailCursor",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Deck cursor (8001801C). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005FB64",
+   "component": "Main Executable",
+   "name": "g_StageEventCueChanged",
+   "confidence": "Likely",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Cleared at 8002FCC8 and set at 8002FE6C by Stage_UpdateTimeline when 8005FB46 changes; read by stage pre-draw callbacks (Heat 801DC908, Shorty 801E2578) and the director (80013BE4). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+  },
+  {
+   "address": "8005FBA8",
+   "component": "Main Executable",
+   "name": "g_StageEventShotType",
+   "confidence": "Confirmed",
+   "evidence": "RETAIL-2026-11-25-CAMERA: Jump index of 800180E4 (0..5); 8005FBA1 slot; 8005FBAA s16 whose high byte is the length in beats; 8005FBE0 look target with enable 8005FBE6; 8005FC14 no-rig flag. Written by stage overlays only (Heat 801DC960.., Shorty 801E25D0..). Live checks: notes/vanilla_camera_20261125/TRACE.md."
   }
  ]
 }
