@@ -167,7 +167,8 @@ typedef struct ButtonPopup {
 
 /* Centre lamp meter, 0x8009EE80 (g_LampMeter). */
 typedef struct MeterLamp {
-    s16 field_0x00;         /* +00 zeroed when a fly-off starts. Unknown */
+    s16 field_0x00;         /* +00 zeroed when a fly-off starts (LampMeter_Update fly-off state 1, where the timer
+                             * +02 is left as it is); no Game Flow routine reads it. Unknown */
     s16 timer;              /* +02 frames in the current state */
     s16 duration;           /* +04 state length; finale state 1 waits duration*8 */
     s16 scale;              /* +06 4.12 scale for lit lamps */
@@ -180,7 +181,8 @@ typedef struct MeterColumn {
     MeterLamp flyoff[3];    /* +00 lamps flying away after an overflow */
     MeterLamp lit[3];       /* +24 lit lamps, row 0 = bottom (y 0xDB), row k at y 0xDB-7k */
     u8  count;              /* +48 lamp count 1..3 (cycles 1->2->3->1 per event) */
-    u8  shown;              /* +49 lamps displayed (catches up with count) */
+    u8  shown;              /* +49 lit lamps drawn (lit[0..shown-1]): +1 per event, emptied by a fly-off and
+                             * refilled from pending */
     u8  pending;            /* +4A lamps to relight after an overflow fly-off */
     u8  flyoff_active;      /* +4B nonzero while flyoff[] animates */
 } MeterColumn;
@@ -206,16 +208,18 @@ typedef struct PopupGlyphDef {
     s16 clut_row;           /* +4 CLUT = g_HudSprites[2].clut + clut_row*0x40 */
 } PopupGlyphDef;
 
-/* One letter of a pop-up word. */
+/* PsyQ SVECTOR layout (8 bytes, halfword aligned). */
+typedef struct SVector {
+    s16 vx, vy, vz;         /* +0 */
+    s16 pad;                /* +6 */
+} SVector;
+
+/* One letter of a pop-up word. rot and spin are two SVECTORs (2026-11-26): HudPopup_DrawSpinningGlyph passes
+ * &rot to RotMatrix (8004633C), and HudPopup_ResetSide copies the 8 bytes of rot to spin as one unaligned word
+ * pair (lwl/lwr, swl/swr at 800911A8..800911C4), the code of an SVECTOR struct assignment. */
 typedef struct PopupGlyph {
-    s16 rot_x;              /* +00 rotation angle (SVECTOR for RotMatrix 8004633C) */
-    s16 rot_y;              /* +02 */
-    s16 rot_z;              /* +04 */
-    s16 pad_06;             /* +06 SVECTOR pad */
-    s16 spin_x;             /* +08 angle step per frame, rand()%64+64 */
-    s16 spin_y;             /* +0A */
-    s16 spin_z;             /* +0C */
-    s16 field_0x0E;         /* +0E Unknown */
+    SVector rot;            /* +00 rotation angles (pad neither written nor read by Game Flow) */
+    SVector spin;           /* +08 angle step per frame, rand()%64+64 (pad: ResetSide's copy of rot.pad, never read) */
     s16 scale;              /* +10 4.12 draw scale (jittered 0xE00..0x11C0) */
     s16 x;                  /* +12 drawn centre x (jittered) */
     s16 y;                  /* +14 drawn centre y */
@@ -230,8 +234,10 @@ typedef struct PopupGlyph {
 /* One pop-up word (judgement word or "MISS"). Two per side. */
 typedef struct HudPopup {
     PopupGlyph glyph[8];    /* +000 up to 8 letters (counts at 0x8009E93C) */
-    s16 hold_time;          /* +100 word display timer; letter state-1 length for no-delay letters (0 whenever InitGlyphs reads it) */
-    s16 step_time;          /* +102 word display length (one bar); duration handed out on letter state changes */
+    s16 timer;              /* +100 word display timer (counts up by the frame step in HudPopup_DrawGlyphs); InitGlyphs
+                             * hands it to no-delay letters as their state-1 length (it is 0 by then) */
+    s16 duration;           /* +102 word display length (one bar, LayoutGlyphs); InitGlyphs sets 16, the length
+                             * HudPopup_UpdateGlyphs hands to each letter on a state change */
     u8  state;              /* +104 0 free, 1 layout, 2 show, 3 init letters, 4 animate letters */
     s8  type;               /* +105 word 0..5 = streak-3; <0 = "MISS" text only */
     u8  miss;               /* +106 MatchSide.miss at spawn: grey CLUT row 5 for every letter */

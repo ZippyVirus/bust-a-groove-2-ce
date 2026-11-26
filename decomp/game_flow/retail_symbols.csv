@@ -1,5 +1,7 @@
 component,address,name,kind,confidence,evidence
 Game Flow,00000001,section_popup_and_lamp_meter,marker,,"batch A rows below (skipped: address < 80000000)"
+Game Flow,8009EE80,g_LampMeter,data uchar[238],Confirmed,"LampMeter (0xEE): LampMeter_Init memsets 0x8009EE80 for 0xEE bytes and fills three 0x4C columns (+0x48/+0x49 counts, lit lamp states +0x2E); LampMeter_Update/LampMeter_UpdateMatchFinale draw them at x 0xEF+16c, y 0xDB-7r. Interior: +0xE4/+0xE5 per-side events written by HudPopup_UpdateGlyphs through &8009EF64[side] (passed by HudPopup_UpdateSide), +0xE8 matched (read by HudPopup_DrawGlyphs/UpdateGlyphs), +0xE9 handler index of LampMeter_Handlers (Hud_DrawBothSides), +0xEA..+0xEC finale state/pulses. Kind is data uchar[238] because bag2_decomp.data_size sizes only data kinds; the size makes the label cover the interior D_8009EF64/68/69."
+Game Flow,8009EF70,g_HudPopups,data uchar[1100],Confirmed,"HudPopupSide[2] (0x226 each): HudPopup_UpdateSide addresses 0x8009EF70 + side*0x226 and runs two 0x112-byte HudPopup slots (state +0x104, type +0x105, eight 0x20-byte glyphs); Hud_ResetMatchState passes the same address to HudPopup_ResetSide for both sides. Ends at the overlay BSS end 0x8009F3BC."
 
 
 Game Flow,00000002,section_hud_panels,marker,,"batch B rows below"
