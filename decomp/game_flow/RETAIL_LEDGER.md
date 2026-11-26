@@ -5,9 +5,9 @@ Target: USA retail `BUST2.BIN` entry 4 (mode 0 in the exe mode table 80052CBC {4
 
 ## Counts
 
-- Rows: 241 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
-- Functions: 102 (C: 44, asm: 58); code bytes 61460, of which C 7756.
-- Verification of functions: asm relocated, checked 1: 51, differential 13 captured: 4, differential 26 captured: 1, differential 26 synthetic: 8, differential 39 captured: 1, differential 52 captured: 30, none: 7.
+- Rows: 242 covering every byte of `8008F6C0..8009F3BC` (no overlaps, gaps listed).
+- Functions: 102 (C: 47, asm: 55); code bytes 61460, of which C 10908.
+- Verification of functions: asm relocated, checked 1: 48, differential 13 captured: 4, differential 26 captured: 2, differential 26 synthetic: 8, differential 39 captured: 1, differential 52 captured: 32, none: 7.
 - Current build is NOT byte-identical to retail.
 
 ## Entry points from the resident executable (state table 8004F778)
@@ -196,14 +196,14 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `8009551C` | `80095700` | 484 | function | PolyGT4_DrawGradientRect | asm | asm relocated, checked 1 | Confirmed |  |
 | `80095700` | `800958F0` | 496 | function | PolyGT4_DrawGradientRectMirrored | asm | asm relocated, checked 1 | Confirmed |  |
 | `800958F0` | `80095F8C` | 1692 | function | Hud_DrawButtonPopup | asm | asm relocated, checked 1 | Likely |  |
-| `80095F8C` | `800962E8` | 860 | function | RetryMenu_Draw | asm | asm relocated, checked 1 | Likely |  |
-| `800962E8` | `800962F0` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
-| `800962F0` | `800966A0` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
-| `800966A0` | `800968C8` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
-| `800968C8` | `80096A4C` | 388 | function | Campaign_RecordClearUnlocks | C | differential 26 synthetic | Likely | No capture (runs at a 1P campaign clear): tested on synthetic states only; whether the fuzz reached character 5/10, D_8005FB81 >= 2 and the 6/11 dance-view thresholds was not measured. |
-| `80096A4C` | `80096DE4` | 920 | function | GameFlow_FinishMatch | C | differential 52 captured | Likely |  |
-| `80096DE4` | `80096E04` | 32 | gap | gap_80096DE4 | asm-data | none |  | unlabelled bytes |
-| `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | asm | asm relocated, checked 1 | Confirmed |  |
+| `80095F8C` | `800962F0` | 868 | function | RetryMenu_Draw | C | differential 26 captured | Likely | The suite compares only Font_DrawText stack arguments set from non-saved registers, so the y/font/text arguments are checked only by directed probes (agent c, all nine words, pad-removed path forced): pass. |
+| `800962F0` | `800962F8` | 8 | function | func_800962EC | C | differential 26 synthetic |  |  |
+| `800962F8` | `800966A8` | 944 | function | Match_Prepare | asm | asm relocated, checked 1 | Likely |  |
+| `800966A8` | `800968D0` | 552 | function | Match_Update | asm | asm relocated, checked 1 | Likely |  |
+| `800968D0` | `80096A54` | 388 | function | Campaign_RecordClearUnlocks | C | differential 26 synthetic | Likely | No capture: synthetic states plus directed probes; the 11-of-12 dance-view unlock (+0x17) was not reached by a test run. |
+| `80096A54` | `80096DEC` | 920 | function | GameFlow_FinishMatch | C | differential 52 captured | Likely | Route node 9 with the route cleared and its secret character locked (node state 2) was not reached by any test run. |
+| `80096DEC` | `80096E04` | 24 | gap | gap_80096DEC | asm-data | none |  | unlabelled bytes |
+| `80096E04` | `800972BC` | 1208 | function | GameFlow_Update | C | differential 52 captured | Confirmed | Captures/fuzz do not reach the stage-skip win, the challenger entry or the challenger screen; directed probes with Match_Update/Match_Prepare stubbed (both images) forced them: pass, and mutations of each path were caught. |
 | `800972BC` | `80097378` | 188 | function | GameFlow_Init | C | differential 52 captured | Confirmed |  |
 | `80097378` | `80097444` | 204 | function | Pad_ReadPressedCheckConnected | C | differential 52 captured | Likely |  |
 | `80097444` | `800974F0` | 172 | function | Pause_CheckOpen | C | differential 52 captured | Likely |  |
@@ -224,21 +224,22 @@ Scan of the USA executable and every retail DBI_ (2026-11-25): the state-table e
 | `80097BF4` | `80097C4C` | 88 | function | TimingGauge_BuildTimes | C | differential 52 captured | Likely |  |
 | `80097C4C` | `80097CA4` | 88 | function | TimingGauge_ScaleToPixels | C | differential 52 captured | Likely |  |
 | `80097CA4` | `80097D44` | 160 | function | TimingGauge_TimeToX | C | differential 52 captured | Likely |  |
-| `80097D44` | `80097FBC` | 632 | function | Hud_DrawCommandFrame | C | differential 52 captured | Likely |  |
-| `80097FBC` | `800981C4` | 520 | function | TimingGauge_Draw | C | differential 52 captured | Likely |  |
-| `800981C4` | `80098600` | 1084 | function | Hud_DrawCommandRow | asm | asm relocated, checked 1 | Likely |  |
-| `80098600` | `80098694` | 148 | function | Hud_AddResetDrawMode | C | differential 52 captured | Likely |  |
-| `80098694` | `80098734` | 160 | function | Score_UpdateTier | C | differential 52 captured | Likely |  |
-| `80098734` | `80098834` | 256 | function | Match_StartMusic | C | differential 52 captured | Likely |  |
-| `80098834` | `80098864` | 48 | function | Match_WaitIntroTime | C | differential 52 captured | Likely |  |
-| `80098864` | `80098894` | 48 | function | Match_WaitBeatIndex | C | differential 52 captured | Likely |  |
-| `80098894` | `800988CC` | 56 | function | Match_WaitBeatPassed | C | differential 52 captured | Likely |  |
-| `800988CC` | `80098F04` | 1592 | function | MatchEnd_DecideWinner | asm | asm relocated, checked 1 | Likely |  |
-| `80098F04` | `8009901C` | 280 | function | MatchEnd_WaitIdleAndBranch | asm | asm relocated, checked 1 | Likely |  |
-| `8009901C` | `80099190` | 372 | function | FeverTime_Begin | asm | asm relocated, checked 1 | Likely |  |
-| `80099190` | `80099270` | 224 | function | FeverTime_Update | asm | none | Likely |  |
-| `80099270` | `80099280` | 16 | function | Match_SetExitPhase | C | differential 26 synthetic | Confirmed |  |
-| `80099280` | `80099748` | 1224 | function | Command_SelectNext | asm | asm relocated, checked 1 | Likely |  |
+| `80097D44` | `80097FB8` | 628 | function | Hud_DrawCommandFrame | C | differential 52 captured | Likely |  |
+| `80097FB8` | `800981B4` | 508 | function | TimingGauge_Draw | C | differential 52 captured | Likely |  |
+| `800981B4` | `800985F8` | 1092 | function | Hud_DrawCommandRow | C | differential 52 captured | Likely | An unknown button value reuses the previous u/v; on the first button retail uses the caller's s5/s6 (C: 0), not testable. X/Square/d-pad glyphs and the Practice gauge part verified by directed probes (pass, mutations caught). |
+| `800985F8` | `8009868C` | 148 | function | Hud_AddResetDrawMode | C | differential 52 captured | Likely |  |
+| `8009868C` | `8009872C` | 160 | function | Score_UpdateTier | C | differential 52 captured | Likely |  |
+| `8009872C` | `8009882C` | 256 | function | Match_StartMusic | C | differential 52 captured | Likely |  |
+| `8009882C` | `8009885C` | 48 | function | Match_WaitIntroTime | C | differential 52 captured | Likely |  |
+| `8009885C` | `8009888C` | 48 | function | Match_WaitBeatIndex | C | differential 52 captured | Likely |  |
+| `8009888C` | `800988C4` | 56 | function | Match_WaitBeatPassed | C | differential 52 captured | Likely |  |
+| `800988C4` | `80098EFC` | 1592 | function | MatchEnd_DecideWinner | asm | asm relocated, checked 1 | Likely |  |
+| `80098EFC` | `80099014` | 280 | function | MatchEnd_WaitIdleAndBranch | asm | asm relocated, checked 1 | Likely |  |
+| `80099014` | `80099188` | 372 | function | FeverTime_Begin | asm | asm relocated, checked 1 | Likely |  |
+| `80099188` | `80099268` | 224 | function | FeverTime_Update | asm | none | Likely |  |
+| `80099268` | `80099278` | 16 | function | Match_SetExitPhase | C | differential 26 synthetic | Confirmed |  |
+| `80099278` | `80099740` | 1224 | function | Command_SelectNext | asm | asm relocated, checked 1 | Likely |  |
+| `80099740` | `80099748` | 8 | gap | gap_80099740 | asm-data | none |  | unlabelled bytes |
 | `80099748` | `8009999C` | 596 | function | Match_ResetState | asm | asm relocated, checked 1 | Likely |  |
 | `8009999C` | `80099B5C` | 448 | function | Chart_Load | asm | asm relocated, checked 1 | Likely |  |
 | `80099B5C` | `80099DC0` | 612 | function | VsMatch_LoadScene | asm | asm relocated, checked 1 | Likely |  |

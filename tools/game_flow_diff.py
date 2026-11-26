@@ -86,7 +86,9 @@ def load_retail():
     exe = project('extracted/USA/SLUS_011.59').read_bytes()
     out = D.work('game_flow_retail')
     retail = (out / 'baserom.bin').read_bytes()[:BODY]
-    built = (out / 'game_flow.bin').read_bytes()
+    # Both sides load the retail image size: the built file carries one more (padding) byte, 8009EDFB, which
+    # would otherwise overwrite a fuzzed RAM byte past the loaded image in B only.
+    built = (out / 'game_flow.bin').read_bytes()[:BODY]
     elf = D.work('game_flow_retail') / 'game_flow_retail.elf'
     bsyms = elf_symbols(elf)
     # Retail symbol table: the split's names at their retail addresses (symbol_addrs) plus function sizes from
@@ -125,6 +127,9 @@ class Machine:
         ram[BASE & 0x1FFFFF:(BASE & 0x1FFFFF) + len(img.body)] = img.body
         exe = img.exe
         load, size = struct.unpack_from('<I', exe, 0x18)[0], struct.unpack_from('<I', exe, 0x1C)[0]
+        # text + data only: the file's last 0x520 bytes (8005E2E0..8005E800) are BSS (g_FlowPhase, g_GameType,
+        # g_SideAnim, ...); loading them would replace the captured state (and its fuzz) with zeros
+        size = min(size, EXE_HI - load)
         ram[load & 0x1FFFFF:(load & 0x1FFFFF) + size] = exe[0x800:0x800 + size]
         mu.mem_write(0, bytes(ram))
         mu.mem_write(0x1F800000 & 0x1FFFFFFF, spad)
@@ -136,6 +141,7 @@ class Machine:
         mu.reg_write(R.UC_MIPS_REG_RA, RET)
         self.sp0 = int(regs['sp'], 16)
         self.calls, self.io, self.rng, self.prev = [], [], random.Random(seed), None
+        self.argmem = []          # per call: argument registers that point into the routine's own frame -> 8 bytes
         self.fault = None
         # Only blocks outside the overlay's code need Python: every one of them is a call out (NATIVE is empty,
         # so the executable never runs). Overlay code runs at full Unicorn speed.
@@ -158,6 +164,7 @@ class Machine:
             sp = mu.reg_read(R.UC_MIPS_REG_SP)
             stack = struct.unpack('<4I', mu.mem_read((sp + 0x10) & 0x1FFFFF, 16))
             self.calls.append((addr, *r, *stack))
+            self.argmem.append({j: bytes(mu.mem_read(v & 0x1FFFFF, 8)) for j, v in enumerate(r) if sp <= v < self.sp0})
             ret = self.rng.getrandbits(16)
             mu.reg_write(R.UC_MIPS_REG_V0, ret)
             mu.reg_write(R.UC_MIPS_REG_V1, 0)
@@ -225,7 +232,10 @@ def compare(a, b, fault_ok=False, returns=True):
         for i, (x, y) in enumerate(zip(a.calls, b.calls)):
             nreg, slots = CALLEE_ARGS.get(x[0], (4, ()))
             used = [0] + [1 + r for r in range(nreg)] + [5 + s for s in slots]     # target, a0.., stack words
-            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) for k in used):
+            # a pointer to a local of the routine's own frame (a RECT, say) may sit at another stack offset in
+            # the built code: the same when the 8 bytes it points to at the call are the same
+            frame = lambda k: k <= 4 and a.argmem[i].get(k - 1) is not None and a.argmem[i].get(k - 1) == b.argmem[i].get(k - 1)
+            if x[0] != y[0] or not all(x[k] == y[k] or same_pointer(a, b, x[k], y[k]) or frame(k) for k in used):
                 problems.append(f'call {i}: {x[0]:08X}({", ".join(f"{v:X}" for v in x[1:])}) vs '
                                 f'{y[0]:08X}({", ".join(f"{v:X}" for v in y[1:])})')
                 break

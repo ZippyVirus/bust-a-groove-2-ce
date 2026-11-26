@@ -241,7 +241,70 @@ INCLUDE_ASM(const s32, "game_flow", PolyGT4_DrawGradientRectMirrored);
 
 INCLUDE_ASM(const s32, "game_flow", Hud_DrawButtonPopup);
 
-INCLUDE_ASM(const s32, "game_flow", RetryMenu_Draw);
+/* The retry menu's strings (retail rodata 8008F774..8008F7A3, in this order). */
+const char Str_RETRY[] = "RETRY";
+const char Str_QUIT[] = "QUIT";
+const char Str_CONTOROLLER[] = "CONTOROLLER";
+const char Str_CONTROLLER[] = "CONTROLLER";
+const char Str_REMOVED[] = "REMOVED";
+extern u8 RetryMenu_Palette[2];
+extern u8 g_HudSprites[] __attribute__((aligned(4)));   /* HUD sprite table: +0xE/+0xF u/v base, +0x16 tpage, +0xA4/+0xD4 cluts */
+void SetSprt(void *p);
+void SetSemiTrans(void *p, s32 abe);
+s32 Font_TextWidth(const char *text, s32 font);
+void PolyFT4_DrawScaledCentered_Exe(s32 a0, s32 a1, s32 a2, s32 a3, s32 h, s32 u, s32 v, s32 clut, s32 tw,
+                                    s32 th, s32 tpage, s32 scale, s32 flag, u32 *ot);
+
+/* 80095F90 (860 B) Retail: the pause menu: RETRY and QUIT centred on x 256 (lines 0x6B, 0x7B), the chosen
+ * one in palette RetryMenu_Palette[0], the other in [1]. With a pad reported connected, a translucent 88x32
+ * panel (colour 0,A8,AF) behind them; without one, "CONTROLLER" / "REMOVED" in font 6 and the pad picture.
+ * Retail quirk: the CONTROLLER line is centred with the width of the misspelt "CONTOROLLER" (and on 0x210). */
+void RetryMenu_Draw(u8 choice)
+{
+    u32 pressed;
+    s32 ok = Pad_ReadPressedCheckConnected(&pressed);
+    s32 w;
+    w = Font_TextWidth(Str_RETRY, 1);
+    Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x6B, RetryMenu_Palette[choice ^ 1], 0, 1, Str_RETRY);
+    w = Font_TextWidth(Str_QUIT, 1);
+    Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x7B, RetryMenu_Palette[choice], 0, 1, Str_QUIT);
+    if (ok == 0) {
+        w = Font_TextWidth(Str_CONTOROLLER, 1);
+        Font_DrawText(0x80, 0x80, 0x80, (s16)((0x210 - w) / 2), 0x8E, 6, 0, 1, Str_CONTROLLER);
+        w = Font_TextWidth(Str_REMOVED, 1);
+        Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x9A, 6, 0, 1, Str_REMOVED);
+        PolyFT4_DrawScaledCentered_Exe(0, 0x14, 0x8F, 0x100, 0x87, g_HudSprites[0xE], (u8)(g_HudSprites[0xF] + 0xC0),
+                                       (u16)(*(u16 *)(g_HudSprites + 0xD4) + 0x80), 0x58, 0x20,
+                                       *(u16 *)(g_HudSprites + 0x16), 0x1F80, 1, g_OrderingTableTop + 1);
+    } else {
+        u32 *base = (u32 *)g_PrimNext;
+        u32 *sprt = base + 2;
+        u32 *ot;
+        u16 tpage;
+        u8 *b;
+        g_PrimNext = (u8 *)(sprt + 5);
+        SetSprt(sprt);
+        tpage = *(u16 *)(g_HudSprites + 0x16);
+        SetSemiTrans(sprt, 1);
+        b = (u8 *)sprt;
+        b[5] = 0xA8;
+        b[6] = 0xAF;
+        b[4] = 0;
+        *(s16 *)(b + 8) = 0xD4;
+        *(s16 *)(b + 0xA) = 0x68;
+        b[0xC] = g_HudSprites[0xE];
+        b[0xD] = g_HudSprites[0xF] + 0xC0;
+        *(s16 *)(b + 0x10) = 0x58;
+        *(s16 *)(b + 0x12) = 0x20;
+        *(u16 *)(b + 0xE) = *(u16 *)(g_HudSprites + 0xD4) + 0x80;
+        SetDrawTPage(base, 1, 1, tpage);
+        ot = g_OrderingTableTop;
+        sprt[0] = (sprt[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
+        ot[1] = (ot[1] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
+        base[0] = (base[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
+        ot[1] = (ot[1] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+    }
+}
 
 void func_800962EC(void) {
 }
@@ -419,7 +482,115 @@ void GameFlow_FinishMatch(void)
     g_NextState = (g_SaveScoreThreshold < (u32)g_TotalScore) ? 0x1E : 6;
 }
 
-INCLUDE_ASM(const s32, "game_flow", GameFlow_Update);
+extern u8 *g_StageObject;
+extern s16 g_SinTable[];             /* 4096 entries, 4096 = 1.0 */
+void Xa_Update(s32 waitStart);
+void Sound_UpdateVoiceSlots(void);
+void Frame_Begin(void);
+void Match_Prepare(void);
+void Match_Update(void);
+void LoopSfx_UpdateFade(void);
+void Pause_CheckOpen(void);
+void SetTile(void *p);
+/* no sibling calls: one shared epilogue keeps the C inside the retail 1208 bytes (pinned) */
+void GameFlow_Update(void) __attribute__((optimize("no-optimize-sibling-calls")));
+
+/* 80096E04 (1208 B) Retail: state 15, the 1P match driver. Every frame: XA, voice slots, frame start, the
+ * loop-sound envelope; then phase 0 prepares the match, 2 finishes it, 1 runs it. While running: with stage
+ * skip unlocked, holding Select (+0 bit 0) and pressing Start on the active pad before step 4 (not paused)
+ * wins the stage outright (branch flag A set). A challenger (Start on the other pad before step 4, not
+ * paused, not on stage object 11) fades XA and counts g_ChallengerFlag up by the frame step: the screen
+ * brightens to white (255 * n / 90, at most 255) under the challenger text, whose brightness follows
+ * sin(n * 2048 / 90) (at most 0x80); at 96 the match ends (phase 2). Otherwise Start opens the pause menu
+ * before step 4, and on the result steps (6 after two sub-steps, or 7) Start ends the match. */
+void GameFlow_Update(void)
+{
+    Xa_Update(g_XaWaitStart);
+    Sound_UpdateVoiceSlots();
+    Frame_Begin();
+    LoopSfx_UpdateFade();
+    switch (g_FlowPhase) {
+    case 0:
+        Match_Prepare();
+        return;
+    case 2:
+        GameFlow_FinishMatch();
+        return;
+    case 1:
+        break;
+    default:
+        return;
+    }
+    Match_Update();
+    if (g_StageSkipEnabled != 0) {
+        if (g_ChallengerFlag != 0)
+            goto challenger;
+        if (g_PauseActive == 0 && g_FlowStep < 4) {
+            u16 *pad = &g_Pad[(s8)g_ActiveSide * 4];
+            if ((pad[0] & 1) && (pad[1] & 0x800)) {
+                g_MatchWinner = g_ActiveSide + 1;
+                g_FlowPhase = 2;
+                g_RouteBranchFlagA = 1;
+                return;
+            }
+        }
+    }
+    if (g_ChallengerFlag == 0)
+        goto normal;
+challenger: {
+        s32 bright = (g_ChallengerFlag * 255) / 90;
+        s32 text;
+        u32 *base, *tile, *ot;
+        u8 *b;
+        const char *str;
+        if (bright >= 0x100)
+            bright = 0xFF;
+        base = (u32 *)g_PrimNext;
+        tile = base + 2;
+        g_PrimNext = (u8 *)(tile + 4);
+        SetDrawTPage(base, 1, 1, 0x40);
+        SetTile(tile);
+        SetSemiTrans(tile, 1);
+        b = (u8 *)tile;
+        *(s16 *)(b + 0xC) = 0x200;
+        b[6] = bright;
+        b[5] = bright;
+        b[4] = bright;
+        *(s16 *)(b + 0xE) = 0xF0;
+        *(s16 *)(b + 8) = 0;
+        *(s16 *)(b + 0xA) = 0;
+        ot = g_OrderingTableTop;
+        tile[0] = (tile[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
+        ot[1] = (ot[1] & 0xFF000000) | ((u32)tile & 0xFFFFFF);
+        base[0] = (base[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
+        ot[1] = (ot[1] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        text = (g_SinTable[((g_ChallengerFlag << 11) / 90) & 0xFFF] * 192) / 4096;
+        if (text > 0x80)
+            text = 0x80;
+        str = (const char *)g_ChallengerTextSets[g_TextSetIndex][1];
+        Font_DrawText((u8)text, (u8)text, (u8)text, (s16)((0x200 - Font_TextWidth(str, 1)) / 2), 0x64, 0x10, 2, 1,
+                      str);
+        g_ChallengerFlag = (u8)g_ChallengerFlag + (u8)g_FrameStep;
+        if (g_ChallengerFlag >= 0x60)
+            g_FlowPhase = 2;
+        goto pause;
+    }
+normal:
+    if (g_FlowStep >= 4)
+        goto result;
+    if (g_PauseActive == 0 && g_StageObject[0] != 0xB && (g_Pad[(s8)(g_ActiveSide ^ 1) * 4 + 1] & 0x800)) {
+        g_ChallengerFlag = 1;
+        Xa_RequestFade(0x43);
+    }
+pause:
+    if (g_FlowStep < 4 && g_ChallengerFlag == 0)
+        Pause_CheckOpen();
+result:
+    if ((g_FlowStep == 6 && g_FlowSubStep >= 2) || g_FlowStep == 7) {
+        if (g_Pad[(s8)g_ActiveSide * 4 + 1] & 0x800)
+            g_FlowPhase = 2;
+    }
+}
 
 /* 800972BC (200 B) Retail: state 14, 1P story init. Stage skip stays enabled only when all eighteen
  * unlock bytes of the save block (+0x1F..+0x30) are set. */
@@ -495,7 +666,6 @@ void Pause_CheckOpen(void)
     }
 }
 
-void RetryMenu_Draw(s32 choice);
 
 /* 8009752C (384 B) Retail: the pause menu. Up (0x1000) picks RETRY (0), down (0x4000) QUIT (1), both
  * together nothing; a change plays sound 0x18 and restarts the sub-step counter. Circle/Start (0x840):
@@ -732,11 +902,8 @@ s32 TimingGauge_TimeToX(s32 t)
 }
 
 extern u16 D_80055FE2;               /* HUD texture page */
-extern u8 g_HudSprites[];            /* +0xE/+0xF u/v base, +0xA4 clut */
 extern s16 g_FramesSinceAheadBeat;
 extern u8 g_CommandsStarted;
-void SetSprt(void *p);
-void SetSemiTrans(void *p, s32 abe);
 
 /* 80097DA0 (608 B) Retail: the command frame, seven semi-transparent 28x17 sprites from x (a 1-pixel gap
  * before the last). Pieces 1..4 and 5 use other texture cells than 0 and 6. Within 5 frames of a
@@ -750,6 +917,7 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
     s32 px = x;
     s32 clutLast, clutOther;
     s32 i;
+    __asm__ volatile("" : : "m"(y));   /* retail spills y to its argument home slot */
     if (g_CommandsStarted != 0 && g_FramesSinceAheadBeat < 5) {
         if (phase == 0)
             shiftLast = -1;
@@ -792,7 +960,7 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
         ((u8 *)sprt)[0xD] = v;
         *(u16 *)((u8 *)sprt + 0xE) = clut;
         *(s16 *)((u8 *)sprt + 0x12) = 0x11;
-        *(s16 *)((u8 *)sprt + 0xA) = *(volatile s32 *)&y;   /* retail spills y to its argument home slot */
+        *(s16 *)((u8 *)sprt + 0xA) = y;
         *(s16 *)((u8 *)sprt + 0x10) = 0x1C;
         SetDrawTPage(base, 1, 1, tpage);
         px += 0x1C;
@@ -806,7 +974,7 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
 
 extern u8 g_SectionTurn;
 extern s16 g_FramesSinceBar;
-extern u8 g_SideAnim[];              /* 0x24-byte record per side: +8 input tick (s16), +0xA its gauge x */
+extern u8 g_SideAnim[] __attribute__((aligned(4)));   /* 0x24-byte record per side: +8 input tick (s16), +0xA its gauge x */
 extern u8 TimingGauge_ColorTimeMarker[], TimingGauge_ColorInputMarker[];
 extern u8 TimingGauge_ColorWindow[], TimingGauge_ColorWindowFlash[];
 void Tile_AddRect(s16 *rect, u8 *color, u32 *ot);
@@ -849,13 +1017,117 @@ void TimingGauge_Draw(s32 x, s32 y, s32 side, s32 flash)
     rect[3] = 3;
     rect[0] = g_GaugeX[1] + x;
     rect[2] = g_GaugeX[5] - g_GaugeX[1] + 1;
-    if (flash > 0)
-        Tile_AddRect(rect, TimingGauge_ColorWindowFlash, g_OrderingTableTop + 3);
-    else
-        Tile_AddRect(rect, TimingGauge_ColorWindow, g_OrderingTableTop + 3);
+    Tile_AddRect(rect, flash > 0 ? TimingGauge_ColorWindowFlash : TimingGauge_ColorWindow, g_OrderingTableTop + 3);
 }
 
-INCLUDE_ASM(const s32, "game_flow", Hud_DrawCommandRow);
+extern u8 TimingGauge_ColorBase[];
+
+/* 800981D4 (1084 B) Retail: one side's command row: the zero-terminated button list drawn right to left
+ * from x + 0xAD (30 px for the first step, 28 after), 21x13 sprites at y + 2. Shade: 0 when the side's
+ * progress (+0x10, signed) is negative, else 0x80 for buttons not yet reached (progress < count - i) and the
+ * first, 0x40 for those done. Then the command frame; in Practice the timing gauge below it (flash held 60
+ * frames, +0xF, while +0xE is set and commands run) and its 188x3 base. Retail quirks kept: the X and Square
+ * (0x80/0x10) glyphs use absolute texture u/v, and an unknown button reuses the previous button's u/v
+ * (on the first button the caller's registers: here 0). Retail spills all four arguments to their home slots. */
+void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
+{
+    s32 n = 0, i, px, u = 0, v = 0;
+    __asm__ volatile("" : : "m"(x), "m"(y), "m"(buttons), "m"(side));   /* the retail home-slot spills */
+    while (buttons[n] != 0)
+        n++;
+    px = x + 0xAD;
+    for (i = 0; i < n; i++) {
+        u32 clut = *(u16 *)(g_HudSprites + 0xA4);
+        s32 row = 0, shade, du;
+        u8 u0 = g_HudSprites[0xE], v0 = g_HudSprites[0xF];
+        s8 progress;
+        u32 *base, *sprt, *ot;
+        u16 tpage;
+        u8 *b;
+        switch (buttons[i]) {
+        case 0x80:
+            u = 0xCC;
+            goto face;
+        case 0x10:
+            u = 0xB6;
+        face:
+            v = 0x4D;
+            clut = *(u16 *)(g_HudSprites + 0xD4);
+            row = 0xE;
+            break;
+        case 0x20:
+            u = u0 + 0xD8;
+            v = v0 + 0x40;
+            break;
+        case 0x40:
+            u = u0 + 0x80;
+            v = v0 + 0x4D;
+            break;
+        case 0x1000:
+            du = 0xAC;
+            goto dpad;
+        case 0x2000:
+            row = 3;
+            du = 0x80;
+            goto dpad;
+        case 0x4000:
+            row = 1;
+            du = 0xC2;
+            goto dpad;
+        case 0x8000:
+            row = 2;
+            du = 0x96;
+        dpad:
+            clut = *(u16 *)(g_HudSprites + 0x1C4);
+            u = u0 + du;
+            v = v0 + 0x40;
+            break;
+        }
+        progress = (s8)g_SideAnim[side * 0x24 + 0x10];
+        if (progress < 0)
+            shade = 0;
+        else if (progress < n - i || i <= 0)
+            shade = 0x80;
+        else
+            shade = 0x40;
+        base = (u32 *)g_PrimNext;
+        sprt = base + 2;
+        g_PrimNext = (u8 *)(sprt + 5);
+        SetSprt(sprt);
+        tpage = *(u16 *)(g_HudSprites + 0x16);
+        b = (u8 *)sprt;
+        b[4] = shade;
+        b[5] = shade;
+        b[6] = shade;
+        *(s16 *)(b + 8) = px;
+        b[0xC] = u;
+        b[0xD] = v;
+        *(s16 *)(b + 0xA) = y + 2;
+        *(s16 *)(b + 0x10) = 0x15;
+        *(u16 *)(b + 0xE) = clut + (row << 6);
+        *(s16 *)(b + 0x12) = 0xD;
+        SetDrawTPage(base, 1, 1, tpage);
+        ot = g_OrderingTableTop;
+        sprt[0] = (sprt[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
+        ot[3] = (ot[3] & 0xFF000000) | ((u32)sprt & 0xFFFFFF);
+        base[0] = (base[0] & 0xFF000000) | (ot[3] & 0xFFFFFF);
+        ot[3] = (ot[3] & 0xFF000000) | ((u32)base & 0xFFFFFF);
+        px -= (i == 0) ? 0x1E : 0x1C;
+    }
+    Hud_DrawCommandFrame(x, y);
+    if (g_GameType == 3) {
+        u8 *sa = g_SideAnim + side * 0x24;
+        s16 rect[4];
+        if (sa[0xE] != 0 && g_CommandsStarted != 0)
+            sa[0xF] = 0x3C;
+        TimingGauge_Draw(x + 2, y + 0x13, side, (s8)sa[0xF]);
+        rect[0] = x;
+        rect[1] = y + 0x13;
+        rect[2] = 0xBC;
+        rect[3] = 3;
+        Tile_AddRect(rect, TimingGauge_ColorBase, g_OrderingTableTop + 3);
+    }
+}
 
 /* 80098610 (152 B) Retail: a DR_TPAGE (dither, draw on display, texture page 0) linked into ordering
  * table slot 3 of the top table. */

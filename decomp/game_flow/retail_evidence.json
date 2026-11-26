@@ -7,7 +7,7 @@
    "result": "pass",
    "states": "synthetic"
   },
-  "questions": "No capture (runs at a 1P campaign clear): tested on synthetic states only; whether the fuzz reached character 5/10, D_8005FB81 >= 2 and the 6/11 dance-view thresholds was not measured."
+  "questions": "No capture: synthetic states plus directed probes; the 11-of-12 dance-view unlock (+0x17) was not reached by a test run."
  },
  "Chart_Load": {
   "relocation_check": {
@@ -62,6 +62,7 @@
    "result": "pass",
    "states": "captured"
   },
+  "questions": "Route node 9 with the route cleared and its secret character locked (node state 2) was not reached by any test run.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -77,6 +78,14 @@
   }
  },
  "GameFlow_Update": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "Captures/fuzz do not reach the stage-skip win, the challenger entry or the challenger screen; directed probes with Match_Update/Match_Prepare stubbed (both images) forced them: pass, and mutations of each path were caught.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -256,6 +265,14 @@
   }
  },
  "Hud_DrawCommandRow": {
+  "differential": {
+   "cases": 52,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "An unknown button value reuses the previous u/v; on the first button retail uses the caller's s5/s6 (C: 0), not testable. X/Square/d-pad glyphs and the Practice gauge part verified by directed probes (pass, mutations caught).",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
@@ -616,6 +633,14 @@
   }
  },
  "RetryMenu_Draw": {
+  "differential": {
+   "cases": 26,
+   "failures": [],
+   "fuzz": 12,
+   "result": "pass",
+   "states": "captured"
+  },
+  "questions": "The suite compares only Font_DrawText stack arguments set from non-saved registers, so the y/font/text arguments are checked only by directed probes (agent c, all nine words, pad-removed path forced): pass.",
   "relocation_check": {
    "cases": 1,
    "result": "pass"
