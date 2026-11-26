@@ -13,6 +13,42 @@ typedef struct Rgb4 {
     u8 pad;                 /* +3 */
 } Rgb4;
 
+/* ---- HUD texture records (main-exe RAM) ----------------------------------- */
+
+/* One TIM sprite record, 0x30 bytes (the executable's TimSprite layout; decomp/character_select/readable/
+ * bag2_select_types.h). The HUD table g_HudSprites (0x80055FCC, ten records, terminator at 0x800561AC) and the
+ * per-character label sheets (g_CharTexSlots) use it. Game Flow reads only u, v, w, h, clut and tpage:
+ * record 0 = HUD sheet (u/v base and texture page of every HUD sprite: digits, panels, stock icons, buttons,
+ * command frame), 1 = name-label / lamp CLUTs, 2 = pop-up letters and result banners, 3 = command / face-button
+ * CLUTs, 4 = panel / digit CLUTs, 6 = attack-stock CLUTs, 7 = GAME OVER image, 8 = VS banners, 9 = d-pad CLUTs. */
+typedef struct HudTimSprite {
+    char *name;             /* +00 " " = entry, "" = end of table */
+    s16 unk_04;             /* +04 Unknown */
+    s16 vram_clut_x;        /* +06 CLUT position override, -1 = keep the TIM's */
+    s16 vram_clut_y;        /* +08 */
+    s16 vram_pixel_x;       /* +0A pixel position override, -1 = keep the TIM's */
+    s16 vram_pixel_y;       /* +0C */
+    u8  u;                  /* +0E texture U of the image in its page */
+    u8  v;                  /* +0F texture V */
+    u16 w;                  /* +10 width in pixels (read lhu) */
+    u16 h;                  /* +12 height */
+    u16 clut;               /* +14 GPU CLUT id of the first palette row (+0x40 per row) */
+    u16 tpage;              /* +16 GPU texture page */
+    void *clut_data;        /* +18 */
+    void *pixel_data;       /* +1C */
+    s16 clut_rect[4];       /* +20 */
+    s16 pixel_rect[4];      /* +28 */
+} HudTimSprite;
+
+/* Name-label source rectangle, 6 bytes, NameLabel_Records (0x8009EB20) [costume 2][character 18]. */
+typedef struct NameLabelRecord {
+    u8  u;                  /* +0 added to the sprite's u */
+    u8  v;                  /* +1 added to the sprite's v */
+    u8  w;                  /* +2 */
+    u8  h;                  /* +3 */
+    u16 sprite;             /* +4 record index in the character's label sheet (g_CharTexSlots) */
+} NameLabelRecord;
+
 /* ---- Per-side match records (main-exe RAM) ------------------------------- */
 
 /* Per-side command / judgement record, 0x8005FC18 + side*0x32 (g_MatchSide).
@@ -257,6 +293,10 @@ GF_ASSERT(score_panel_fx, sizeof(ScorePanelFx) == 0x14);
 GF_ASSERT(attack_stock_anim, sizeof(AttackStockAnim) == 7);
 GF_ASSERT(score_counter, sizeof(ScoreCounter) == 0x10);
 GF_ASSERT(button_popup, sizeof(ButtonPopup) == 6);
+GF_ASSERT(hud_tim_sprite, sizeof(HudTimSprite) == 0x30);
+GF_ASSERT(hud_tim_sprite_uv, __builtin_offsetof(HudTimSprite, u) == 0xE);
+GF_ASSERT(hud_tim_sprite_tpage, __builtin_offsetof(HudTimSprite, tpage) == 0x16);
+GF_ASSERT(name_label_record, sizeof(NameLabelRecord) == 6);
 GF_ASSERT(meter_lamp, sizeof(MeterLamp) == 0xC);
 GF_ASSERT(meter_column, sizeof(MeterColumn) == 0x4C);
 GF_ASSERT(lamp_meter, sizeof(LampMeter) == 0xEE);

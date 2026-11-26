@@ -1,7 +1,7 @@
 #include "common.h"
 #include "game_flow.h"
 
-extern u8 g_HudSpriteBytes[] __asm__("g_HudSprites") __attribute__((aligned(4)));  /* 80055FCC as bytes: +0xE/+0xF u/v base, +0x16 tpage, +0xA4/+0xD4 cluts */
+extern HudTimSprite g_HudSprites[];     /* 80055FCC: the HUD TIM records (game_flow_types.h) */
 extern u8 D_8009EE80[] __attribute__((aligned(4)));   /* lamp meter: three 0x4C-byte lanes, then state bytes +0xE4..+0xEC */
 extern u8 g_LampMatchPlayers;
 extern u8 g_LampMatchLatched;
@@ -81,7 +81,7 @@ extern u8 LampFlyoffDir[];           /* 8009E920: two rows of three spin directi
 void LampMeter_Update(void)
 {
     u8 *m = D_8009EE80;
-    u8 u0 = g_HudSpriteBytes[0xE] + 0xF0, v0 = g_HudSpriteBytes[0xF] + 0xF8;
+    u8 u0 = g_HudSprites[0].u + 0xF0, v0 = g_HudSprites[0].v + 0xF8;
     u8 steady[3];
     u8 *lane, *lamp;
     s32 l, j, n;
@@ -138,7 +138,7 @@ void LampMeter_Update(void)
         for (j = 0; j < lane[0x4B] * 3; j++) {
             s16 x = l * 16 + 0xEF;
             s16 y = 219 - j * 7;
-            u16 clut = *(u16 *)(g_HudSpriteBytes + 0x44) + ((l + 1) << 6);
+            u16 clut = g_HudSprites[1].clut + ((l + 1) << 6);
             s16 m1, t, dur, rot;
             lamp = lane + j * 12;
             switch (lamp[0xA]) {
@@ -168,7 +168,7 @@ void LampMeter_Update(void)
                 rot = (*(u16 *)(lamp + 8) + lamp[0xB] * (g_FrameStep << 5)) & 0xFFF;
                 *(s16 *)(lamp + 8) = rot;
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (m1 * t) / dur), (s16)(y - (t << 4) / dur),
-                                              u0, v0, clut, 0xF, 6, *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000,
+                                              u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage, 0x1000,
                                               *(s16 *)(lamp + 8), g_OrderingTableTop);
                 t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                 *(s16 *)(lamp + 2) = t;
@@ -186,7 +186,7 @@ void LampMeter_Update(void)
                 *(s16 *)(lamp + 8) = rot;
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)((s16)(x + m1) + (m1 * t) / dur),
                                               (s16)(y + (t * 83) / dur), u0, v0, clut, 0xF, 6,
-                                              *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, *(s16 *)(lamp + 8),
+                                              g_HudSprites[0].tpage, 0x1000, *(s16 *)(lamp + 8),
                                               g_OrderingTableTop);
                 t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                 *(s16 *)(lamp + 2) = t;
@@ -206,7 +206,7 @@ void LampMeter_Update(void)
         for (j = 0; j < lane[0x49]; j++) {
             s16 x = l * 16 + 0xEF;
             s16 y = 219 - j * 7;
-            u16 clut = *(u16 *)(g_HudSpriteBytes + 0x44) + ((l + 1) << 6);
+            u16 clut = g_HudSprites[1].clut + ((l + 1) << 6);
             s16 t;
             lamp = lane + 0x24 + j * 12;
             switch (lamp[0xA]) {
@@ -217,7 +217,7 @@ void LampMeter_Update(void)
                 /* fall through */
             case 2:
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, 0, g_OrderingTableTop);
+                                              g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
                 t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                 *(s16 *)(lamp + 2) = t;
                 if (t >= *(s16 *)(lamp + 4))
@@ -234,7 +234,7 @@ void LampMeter_Update(void)
                 *(s16 *)(lamp + 6) =
                     0x2000 - g_SinTable[(((*(s16 *)(lamp + 2) << 10) / *(s16 *)(lamp + 4)) & 0xFFF) + 0x400] * 2;
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              *(u16 *)(g_HudSpriteBytes + 0x16), *(s16 *)(lamp + 6), 0,
+                                              g_HudSprites[0].tpage, *(s16 *)(lamp + 6), 0,
                                               g_OrderingTableTop);
                 t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                 *(s16 *)(lamp + 2) = t;
@@ -249,7 +249,7 @@ void LampMeter_Update(void)
                 *(s16 *)(lamp + 6) =
                     0x2000 - g_SinTable[((*(s16 *)(lamp + 2) << 10) / *(s16 *)(lamp + 4)) & 0xFFF];
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              *(u16 *)(g_HudSpriteBytes + 0x16), *(s16 *)(lamp + 6), 0,
+                                              g_HudSprites[0].tpage, *(s16 *)(lamp + 6), 0,
                                               g_OrderingTableTop);
                 t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                 *(s16 *)(lamp + 2) = t;
@@ -267,7 +267,7 @@ void LampMeter_Update(void)
                 break;
             case 6:
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                              *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, 0, g_OrderingTableTop);
+                                              g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
                 steady[l]++;
                 break;
             }
@@ -288,7 +288,7 @@ void LampMeter_Update(void)
 void LampMeter_UpdateMatchFinale(void)
 {
     u8 *m = D_8009EE80;
-    u8 u0 = g_HudSpriteBytes[0xE] + 0xF0, v0 = g_HudSpriteBytes[0xF] + 0xF8;
+    u8 u0 = g_HudSprites[0].u + 0xF0, v0 = g_HudSprites[0].v + 0xF8;
     s32 i, j, k;
     u8 *lamp;
     switch (m[0xEA]) {
@@ -311,12 +311,12 @@ void LampMeter_UpdateMatchFinale(void)
         scale = (u16)g_SinTable[a & 0xFFF] + 0x1000;
         for (i = 0; i < 3; i++) {
             s16 x = i * 16 + 0xEF;
-            u16 clut = *(u16 *)(g_HudSpriteBytes + 0x44) + ((i + 1) << 6);
-            PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, *(u16 *)(g_HudSpriteBytes + 0x16),
+            u16 clut = g_HudSprites[1].clut + ((i + 1) << 6);
+            PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6, g_HudSprites[0].tpage,
                                           scale, 0, g_OrderingTableTop);
             for (j = 0; j < k; j++)
                 PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, (s16)(219 - j * 7), u0, v0, clut, 0xF, 6,
-                                              *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, 0, g_OrderingTableTop);
+                                              g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
             t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
             *(s16 *)(lamp + 2) = t;
             if (t >= *(s16 *)(lamp + 4)) {
@@ -357,13 +357,13 @@ void LampMeter_UpdateMatchFinale(void)
             for (j = 0; j < m[0x48]; j++) {
                 s16 x = i * 16 + 0xEF;
                 s16 y = 219 - j * 7;
-                u16 clut = *(u16 *)(g_HudSpriteBytes + 0x44) + ((i + 1) << 6);
+                u16 clut = g_HudSprites[1].clut + ((i + 1) << 6);
                 s16 m1, t, dur, rot;
                 lamp = lane + 0x24 + j * 12;
                 switch (lamp[0xA]) {
                 case 1:
                     PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, x, y, u0, v0, clut, 0xF, 6,
-                                                  *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, 0, g_OrderingTableTop);
+                                                  g_HudSprites[0].tpage, 0x1000, 0, g_OrderingTableTop);
                     t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                     *(s16 *)(lamp + 2) = t;
                     if (t >= *(s16 *)(lamp + 4) * 8) {
@@ -380,7 +380,7 @@ void LampMeter_UpdateMatchFinale(void)
                     *(s16 *)(lamp + 8) = rot;
                     PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)(x + (m1 * t) / dur),
                                                   (s16)(y - (t << 5) / dur), u0, v0, clut, 0xF, 6,
-                                                  *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, *(s16 *)(lamp + 8),
+                                                  g_HudSprites[0].tpage, 0x1000, *(s16 *)(lamp + 8),
                                                   g_OrderingTableTop);
                     t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                     *(s16 *)(lamp + 2) = t;
@@ -398,7 +398,7 @@ void LampMeter_UpdateMatchFinale(void)
                     *(s16 *)(lamp + 8) = rot;
                     PolyFT4_DrawRotScaledCentered(0x80, 0x80, 0x80, (s16)((s16)(x + m1) + (m1 * t) / dur),
                                                   (s16)(y + (t * 83) / dur), u0, v0, clut, 0xF, 6,
-                                                  *(u16 *)(g_HudSpriteBytes + 0x16), 0x1000, *(s16 *)(lamp + 8),
+                                                  g_HudSprites[0].tpage, 0x1000, *(s16 *)(lamp + 8),
                                                   g_OrderingTableTop);
                     t = *(u16 *)(lamp + 2) + (u16)g_FrameStep;
                     *(s16 *)(lamp + 2) = t;
@@ -663,16 +663,6 @@ void HudPopup_DrawMissText(u8 *p)
     }
 }
 
-/* The HUD TIM records at 80055FCC (0x30 bytes each; only the fields these routines read). */
-typedef struct {
-    u8 pad00[0xE];
-    u8 u, v;                         /* +0E texture position in the page */
-    u16 w, h;                        /* +10 */
-    u16 clut;                        /* +14 */
-    u16 tpage;                       /* +16 */
-    u8 pad18[0x18];
-} HudTimSprite;
-extern HudTimSprite g_HudSprites[];
 void SetSprt(void *p);
 
 /* 800917B0 (292 B) Retail: draw the word's glyphs (jitter tick advanced by the frame step, reset past 2);
@@ -1323,12 +1313,11 @@ static inline __attribute__((always_inline)) void hud_shake(const u8 *fx, s32 *d
 }
 
 extern u8 *g_Actors[];                /* 8 bytes per side: +0 the dancer (+4 character, +6 costume) */
-extern u8 *g_CharTexSlots[];          /* 19 texture-sprite pointers per side, indexed by character */
-extern u8 NameLabel_Records[] __attribute__((aligned(4)));  /* 6-byte records {u, v, w, h, u16 sprite}, [costume 18][character] */
+extern HudTimSprite *g_CharTexSlots[]; /* 19 label-sheet record tables per side, indexed by character */
+extern NameLabelRecord NameLabel_Records[2][18] __attribute__((aligned(4)));  /* 8009EB20 [costume][character] */
 extern u16 NameLabel_AnchorX[2];
 extern u8 NameLabel_ClutRowByMode[];
 extern u8 g_PlayerCommandMode[];
-extern u16 D_80056010;                /* g_HudSprites[1] clut */
 void SetSprt(void *p);
 
 /* 80093D88 (540 B) Retail: the dancer's name label (DR_TPAGE + SPRT, ordering-table slot 0) at y 198; the
@@ -1341,30 +1330,28 @@ void Hud_DrawNameLabel(s32 side_arg)
     u8 *sp = mode + 8;
     u8 chr = actor[4];
     u8 costume = actor[6];
-    u8 *rec = NameLabel_Records + chr * 6 + costume * 0x6C;
-    u8 *tex;
+    NameLabelRecord *rec = &NameLabel_Records[costume][chr];
+    HudTimSprite *tex;
     s16 x;
     g_PrimNext = sp + 0x14;
-    tex = g_CharTexSlots[side * 19 + chr] + *(u16 *)(rec + 4) * 0x30;
-    x = NameLabel_AnchorX[side] - rec[2] * side;
+    tex = &g_CharTexSlots[side * 19 + chr][rec->sprite];
+    x = NameLabel_AnchorX[side] - rec->w * side;
     SetSprt(sp);
     sp[4] = 0x80;
     sp[5] = 0x80;
     sp[6] = 0x80;
     *(s16 *)(sp + 0x8) = x;
     *(s16 *)(sp + 0xA) = 0xC6;
-    sp[0xC] = tex[0xE] + rec[0];
-    sp[0xD] = tex[0xF] + rec[1];
-    *(u16 *)(sp + 0xE) = D_80056010 + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
-    *(s16 *)(sp + 0x10) = rec[2];
-    *(s16 *)(sp + 0x12) = rec[3];
-    SetDrawTPage(mode, 1, 1, *(u16 *)(tex + 0x16));
+    sp[0xC] = tex->u + rec->u;
+    sp[0xD] = tex->v + rec->v;
+    *(u16 *)(sp + 0xE) = g_HudSprites[1].clut + (NameLabel_ClutRowByMode[g_PlayerCommandMode[side]] << 6);
+    *(s16 *)(sp + 0x10) = rec->w;
+    *(s16 *)(sp + 0x12) = rec->h;
+    SetDrawTPage(mode, 1, 1, tex->tpage);
     hud_link_prim(g_OrderingTableTop, sp);
     hud_link_prim(g_OrderingTableTop, mode);
 }
 
-/* g_HudSpriteBytes (declared at the top): 80055FCC as bytes: 0x30-byte sprite records: +0xE u, +0xF v, +0x14 clut,
-                                       * +0x16 tpage */
 void Hud_UpdateScorePanelColors(s32 side, u8 *left, u8 *right);
 /* A colour passed by value (byte aligned: the retail callers copy it with lwl/lwr, the callees home it in the
  * argument area and read its bytes). */
@@ -1384,9 +1371,9 @@ void Hud_DrawScorePanelP1(void)
         hud_shake(fx, &dx, &dy);
     Hud_UpdateScorePanelColors(0, fx, fx + 4);
     PolyGT4_DrawGradientRect(*(HudRgb *)fx, *(HudRgb *)(fx + 4), *(HudRgb *)fx, *(HudRgb *)(fx + 4),
-                             (s16)(0x12 - dx), (s16)(0xCA - dy), g_HudSpriteBytes[0xE], (u8)(g_HudSpriteBytes[0xF] + 0x98),
-                             (u16)(*(u16 *)(g_HudSpriteBytes + 0xD4) + 0x40), 0xC8, 0x14,
-                             *(u16 *)(g_HudSpriteBytes + 0x16), 0, g_OrderingTableTop + 1);
+                             (s16)(0x12 - dx), (s16)(0xCA - dy), g_HudSprites[0].u, (u8)(g_HudSprites[0].v + 0x98),
+                             (u16)(g_HudSprites[4].clut + 0x40), 0xC8, 0x14,
+                             g_HudSprites[0].tpage, 0, g_OrderingTableTop + 1);
 }
 
 /* 800940FC (336 B) Retail: P2 score panel, mirrored, at (294, 202) plus the shake offset. */
@@ -1398,9 +1385,9 @@ void Hud_DrawScorePanelP2(void)
         hud_shake(fx + 0x14, &dx, &dy);
     Hud_UpdateScorePanelColors(1, fx + 0x14, fx + 0x18);
     PolyGT4_DrawGradientRectMirrored(*(HudRgb *)(fx + 0x14), *(HudRgb *)(fx + 0x18), *(HudRgb *)(fx + 0x14),
-                                     *(HudRgb *)(fx + 0x18), (s16)(dx + 0x126), (s16)(dy + 0xCA), g_HudSpriteBytes[0xE],
-                                     (u8)(g_HudSpriteBytes[0xF] + 0x98), (u16)(*(u16 *)(g_HudSpriteBytes + 0xD4) + 0x40),
-                                     0xC8, 0x14, *(u16 *)(g_HudSpriteBytes + 0x16), 0, g_OrderingTableTop + 1);
+                                     *(HudRgb *)(fx + 0x18), (s16)(dx + 0x126), (s16)(dy + 0xCA), g_HudSprites[0].u,
+                                     (u8)(g_HudSprites[0].v + 0x98), (u16)(g_HudSprites[4].clut + 0x40),
+                                     0xC8, 0x14, g_HudSprites[0].tpage, 0, g_OrderingTableTop + 1);
 }
 
 extern u8 g_ScoreFlashRequest[2];    /* 8005FBC6 */
@@ -1583,12 +1570,12 @@ void Hud_DrawScore(s32 x_arg, s32 y_arg, u32 score, u8 *c, s32 side)
         sp[6] = 0x80;
         *(s16 *)(sp + 0x8) = x + dx - n * 15;
         *(s16 *)(sp + 0xA) = y;
-        sp[0xC] = g_HudSpriteBytes[0xE] + ((digit + 9) % 10) * 16;
-        sp[0xD] = g_HudSpriteBytes[0xF] + 0x90;
+        sp[0xC] = g_HudSprites[0].u + ((digit + 9) % 10) * 16;
+        sp[0xD] = g_HudSprites[0].v + 0x90;
         *(s16 *)(sp + 0x10) = 0x10;
         *(s16 *)(sp + 0x12) = 5;
-        *(u16 *)(sp + 0xE) = *(u16 *)(g_HudSpriteBytes + 0xD4);
-        SetDrawTPage(mode, 1, 1, *(u16 *)(g_HudSpriteBytes + 0x16));
+        *(u16 *)(sp + 0xE) = g_HudSprites[4].clut;
+        SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
         hud_link_prim(g_OrderingTableTop, sp);
         hud_link_prim(g_OrderingTableTop, mode);
         n++;
@@ -1618,12 +1605,12 @@ void Hud_DrawAttackStockP1(void)
     sp[6] = 0x80;
     *(s16 *)(sp + 0x8) = 0x18 - dx;
     *(s16 *)(sp + 0xA) = 0xCD - dy;
-    sp[0xC] = g_HudSpriteBytes[0xE] + (D_8009EE40[0] + 2);
-    sp[0xD] = g_HudSpriteBytes[0xF] + 0xAC;
+    sp[0xC] = g_HudSprites[0].u + (D_8009EE40[0] + 2);
+    sp[0xD] = g_HudSprites[0].v + 0xAC;
     *(s16 *)(sp + 0x10) = 0x17;
     *(s16 *)(sp + 0x12) = 0xE;
-    *(u16 *)(sp + 0xE) = *(u16 *)(g_HudSpriteBytes + 0x134) + (D_8009EE40[1] << 6);
-    SetDrawTPage(mode, 1, 1, *(u16 *)(g_HudSpriteBytes + 0x16));
+    *(u16 *)(sp + 0xE) = g_HudSprites[6].clut + (D_8009EE40[1] << 6);
+    SetDrawTPage(mode, 1, 1, g_HudSprites[0].tpage);
     hud_link_prim(g_OrderingTableTop, sp);
     hud_link_prim(g_OrderingTableTop, mode);
 }
@@ -1648,13 +1635,13 @@ void Hud_DrawAttackStockP2(void)
     p[4] = 0x80;
     p[5] = 0x80;
     p[6] = 0x80;
-    uv = g_HudSpriteBytes[0xE] + anim[7] + 1;
+    uv = g_HudSprites[0].u + anim[7] + 1;
     p[0x24] = uv;
     p[0x14] = uv;
-    uv = g_HudSpriteBytes[0xF] + 0xAC;
+    uv = g_HudSprites[0].v + 0xAC;
     p[0x15] = uv;
     p[0x0D] = uv;
-    uv = g_HudSpriteBytes[0xE] + anim[7] + 0x19;
+    uv = g_HudSprites[0].u + anim[7] + 0x19;
     p[0x1C] = uv;
     p[0x0C] = uv;
     xy = dx + 0x1D1;
@@ -1669,11 +1656,11 @@ void Hud_DrawAttackStockP2(void)
     xy = dy + 0xDB;
     *(s16 *)(p + 0x22) = xy;
     *(s16 *)(p + 0x1A) = xy;
-    *(u16 *)(p + 0x16) = *(u16 *)(g_HudSpriteBytes + 0x16);
-    uv = g_HudSpriteBytes[0xF] + 0xBA;
+    *(u16 *)(p + 0x16) = g_HudSprites[0].tpage;
+    uv = g_HudSprites[0].v + 0xBA;
     p[0x25] = uv;
     p[0x1D] = uv;
-    *(u16 *)(p + 0xE) = *(u16 *)(g_HudSpriteBytes + 0x134) + (anim[8] << 6);
+    *(u16 *)(p + 0xE) = g_HudSprites[6].clut + (anim[8] << 6);
     hud_link_prim(g_OrderingTableTop, p);
 }
 
@@ -1840,9 +1827,6 @@ void PolyGT4_DrawGradientRectMirrored(HudRgb c0, HudRgb c1, HudRgb c2, HudRgb c3
 extern u8 g_MatchSide[] __attribute__((aligned(4)));   /* (game_flow.h) +4 / +0x2A / +0x2B read here */
 extern u8 D_8009EE70[] __attribute__((aligned(4)));
 extern u8 g_SideAnim[] __attribute__((aligned(4)));    /* 0x24-byte records: +0x12 the move's button mask */
-extern u16 D_80056070;                /* g_HudSpriteBytes[3] clut */
-extern u16 D_800560A0;                /* g_HudSpriteBytes[4] clut */
-extern u16 D_80056190;                /* g_HudSpriteBytes[9] clut */
 extern s16 ButtonPopup_X[2];          /* 8009EC64 {214, 470} */
 extern u8 ButtonGlowColor[];          /* 8009EC44: eight {r, g, b, pad} */
 void PolyFT4_DrawScaledCentered_Exe(s32 r, s32 g, s32 b, s32 x, s32 y, s32 u, s32 v, s32 clut, s32 w, s32 h,
@@ -1871,14 +1855,14 @@ void Hud_DrawButtonPopup(s32 side_arg)
             else
                 button = *(u16 *)(ms + 4);
             switch (button) {
-            case 0x0020: icon = 0; clut = D_80056070; break;            /* circle */
-            case 0x0040: icon = 1; clut = D_80056070; break;            /* cross */
-            case 0x0010: icon = 2; clut = D_800560A0 + 0x380; break;    /* triangle */
-            case 0x0080: icon = 3; clut = D_800560A0 + 0x380; break;    /* square */
-            case 0x2000: icon = 4; clut = D_80056190 + 0xC0; break;     /* right */
-            case 0x8000: icon = 5; clut = D_80056190 + 0x80; break;     /* left */
-            case 0x1000: icon = 6; clut = D_80056190; break;            /* up */
-            case 0x4000: icon = 7; clut = D_80056190 + 0x40; break;     /* down */
+            case 0x0020: icon = 0; clut = g_HudSprites[3].clut; break;            /* circle */
+            case 0x0040: icon = 1; clut = g_HudSprites[3].clut; break;            /* cross */
+            case 0x0010: icon = 2; clut = g_HudSprites[4].clut + 0x380; break;    /* triangle */
+            case 0x0080: icon = 3; clut = g_HudSprites[4].clut + 0x380; break;    /* square */
+            case 0x2000: icon = 4; clut = g_HudSprites[9].clut + 0xC0; break;     /* right */
+            case 0x8000: icon = 5; clut = g_HudSprites[9].clut + 0x80; break;     /* left */
+            case 0x1000: icon = 6; clut = g_HudSprites[9].clut; break;            /* up */
+            case 0x4000: icon = 7; clut = g_HudSprites[9].clut + 0x40; break;     /* down */
             default: goto draw;
             }
             bp = D_8009EE70 + side * 6;
@@ -1901,21 +1885,21 @@ draw:
     angle = (*(s16 *)bp << 10) / 12 + 0x200;
     scale = (g_SinTable[angle & 0xFFF] >> 1) + 0x800;
     if (bp[4] < 4)
-        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79, (u8)(g_HudSpriteBytes[0xE] - 0x38),
-                                       (u8)(g_HudSpriteBytes[0xF] + bp[4] * 24 + 0x60), *(u16 *)(bp + 2), 0x28, 0x18,
-                                       *(u16 *)(g_HudSpriteBytes + 0x16), scale, 0, g_OrderingTableTop + 1);
+        PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0].u - 0x38),
+                                       (u8)(g_HudSprites[0].v + bp[4] * 24 + 0x60), *(u16 *)(bp + 2), 0x28, 0x18,
+                                       g_HudSprites[0].tpage, scale, 0, g_OrderingTableTop + 1);
     else
         PolyFT4_DrawScaledCentered_Exe(0x80, 0x80, 0x80, ButtonPopup_X[side], 0x79,
-                                       (u8)(g_HudSpriteBytes[0xE] + (bp[4] - 4) * 22 + 0x80), (u8)(g_HudSpriteBytes[0xF] + 0x40),
-                                       *(u16 *)(bp + 2), 0x15, 0xC, *(u16 *)(g_HudSpriteBytes + 0x16), scale * 2, 0,
+                                       (u8)(g_HudSprites[0].u + (bp[4] - 4) * 22 + 0x80), (u8)(g_HudSprites[0].v + 0x40),
+                                       *(u16 *)(bp + 2), 0x15, 0xC, g_HudSprites[0].tpage, scale * 2, 0,
                                        g_OrderingTableTop + 1);
     if (angle < 0x401) {
         s32 s = g_SinTable[angle & 0xFFF];
         u8 *glow = ButtonGlowColor + bp[4] * 4;
         PolyFT4_DrawScaledCentered_Exe((u8)((glow[0] * s) >> 12), (u8)((glow[1] * s) >> 12), (u8)((glow[2] * s) >> 12),
-                                       ButtonPopup_X[side], 0x79, (u8)(g_HudSpriteBytes[0xE] - 0x38),
-                                       (u8)(g_HudSpriteBytes[0xF] - 0x40), (u16)(*(u16 *)(g_HudSpriteBytes + 0x44) + 0x100),
-                                       0x37, 0x20, *(u16 *)(g_HudSpriteBytes + 0x16), (scale * 15) / 10, 2,
+                                       ButtonPopup_X[side], 0x79, (u8)(g_HudSprites[0].u - 0x38),
+                                       (u8)(g_HudSprites[0].v - 0x40), (u16)(g_HudSprites[1].clut + 0x100),
+                                       0x37, 0x20, g_HudSprites[0].tpage, (scale * 15) / 10, 2,
                                        g_OrderingTableTop + 2);
     }
 }
@@ -1951,9 +1935,9 @@ void RetryMenu_Draw(u8 choice)
         Font_DrawText(0x80, 0x80, 0x80, (s16)((0x210 - w) / 2), 0x8E, 6, 0, 1, Str_CONTROLLER);
         w = Font_TextWidth(Str_REMOVED, 1);
         Font_DrawText(0x80, 0x80, 0x80, (s16)((0x200 - w) / 2), 0x9A, 6, 0, 1, Str_REMOVED);
-        PolyFT4_DrawScaledCentered_Exe(0, 0x14, 0x8F, 0x100, 0x87, g_HudSpriteBytes[0xE], (u8)(g_HudSpriteBytes[0xF] + 0xC0),
-                                       (u16)(*(u16 *)(g_HudSpriteBytes + 0xD4) + 0x80), 0x58, 0x20,
-                                       *(u16 *)(g_HudSpriteBytes + 0x16), 0x1F80, 1, g_OrderingTableTop + 1);
+        PolyFT4_DrawScaledCentered_Exe(0, 0x14, 0x8F, 0x100, 0x87, g_HudSprites[0].u, (u8)(g_HudSprites[0].v + 0xC0),
+                                       (u16)(g_HudSprites[4].clut + 0x80), 0x58, 0x20,
+                                       g_HudSprites[0].tpage, 0x1F80, 1, g_OrderingTableTop + 1);
     } else {
         u32 *base = (u32 *)g_PrimNext;
         u32 *sprt = base + 2;
@@ -1962,7 +1946,7 @@ void RetryMenu_Draw(u8 choice)
         u8 *b;
         g_PrimNext = (u8 *)(sprt + 5);
         SetSprt(sprt);
-        tpage = *(u16 *)(g_HudSpriteBytes + 0x16);
+        tpage = g_HudSprites[0].tpage;
         SetSemiTrans(sprt, 1);
         b = (u8 *)sprt;
         b[5] = 0xA8;
@@ -1970,11 +1954,11 @@ void RetryMenu_Draw(u8 choice)
         b[4] = 0;
         *(s16 *)(b + 8) = 0xD4;
         *(s16 *)(b + 0xA) = 0x68;
-        b[0xC] = g_HudSpriteBytes[0xE];
-        b[0xD] = g_HudSpriteBytes[0xF] + 0xC0;
+        b[0xC] = g_HudSprites[0].u;
+        b[0xD] = g_HudSprites[0].v + 0xC0;
         *(s16 *)(b + 0x10) = 0x58;
         *(s16 *)(b + 0x12) = 0x20;
-        *(u16 *)(b + 0xE) = *(u16 *)(g_HudSpriteBytes + 0xD4) + 0x80;
+        *(u16 *)(b + 0xE) = g_HudSprites[4].clut + 0x80;
         SetDrawTPage(base, 1, 1, tpage);
         ot = g_OrderingTableTop;
         sprt[0] = (sprt[0] & 0xFF000000) | (ot[1] & 0xFFFFFF);
@@ -2763,7 +2747,6 @@ s32 TimingGauge_TimeToX(s32 t)
     return g_GaugeX[6];
 }
 
-extern u16 D_80055FE2;               /* HUD texture page */
 extern s16 g_FramesSinceAheadBeat;
 extern u8 g_CommandsStarted;
 
@@ -2775,7 +2758,7 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
 {
     s32 shiftLast = 0, shiftOther = 0;
     u32 phase = g_BeatAheadIndex & 3;
-    u16 tpage = D_80055FE2;
+    u16 tpage = g_HudSprites[0].tpage;
     s32 px = x;
     s32 clutLast, clutOther;
     s32 i;
@@ -2793,13 +2776,13 @@ void Hud_DrawCommandFrame(s32 x, s32 y)
         u8 u, v, u0, v0;
         u32 *base, *sprt, *ot;
         if (i == 6) {
-            clut = *(u16 *)(g_HudSpriteBytes + 0xA4) + clutLast;
+            clut = g_HudSprites[3].clut + clutLast;
             px++;
         } else {
-            clut = *(u16 *)(g_HudSpriteBytes + 0xA4) + clutOther;
+            clut = g_HudSprites[3].clut + clutOther;
         }
-        u0 = g_HudSpriteBytes[0xE];
-        v0 = g_HudSpriteBytes[0xF];
+        u0 = g_HudSprites[0].u;
+        v0 = g_HudSprites[0].v;
         u = u0 + 0x96;
         v = v0 + 0x4D;
         if ((u32)(i - 1) < 4) {
@@ -2899,9 +2882,9 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
         n++;
     px = x + 0xAD;
     for (i = 0; i < n; i++) {
-        u32 clut = *(u16 *)(g_HudSpriteBytes + 0xA4);
+        u32 clut = g_HudSprites[3].clut;
         s32 row = 0, shade, du;
-        u8 u0 = g_HudSpriteBytes[0xE], v0 = g_HudSpriteBytes[0xF];
+        u8 u0 = g_HudSprites[0].u, v0 = g_HudSprites[0].v;
         s8 progress;
         u32 *base, *sprt, *ot;
         u16 tpage;
@@ -2914,7 +2897,7 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
             u = 0xB6;
         face:
             v = 0x4D;
-            clut = *(u16 *)(g_HudSpriteBytes + 0xD4);
+            clut = g_HudSprites[4].clut;
             row = 0xE;
             break;
         case 0x20:
@@ -2940,7 +2923,7 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
             row = 2;
             du = 0x96;
         dpad:
-            clut = *(u16 *)(g_HudSpriteBytes + 0x1C4);
+            clut = g_HudSprites[9].clut;
             u = u0 + du;
             v = v0 + 0x40;
             break;
@@ -2956,7 +2939,7 @@ void Hud_DrawCommandRow(s32 x, s32 y, u16 *buttons, s32 side)
         sprt = base + 2;
         g_PrimNext = (u8 *)(sprt + 5);
         SetSprt(sprt);
-        tpage = *(u16 *)(g_HudSpriteBytes + 0x16);
+        tpage = g_HudSprites[0].tpage;
         b = (u8 *)sprt;
         b[4] = shade;
         b[5] = shade;
