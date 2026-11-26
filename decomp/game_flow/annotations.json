@@ -2629,7 +2629,7 @@
    "type": "struct[3] (stride 0x4C)",
    "confidence": "Likely",
    "evidence": "Game Flow BSS. +0 counter cycled %3+1 by 8008FA3C for word codes 6..8; read by 80092098 for the letter target y.",
-   "comment": "Indicators that finished popup words of types 3..5 fly into."
+   "comment": "Indicators that finished popup words of types 3..5 fly into. Retail decomp 2026-11-26: interior of g_LampMeter, = g_LampMeter.col[1] (columns are 0x4C-byte MeterColumn records from 8009EE80; src/game_flow_retail/game_flow_types.h)."
   },
   {
    "address": "8009EF64",
@@ -2637,7 +2637,7 @@
    "type": "u8[2]",
    "confidence": "Likely",
    "evidence": "Game Flow BSS. Written by 80092098 ((type+3)*(EF68^1)); read and cleared by 8008FA3C.",
-   "comment": "Code of the popup word that just finished per side."
+   "comment": "Code of the popup word that just finished per side. Retail decomp 2026-11-26: = g_LampMeter.event[2] (LampMeter +0xE4): per side 6..8 adds a lamp to column event-6; written by HudPopup_UpdateGlyphs as (type+3)*(matched^1)."
   },
   {
    "address": "8009EF68",
@@ -2645,7 +2645,7 @@
    "type": "u8",
    "confidence": "Unknown",
    "evidence": "Game Flow BSS. Set by 8008FA3C when the three indicator counters match; when set, 80092098 reports 0.",
-   "comment": "Suppresses word-done codes."
+   "comment": "Suppresses word-done codes. Retail decomp 2026-11-26: = g_LampMeter.matched (LampMeter +0xE8), not a separate HUD flag: 1 when all three lamp counts are equal (or g_GameType 3)."
   },
   {
    "address": "8009EF69",
@@ -2653,7 +2653,7 @@
    "type": "u8",
    "confidence": "Likely",
    "evidence": "Game Flow BSS. Index into 0x8009EB18 at 80093D44; set by 8008FA3C/8008F864.",
-   "comment": "Selects 8008FA3C (0) or 800905B8 (1)."
+   "comment": "Selects 8008FA3C (0) or 800905B8 (1). Retail decomp 2026-11-26: = g_LampMeter.finale (LampMeter +0xE9), the LampMeter_Handlers index (0 LampMeter_Update, 1 LampMeter_UpdateMatchFinale)."
   },
   {
    "address": "8009EF70",
