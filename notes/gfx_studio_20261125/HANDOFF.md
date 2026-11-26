@@ -5,9 +5,9 @@ line. The user chose **a Studio copy for the combat line** over integrating comb
 canonical Studio matches the candidate disc, which has no extension.
 
 Branch `claude/gfx-studio-20261125` (worktree `C:/workspace/gfx-studio-20261125`), cut from the combat branch
-`experiment/combat-rebalance-phase1-20261118` at 2b51e87. Not merged into the combat branch, not pushed. The combat
-session was busy in its own worktree, and a coordination message to it was held and expired (different
-permission mode), so nothing here touches that worktree.
+`experiment/combat-rebalance-phase1-20261118` at 2b51e87. Merged into the combat branch (user: "merge when idle",
+then "merge now") as 0db51c3 and 68195f5; not pushed. Coordination messages to the combat session were held and
+expired (different permission mode). See "Merged into the combat branch" below.
 
 ## Baselines
 
@@ -74,6 +74,28 @@ permission mode), so nothing here touches that worktree.
     (state 27). 17 samples, draw peak 801F7A70 (`runs/campaign_skip`).
 - Harness fix: on re-entry the VERSUS select keeps both picks and opens P2's COMMAND box (EASY/NORMAL/MIX), which
   needs one more Cross. The old harness stopped there on the baseline disc too (`runs/base_requeue_select.png`).
+
+## Merged into the combat branch (2026-11-25 evening)
+
+- 0db51c3 merged 41cee29 while the combat session was idle with 29 uncommitted files (none of them mine; left as they
+  were). The combat session then committed 4af4d1c. 68195f5 merged 83eb86c (`BAG2CE_STUDIO_PROJECT`).
+- `map-workspace` in the combat worktree registered the extension at the combat code (7,448 bytes, baseline
+  fc30e379ba3f). The same command in this worktree, fast-forwarded to 68195f5, gives the same baseline.
+- `studio` with `BAG2CE_STUDIO_PROJECT=C:/workspace/combat-studio-20261125` (a junction to the combat worktree's
+  `BAG2_ghidra/`, a copy of this branch's Studio copy). `BAG2CE_RefreshComponent` removed the stale program (baseline
+  75e9…, from 2b51e87) and Setup imported the current one; 34 annotations applied, 0 skipped.
+- Build in this worktree at 68195f5: `BAG2_build/tests/gfx-combat-a`, CRC32 4026EF1A, gate 960; relinked extension
+  equal to the direct link (21 words translated).
+- `compare_builds.py` against the combat session's disc `combat-rebalance-ac` (same code, old post-relink flow):
+  115 components equal, extension image identical (6f5950ec267b…), the same 27-sector saving, +9 row shift and one
+  executable sector word as on 2b51e87.
+- Runtime on that disc (`runs_combat/`, private DuckStation MCP 2474): every installed sample had the extension code
+  identical to the built image, 0 guard-band hits, 0 stack-guard hits.
+  - VS Heat v Kitty-N with Retry, quit and a second VS after re-install: draw peak 801F7A44.
+  - Practice: peak 801F7A18.
+  - Attract demo: peak 801F7A78.
+  - 1P campaign, CLASSIC, retail order, skipped matches: all 9 matches (Robo-Z Gold on stage 11 included) and the
+    ending (state 27), 17 samples, peak 801F79B0.
 
 ## Remaining binary dependencies / open items
 
