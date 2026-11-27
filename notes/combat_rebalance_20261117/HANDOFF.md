@@ -1507,6 +1507,30 @@ attacker's space with the combo words' animation and letter shake, without the f
   on the stealer's side in the captured bar). Probe pitfall: drv.rt reads runtime addresses untranslated; globals need
   drv.raw / drv.read.
 - Not done: CLASSIC shows nothing (retail-like by choice).
+- Hiding checked (disc ag, `runtime/stealer_probe.py --force --inject`, FORCED: a type-0 word injected on the
+  stealer's side at the steal): laid out at scale 0x1000, all letters at scale 0 from two frames later to the end of
+  the capture, step_time running (126): about two frames visible, not one.
+
+## Runtime checks of the 2026-11-25 batch (disc ag, 2026-11-26)
+
+- CPU Fever skip (`runtime/fever_skip_probe.py --force`, FORCED scores P1 0 / P2 30000 until the result): P2 (CPU 100)
+  won with Fever (step 6.2); P1's Start left the Fever after 0.02 s. PASS.
+- PIERCED: real play (VERSUS CPU 100 v CPU 100, one song) produced none (the first probe version read the flag after
+  the song, when that memory is the result overlay's: bogus events). Display, FORCED (`runtime/pierced_probe.py
+  --display`: CE_Pierced[1] set and a MISS popup injected on P2): "PIERCED" drawn in the MISS style above P2's name,
+  flag cleared after 94 frames (3/4 bar) (`runtime/pierced_display.png`). Trigger: new unit test
+  `tools/test_combat_rules.py Phase2Rules.test_pierced_flag` (the whole defence matrix: set exactly for a hit through
+  a Guard, Counter or finisher, cleared otherwise). An idle player gets no MISS text (pressing nothing is not a miss).
+- VERSUS persistence (`notes/versus_cpu_20261120/runtime/vs_persist_rt.py vs` on my emulator with [Pad2] None): P1's
+  cell and command difficulty 2 kept after the title and back; the CPU joins on its cell with difficulty 1. PASS.
+- RANDOM stage (`runtime/random_stage_rt.py`): browsing the RANDOM slot still cycles the previews (as designed); once
+  decided, the preview is gone from the first exit frame (one pulsing border line, RANDOM label). PASS for the stage.
+  Correction (same day): the first run's "spoiler" (P1's panel already Pinky) was the probe's own mistake: Up from
+  Strike wraps to cell 20 (Pinky) now, and RANDOM is object 23 (bottom right, drv.GRID). With P1 really on RANDOM
+  (`drv.choose(23)`): the panel keeps the name "Random" on RANDOM_PANEL's blue with the portrait cycling dancers
+  through the stage select and the exit fade; the dancer (id 23) shows only in the match (the roll is on the fade's
+  black frame, select_variants.c). Nothing to hide; no change (the user had answered "Yes, hide them" to the wrong
+  report).
 
 ## Merged into candidate: the Columbo (1G) conflict (2026-11-26) -- READ before the next combat merge
 
@@ -1577,3 +1601,36 @@ Match_UpdateFrame, Match_ResetState, Chart_Load and Cpu_AdvanceCommandInput (dec
   up the select press and the command-mode menu was never confirmed (the match never started). Fix: harness.prepare
   presses Right on pad 2 before choose(p2, 1). Verified: P2 joins, its menu opens and closes, Stage Select follows.
 - Also found while capturing: select object 21 is Gas-O, not Pinky (20); feedback_shots.py used 21 for the Curse.
+
+## Smoothed CE title logo and the SHOW STEALER! break-up exit (2026-11-26)
+
+User: "re implement this part of the CE logo, but reimport it so it does not look so jagged. display a preview of what
+it will look like before importing and building"; then "it needs dark black outlines, but it shouldnt have a dark
+blue background" (the dark blue was only the preview backdrop); and "have the show stealer text disappear by breaking
+into a bunch of pieces, and spinning around until it falls down offscreen". Both previews approved ("Build both").
+
+- Logo (`tools/build_title_logo.py smooth_art()`): before, the 2946 x 573 source was LANCZOS-resized to 311 x 24 and
+  forced onto the 16 retail colours without dither (stair steps; black mapped to the clear index, so no outline).
+  Now an area average of premultiplied alpha (each texel the coverage blend, composited over black), kept at >= 50 %
+  coverage, median-cut palette of up to 200 colours in the 8-bit CLUT's free entries 33.. (32 = clear, 0x0000; 0..31
+  as before). The source's black outline stays opaque black; outside it is clear. The disc-shine assert now checks
+  for a colour near the retail bright green. Intermediate attempt (outline cleared) dropped the letters' inner line
+  work; not kept.
+- Exit (`meter_hud.c shards()`, `tools/show_stealer.py shards()`): after the one-bar hold the 36 slices become 73
+  shards (columns <= 16 texels, `StealerShards` in show_stealer_data.h). Closed-form flight from the frames since the
+  break (no per-shard state): kick 0.035 x offset from the word centre +-0.7 px, 2..4 px up, gravity 0.2 px/frame^2,
+  spin 5..14 degrees/frame (128-step sine table), values from a hash of the shard index and the frozen shake seed;
+  FALL_END 80 frames; combo words stay hidden until the last frame; paused = still. Tests: test_show_stealer Exit
+  (shards rebuild each piece; the slowest shard falls > 240 lines by FALL_END), 16 OK.
+- Disc `BAG2_build/tests/combat-rebalance-ah`: BAG1 compatibility passed (13 ports), extension 10,624 / 16,384.
+  Cold boots: title (`runtime/title_logo_12.png`: black outlines, title blue through the clear texels; the slightly
+  different blue box behind BUST A GROOVE 2 is the retail art's own background); FORCED steal (Heat v Hiro, P1
+  hit_flag_b): word holds, breaks at about frame 120 of the capture, shards spin and fall, none left by frame 180
+  (`runtime/stealer_shatter_sheet.png`, `stealer_shatter.json`). Packet buffer (80080BA8, 0x4B80 per frame): peak
+  15,324 of 19,328 bytes while the shards fly vs 14,420 in the hold and 8,724 before the steal (readings alternate by
+  frame parity; compared per parity). Not measured on other stages.
+- Build pitfalls hit: `BAG2CE_MAIN` must be this worktree (`(Get-Location).Path`); unset or the primary path, build.py
+  used the primary's Pinky tools ("registered stage rows without a DBI_ child 0: [150]") and rewrote the primary's
+  generated frida_model/BUST2.BIN and pinky/overlay (regenerated by its next build). `-Werror=parentheses` on
+  `a * t + b >> 8`. After an extension C change: `game_flow_extension.py map-workspace` before the build; Studio
+  import (`... studio`) still pending with the earlier extension refresh.

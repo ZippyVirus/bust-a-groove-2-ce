@@ -255,7 +255,8 @@ class Phase2Rules(CombatRules):
     """Combat_Resolve, Combat_Spend (light/heavy), Combat_Intent and Combat_EndBar against the model.
     Test cases T03, T07, T08, T16 (unit parts) and the knockdown rules of 9.1."""
 
-    def resolve(self, side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, owner_char, just=0):
+    def resolve(self, side, res, perfect, big_move, kd, heavy, power, prof, score, meter, n, owner_char, just=0,
+                extra=()):
         owner = side ^ 1
         mem = [(M.RULES, 0, 1), (GAME_TYPE, 1, 2), (BEATS_N, n, 2), (BEATS_LEFT, 8, 2), (BAR_FRAMES, 96, 2),
                (0x8005FB74, 0, 2)] + [(M.BEATS + 2 * i, 100 + 24 * i, 2) for i in range(12)] + [
@@ -271,7 +272,7 @@ class Phase2Rules(CombatRules):
                (SA + 0x24 * side + 0x18, 0xFFFF, 2), (FLASH + owner, 0, 1), (SHAKE + side, 0, 1)]
         for k, a in enumerate(M.ACTOR):
             mem += [(ACTORS + 8 * k, a, 4), (a + 4, owner_char if k == owner else 3, 1), (a + 7, 0, 1)]
-        m = self.call('Combat_Resolve', (side, owner, ARGS), mem + [(0, 0, 0)][:0])
+        m = self.call('Combat_Resolve', (side, owner, ARGS), mem + list(extra))
         return m
 
     def call(self, fn, args=(), mem=()):
@@ -336,6 +337,34 @@ class Phase2Rules(CombatRules):
                             vib = [c for c in m.calls if c[0] == 'Dancer_StartVibration']
                             self.assertEqual(bool(vib), e['out'] == 'hit' and e.get('clip') == 0x7C, ('vibration',) + case)
         self.assertEqual(seen, {'hit', 'block', 'dodge', 'counter', 'reflect', 'whiff'})
+
+    def test_pierced_flag(self):
+        """2026-11-25 (user: "When an attacker pierces a defense, have a text display PIERCED"): CE_Pierced[side] is set
+        exactly when the attack resolves as a hit through a Guard (0xAA), a Counter (0x6E) or a finisher (big_move), and
+        cleared by every other outcome (HudPopup_DrawMissText shows it; runtime display checked on disc ag 2026-11-26,
+        notes/combat_rebalance_20261117/runtime/pierced_display.png)."""
+        main_base, main = self.main
+        reaction = lambda ch: (main[0x800527D0 - main_base + 2 * ch], main[0x800527D1 - main_base + 2 * ch])
+        flag = self.sym['CE_Pierced']
+        rng = random.Random(25)
+        seen = set()
+        for res in (0, 5, 0xAA, 0x6E):
+            for perfect in (0, 1):
+                for big_move, kd in ((0, 0), (0, 2), (1, 0)):
+                    for heavy, just in ((0, 0), (0, 1), (1, 0), (1, 1)):
+                        side, ch = rng.randrange(2), rng.choice([0, 6, 8, 2, 12])
+                        prof = rng.choice([p['name'] for p in PROFILES])
+                        e = model_resolve(side, res, perfect, big_move, kd, heavy, 1, prof, [5000, 5000],
+                                          [51200, 51200], 256, reaction(ch), just)
+                        m = self.resolve(side, res, perfect, big_move, kd, heavy, 1, prof, [5000, 5000], [51200, 51200],
+                                         256, ch, just, extra=[(flag + side, 1, 1)])   # stale 1: must be rewritten
+                        if e['ret'] == 0:                        # a Reflect: the vanilla path, not resolved here
+                            continue
+                        want = int(e['out'] == 'hit' and (big_move or res in (0xAA, 0x6E)))
+                        seen.add((e['out'], want))
+                        self.assertEqual(m.r(flag + side, 1), want, (e['out'], res, perfect, big_move, kd, heavy, just))
+        self.assertIn(('hit', 1), seen)
+        self.assertIn(('hit', 0), seen)
 
     def test_launch_costs(self):
         """T03: light pays one circle, heavy two; a heavy with one circle is a light; Just refunds 15;

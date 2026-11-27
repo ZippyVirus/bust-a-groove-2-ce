@@ -2,7 +2,7 @@
 time"). Harness disc (environment.json), cold boot, VERSUS Heat (P1, a player who presses nothing) v Kitty-N (P2, CPU
 100): P2 wins; once the match step is Fever (6 with sub-step > 1, or 7), P1 presses Start; PASS when the match leaves
 its play phase within 5 s. Writes fever_skip.json.
-    python fever_skip_probe.py"""
+    python fever_skip_probe.py [--force]    (--force: P1 0 / P2 30000 written until the result, FORCED)"""
 import json, sys, time
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
@@ -16,13 +16,17 @@ def say(*a):
     print(time.strftime('%H:%M:%S'), *a, flush=True)
 
 
-out = {}
+FORCE = '--force' in sys.argv
+out = {'forced': 'scores P1 0 / P2 30000 until the result' if FORCE else None}
 say('VS Heat (idle player) v Kitty-N (CPU 100)')
 T.harness_match(0, 7, [None, 100]); T.wait_dancing()
 say('dancing; waiting for the song end and P2\'s Fever')
 end, seen = time.monotonic() + 300, None
 while time.monotonic() < end:
     step, sub = drv.read(FLOW_STEP, 4), drv.read(FLOW_SUB, 4)
+    if FORCE and step < 6:                       # FORCED (2026-11-26): P2 far ahead, above the Fever threshold
+        drv.write(0x8005FBE8, (0).to_bytes(4, 'little'))
+        drv.write(0x8005FBEC, (30000).to_bytes(4, 'little'))
     if (step == 6 and sub > 1) or step == 7:
         seen = (step, sub)
         break

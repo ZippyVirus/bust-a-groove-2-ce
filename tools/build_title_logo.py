@@ -14,6 +14,57 @@ ROOT = Path(__file__).resolve().parents[1]
 ART_WIDTH, ART_HEIGHT = 311, 24
 ART_X, ART_Y = 0, 50
 HEIGHT = ART_Y + ART_HEIGHT
+# 8-bit CLUT layout: 0..15 retail logo colours, 16..31 the old CE copy of them, 32 transparent (0x0000, also the
+# fill of the added rows), ART_BASE.. the art's own palette (at most 255 - ART_BASE + 1 colours).
+TRANSPARENT, ART_BASE = 32, 32
+ART_COLORS = 200
+
+
+def smooth_art(retail_colors):
+    """The COMMUNITY EDITION strip without jagged edges (user request 2026-11-26, preview approved the same day).
+    Before: LANCZOS to 311 x 24, then forced onto the 16 retail colours without dither (stair-stepped edges, the
+    source's black outline lost to the transparent index). Now: the source is area-averaged (box filter on
+    premultiplied alpha), so every texel is the true coverage blend of the pixels under it; a texel at least half
+    covered is kept, its colour composited over black (the art's own outline: a dark black outline, clear outside
+    it); the result gets an adaptive
+    palette (median cut, no dither) of up to ART_COLORS colours in the 8-bit CLUT's free entries. Texels on the PS1
+    are opaque or clear, so the silhouette edge is the 50 % coverage line. Returns (P image of art indices relative
+    to ART_BASE, index 0 = clear; the 15-bit colours for CLUT ART_BASE + 1 ..)."""
+    import numpy as np
+    from tim2png import c16
+    source = Image.open(ROOT / 'tools/assets/title/community_edition.png').convert('RGBA')
+    # Remove the supplied black border, then deliberately stretch to the full
+    # retail logo width. The user requested a wider, tightly tucked subtitle.
+    mask = source.convert('RGB').convert('L').point(lambda value: 255 if value > 20 else 0)
+    source = source.crop(mask.getbbox())
+    a = np.asarray(source).astype(np.float64) / 255
+    # Coverage is the source's own alpha, its black outline included (user, 2026-11-26: "it needs dark black
+    # outlines, but it shouldnt have a dark blue background"): the outline stays opaque black, everything outside it
+    # is clear. Area average of premultiplied colour = each texel's colours composited over black.
+    pm = np.dstack([a[..., :3] * a[..., 3:4], a[..., 3]])
+    big = Image.fromarray((np.clip(pm, 0, 1) * 255).round().astype(np.uint8), 'RGBA')
+    small = np.asarray(big.resize((ART_WIDTH, ART_HEIGHT), Image.Resampling.BOX)).astype(np.float64) / 255
+    keep = small[..., 3] >= 0.5
+    rgb8 = (np.clip(small[..., :3], 0, 1) * 255).round().astype(np.uint8)
+    q = Image.fromarray(rgb8).quantize(colors=ART_COLORS, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    idx = np.array(q)
+    used = sorted(set(idx[keep].tolist()))
+    assert len(used) <= 255 - ART_BASE
+    remap = {old: new + 1 for new, old in enumerate(used)}
+    pal = np.array(q.getpalette()[:3 * 256], np.uint8).reshape(-1, 3)
+    colors = []
+    for old in used:
+        r, g, b = (int(c) >> 3 for c in pal[old])
+        colors.append((r | g << 5 | b << 10) or 0x0421)    # 0x0000 would be clear: darkest opaque grey instead
+    out = np.zeros((ART_HEIGHT, ART_WIDTH), np.uint8)
+    for old, new in remap.items():
+        out[(idx == old) & keep] = new
+    # The disc's shine must keep a bright green close to the retail one (median cut once lost it with 16 colours).
+    shine = c16(retail_colors[12])[:3]
+    near = min(sum((c16(c)[k] - shine[k]) ** 2 for k in range(3)) for c in colors)
+    assert near <= 3 * 24 ** 2, 'Disc shine must retain a bright green near the retail one.'
+    image = Image.fromarray(out, 'P')
+    return image, colors
 
 
 def build(raw):
@@ -22,25 +73,10 @@ def build(raw):
     entries = [child(title, i) for i in range(7)]
     original_colors = list(struct.unpack_from('<16H', entries[2], 20))
     assert list(struct.unpack_from('<16H', entries[3], 20)) == original_colors
-    source = Image.open(ROOT / 'tools/assets/title/community_edition.png').convert('RGB')
-    # Remove the supplied black border, then deliberately stretch to the full
-    # retail logo width. The user requested a wider, tightly tucked subtitle.
-    mask = source.convert('L').point(lambda value: 255 if value > 20 else 0)
-    source = source.crop(mask.getbbox())
-    art = source.resize((ART_WIDTH, ART_HEIGHT), Image.Resampling.LANCZOS)
-    # Quantize against the retail palette, never an adaptive palette: adaptive
-    # quantization discarded the small green disc highlights after shrinking.
-    from tim2png import c16
-    palette_image = Image.new('P', (1, 1))
-    rgb_palette = [channel for color in original_colors for channel in c16(color)[:3]]
-    palette_image.putpalette(rgb_palette + [0] * (768-len(rgb_palette)))
-    art = art.quantize(palette=palette_image, dither=Image.Dither.NONE)
-    indices = art.tobytes()
-    assert max(indices) < 16
-    assert 12 in indices, 'Disc shine must retain the retail bright green.'
-    canvas = Image.new('P', (312, HEIGHT), 0)
+    art, art_colors = smooth_art(original_colors)
+    canvas = Image.new('P', (312, HEIGHT), TRANSPARENT - ART_BASE)
     canvas.paste(art, (ART_X, ART_Y))
-    colors = [0] + original_colors[1:]  # Black source background is transparent.
+    colors = [0] + original_colors[1:]  # CLUT 16..31 as before (unused by the art since 2026-11-26).
     for index, left, width, x, cy in [(2, 0, 176, 768, 498), (3, 176, 136, 640, 499)]:
         old = entries[index]
         assert struct.unpack_from('<I', old, 4)[0] == 8
@@ -54,8 +90,10 @@ def build(raw):
         for y in range(ART_Y, HEIGHT):
             for xx in range(width):
                 if ART_X <= left+xx < ART_X + ART_WIDTH:
-                    pixels[y*width+xx] = 16 + canvas.getpixel((left+xx, y))
-        clut = original_colors + colors + [0] * (256-32)
+                    pixels[y*width+xx] = ART_BASE + canvas.getpixel((left+xx, y))
+        clut = original_colors + colors + [0] + art_colors
+        clut += [0] * (256-len(clut))
+        assert len(clut) == 256 and clut[TRANSPARENT] == 0
         entries[index] = (struct.pack('<II', 16, 9) +
                           struct.pack('<I4H', 524, 0, cy, 256, 1) +
                           struct.pack('<256H', *clut) +
