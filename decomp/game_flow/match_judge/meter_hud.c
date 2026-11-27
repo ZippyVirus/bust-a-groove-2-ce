@@ -545,10 +545,21 @@ void Meter_DrawEffects(void)
 {
     Orb *o;
     int s, u = g_HudSprites[0].u + 13, v = (g_HudSprites[0].v - 77) & 0xFF;
-    if (!active()) return;
 #ifdef CE_GFX_EXTENSION
-    losses();
-    stealer();
+    {
+        MATCH_BSS;
+        int on = active();
+        if (on)
+            losses();
+        /* user, 2026-11-27: "ensure that show stealer appears even if combat is set to vanilla": the steal is the
+         * retail turn logic (g_StolenTurn), so it shows under CLASSIC too; not in Practice (no opponent) */
+        if (g_GameType != 3)
+            stealer();
+        if (!on)
+            return;
+    }
+#else
+    if (!active()) return;
 #endif
     for (o = Orbs; o < Orbs + ORBS; o++) {
         int x, y, t = o->phase;
