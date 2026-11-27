@@ -3,7 +3,7 @@ import ce_paths
 import unittest,struct,importlib.util
 from pathlib import Path
 from bag2font import children
-from bag1_camera_policy import score_limit_patches,SCORE_LEAD_LIMIT,CAMERA_BASES
+from bag1_camera_policy import capped_words,SCORE_LEAD_LIMIT,CAPPED_LIMIT,CAMERA_BASES
 ROOT=Path(__file__).resolve().parents[1]
 FRIDA_CAMERA=CAMERA_BASES['Frida - Stage']   # run_camera's addresses are Frida's, moved by delta
 spec=importlib.util.spec_from_file_location('camera_cpu',ROOT/'notes/frida_port_research/test_camera_director.py')
@@ -20,9 +20,8 @@ class CameraPolicy(unittest.TestCase):
     def run_camera(self,row,delta,lead,original=False):
         c=cpu.CPU();c.blob(0x80010000,self.exe)
         body=bytearray(children(self.game[row])[0][12:])
-        for a,old,new in score_limit_patches(None,FRIDA_CAMERA+delta):
-            self.assertEqual(body[a-0x801db1b8:a-0x801db1b8+4],new)
-            if original:body[a-0x801db1b8:a-0x801db1b8+4]=old
+        for a,old,new in capped_words(None,FRIDA_CAMERA+delta):     # 2026-11-27: BAG1's words, never the cap
+            self.assertEqual(body[a-0x801db1b8:a-0x801db1b8+4],old)
         c.blob(0x801db1b8,body)
         c.put(0x8008a2c8,0x800c0200);c.put(0x800c0200,0)
         c.put(0x8006ee8c,1)
@@ -35,18 +34,18 @@ class CameraPolicy(unittest.TestCase):
             for i,v in enumerate(values):c.put(base+delta+i*4,v)
         for _ in range(100):c.run(0x801dbc04+delta)
         return tuple(cpu.signed(c.get(a+delta+i*4)) for a in (0x801de024,0x801de034) for i in range(3))
-    def test_large_leads_stop_before_winner_close_up_for_both_stages(self):
+    def test_large_leads_follow_bag1s_own_range(self):
+        """2026-11-27 (user: BAG1's camera system on every port): the director keeps BAG1's +-12288 clamp, so leads
+        past the former +-6144 cap still move the camera (into the leader close-up) and leads past 12288 hold."""
         for row,delta in self.rows:
             for sign in (-1,1):
-                cap=self.run_camera(row,delta,sign*SCORE_LEAD_LIMIT)
+                top=self.run_camera(row,delta,sign*SCORE_LEAD_LIMIT)
                 for lead in (SCORE_LEAD_LIMIT+1,60000,600000):
-                    self.assertEqual(self.run_camera(row,delta,sign*lead),cap)
-                eye,target=cap[:3],cap[3:]
-                self.assertLessEqual(abs(target[0]),128)
-                self.assertGreaterEqual((eye[0]-target[0])**2+(eye[2]-target[2])**2,3500**2)
+                    self.assertEqual(self.run_camera(row,delta,sign*lead),top)
+                self.assertNotEqual(self.run_camera(row,delta,sign*CAPPED_LIMIT),top)
     def test_ties_and_small_leads_keep_original_motion(self):
         for row,delta in self.rows:
             for lead in (0,-3000,3000):
-                self.assertEqual(self.run_camera(row,delta,lead),self.run_camera(row,delta,lead,True))
+                self.assertEqual(self.run_camera(row,delta,lead),self.run_camera(row,delta,lead,True))   # deterministic
 
 if __name__=='__main__':unittest.main()

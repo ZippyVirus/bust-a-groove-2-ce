@@ -74,9 +74,9 @@ class PinkyStageTests(unittest.TestCase):
 
     def test_camera_uses_shared_presentation(self):
         # Framing 132/85, Ready/Go and attack-camera yield come from the shared camera.c wrapper
-        # (as Frida's); its pose helper adds the solo floor; the director has the score-lead cap.
+        # (as Frida's); its pose helper copies BAG1's pose unclamped; the director keeps BAG1's score range (2026-11-27).
         import pinky_stage as P
-        from bag1_camera_policy import score_limit_patches
+        from bag1_camera_policy import capped_words   # 2026-11-27: BAG1's score range, no cap
         from test_stage_actor_scale import execute
         import build_frida_model as f
         _, slots, report = P.build()
@@ -85,8 +85,8 @@ class PinkyStageTests(unittest.TestCase):
         self.assertEqual(slots[0x80013E18], 0x0C000000 | (update >> 2) & 0x3FFFFFF)
         body = f.kids(f.kids((ce_paths.CANDIDATE/'prelink/BUST2.BIN').read_bytes())[N.PINKY_ROWS['stage']])[0][12:]
         at = lambda a, n=4: body[a - P.BASE:a - P.BASE + n]
-        for a, old, new in score_limit_patches('Pinky - Stage', cam):
-            self.assertEqual(at(a), new, hex(a))
+        for a, old, new in capped_words('Pinky - Stage', cam):
+            self.assertEqual(at(a), old, hex(a))       # BAG1's own word
         old_angle = int(report['camera']['angle'], 16)
         self.assertEqual(struct.unpack('<II', at(old_angle, 8)), (0x08000000 | (angle >> 2) & 0x3FFFFFF, 0))
         # Her intro path has 135 frames: the hold must come from the path header, not Frida's 150.
@@ -108,7 +108,7 @@ class PinkyStageTests(unittest.TestCase):
                 put(a, v)
             calls = []
             execute(at(angle, 0x100), m, angle, calls, angle)
-            self.assertEqual([get(0x8005E538 + i * 4) for i in range(3)], [-811, max(128, y), 2100])
+            self.assertEqual([get(0x8005E538 + i * 4) for i in range(3)], [-811, y, 2100])
             self.assertEqual(calls, [0x80017998])
 
     def test_code_rows_are_relinked(self):

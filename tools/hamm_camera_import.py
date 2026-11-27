@@ -22,7 +22,7 @@ STAGE = 'Hamm - Stage'
 
 
 def plan():
-    code, symbols = shared.hamm_camera()
+    code, symbols, _ = shared.hamm_camera()   # the Fever wrapper: tools/bag1_shared_camera.py
     p = hs.Plan()
     room = shared.HAMM_CAMERA_END - shared.HAMM_CAMERA_C
     old = p.get(STAGE, shared.HAMM_CAMERA_C, room)

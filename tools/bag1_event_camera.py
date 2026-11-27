@@ -58,6 +58,12 @@ def changes(p):
             out.append((name, at(fc.EVENTS_START), code[site:site + n]))
         else:
             out.append((name, at(fc.EVENTS_START), code[site:site + 8]))
+        # 2026-11-27 (BAG1_CAMERA.md items 6/7): BAG1's dancer offset helper in the dead mode-3 range, the director's
+        # calls to it, and the nop'd mode-3 dispatch (the event handlers' calls come with the handlers above)
+        lo = fc.OFFSET_AT - fc.START
+        out.append((name, at(fc.OFFSET_AT), code[lo:fc.OFFSET_END - fc.START]))
+        for pc in (*fc.OFFSET_CALLS, fc.MODE3_CALL):
+            out.append((name, at(pc), code[pc - fc.START:pc - fc.START + 4]))
     out.append((HAMM, HAMM_EVENTS, hevents))
     return out
 
@@ -77,6 +83,10 @@ def plan():
 
 if __name__ == '__main__':
     plan_ = plan()
+    if '--offline' in sys.argv and plan_.changes:          # 2026-11-27: this checkout's edits.json (no Studio)
+        import widescreen
+        widescreen.write_offline(plan_)
+        print('wrote patches/ghidra/edits.json (offline)')
     if '--apply' in sys.argv:
         from hamm_studio import request
         for name, edits in plan_.changes.items():

@@ -56,8 +56,14 @@ void Command_SelectNext(void)
             /* NEW CE 2026-11-25 (user: higher-level commands "still dont appear very often"; a level-up restarts the
              * chain): the level is read only at a chain start, so a clean chain kept a side on its first level's
              * commands; a REBALANCE level-up (CE_LevelUp, Tier_Update / Groove_Prize) now starts the next shared
-             * command from the new level. Never set under CLASSIC. */
-            id = (r == 0 || r > 42 || CE_LevelUp[side]) ? g_CmdByLevel[p->level] : PAIR(r, p->last_perfect ^ 1);
+             * command from the new level. Never set under CLASSIC.
+             * 2026-11-27 (user: "Start a fresh chain"): that restart skipped the rest bar that ends a route and resets
+             * the streak, so two routes made one chain past 8 (FREEZE every bar, effect ids retail never used); the
+             * new level's route now starts a fresh chain, as every retail route does. */
+            int up = CE_LevelUp[side];
+            if (up)
+                p->streak = 0;
+            id = (r == 0 || r > 42 || up) ? g_CmdByLevel[p->level] : PAIR(r, p->last_perfect ^ 1);
             CE_LevelUp[side] = 0;
         }
         else if (side + 1 == g_SectionTurn) {      /* this side's own turn */

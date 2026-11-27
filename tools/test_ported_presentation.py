@@ -66,8 +66,26 @@ class PortedPresentation(unittest.TestCase):
         base=0x801DB1B8
         for address,code in shared.compile_helpers().items():
             self.assertEqual(body[address-base:address-base+len(code)],code)
-        code,_=shared.hamm_camera()        # camera.c in Hamm's block, current source
+        code,sym,fever=shared.hamm_camera()        # camera.c in Hamm's block, current source
         self.assertEqual(body[shared.HAMM_CAMERA_C-base:shared.HAMM_CAMERA_C-base+len(code)],code)
+        # 2026-11-27: the shared Fever-centre wrapper in the former floor block, his own pose helper gone, and the
+        # director's pose stub on camera.c's FridaCamera_Angle like every port's (tools/bag1_shared_camera.py)
+        self.assertEqual(body[shared.HAMM_FEVER-base:shared.HAMM_FEVER-base+len(fever)],fever)
+        self.assertEqual(body[shared.ANGLE-base:shared.ANGLE-base+0xB4],bytes(0xB4))
+        self.assertEqual(struct.unpack_from('<I',body,0x801DF4BC-base)[0],
+                         0x08000000|(sym['FridaCamera_Angle']>>2)&0x3ffffff)
+
+    def test_hamm_renders_with_bag1s_floor_and_retail_object_cull(self):
+        """2026-11-27 (user: Frida and Hamm use the shared behaviour): Hamm's own floor clipper and CE_HammStageCull
+        are gone; his floor sites hold BAG1's bytes and the exe's origin test is retail (tools/bag1_shared_camera.py)."""
+        import hamm_floor as HF
+        body=children(self.game[49])[0][12:]
+        base=0x801DB1B8
+        for at,(bag1,_) in HF.SITES.items():
+            self.assertEqual(body[at-base:at-base+len(bag1)],bag1,hex(at))
+        retail=(ce_paths.ROOT/'extracted/USA/SLUS_011.59').read_bytes()[0x800:]
+        exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
+        self.assertEqual(exe[0x8002F314-0x80010000:0x8002F320-0x80010000],retail[0x8002F314-0x80010000:0x8002F320-0x80010000])
         exe=(ce_paths.CANDIDATE/'prelink/SLUS_011.59').read_bytes()[0x800:]
         self.assertEqual(struct.unpack_from('<I',exe,0x80039740-0x80010000)[0],
                          0x0c000000|(shared.WRAPPER>>2)&0x3ffffff)

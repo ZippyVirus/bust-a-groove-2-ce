@@ -560,7 +560,7 @@ class CommandSelectDifferential(MatchJudgeDifferential):
     def test_mutations_are_detected(self):
         """Deliberate errors in a copy of command_select.c must produce a difference."""
         src = T.COMMAND_SELECT.read_text()
-        for old, new in [('id = (r == 0 || r > 42 || CE_LevelUp[side])', 'id = (r == 0 || r > 41 || CE_LevelUp[side])'),
+        for old, new in [('id = (r == 0 || r > 42 || up)', 'id = (r == 0 || r > 41 || up)'),
                          ('g_CmdByLevel[16 + band_pick', 'g_CmdByLevel[17 + band_pick'),
                          ('lv * 3 / 4', 'lv * 3 >> 2 | 1'),
                          ('p->cpu_variant = 0;', ';')]:
@@ -574,6 +574,31 @@ class CommandSelectDifferential(MatchJudgeDifferential):
                     self.assertIsNotNone(problem, f'mutation not detected: {new}')
                 finally:
                     path.unlink(missing_ok=True)
+
+    def test_level_up_starts_a_fresh_chain(self):
+        """NEW CE 2026-11-27 (user: "Start a fresh chain"): a pending level-up (CE_LevelUp) in a both section offers
+        the new level's first command and resets the streak, so two routes never make one chain past 8 (retail
+        routes are at most 8 commands). CE-only: the native routine has no CE_LevelUp, so this runs the C alone."""
+        import random
+        up = SYMBOLS['CE_LevelUp']
+        for seed in range(12):
+            with self.subTest(seed=seed):
+                state, rv = command_select_state(random.Random(seed))
+                mem = state['mem']
+                add = lambda a, v, n: mem.append((a, v, n))
+                add(0x8005FB48, 9, 2)                     # beats left: commands running
+                add(0x8005FB4A, 3, 1)                     # both sides dance
+                add(0x8005E6A4, 1, 2)                     # not Practice
+                add(MS + 0x20, 0, 2)                      # P1 not sitting out
+                add(MS + 0x18, 13, 2)                     # mid-route: last result a normal move
+                add(MS + 0x1C, 3, 2)                      # level 3 (route start 17)
+                add(MS + 0x16, 6, 2)                      # streak 6
+                add(up, 1, 1)
+                c = self.compiled
+                c.run(dict(mem=mem), rv)
+                self.assertEqual(c.r(c.L(MS + 0x16), 2), 0)
+                self.assertEqual(c.r(c.L(MS + 0x02), 2), 17)
+                self.assertEqual(c.r(c.L(up), 1), 0)
 
 
 LAMP = 0x8009EE80

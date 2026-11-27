@@ -85,12 +85,10 @@ class Limit(unittest.TestCase):
         self.assertEqual(dbi[12:], bytes(img[:n]))
         self.assertEqual(g.disc_trims()[S.HAMM_COMPONENT], n)
 
-    def test_floor_reject_lives_below_the_cut(self):
+    def test_cut_keeps_the_former_floor_reject_range(self):
+        """The cut still ends after 801E95F0 (the former floor clipper's far piece, zero since 2026-11-27): nothing live moves."""
         import hamm_floor as HF
         self.assertTrue(S.HAMM_EVENTS_END <= HF.FAR and HF.FAR_END <= S.HAMM_CUT)
-        data = HF.receipt()
-        self.assertEqual(int(data['far_address'], 16), HF.FAR)
-        self.assertLessEqual(HF.FAR + len(bytes.fromhex(data['far'])), HF.FAR_END)
 
     def test_reference_scan(self):
         """The scanner sees jal, plain pointers and lui pairs into a range, and ignores sources inside it."""

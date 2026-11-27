@@ -83,6 +83,8 @@ void Exe_FrameUpdateB(void)
  * request (the WIDESCREEN edge fixes cost frame time for little gain): retail behaviour on those stages again.
  * Records: notes/widescreen_edges_20261113, notes/ws_shorty_20261116, notes/ws_heat_strike_20261118.
  *
+ * REMOVED 2026-11-27 (tools/bag1_shared_camera.py; user: Frida and Hamm follow the shared BAG1 behaviour): 8002F314
+ * and FUN_8004BD18 are retail again; every port, Hamm's included, uses this retail origin test as BAG1 did. Record:
  * Hamm's stage (CE, 2026-11-19; NEW CE CODE CE_HammStageCull, 8004BD18, the unreferenced PsyQ routine FUN_8004BD18;
  * generator notes/hamm_despawn_20261119/stage_cull_edit.py, a Main Executable edit). 8002F314 `nop` (load delay)
  * becomes `jal CE_HammStageCull`, the bltz moves to 8002F31C (offset -1) and the divu becomes its delay slot:

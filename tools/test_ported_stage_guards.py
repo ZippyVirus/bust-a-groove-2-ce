@@ -239,6 +239,8 @@ class PortedStageGuards(unittest.TestCase):
     def test_song_end_wait_keeps_last_bag1_pose_before_result_event(self):
         # Runtime resets on the final beat advance while phase is still 3,
         # one frame BEFORE phase4. Test both boundaries, not only phase4.
+        # 2026-11-27: no song-end freeze any more (BAG1 keeps its director); once BAG2 decides the result (Fever mode
+        # set here) BAG1's last pose stays until BAG1's result / Fever handler takes over.
         for row, entry, extras in ((41, 0x801DF000, 0x801DE8DC), *self.stages()):
             for phase,beat in ((3,192),(3,193),(4,193)):
                 eye=(-2359,424,-3457);target=(-1110,1087,157)
@@ -276,17 +278,28 @@ class PortedStageGuards(unittest.TestCase):
                 self.assertEqual(eye == [0, 752, 4000], not restarted, case)
 
     def test_attacks_stay_with_the_bag1_director(self):
-        # BAG1 mode 2 eases to the home two-shot while a record has bit 0x08; BAG2's attack owner
-        # byte 8005E525 drives it. The camera must not hand attacks to BAG2's close-up.
+        # BAG1 mode 2 eases to the home two-shot while a side's record has bit 0x08 (attack) or 0x80 (knocked down).
+        # 2026-11-27 (BAG1_CAMERA.md item 4): BAG1's per-side records from BAG2's per-side states, not the shared
+        # owner byte 8005E525: attack_state +0x2C -> 0x08; last_attacker +0x2F != 0xFF with recover_bars +0x22 > 0 -> 0x80.
+        MS = 0x8005FC18
+        cases = [(side, kind) for side in (0, 1) for kind in ('idle', 'attack', 'down')]
         for row, entry, extras in self.stages():
-            for owner in (0, 1, 2, 3):
+            for side, kind in cases:
                 def setup(c):
                     c.put(XA_CLOCK, 1000)
-                    c.put(0x8005E525, owner, 1)
                     c.put(extras + 0x90, 0, 2)
+                    for s in (0, 1):
+                        c.put(MS + 0x32 * s + 0x2F, 0xFF, 1)
+                    m = MS + 0x32 * side
+                    if kind == 'attack':
+                        c.put(m + 0x2C, 1, 1)
+                    elif kind == 'down':
+                        c.put(m + 0x2F, side ^ 1, 1); c.put(m + 0x22, 2, 2)
                 c = self.camera_run(row, entry, extras, setup)
-                self.assertEqual(c.get(extras + 0x46, 2), 8 if owner else 0, (row, owner))
-                self.assertNotEqual(c.get(extras + 0x90, 2), 0, f'row {row} owner {owner}: director bypassed')
+                want = {'idle': 0, 'attack': 8, 'down': 0x80}[kind]
+                self.assertEqual(c.get(extras + 0x46 + 0x14 * side, 2), want, (row, side, kind))
+                self.assertEqual(c.get(extras + 0x46 + 0x14 * (side ^ 1), 2), 0, (row, side, kind))
+                self.assertNotEqual(c.get(extras + 0x90, 2), 0, f'row {row} {side} {kind}: director bypassed')
 
     def test_director_exit_delay_slots_stay_nop(self):
         # BAG1's event handlers start at 80018CB4 (user requests 2026-11-02: every ported stage uses

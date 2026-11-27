@@ -17,6 +17,9 @@ STATIC_START, STATIC_END = 0x8005143C, 0x80051B74
 
 # BAG1's end-of-match event handlers: flag 0x100 win/lose shots, flag 0x200 Fever Time.
 EVENTS_START, EVENTS_END = 0x80018CB4, 0x800196B0
+# 2026-11-27: BAG1's dancer offset (80016B80) as a helper in the dead mode-3 range; its dispatch jal at 80019734 is nop'd
+OFFSET_AT, OFFSET_END, MODE3_CALL = 0x80017EE8, 0x800182B0, 0x80019734
+OFFSET_CALLS = (0x800189E0, 0x80018B20, 0x80017E94)   # the director's calls outside the event handlers
 # BAG1's side animation records (800693A8), which BAG2 does not have: the win/lose handler's first
 # lines hold both dancers' clips there. BAG2's own result poses run on their own.
 BAG1_ONLY = (0x80018CF8, 0x80018CFC, 0x80018D08)
@@ -43,12 +46,35 @@ def build(base, song_timing=None, events_at=None, frozen=False):
             struct.pack_into('<I', code, pc - START, 0x08000000 | ((EVENTS_END >> 2) & 0x3FFFFFF))
     for pc in BAG1_ONLY if not frozen else ():
         struct.pack_into('<I', code, pc - START, 0)
-    # The Fever handler's third close-up target reads a hand node with BAG1's 0x100 node stride; BAG2's is 0xB0 and
-    # its nodes hold other data. All three targets become the body one (Likely close to BAG1: the
-    # shot keeps its random framing around the dancer).
+    # BAG1's Fever close-up targets (80019368..800193B0), 2026-11-27 (BAG1_CAMERA.md item 5, RECIPES.md 5b): rand() % 3
+    # -> standing y + hip, head node, chest node. BAG1 nodes are inline (char + 0x14 + i * 0x100, y + 0x44); BAG2's are
+    # *(actor + 0x28) + i * 0xB0, y + 0x44. (Until 2026-11-27 all three targets were the body one: `move v1, zero`.)
+    # BAG1 field offsets on purpose: the field loop below maps 0x43CC/0x43DC/0x36F2/0x36F3, the jump loop the `j`.
     if not frozen:
-        assert struct.unpack_from('<I', code, 0x80019368 - START)[0] == 0x00431823
-        struct.pack_into('<I', code, 0x80019368 - START, 0x00001821)  # subu v1,v0,v1 -> move v1,zero
+        old = (0x00431823, 0x10600005, 0x24020001, 0x10620007, 0x00000000, 0x080064E8, 0x00000000, 0x8E0343CC,
+               0x8E0243DC, 0x080064ED, 0x00629021, 0x920236F2, 0x080064EB, 0x00021200, 0x920236F3, 0x00000000,
+               0x00021200, 0x02021021, 0x8C520058)
+        new = (0x00431823,   # subu v1, v0, v1        r = rand() % 3 (BAG1)
+               0x14600005,   # bnez v1, 80019384
+               0x24020001,   # addiu v0, zero, 1
+               0x8E0343CC,   # lw v1, 0x43CC(s0)      r 0: standing y (-> 0x1528)
+               0x8E0243DC,   # lw v0, 0x43DC(s0)      + hip height (-> 0x1538)
+               0x080064ED,   # j 800193B4
+               0x00629021,   # addu s2, v1, v0
+               0x10620002,   # 80019384 beq v1, v0, 80019390
+               0x920236F2,   # lbu v0, 0x36F2(s0)     head node index (-> 0x80A)
+               0x920236F3,   # lbu v0, 0x36F3(s0)     r 2: chest node index (-> 0x80B)
+               0x8E030028,   # 80019390 lw v1, 0x28(s0)   BAG2 node array
+               0x00024880,   # sll t1, v0, 2
+               0x01224821,   # addu t1, t1, v0        5i
+               0x00094840,   # sll t1, t1, 1          10i
+               0x01224821,   # addu t1, t1, v0        11i
+               0x00094900,   # sll t1, t1, 4          i * 0xB0
+               0x01234821,   # addu t1, t1, v1
+               0x8D320044,   # lw s2, 0x44(t1)        node translation y
+               0x00000000)   # nop
+        assert struct.unpack_from('<19I', code, 0x80019368 - START) == old
+        struct.pack_into('<19I', code, 0x80019368 - START, *new)
     state = base + len(code)
     static = state + 0x200
     extras = static + STATIC_END - STATIC_START
@@ -103,7 +129,11 @@ def build(base, song_timing=None, events_at=None, frozen=False):
             struct.pack_into('<I', code, pc - START, (w & 0xFFFF0000) | (new & 0xFFFF))
     # External SDK helpers and character accessors.
     angle = wrapper  # assembled first, followed by the per-frame wrapper
-    calls = {**ov.CALLS, 0x80016B80: 0x80013FC4,
+    # 2026-11-27 (BAG1_CAMERA.md items 6/7): BAG1's dancer offset 80016B80 is the helper below (spawn, pair midpoint),
+    # not BAG2's Actor_GetWorldCenter 80013FC4 (the live anchor; BAG2's pair midpoint only for raw ids 10/14).
+    # Frozen builds (Frida's and Hamm's Studio baselines) stay as they were; their copies take the helper as edits
+    # (tools/bag1_event_camera.py).
+    calls = {**ov.CALLS, 0x80016B80: 0x80013FC4 if frozen else addr(OFFSET_AT),
              0x80016C1C: angle, 0x80016CD4: 0x80017A50,
              0x8004A7CC: 0x800479DC, 0x8004A5EC: 0x8004543C,
              0x80015E24: 0x800128CC, 0x8004AE2C: 0x80045D7C}
@@ -123,6 +153,72 @@ def build(base, song_timing=None, events_at=None, frozen=False):
         elif op == 36 and imm in (2, 5):  # BAG1 character id / special-size flag
             w = (w & 0xFFFF0000) | (imm + 2)
         struct.pack_into('<I', code, off, w)
+    # BAG1 80016B80 (the dancer offset), 2026-11-27 (BAG1_CAMERA.md items 6/7, RECIPES.md), in the dead mode-3 range
+    # (80017EE8..800182AF: only 80018550 starts mode 3 and nothing calls it). BAG1 returns the spawn (+0x36F4, written
+    # once at init); here BAG2's spawn +0x1524.., or during Fever (flags 0x200) the live +0x810 that
+    # bag1_fever_centre.h follows. A pair (BRANCH 80028A00 [id] 10 or 14: the alien pairs, Capoeira (1G) through his
+    # roster slot): BAG1's midpoint, (2 * source + companion.pos - main.pos) >> 1 per axis. After the field loop,
+    # which would turn the helper's `lbu 5(a0)` into +7.
+    if not frozen:
+        o = ExtAssembler(addr(OFFSET_AT))
+        o.add(f'''
+        la    t3, {extras}
+        lw    t3, 0(t3)
+        addiu t4, a0, 0x1524
+        andi  t3, t3, 0x200
+        beq   t3, zero, offset_from
+        nop
+        addiu t4, a0, 0x810
+    offset_from:
+        lw    t0, 0(t4)
+        lw    t1, 4(t4)
+        lw    t2, 8(t4)
+        lbu   t3, 4(a0)
+        la    t4, 0x80028a00
+        addu  t4, t4, t3
+        lbu   t3, 0(t4)
+        li    t4, 14
+        ori   t3, t3, 4
+        bne   t3, t4, offset_store
+        lbu   t3, 5(a0)
+        la    t4, 0x80060e34
+        sll   t3, t3, 3
+        addu  t4, t4, t3
+        lw    t4, 0(t4)
+        nop
+        beq   t4, zero, offset_store
+        nop
+        lw    t5, 0x810(t4)
+        lw    t6, 0x810(a0)
+        sll   t0, t0, 1
+        addu  t0, t0, t5
+        subu  t0, t0, t6
+        sra   t0, t0, 1
+        lw    t5, 0x814(t4)
+        lw    t6, 0x814(a0)
+        sll   t1, t1, 1
+        addu  t1, t1, t5
+        subu  t1, t1, t6
+        sra   t1, t1, 1
+        lw    t5, 0x818(t4)
+        lw    t6, 0x818(a0)
+        sll   t2, t2, 1
+        addu  t2, t2, t5
+        subu  t2, t2, t6
+        sra   t2, t2, 1
+    offset_store:
+        sw    t0, 0(a1)
+        sw    t1, 4(a1)
+        jr    ra
+        sw    t2, 8(a1)
+    ''')
+        helper = o.finish()
+        assert len(helper) <= OFFSET_END - OFFSET_AT, len(helper)
+        code[OFFSET_AT - START:OFFSET_AT - START + len(helper)] = helper
+        code[OFFSET_AT - START + len(helper):OFFSET_END - START] = bytes(OFFSET_END - OFFSET_AT - len(helper))
+        # mode 3 is never set, but its dispatch must not reach the helper with a0 = 0: 80019734 `jal 80017EE8` -> nop
+        assert struct.unpack_from('<I', code, MODE3_CALL - START)[0] == 0x0C000000 | (addr(OFFSET_AT) >> 2) & 0x3FFFFFF
+        struct.pack_into('<I', code, MODE3_CALL - START, 0)
     events_code = b''
     if events_at is not None:
         # Moved: their relative branches to the epilogue (800196B0, 800196B4) land on this tail, and

@@ -7,7 +7,7 @@ emulator steps frame by frame for HOLD_MAX + 100 frames: every 3rd frame from th
 packet buffer 80080BA8 + g_FrameParity x 0x4B80, buffer size 0x4B80) to compare the whole word, the shards and the
 frames before the steal.
 
-    python stealer_shatter_probe.py [--minutes 6]
+    python stealer_shatter_probe.py [--minutes 6] [--classic]
 Writes stealer_shatter.gif, stealer_shatter_sheet.png and stealer_shatter.json beside this file.
 """
 import json, sys, time
@@ -23,6 +23,7 @@ SOLO_COUNT, STOLEN, SIDE, SIDE_STRIDE = 0x8005FBA0, 0x801CC4DA, 0x8005FC18, 0x32
 PRIM_NEXT, PARITY, PRIM_BASE, PRIM_SIZE = 0x80052E10, 0x8005E7C8, 0x80080BA8, 0x4B80
 a = sys.argv[1:]
 MINUTES = int(a[a.index('--minutes') + 1]) if '--minutes' in a else 6
+CLASSIC = '--classic' in a      # 2026-11-27: COMBAT RULES = CLASSIC (rule byte 800527FF = 1), SHOW STEALER! must still show
 out = dict(disc=T.ENV['disc'], forced='P1 hit_flag_b = 1, recover_bars = 2, P2 hit_flag_b = 0 until the solo',
            events=[], prim=[])
 
@@ -44,6 +45,10 @@ def prim_used():
 try:
     say('boot + match (forced steal)')
     T.harness_match(0, 8, [100, 100])
+    if CLASSIC:
+        drv.write(0x800527FF, bytes([1]))
+        out['classic'] = drv.read(0x800527FF, 1)
+        say('COMBAT RULES CLASSIC, rule byte', out['classic'])
     drv.call('set_speed', speed=1)
     T.wait_dancing()
     drv.call('pause')

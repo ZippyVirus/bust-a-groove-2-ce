@@ -125,14 +125,18 @@ class StageActorScaleTests(unittest.TestCase):
         wrapper=self.hamm_body[shared.WRAPPER-0x801DB1B8:shared.WRAPPER-0x801DB1B8+8]
         self.assertEqual(struct.unpack('<II',wrapper),(0x08000000|(shared.HAMM_CAMERA_C>>2)&0x3ffffff,0))
 
-    def test_all_solo_path_frames_keep_rendered_eye_above_floor(self):
+    def test_all_solo_path_frames_keep_bag1s_rendered_eye(self):
+        """2026-11-27: the shared pose copy keeps BAG1's eye Y (no clamp; BAG1's floor code skips the whole floor below
+        Y = 0), Frida's and Hamm's alike: Hamm's director runs camera.c's FridaCamera_Angle (tools/bag1_shared_camera.py)."""
+        _,hsym,_=shared.hamm_camera()
+        hamm_angle=hsym['FridaCamera_Angle']
         from build_frida_stage import clip_list
         paths=clip_list(children((ROOT/'extracted/BAG1_USA/DFS1/G_COMM_E.DFS').read_bytes())[0])
         # Exercise the actual candidate pose code for both layouts. Path15
         # reaches -2548 before dancer offset; high eye samples must not move.
         for body,entry,eye,target,roll in (
             (self.frida_body,0x801df800,0x801de10c,0x801de08c,0x801de12c),
-            (self.hamm_body,shared.ANGLE,0x801debec,0x801deb6c,0x801dec0c)):
+            (self.hamm_body,hamm_angle,0x801debec,0x801deb6c,0x801dec0c)):
             code=body[entry-0x801db1b8:entry-0x801db1b8+0x100]
             for path in paths[13:21]:
                 frames,header=struct.unpack_from('<HH',path);mode=header>>14
@@ -146,12 +150,12 @@ class StageActorScaleTests(unittest.TestCase):
                     for a,v in [(eye,-811),(eye+4,y),(eye+8,2100),
                                 (target,-700),(target+4,700),(target+8,20),(roll,0)]:put(a,v)
                     calls=[];execute(code,m,entry,calls,entry)
-                    self.assertEqual([get(0x8005e538+i*4) for i in range(3)],[-811,max(128,y),2100])
+                    self.assertEqual([get(0x8005e538+i*4) for i in range(3)],[-811,y,2100])
                     self.assertEqual([get(0x8005e4a8+i*4) for i in range(3)],[-700,700,20])
                     self.assertEqual(get(eye+4),y,'private spline must stay intact')
                     self.assertEqual(calls,[0x80017998])
         hook=struct.unpack_from('<II',self.hamm_body,0x801df4bc-0x801db1b8)
-        self.assertEqual(hook,(0x08000000|(shared.ANGLE>>2)&0x3ffffff,0))
+        self.assertEqual(hook,(0x08000000|(hamm_angle>>2)&0x3ffffff,0))
         self.assertEqual(self.hamm_body[0x801db8b8-0x801db1b8],0,
                          'live Hamm hype byte must not contain camera instructions')
 
