@@ -464,7 +464,7 @@ static void fly(int x2, int y2)
             x0 = (2 * p->ox - L->w) * sx >> 12;  x1 = (2 * (p->ox + p->w) - L->w) * sx >> 12;
             y0 = (2 * p->oy - L->h) * sy >> 12;  y1 = (2 * (p->oy + p->h) - L->h) * sy >> 12;
             u0 = t->u + p->u; v0 = t->v + p->v;
-            q = packet(10, 0);
+            q = packet(10, FX_SLOT);           /* behind the HUD (the note in stealer()) */
             q[1] = 0x2C808080;
             q[2] = vtx(cx, cy, x0, y0, c, s);  q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
             q[4] = vtx(cx, cy, x1, y0, c, s);  q[5] = (u8)(u0 + p->w) | (u8)v0 << 8 | (u32)t->tpage << 16;
@@ -526,7 +526,10 @@ static void stealer(void)
         letter_centre(k, x2, y2, &cx, &cy);
         x0 = (cx + ((2 * p->ox - L->w) * sx >> 12)) >> 1; x1 = (cx + ((2 * (p->ox + p->w) - L->w) * sx >> 12)) >> 1;
         y0 = (cy + ((2 * p->oy - L->h) * sy >> 12)) >> 1; y1 = (cy + ((2 * (p->oy + p->h) - L->h) * sy >> 12)) >> 1;
-        q = packet(10, 0);                   /* slot 0, as the combo words (DrawGlyph: g_OrderingTableTop) */
+        /* user, 2026-11-27: "The letters animations need to be behind the UI layer (including command bars and score)":
+         * FX_SLOT, as the orbs: linked after the command row, so it draws first, behind the row, the score and the rest of
+         * the HUD (the combo words use slot 0, in front; they are hidden while this shows) */
+        q = packet(10, FX_SLOT);
         q[1] = 0x2C808080;
         q[2] = (u16)x0 | (u32)(u16)y0 << 16;  q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
         q[4] = (u16)x1 | (u32)(u16)y0 << 16;  q[5] = (u8)(u0 + p->w) | (u8)v0 << 8 | (u32)t->tpage << 16;

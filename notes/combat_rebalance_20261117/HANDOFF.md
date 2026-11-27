@@ -1651,3 +1651,11 @@ everything should shatter into a million pieces"; of two mock-ups (A: each lette
 - Disc `BAG2_build/tests/combat-rebalance-ai`: BAG1 compatibility passed, extension 10,500 / 16,384. Cold boots
   (`runtime/ai/`): title (the C's outline whole); FORCED steal: letters leave one by one, spinning, all gone by about
   frame 200 of the capture; packet buffer peak 15,028 of 19,328 bytes (10,432 before the steal).
+
+## SHOW STEALER! behind the HUD (2026-11-27)
+
+User: "The letters animations need to be behind the UI layer (including command bars and score". Both draws of
+SHOW STEALER! (the hold and the flying letters) moved from top ordering-table slot 0 (in front, where the combo
+words draw) to FX_SLOT 3, as the orbs: linked after the command row, so they draw first, behind the row, the score
+bar, the name and every other HUD item. Disc `BAG2_build/tests/combat-rebalance-aj` (BAG1 compatibility passed):
+FORCED steal, letters seen behind the command icons and the score bar (`runtime/aj/zoom.png`); packet peak 14,948.
