@@ -216,15 +216,9 @@ void Mesh_LightNormals(const u32 *p, u32 *lit, int groups_a, int groups_b)
     }
 }
 
-/* ------------------------------------------------------------------------------------------------------------
- * The 32 primitive renderers 80036230..8003804C (retail, hand-written; one per primitive type, called by Mesh_Draw
- * with (count, packets, prims, xy, z, lit, ordering table - 0x60 entries)). Each polygon: NCLIP, drop it when
- * MAC0 <= 0 (back face), ordering-table slot (z[a] + z[c]) >> 3, then only screen xy (and colours) and the OT link
- * are written into the prebuilt double-buffered packet; the packet cursor advances for dropped polygons too. No
- * screen or near-plane test. Two of them (types 11 and 27) waited one pass after NCLIP; CE falls through
- * (80036EB0, 80037D88; timing only). Names Likely (packet sizes: POLY_FT4 0x28, POLY_GT4 0x34; neither writes a
- * colour: lit is not read). The prim record's first word packs four vertex indices: bits 8-15 a, 16-23 b,
- * 24-31 c (the NCLIP triangle) and 0-7 d. They keep s0 in the caller's argument slot 0 (sp+0). */
+/* -----------------------------------------------------------------------------------------------------------
+ * The 32 primitive renderers 80036230..8003804C: types 0..10, 12..26 and 28..31 are mesh_prims.c (proven against the USA, prelink and disc images, batch 10, notes/ce_census_20261126/HANDOFF.md);
+ * types 11 and 27 (whose busy-wait CE changed) follow here. */
 #if BAG2CE
 #define WAIT_NCLIP 0
 #else

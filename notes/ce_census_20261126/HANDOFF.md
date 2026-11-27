@@ -97,22 +97,24 @@ Results (`proof_game_flow.json`, 2,000 random states per entry and reference; 20
 
 State realism fixes found by the proof (both recorded in the runner): MatchSide.cpu_variant only 0..4 in retail mode (a random 0x80 indexes the CPU timing table 1.3 KB back into code bytes that differ between the two images); Sound_CloseBanksFrom records one argument (it has one; a1 was a leftover register). In vanilla mode the reference really runs routines the CE hooks bypassed, so Command_SelectNext (own unit), TimingGauge_ScaleToPixels and the CD loader Match_LoadSharedArchive are stubs on both sides in the units that call them.
 
-## Progress against the census (updated 2026-11-27 after batch 9, candidate image 5d9497bc pinned as BAG2_build/tests/candidate-20261126, 683 rows)
+## Progress against the census (updated 2026-11-27 after batch 10, candidate image 5d9497bc pinned as BAG2_build/tests/candidate-20261126, 683 rows)
 
 | Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing | SDK | SDK space reused | retail space reused |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | Game Flow | 97 | 96 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Main Executable | 245 | 65 | 0 | 0 | 32 | 35 | 1 | 9 | 56 | 27 | 20 |
+| Main Executable | 245 | 134 | 0 | 0 | 0 | 0 | 0 | 0 | 64 | 27 | 20 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 | 0 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 | 0 | 0 | 0 |
 | Character overlays (P1/P2 copies) | 240 | 98 | 0 | 0 | 2 | 17 | 2 | 121 | 0 | 0 | 0 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 0 | 0 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
 | Stage overlays, endings, other | 19 | 1 | 0 | 0 | 9 | 3 | 0 | 6 | 0 | 0 | 0 |
-| **All** | 683 | 260 | 1 | 0 | 55 | 114 | 4 | 146 | 56 | 27 | 20 |
+| **All** | 683 | 329 | 1 | 0 | 23 | 79 | 3 | 137 | 64 | 27 | 20 |
 
-The Game Flow row left is HudPopup_DrawMissText 800916F8 (retail harness pass; its CE pool entry is stubbed on both
-sides of the HudPopups unit, so its CE text needs its own unit).
+Every Main Executable row is now classified: proven, PsyQ SDK code CE leaves alone (a documented dependency), or
+retail space CE overwrote with its own code (47 rows: those need a CE source owner, not vanilla C). The Game Flow row
+left is HudPopup_DrawMissText 800916F8 (retail harness pass; its CE pool entry is stubbed on both sides of the
+HudPopups unit, so its CE text needs its own unit).
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -385,6 +387,56 @@ Follow-ups from batch 9:
 - The Hamm stage cull is written twice: inline in stage_visibility.c (Exe_FrameUpdateB, batch 8) and as the routine in
   hamm_stage_cull.c. Make the caller's C call the routine (its private v0 / s1 convention needs an asm shim).
 - Stage_DrawNode's two units share entry 80029DBC and one proof_exe.json row (the later one wins; both pass).
+
+## Batch 10 (2026-11-27): the vanilla routines CE calls, hooks around or points at (groups M1, M2, M3)
+
+The 77 open Main Executable rows were vanilla routines whose own bytes CE leaves (prelink words = retail; the final
+link only relocates them or moves a table they read). Each has one C file and no CE diff; all pass retail / ce /
+final at 1000 states, re-run here (M1 90/90, M2 + M3 120/120); every reachable retail block covered; a vanilla
+constant mutation per routine fails all three modes (delegated agents' mutation runs).
+- M1, tools/proof_units/exe_m1.py, mesh_prims.c: MeshPrim_Type0..10, 12..26, 28..31 (80036230..8003804C; 80036508
+  type 4 has no census row and is proven too). Slot -> routine Confirmed from retail Mesh_Draw's calls; the packet
+  kinds in the comments Likely. The units also compare the caller's sp+0x10..0x1B (CE stores z / lit there once).
+- M2, exe_m2.py: sound_core.c (Sound_OpenBankGroup, Sound_CloseBanksFrom, Sfx_StopAll, Sound_UpdateVoiceSlots,
+  Sfx_StopVoice 8002D2DC (new, Likely), Sfx_SetSlotVolume, Sound_SetReverb, Sound_SetMixLevel (it sets the reverb
+  return volume: Sound_SetReverbVolume Likely)), xa_control.c (Xa_Stop, Xa_ApplyCdMixVolume, Xa_RequestFade),
+  frame_core.c (Frame_Begin, Frame_EndCleanup, Frame_ResetGraphics, Exe_FrameUpdateA: block 80013A3C unreachable),
+  draw_helpers.c (Font_DrawNumber, Tile_AddRect, PolyFT4_DrawScaledCentered_Exe), pad_judge_core.c
+  (PadJudge_OpenWindow / ReadBar / FinishBar / ResetSides). On the disc both command tables have 27 rows (ids 27..31
+  would read the next table): ReadBar's final states use ids up to 26.
+- M3, exe_m3.py: actor_core.c (Camera_InitMatch, Actor_StartEffect, Actor_GetAnimStatus, Clip_SeekFrame 800126B8,
+  ModelNode_ComposeTree 80013430, ModelNode_DrawIfInFront 80029D84, RotMatrixZYX 8001EEF8, Side_SetBaseMatrix
+  8002B63C, Vec_ScaleToShort 80035CFC), archive_core.c (Match_LoadSharedArchive, Archive_LoadEntry, IsBpeMagic,
+  Archive_GetChild, Copy32Bytes, Bpe_Decompress, TimTable_Resolve), memcard_retry.c (MemCard_ProbeRetry,
+  MemCard_SaveRetry). Bpe_Decompress's third argument is the source end, not a size (tim_table_load.c's prototype
+  says int *size); it leaves the caller's s0/s1 at 1F800000/4 (stated with inline asm).
+- tools/gte_model.py: a COP2 instruction in a branch delay slot now runs from a hook on its branch (condition read
+  first, then the slot, then the branch; links; likely forms). Vec_ScaleToShort's mfc2 LZCR in jal Min3's delay slot
+  needed it; a mutation of that mfc2 fails. The X1 / X2 / M1 GTE units (48 runs) and test_stage_speed,
+  test_mesh_draw_skip, test_hamm_floor still pass.
+- PsyQ: 8 rows are static helpers inside modules matched whole (relocations masked), now in
+  decomp/main_executable/psyq_symbols_USA.csv as level 'static', Likely conventional names, size to the first jr ra:
+  LIBSPU SPU _spu_FsetDelayR 80038F3C; LIBGPU SYS checkRECT 80047FF0, get_mode 8004923C, get_cs 8004925C,
+  get_ce 800492F4, get_ofs 8004938C, get_tw 800493A8, get_alarm 8004A4C0. The census classes them SDK.
+- One implementation: the superseded drafts are pointers now (battle_support.c, animation_status.c,
+  archive_load.c Archive_LoadEntry, frame_display.c Frame_Begin excerpt, camera_frame_excerpt.c, gpu_scaled_quad.c,
+  mesh_draw.c's renderer header, feature_integration/retail_xa_helpers.c Xa_ApplyCdMixVolume / Xa_RequestFade);
+  the units compiling those files re-run (Archive_OpenToc / StartRead, Game_Main, the mesh units): pass.
+
+Follow-ups from batch 10:
+- pad_input.c still holds its own PadJudge_OpenWindow / ReadBar / FinishBar / ResetSides, compiled by
+  tools/test_pad_judge_decomp.py with address macros (V()), while pad_judge_core.c (extern symbols resolved by
+  prove_exe) is the proven one: have the test compile pad_judge_core.c (it needs the symbol addresses in its link)
+  and make pad_input.c's four bodies pointers. pad_input.c's CountCommandSteps / MatchBackward / RecognizeCommand are
+  not proven by a three-reference unit yet.
+- GTE harness registry: exe_m1 and exe_m3 find exe_x2's GTE_UNITS by walking the wrapped Machine.__init__ closures
+  (prove_exe loads each proof_units module fresh). Moving the wrapper into prove_exe.py (batch 9 follow-up) removes
+  this.
+- Names to apply (annotations + Ghidra, own CodeBrowser): 800126B8 Clip_SeekFrame (Clip_SampleRoot in pose_blend.c
+  / exe_x2.py), 80013430 ModelNode_ComposeTree (PropMatrices / Stage_SetObjectMatrix elsewhere), 8001EEF8
+  RotMatrixZYX (RotMatrix / NodeRotMatrix), 80029D84 ModelNode_DrawIfInFront (PropDraw), 80035CFC Vec_ScaleToShort
+  (hit_effects.c says GTE SQR: wrong), 80035C9C Min3, 8002D2DC Sfx_StopVoice, 8002D518 Sound_SetReverbDepth,
+  8003CD0C SsUtReverbOn, the camera callees in actor_core.c (Speculative), 80023E3C MemCard_SaveRetry.
 
 ## Fixed oracle
 

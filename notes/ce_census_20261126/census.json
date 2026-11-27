@@ -2402,134 +2402,6 @@
    "status": "nothing"
   },
   {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8002B63C",
-   "ghidra": "FUN_8002b63c",
-   "how": [
-    "called by CE code in Robo-Z Gold",
-    "original call target of a CE-changed site in Robo-Z Gold"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80038F3C",
-   "ghidra": "FUN_80038f3c",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80047FF0",
-   "ghidra": "FUN_80047ff0",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8004923C",
-   "ghidra": "FUN_8004923c",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8004925C",
-   "ghidra": "FUN_8004925c",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "800492F4",
-   "ghidra": "FUN_800492f4",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8004938C",
-   "ghidra": "FUN_8004938c",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "800493A8",
-   "ghidra": "FUN_800493a8",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8004A4C0",
-   "ghidra": "FUN_8004a4c0",
-   "how": [
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
    "module": "McLoad - Costume 1 - P1",
    "module_id": "dbi_117_1",
    "entry": "801CE204",
@@ -8843,13 +8715,19 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/command_select.c",
-    "decomp/main_executable/readable/pad_input.c"
+    "decomp/main_executable/readable/pad_input.c",
+    "decomp/main_executable/readable/pad_judge_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py",
     "test_pad_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -8869,12 +8747,18 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_frame.c",
-    "decomp/main_executable/readable/pad_input.c"
+    "decomp/main_executable/readable/pad_input.c",
+    "decomp/main_executable/readable/pad_judge_core.c"
    ],
    "tests": [
     "test_pad_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -8894,13 +8778,19 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_judge.c",
-    "decomp/main_executable/readable/pad_input.c"
+    "decomp/main_executable/readable/pad_input.c",
+    "decomp/main_executable/readable/pad_judge_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py",
     "test_pad_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -8920,13 +8810,19 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_setup.c",
-    "decomp/main_executable/readable/pad_input.c"
+    "decomp/main_executable/readable/pad_input.c",
+    "decomp/main_executable/readable/pad_judge_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py",
     "test_pad_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -8982,6 +8878,7 @@
     "decomp/hiro1/assets/hiro1_clips.c",
     "decomp/kelly1/assets/kelly1_clips.c",
     "decomp/kittyn1/assets/kittyn1_clips.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/pose_blend.c",
     "decomp/pinky/assets/pinky_clips.c",
     "decomp/robo1/assets/robo1_clips.c",
@@ -8991,7 +8888,12 @@
    "tests": [
     "test_robo1_studio.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9035,13 +8937,19 @@
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/hamm/hamm_burger.c",
     "decomp/kittyn1/overlay/kittyn1_attack.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/stage_visibility.c"
    ],
    "tests": [
     "test_gaso_overlay.py",
     "test_kittyn1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9069,12 +8977,18 @@
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/match_frame.c",
     "decomp/main_executable/readable/battle_support.c",
-    "decomp/main_executable/readable/camera_frame_excerpt.c"
+    "decomp/main_executable/readable/camera_frame_excerpt.c",
+    "decomp/main_executable/readable/frame_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9095,12 +9009,18 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/battle_support.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9119,7 +9039,8 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/battle_camera.c",
-    "decomp/main_executable/readable/battle_support.c"
+    "decomp/main_executable/readable/battle_support.c",
+    "decomp/main_executable/readable/frame_core.c"
    ],
    "tests": [],
    "status": "proven",
@@ -9207,8 +9128,8 @@
    "c_files": [
     "decomp/endings/readable/ending_pictures.c",
     "decomp/main_executable/readable/actor_root_clamp.c",
-    "decomp/main_executable/readable/camera_frame_excerpt.c",
-    "decomp/main_executable/readable/camera_view.c"
+    "decomp/main_executable/readable/camera_view.c",
+    "decomp/main_executable/readable/frame_core.c"
    ],
    "tests": [
     "test_robo1_stage.py",
@@ -9264,13 +9185,19 @@
    "c_files": [
     "decomp/game_flow/match_judge/combat.c",
     "decomp/game_flow/match_judge/match_judge.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/battle_support.c",
     "decomp/main_executable/readable/hit_effects.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9311,6 +9238,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/battle_support.c",
     "decomp/main_executable/readable/hit_effects.c"
    ],
@@ -9361,6 +9289,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/battle_support.c",
     "decomp/main_executable/readable/hit_effects.c"
    ],
@@ -9438,11 +9367,17 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/battle_support.c",
     "decomp/timing_display/timing_display.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9500,6 +9435,7 @@
    "confidence": [],
    "c_files": [
     "decomp/character_overlays/setup/tsutomu_setup.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/battle_camera.c",
     "decomp/stage_overlays/readable/shorty_panel.c",
     "decomp/strike1/overlay/strike1_attack.c"
@@ -9510,7 +9446,12 @@
     "test_stage_speed.py",
     "test_strike1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9532,15 +9473,22 @@
     "decomp/character_overlays/final_link/hiro_0124.c",
     "decomp/hamm/hamm_burger.c",
     "decomp/kelly1/overlay/kelly1_hair.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/actor_package.c",
     "decomp/main_executable/readable/animation_request.c",
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/camera_view.c",
     "decomp/main_executable/readable/stage_build_model.c"
    ],
    "tests": [
     "test_kittyn1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9559,7 +9507,7 @@
     "PointList_Project"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
@@ -9625,6 +9573,7 @@
    ],
    "c_files": [
     "decomp/main_executable/c_build/archive_dir.c",
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/archive_load.c",
     "decomp/main_executable/readable/fever_load_step.c",
     "decomp/main_executable/readable/scene_load_step.c",
@@ -9661,6 +9610,7 @@
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/endings/readable/ending_subtitles.c",
     "decomp/gaso/select/gaso_select.c",
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/archive_load.c",
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/main_executable/readable/scene_load_step.c",
@@ -9669,7 +9619,12 @@
     "decomp/pinky/select/pinky_select.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9724,11 +9679,17 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/port_integration/readable/mode_overlay_load.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9750,6 +9711,7 @@
    "c_files": [
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/main_executable/readable/actor_package.c",
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/campaign_new_run.c",
     "decomp/main_executable/readable/fever_load_step.c",
     "decomp/main_executable/readable/stage_build_model.c",
@@ -9759,7 +9721,12 @@
    "tests": [
     "test_context_pack.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9782,6 +9749,7 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/practice_screens.c",
+    "decomp/main_executable/readable/draw_helpers.c",
     "decomp/main_executable/readable/font_text.c",
     "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/scene_load_step.c",
@@ -9818,12 +9786,18 @@
     "Likely"
    ],
    "c_files": [
-    "decomp/game_flow/match_judge/practice_screens.c"
+    "decomp/game_flow/match_judge/practice_screens.c",
+    "decomp/main_executable/readable/draw_helpers.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -9956,6 +9930,7 @@
    ],
    "c_files": [
     "decomp/main_executable/c_build/soundtrack_pick.c",
+    "decomp/main_executable/readable/memcard_retry.c",
     "decomp/main_executable/readable/memcard_save.c"
    ],
    "tests": [
@@ -10010,12 +9985,18 @@
     "Confirmed"
    ],
    "c_files": [
-    "decomp/main_executable/readable/memcard_menu.c"
+    "decomp/main_executable/readable/memcard_menu.c",
+    "decomp/main_executable/readable/memcard_retry.c"
    ],
    "tests": [
     "test_rival_pool.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10028,12 +10009,18 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/memcard_menu.c"
+    "decomp/main_executable/readable/memcard_menu.c",
+    "decomp/main_executable/readable/memcard_retry.c"
    ],
    "tests": [
     "test_rival_pool.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10124,12 +10111,18 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/match_frame.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/animation_status.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10218,6 +10211,7 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c",
     "decomp/main_executable/readable/model_nodes.c"
    ],
    "tests": [],
@@ -10243,13 +10237,19 @@
    "c_files": [
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/hamm/hamm_burger.c",
-    "decomp/kittyn1/overlay/kittyn1_attack.c"
+    "decomp/kittyn1/overlay/kittyn1_attack.c",
+    "decomp/main_executable/readable/actor_core.c"
    ],
    "tests": [
     "test_gaso_overlay.py",
     "test_kittyn1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10374,6 +10374,29 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8002B63C",
+   "ghidra": "FUN_8002b63c",
+   "how": [
+    "called by CE code in Robo-Z Gold",
+    "original call target of a CE-changed site in Robo-Z Gold"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/actor_core.c"
+   ],
+   "tests": [],
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8002BEB4",
    "ghidra": "FUN_8002beb4",
    "how": [
@@ -10417,13 +10440,19 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/meter_hud.c",
+    "decomp/main_executable/readable/frame_core.c",
     "decomp/main_executable/readable/frame_display.c",
     "decomp/main_executable/readable/memcard_menu.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10445,13 +10474,19 @@
    "c_files": [
     "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/main_executable/readable/frame_core.c",
     "decomp/main_executable/readable/memcard_menu.c",
     "decomp/options/readable/ce_pages.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10473,13 +10508,19 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
+    "decomp/main_executable/readable/frame_core.c",
     "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/replay_reset.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10498,10 +10539,16 @@
     "Likely"
    ],
    "c_files": [
-    "decomp/main_executable/readable/campaign_new_run.c"
+    "decomp/main_executable/readable/campaign_new_run.c",
+    "decomp/main_executable/readable/sound_core.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10522,12 +10569,18 @@
     "Likely"
    ],
    "c_files": [
-    "decomp/main_executable/readable/scene_load_step.c"
+    "decomp/main_executable/readable/scene_load_step.c",
+    "decomp/main_executable/readable/sound_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10549,12 +10602,18 @@
     "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/main_executable/readable/sound_core.c",
     "decomp/options/readable/sound_options.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10577,12 +10636,18 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/main_executable/readable/memcard_menu.c",
-    "decomp/main_executable/readable/scene_load_step.c"
+    "decomp/main_executable/readable/scene_load_step.c",
+    "decomp/main_executable/readable/sound_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10705,13 +10770,19 @@
    "confidence": [],
    "c_files": [
     "decomp/kitty/readable/kitty_claw.c",
+    "decomp/main_executable/readable/sound_core.c",
     "decomp/options/readable/sound_options.c",
     "decomp/robo1/overlay/robo1_attack.c"
    ],
    "tests": [
     "test_robo1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10732,13 +10803,19 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/main_executable/readable/sound_core.c",
     "decomp/robo1/overlay/robo1_attack.c"
    ],
    "tests": [
     "test_match_judge_decomp.py",
     "test_robo1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10760,12 +10837,18 @@
    ],
    "c_files": [
     "decomp/game_flow/flow/game_flow_finish.c",
-    "decomp/game_flow/match_judge/match_flow.c"
+    "decomp/game_flow/match_judge/match_flow.c",
+    "decomp/main_executable/readable/sound_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10786,12 +10869,18 @@
     "Unknown"
    ],
    "c_files": [
-    "decomp/game_flow/match_judge/match_load.c"
+    "decomp/game_flow/match_judge/match_load.c",
+    "decomp/main_executable/readable/sound_core.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10817,11 +10906,17 @@
     "decomp/combat_fx/combat_fx_module.c",
     "decomp/game_flow/match_judge/meter_hud.c",
     "decomp/game_flow/readable/game_flow/hud_lamp_meter_and_popups.c",
+    "decomp/main_executable/readable/draw_helpers.c",
     "decomp/main_executable/readable/gpu_scaled_quad.c",
     "decomp/timing_display/timing_display.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11007,6 +11102,7 @@
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/main_executable/readable/draw_helpers.c",
     "decomp/main_executable/readable/scene_load_step.c",
     "decomp/stage_overlays/readable/comet_sky.c",
     "decomp/stage_overlays/readable/shorty_sky.c"
@@ -11014,7 +11110,12 @@
    "tests": [
     "test_stage_speed.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11143,9 +11244,16 @@
    "confidence": [
     "Confirmed"
    ],
-   "c_files": [],
+   "c_files": [
+    "decomp/main_executable/readable/archive_core.c"
+   ],
    "tests": [],
-   "status": "annotated only"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11497,12 +11605,18 @@
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/main_executable/c_build/xa_map.c",
     "decomp/main_executable/readable/memcard_menu.c",
+    "decomp/main_executable/readable/xa_control.c",
     "decomp/main_executable/readable/xa_track_map.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11595,13 +11709,19 @@
    "c_files": [
     "decomp/feature_integration/retail_xa_helpers.c",
     "decomp/game_flow/c_build/xa_volume.c",
+    "decomp/main_executable/readable/xa_control.c",
     "decomp/main_executable/readable/xa_track_map.c",
     "decomp/main_executable/readable/xa_volume_native.c"
    ],
    "tests": [
     "test_ported_stage_guards.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11627,12 +11747,18 @@
     "decomp/endings/readable/ending_music.c",
     "decomp/feature_integration/retail_xa_helpers.c",
     "decomp/game_flow/match_judge/match_flow.c",
+    "decomp/main_executable/readable/xa_control.c",
     "decomp/options/readable/sound_options.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11751,12 +11877,18 @@
    "names": [],
    "confidence": [],
    "c_files": [
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/hit_effects.c"
    ],
    "tests": [
     "test_gaso_stage.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11775,12 +11907,18 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/main_executable/readable/tim_table_load.c",
     "decomp/port_integration/readable/mode_overlay_load.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11847,10 +11985,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11865,10 +12009,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11883,10 +12033,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11901,10 +12057,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11919,10 +12081,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11937,10 +12105,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11955,10 +12129,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11973,10 +12153,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11991,10 +12177,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12009,10 +12201,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12026,7 +12224,8 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
    "status": "proven",
@@ -12049,10 +12248,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12067,10 +12272,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12085,10 +12296,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12103,10 +12320,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12121,10 +12344,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12139,10 +12368,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12157,10 +12392,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12175,10 +12416,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12193,10 +12440,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12211,10 +12464,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12229,10 +12488,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12247,10 +12512,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12265,10 +12536,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12283,10 +12560,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12301,10 +12584,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12318,7 +12607,8 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
    "status": "proven",
@@ -12341,10 +12631,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12359,10 +12655,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12377,10 +12679,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12395,10 +12703,16 @@
    "names": [],
    "confidence": [],
    "c_files": [
-    "decomp/main_executable/readable/mesh_draw.c"
+    "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/mesh_prims.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -12489,6 +12803,21 @@
    "tests": [],
    "status": "SDK space reused",
    "proof_note": "no retail call, jump or pointer word to this routine found in the executable or any overlay; CE overwrote it with its own code (needs a CE source owner) (PsyQ LIBSPU.LIB _spu_Fr)"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80038F3C",
+   "ghidra": "FUN_80038f3c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBSPU.LIB _spu_FsetDelayR (signature match), unchanged by CE: SDK dependency"
   },
   {
    "module": "Main Executable",
@@ -12901,6 +13230,7 @@
    "c_files": [
     "decomp/feature_integration/retail_xa_helpers.c",
     "decomp/main_executable/readable/archive_load.c",
+    "decomp/main_executable/readable/xa_control.c",
     "decomp/main_executable/readable/xa_track_map.c"
    ],
    "tests": [
@@ -13071,6 +13401,7 @@
     "decomp/kelly1/overlay/kelly1_attack.c",
     "decomp/kelly1/overlay/kelly1_hair.c",
     "decomp/kittyn1/overlay/kittyn1_hair.c",
+    "decomp/main_executable/readable/actor_core.c",
     "decomp/main_executable/readable/actor_package.c",
     "decomp/main_executable/readable/animation_request.c",
     "decomp/main_executable/readable/hit_effects.c",
@@ -13458,6 +13789,7 @@
     "decomp/character_select/readable/select_soundtrack/select_soundtrack.c",
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/main_executable/readable/frame_core.c",
     "decomp/main_executable/readable/frame_display.c",
     "decomp/main_executable/readable/overlay_loader.c",
     "decomp/main_executable/readable/tim_table_load.c",
@@ -13466,6 +13798,21 @@
    "tests": [],
    "status": "SDK",
    "proof_note": "PsyQ LIBGPU.LIB DrawSync (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80047FF0",
+   "ghidra": "FUN_80047ff0",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB checkRECT (signature match), unchanged by CE: SDK dependency"
   },
   {
    "module": "Main Executable",
@@ -13769,6 +14116,96 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "8004923C",
+   "ghidra": "FUN_8004923c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB get_mode (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004925C",
+   "ghidra": "FUN_8004925c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB get_cs (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800492F4",
+   "ghidra": "FUN_800492f4",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB get_ce (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004938C",
+   "ghidra": "FUN_8004938c",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB get_ofs (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800493A8",
+   "ghidra": "FUN_800493a8",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB get_tw (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8004A4C0",
+   "ghidra": "FUN_8004a4c0",
+   "how": [
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [],
+   "tests": [],
+   "status": "SDK",
+   "proof_note": "PsyQ LIBGPU.LIB get_alarm (signature match), unchanged by CE: SDK dependency"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8004A6A4",
    "ghidra": "FUN_8004a6a4",
    "how": [
@@ -13858,6 +14295,7 @@
    ],
    "c_files": [
     "decomp/kittyn1/overlay/kittyn1_attack.c",
+    "decomp/main_executable/readable/archive_core.c",
     "decomp/main_executable/readable/hit_effects.c"
    ],
    "tests": [
@@ -13897,6 +14335,7 @@
     "decomp/hiro1/overlay/hiro1_attack.c",
     "decomp/kelly1/overlay/kelly1_attack.c",
     "decomp/kittyn1/overlay/kittyn1_attack.c",
+    "decomp/main_executable/readable/draw_helpers.c",
     "decomp/main_executable/readable/font_text.c",
     "decomp/main_executable/readable/hit_effects.c",
     "decomp/main_executable/readable/scene_load_step.c",
@@ -13967,6 +14406,7 @@
     "decomp/heat1/overlay/heat1_attack.c",
     "decomp/hiro1/overlay/hiro1_attack.c",
     "decomp/kelly1/overlay/kelly1_attack.c",
+    "decomp/main_executable/readable/draw_helpers.c",
     "decomp/main_executable/readable/sprite3d.c",
     "decomp/pinky/overlay/pinky_tarot.c",
     "decomp/shorty1/overlay/shorty1_attack.c",

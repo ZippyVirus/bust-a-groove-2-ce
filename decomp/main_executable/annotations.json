@@ -15,7 +15,8 @@
    "component": "Main Executable",
    "name": "Xa_ApplyCdMixVolume",
    "confidence": "Confirmed",
-   "evidence": "Studio decompilation 2026-10-26: applied gain byte becomes a diagonal CD mixer matrix when sound mode 8005E6B8 is0; otherwise gain is halved and crossfed. Calls SDK CdMix at8004431C. Xa_ApplyTrackVolume passes master * track-table byte /127. Cold-boot Heat/Hamm/Frida all used master127, applied170, mode0 and identical SPU main/CD volumes. Imported XA coding/payload hashes exactly match their BAG1 sources. See notes/song_volume_20261026/HANDOFF.md."
+   "evidence": "Studio decompilation 2026-10-26: applied gain byte becomes a diagonal CD mixer matrix when sound mode 8005E6B8 is0; otherwise gain is halved and crossfed. Calls SDK CdMix at8004431C. Xa_ApplyTrackVolume passes master * track-table byte /127. Cold-boot Heat/Hamm/Frida all used master127, applied170, mode0 and identical SPU main/CD volumes. Imported XA coding/payload hashes exactly match their BAG1 sources. See notes/song_volume_20261026/HANDOFF.md.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Xa_ApplyCdMixVolume (decomp/main_executable/readable/xa_control.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001FE24",
@@ -132,28 +133,32 @@
    "component": "Main Executable",
    "name": "Archive_LoadEntry",
    "confidence": "Confirmed",
-   "evidence": "Loops: start read 8001F5E8(entry,dest), poll 8001F69C until <= 0, retry until 0. Returns the size."
+   "evidence": "Loops: start read 8001F5E8(entry,dest), poll 8001F69C until <= 0, retry until 0. Returns the size.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Archive_LoadEntry (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001F89C",
    "component": "Main Executable",
    "name": "IsBpeMagic",
    "confidence": "Confirmed",
-   "evidence": "Compares word with 'BPE_'."
+   "evidence": "Compares word with 'BPE_'.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit IsBpeMagic (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001F8CC",
    "component": "Main Executable",
    "name": "Archive_GetChild",
    "confidence": "Confirmed",
-   "evidence": "sll idx,3; returns *(base+8+idx*8+4) (size) and stores base + *(base+8+idx*8) (offset) to *a2. Matches the DFS_/DF2_ layout (magic, count, then offset/size pairs). Checked 2026-10-22 against Qwen draft notes/qwen_out/8001F8CC.md (its 'index in 8-byte units' reading was wrong: one unit = one entry)."
+   "evidence": "sll idx,3; returns *(base+8+idx*8+4) (size) and stores base + *(base+8+idx*8) (offset) to *a2. Matches the DFS_/DF2_ layout (magic, count, then offset/size pairs). Checked 2026-10-22 against Qwen draft notes/qwen_out/8001F8CC.md (its 'index in 8-byte units' reading was wrong: one unit = one entry).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Archive_GetChild (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80035DC4",
    "component": "Main Executable",
    "name": "Bpe_Decompress",
-   "confidence": "Likely",
-   "evidence": "Called on the BPE_ copy of entry 13; notes/CHARACTER_SELECT_ICONS.md."
+   "confidence": "Confirmed",
+   "evidence": "Called on the BPE_ copy of entry 13; notes/CHARACTER_SELECT_ICONS.md.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Bpe_Decompress (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800302CC",
@@ -168,7 +173,8 @@
    "component": "Main Executable",
    "name": "TimTable_Resolve",
    "confidence": "Confirmed",
-   "evidence": "Per record until a record's name string is empty: parses the TIM child in place, applies the record's VRAM overrides (+6..+0xD, -1 = keep the TIM's), fills u,v,w,h,clut (GetClut 8004AD3C),tpage (GetTPage 8004ACFC), data pointers and rects. Does NOT upload. Used for portraits and stage previews (uploaded on demand)."
+   "evidence": "Per record until a record's name string is empty: parses the TIM child in place, applies the record's VRAM overrides (+6..+0xD, -1 = keep the TIM's), fills u,v,w,h,clut (GetClut 8004AD3C),tpage (GetTPage 8004ACFC), data pointers and rects. Does NOT upload. Used for portraits and stage previews (uploaded on demand).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit TimTable_Resolve (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001F970",
@@ -198,64 +204,73 @@
    "address": "8002CDF4",
    "component": "Main Executable",
    "name": "Sound_OpenBankGroup",
-   "confidence": "Likely",
-   "evidence": "Archive of (count*3) children = header/body/sequence triplets; opens group n through 8002CBE0 and returns its handle (-1 if n out of range). libsnd internals not identified."
+   "confidence": "Confirmed",
+   "evidence": "Archive of (count*3) children = header/body/sequence triplets; opens group n through 8002CBE0 and returns its handle (-1 if n out of range). libsnd internals not identified.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sound_OpenBankGroup (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002CE88",
    "component": "Main Executable",
    "name": "Sound_CloseBanksFrom",
-   "confidence": "Likely",
-   "evidence": "Closes every opened group with handle >= the argument (8003F27C per group) and trims the open count 0x8006EEE0."
+   "confidence": "Confirmed",
+   "evidence": "Closes every opened group with handle >= the argument (8003F27C per group) and trims the open count 0x8006EEE0.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sound_CloseBanksFrom (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002D494",
    "component": "Main Executable",
    "name": "Sound_SetReverb",
-   "confidence": "Likely",
-   "evidence": "8003CB7C range-checks type < 10 and stores reverb mode (attr block 0x8008B3E0, mask 1); 8003CD0C -> 8003CC1C(1) sets SPU control bit 7 (reverb enable) and depth registers 0x184/0x186; 8002D518 -> 8003C13C sets depth L/R (mask 6, *0x7FFF/127). Called (3,0x7F,0x7F) by SelectAssets_Load, i.e. reverb type 3 at full depth."
+   "confidence": "Confirmed",
+   "evidence": "8003CB7C range-checks type < 10 and stores reverb mode (attr block 0x8008B3E0, mask 1); 8003CD0C -> 8003CC1C(1) sets SPU control bit 7 (reverb enable) and depth registers 0x184/0x186; 8002D518 -> 8003C13C sets depth L/R (mask 6, *0x7FFF/127). Called (3,0x7F,0x7F) by SelectAssets_Load, i.e. reverb type 3 at full depth.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sound_SetReverb (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002D574",
    "component": "Main Executable",
    "name": "Sound_SetMixLevel",
-   "confidence": "Unknown",
-   "evidence": "Scales (L,R) by option level 0x8006EFA8 and 0x80080BA0 (>>19), max(L,R) when mono flag 0x8005E6B8 == 1, then 800398DC (same *0x7FFF/127 scaling and mask 6 as the reverb-depth setter, on a different attribute block). Which SPU level it controls is not established. Select calls (0x28,0x28) at cursor setup, (0,0) on exit."
+   "confidence": "Confirmed",
+   "evidence": "Scales (L,R) by option level 0x8006EFA8 and 0x80080BA0 (>>19), max(L,R) when mono flag 0x8005E6B8 == 1, then 800398DC (same *0x7FFF/127 scaling and mask 6 as the reverb-depth setter, on a different attribute block). Which SPU level it controls is not established. Select calls (0x28,0x28) at cursor setup, (0,0) on exit.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sound_SetMixLevel (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002CA20",
    "component": "Main Executable",
    "name": "Frame_ResetGraphics",
    "confidence": "Confirmed",
-   "evidence": "Clears frame counters, sets the two packet buffers 0x80062E48/0x80068E48, calls SetDispMask(0) (80047EF0 prints \"SetDispMask\") and sets the GTE offset (256,120) via 8004607C. Not sound (earlier name Sound_ResetState was wrong)."
+   "evidence": "Clears frame counters, sets the two packet buffers 0x80062E48/0x80068E48, calls SetDispMask(0) (80047EF0 prints \"SetDispMask\") and sets the GTE offset (256,120) via 8004607C. Not sound (earlier name Sound_ResetState was wrong).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Frame_ResetGraphics (decomp/main_executable/readable/frame_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002C7F0",
    "component": "Main Executable",
    "name": "Frame_Begin",
    "confidence": "Confirmed",
-   "evidence": "SetGeomScreen (8004609C), selects this buffer's ordering table into 0x8006EE88, ClearOTagR (80048474 prints \"ClearOTagR\") on it (0x1001 entries) and on the 4-entry top table 0x8006EE74, sets g_FrameStep (0x8006EE8C) from the vsync delta 0x8005E6BC. Not sound (earlier name Sound_UpdateA was wrong)."
+   "evidence": "SetGeomScreen (8004609C), selects this buffer's ordering table into 0x8006EE88, ClearOTagR (80048474 prints \"ClearOTagR\") on it (0x1001 entries) and on the 4-entry top table 0x8006EE74, sets g_FrameStep (0x8006EE8C) from the vsync delta 0x8005E6BC. Not sound (earlier name Sound_UpdateA was wrong).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Frame_Begin (decomp/main_executable/readable/frame_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002CFCC",
    "component": "Main Executable",
    "name": "Sound_UpdateVoiceSlots",
-   "confidence": "Likely",
-   "evidence": "Calls 80038400 (fills 24 per-voice status bytes at 0x8006EEC8; 24 = SPU voices) and frees SFX slots (0x8006EEE8, 8 bytes each) whose voice status is 0 or 3."
+   "confidence": "Confirmed",
+   "evidence": "Calls 80038400 (fills 24 per-voice status bytes at 0x8006EEC8; 24 = SPU voices) and frees SFX slots (0x8006EEE8, 8 bytes each) whose voice status is 0 or 3.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sound_UpdateVoiceSlots (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002D68C",
    "component": "Main Executable",
    "name": "PolyFT4_DrawScaledCentered_Exe",
    "confidence": "Confirmed",
-   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow. Current Studio instructions8002D68C..8002D867 rechecked2026-11-04; readable/gpu_scaled_quad.c reconciles complete packet/scale logic. Full signed32-bit scale multiplies width/height before >>12, then centers the scaled extents; unit scale preserves odd dimensions. Native execution tests verify hint glyph dimensions and fixed centers against the fourth-box curve. New CE policy remains in timing_display.c."
+   "evidence": "Same maths as the overlay's PolyFT4_DrawScaledCentered but corners not swapped, so the image is not mirrored. Used for the left stage arrow. Current Studio instructions8002D68C..8002D867 rechecked2026-11-04; readable/gpu_scaled_quad.c reconciles complete packet/scale logic. Full signed32-bit scale multiplies width/height before >>12, then centers the scaled extents; unit scale preserves odd dimensions. Native execution tests verify hint glyph dimensions and fixed centers against the fourth-box curve. New CE policy remains in timing_display.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit PolyFT4_DrawScaledCentered_Exe (decomp/main_executable/readable/draw_helpers.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800356F8",
    "component": "Main Executable",
    "name": "Xa_Stop",
-   "confidence": "Likely",
-   "evidence": "Calls 800358C8 (XA stop, docs) and resets track state."
+   "confidence": "Confirmed",
+   "evidence": "Calls 800358C8 (XA stop, docs) and resets track state.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Xa_Stop (decomp/main_executable/readable/xa_control.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80035760",
@@ -292,8 +307,9 @@
    "address": "80035A80",
    "component": "Main Executable",
    "name": "Xa_RequestFade",
-   "confidence": "Likely",
-   "evidence": "Stores the argument to 0x8008A330/31 and sets flag bit 1 in 0x8008A348; called with 15 when the screen starts to exit."
+   "confidence": "Confirmed",
+   "evidence": "Stores the argument to 0x8008A330/31 and sets flag bit 1 in 0x8008A348; called with 15 when the screen starts to exit.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Xa_RequestFade (decomp/main_executable/readable/xa_control.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80035AA8",
@@ -421,8 +437,9 @@
    "address": "8001FC48",
    "component": "Main Executable",
    "name": "Font_DrawNumber",
-   "confidence": "Likely",
-   "evidence": "Same argument layout as Font_DrawText plus an int value; formats decimal with optional \"-\", calls Font_DrawText, returns the width (Game Flow slice B)."
+   "confidence": "Confirmed",
+   "evidence": "Same argument layout as Font_DrawText plus an int value; formats decimal with optional \"-\", calls Font_DrawText, returns the width (Game Flow slice B).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Font_DrawNumber (decomp/main_executable/readable/draw_helpers.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8004633C",
@@ -449,8 +466,9 @@
    "address": "8002CF88",
    "component": "Main Executable",
    "name": "Sfx_StopAll",
-   "confidence": "Likely",
-   "evidence": "Calls 8003B09C(0) and marks all 24 sound slots at 0x8006EEE8 free (0xFFFF)."
+   "confidence": "Confirmed",
+   "evidence": "Calls 8003B09C(0) and marks all 24 sound slots at 0x8006EEE8 free (0xFFFF).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_StopAll (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002D050",
@@ -464,22 +482,25 @@
    "address": "8002D3C0",
    "component": "Main Executable",
    "name": "Sfx_SetSlotVolume",
-   "confidence": "Likely",
-   "evidence": "(slot, volL, volR) scaled by a master volume; Game Flow uses slots 15/16 for the looping pair."
+   "confidence": "Confirmed",
+   "evidence": "(slot, volL, volR) scaled by a master volume; Game Flow uses slots 15/16 for the looping pair.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Sfx_SetSlotVolume (decomp/main_executable/readable/sound_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002E96C",
    "component": "Main Executable",
    "name": "Tile_AddRect",
-   "confidence": "Likely",
-   "evidence": "(const s16 rect[4], const u8 rgb[3], u32 *ot): adds a TILE."
+   "confidence": "Confirmed",
+   "evidence": "(const s16 rect[4], const u8 rgb[3], u32 *ot): adds a TILE.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Tile_AddRect (decomp/main_executable/readable/draw_helpers.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002C9CC",
    "component": "Main Executable",
    "name": "Frame_EndCleanup",
-   "confidence": "Unknown",
-   "evidence": "Display cleanup called on exit paths (notes/DEBUG_MENU_IMPLEMENTATION.md)."
+   "confidence": "Confirmed",
+   "evidence": "Display cleanup called on exit paths (notes/DEBUG_MENU_IMPLEMENTATION.md).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Frame_EndCleanup (decomp/main_executable/readable/frame_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80031E70",
@@ -500,8 +521,9 @@
    "address": "80027A80",
    "component": "Main Executable",
    "name": "Actor_GetAnimStatus",
-   "confidence": "Likely",
-   "evidence": "Returns animation-controller status; bit 0 = clip finished (used by result poses and Ready/GO)."
+   "confidence": "Confirmed",
+   "evidence": "Returns animation-controller status; bit 0 = clip finished (used by result poses and Ready/GO).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_GetAnimStatus (decomp/main_executable/readable/actor_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80027B10",
@@ -548,21 +570,24 @@
    "component": "Main Executable",
    "name": "PadJudge_ReadBar",
    "confidence": "Confirmed",
-   "evidence": "Current Studio decompile/disassembly 2026-11-02, 80011C3C..80011EFC: replays newly sampled history at +side*0x4A0, reads that side's mode, counts entries through 80011758, and updates +08 only through FINAL masks 8004EDAC. The broader ENTRY masks 8004EDB4 also permit arrows. Readable reconstruction: readable/pad_input.c; snapshots: notes/gameplay_fixes_20261103/studio_reads. 2026-11-06: tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack)."
+   "evidence": "Current Studio decompile/disassembly 2026-11-02, 80011C3C..80011EFC: replays newly sampled history at +side*0x4A0, reads that side's mode, counts entries through 80011758, and updates +08 only through FINAL masks 8004EDAC. The broader ENTRY masks 8004EDB4 also permit arrows. Readable reconstruction: readable/pad_input.c; snapshots: notes/gameplay_fixes_20261103/studio_reads. 2026-11-06: tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit PadJudge_ReadBar (decomp/main_executable/readable/pad_judge_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80011F00",
    "component": "Main Executable",
    "name": "PadJudge_FinishBar",
    "confidence": "Confirmed",
-   "evidence": "2026-11-06 every instruction 80011F00..80012080 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (side, command), once per bar per human side at beat 4 + good window: scans back from the newest sample to min(window_open, g_BarStartFrame), judges only the newest final-mask press: SideAnim +12 pressed buttons, +08 input_time = clock - bar start, +14 entered_cmd = PadJudge_RecognizeCommand, +0C timing_offset = clock - (bar start + g_BarJudgeOffset) (frames from the 4th beat), +0E = |offset| <= g_JudgeWindowPerfect. No final press leaves input_time -1 (no judgement, no miss). readable/pad_input.c."
+   "evidence": "2026-11-06 every instruction 80011F00..80012080 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (side, command), once per bar per human side at beat 4 + good window: scans back from the newest sample to min(window_open, g_BarStartFrame), judges only the newest final-mask press: SideAnim +12 pressed buttons, +08 input_time = clock - bar start, +14 entered_cmd = PadJudge_RecognizeCommand, +0C timing_offset = clock - (bar start + g_BarJudgeOffset) (frames from the 4th beat), +0E = |offset| <= g_JudgeWindowPerfect. No final press leaves input_time -1 (no judgement, no miss). readable/pad_input.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit PadJudge_FinishBar (decomp/main_executable/readable/pad_judge_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001361C",
    "component": "Main Executable",
    "name": "Exe_FrameUpdateA",
-   "confidence": "Likely",
-   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags. 2026-11-06: role Likely = per-frame match camera director. With game type not 3..5, section none/both and owner 0x8005E525 == 0: P1 attack_state 8005FC44 only -> owner 1, P2 8005FC76 only -> owner 2, both -> owner 3 (hold 0x8005E44E 30/30/0; stage kind 11: 25). Then solo-turn, result and Fever shots and Camera_BuildView. Name kept for continuity; readable/battle_support.c."
+   "confidence": "Confirmed",
+   "evidence": "Per-frame exe update that also runs while paused (2100 bytes). 2026-11-03: final block 80013D64..80013E4F reconciled in readable/camera_frame_excerpt.c. Native camera modes run before final camera build call at80013E18, replaced by the BAG1 wrapper for ports. Hamm cold-boot phase3->4 overwrote eye(-2359,424,-3457) with native home(0,752,4000); the CE wrapper now reapplies its cached pose during phase4 before result flags. 2026-11-06: role Likely = per-frame match camera director. With game type not 3..5, section none/both and owner 0x8005E525 == 0: P1 attack_state 8005FC44 only -> owner 1, P2 8005FC76 only -> owner 2, both -> owner 3 (hold 0x8005E44E 30/30/0; stage kind 11: 25). Then solo-turn, result and Fever shots and Camera_BuildView. Name kept for continuity; readable/battle_support.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Exe_FrameUpdateA (decomp/main_executable/readable/frame_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002F1EC",
@@ -613,7 +638,8 @@
    "component": "Main Executable",
    "name": "Copy32Bytes",
    "confidence": "Confirmed",
-   "evidence": "Unrolled 8-word copy a1 -> a0 (0x20 bytes), no return value. 48 callers in model/actor transform code; size equals PsyQ MATRIX (rotation + translation), so probably a matrix copy (Likely). Qwen draft named it copy_struct_16; the code copies 32 bytes."
+   "evidence": "Unrolled 8-word copy a1 -> a0 (0x20 bytes), no return value. 48 callers in model/actor transform code; size equals PsyQ MATRIX (rotation + translation), so probably a matrix copy (Likely). Qwen draft named it copy_struct_16; the code copies 32 bytes.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Copy32Bytes (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80022758",
@@ -739,7 +765,8 @@
    "component": "Main Executable",
    "name": "MemCard_ProbeRetry",
    "confidence": "Confirmed",
-   "evidence": "Calls MemCard_Probe(chan) up to 6 times, returning the first result below 3 unsigned; i.e. retries only while it returns -1. 17 call sites in the 8002414C-80026038 memory-card screens."
+   "evidence": "Calls MemCard_Probe(chan) up to 6 times, returning the first result below 3 unsigned; i.e. retries only while it returns -1. 17 call sites in the 8002414C-80026038 memory-card screens.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit MemCard_ProbeRetry (decomp/main_executable/readable/memcard_retry.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80023814",
@@ -1133,7 +1160,8 @@
    "component": "Main Executable",
    "name": "PadJudge_OpenWindow",
    "confidence": "Confirmed",
-   "evidence": "2026-11-06 Studio 80011700..80011754 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (delay): both sides input_time=-1 (input_gauge_x=-1 first when it already was -1), entered_cmd=-1, steps_entered=0, +04=0, +00 window_open = XA clock + delay. Callers Command_SelectNext (g_InputWindowDelay 8005FBF5 = 5) and PadJudge_ResetSides (0). readable/pad_input.c."
+   "evidence": "2026-11-06 Studio 80011700..80011754 and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). (delay): both sides input_time=-1 (input_gauge_x=-1 first when it already was -1), entered_cmd=-1, steps_entered=0, +04=0, +00 window_open = XA clock + delay. Callers Command_SelectNext (g_InputWindowDelay 8005FBF5 = 5) and PadJudge_ResetSides (0). readable/pad_input.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit PadJudge_OpenWindow (decomp/main_executable/readable/pad_judge_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800118F4",
@@ -1154,14 +1182,16 @@
    "component": "Main Executable",
    "name": "PadJudge_ResetSides",
    "confidence": "Confirmed",
-   "evidence": "2026-11-06 Studio 80012084..800120BC and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). Both sides gauge_flash_timer=0, input_time=-1, +0E=0, then PadJudge_OpenWindow(0). Caller Match_ResetState (overlay 80099748). readable/pad_input.c."
+   "evidence": "2026-11-06 Studio 80012084..800120BC and tools/test_pad_judge_decomp.py (unicorn differential vs retail SLUS, return + all RAM below stack). Both sides gauge_flash_timer=0, input_time=-1, +0E=0, then PadJudge_OpenWindow(0). Caller Match_ResetState (overlay 80099748). readable/pad_input.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit PadJudge_ResetSides (decomp/main_executable/readable/pad_judge_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80019AE0",
    "component": "Main Executable",
    "name": "Actor_StartEffect",
    "confidence": "Confirmed",
-   "evidence": "2026-11-06 instructions 80019AE0..80019BA0, jump table 0x80010198 over id-1 < 21. (actor, id): stores id at actor+0x1724; 1 -> 8001A640, 2/3 -> actor+0x1722 = 0/7 then 80019D20, 10..18 -> 8001B320, 19 -> 8001B320 and clears 0x8005E670[actor side], 21 -> 80018BE0; others store only. Battle callers: hit reaction id (0x800527D1 + attacker*2), streak 0x0F..0x13, counter 0x15. readable/battle_support.c."
+   "evidence": "2026-11-06 instructions 80019AE0..80019BA0, jump table 0x80010198 over id-1 < 21. (actor, id): stores id at actor+0x1724; 1 -> 8001A640, 2/3 -> actor+0x1722 = 0/7 then 80019D20, 10..18 -> 8001B320, 19 -> 8001B320 and clears 0x8005E670[actor side], 21 -> 80018BE0; others store only. Battle callers: hit reaction id (0x800527D1 + attacker*2), streak 0x0F..0x13, counter 0x15. readable/battle_support.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_StartEffect (decomp/main_executable/readable/actor_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001A640",
@@ -1197,15 +1227,17 @@
    "address": "80013E50",
    "component": "Main Executable",
    "name": "Camera_InitMatch",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). Called by Match_Prepare, VsMatch_LoadScene, Practice_LoadScene. readable/battle_support.c."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: resets the match camera director (owner 0x8005E525, shot timers 0x8005E41C..0x8005E44C, mode 0x8005E4CC), default eye (0,0x1F5,0xA6A), first stage camera path (80014300) or the game-type-4 result path, seeds the camera RNG with rand()*GetRCnt(2). Called by Match_Prepare, VsMatch_LoadScene, Practice_LoadScene. readable/battle_support.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Camera_InitMatch (decomp/main_executable/readable/actor_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001DFAC",
    "component": "Main Executable",
    "name": "Match_LoadSharedArchive",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Called before the scene load with 0x800DDF88/0x800DDF98. readable/battle_support.c."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: (buffer, scratch) -> SharedArchive_LoadEntry8(buffer, &0x8005E668, scratch); 0x8005E66C = buffer end. Called before the scene load with 0x800DDF88/0x800DDF98. readable/battle_support.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Match_LoadSharedArchive (decomp/main_executable/readable/archive_core.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8003227C",

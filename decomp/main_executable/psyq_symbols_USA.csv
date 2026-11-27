@@ -11,6 +11,7 @@ address,name,lib,module,level,confidence,size,check
 0x80038DDC,_spu_FsetRXXa,LIBSPU.LIB,SPU,module,Confirmed,164,A197A003
 0x80038E80,_spu_FgetRXXa,LIBSPU.LIB,SPU,module,Confirmed,60,FDC560E9
 0x80038EBC,_spu_FsetPCR,LIBSPU.LIB,SPU,module,Confirmed,168,A1E662E5
+0x80038F3C,_spu_FsetDelayR,LIBSPU.LIB,SPU,static,Likely,40,694733F4
 0x80038F64,_spu_Fw1ts,LIBSPU.LIB,SPU,module,Confirmed,104,F2703797
 0x80038FCC,_SpuInit,LIBSPU.LIB,S_INI,module,Confirmed,232,80211F6C
 0x800390B4,SpuStart,LIBSPU.LIB,S_INI,module,Confirmed,120,338779CE
@@ -231,6 +232,7 @@ address,name,lib,module,level,confidence,size,check
 0x80047E90,DrawSyncCallback,LIBGPU.LIB,SYS,module,Confirmed,96,53C404D9
 0x80047EF0,SetDispMask,LIBGPU.LIB,SYS,module,Confirmed,152,C5BDA2CF
 0x80047F88,DrawSync,LIBGPU.LIB,SYS,module,Confirmed,388,DEB0D843
+0x80047FF0,checkRECT,LIBGPU.LIB,SYS,static,Likely,284,F2E69E57
 0x8004810C,ClearImage,LIBGPU.LIB,SYS,module,Confirmed,144,6417A06A
 0x8004819C,ClearImage2,LIBGPU.LIB,SYS,module,Confirmed,152,6417A06A
 0x80048234,LoadImage,LIBGPU.LIB,SYS,module,Confirmed,96,53C404D9
@@ -249,6 +251,12 @@ address,name,lib,module,level,confidence,size,check
 0x80048D14,SetDrawArea,LIBGPU.LIB,SYS,module,Confirmed,128,C5BDA2CF
 0x80048D94,SetDrawOffset,LIBGPU.LIB,SYS,module,Confirmed,64,80211F6C
 0x80048DD4,SetDrawEnv,LIBGPU.LIB,SYS,module,Confirmed,6352,C05864FE
+0x8004923C,get_mode,LIBGPU.LIB,SYS,static,Likely,32,F299CBAB
+0x8004925C,get_cs,LIBGPU.LIB,SYS,static,Likely,152,6EC3A582
+0x800492F4,get_ce,LIBGPU.LIB,SYS,static,Likely,152,6EC3A582
+0x8004938C,get_ofs,LIBGPU.LIB,SYS,static,Likely,28,50DE06AF
+0x800493A8,get_tw,LIBGPU.LIB,SYS,static,Likely,128,ACE2BAC4
+0x8004A4C0,get_alarm,LIBGPU.LIB,SYS,static,Likely,324,11E830F9
 0x8004A6A4,LoadImage2,LIBGPU.LIB,SYS,module,Confirmed,236,53C404D9
 0x8004A790,StoreImage2,LIBGPU.LIB,SYS,module,Confirmed,236,53C404D9
 0x8004A87C,MoveImage2,LIBGPU.LIB,SYS,module,Confirmed,324,53C404D9

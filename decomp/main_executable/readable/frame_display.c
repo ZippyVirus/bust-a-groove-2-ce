@@ -216,21 +216,5 @@ void PrimBuffer_Reset(void)
     g_PrimNext = (u32 *)(0x80080BA8 + g_FrameParity * 0x4B80);
 }
 
-/* 8002C7F0 Frame_Begin (excerpt, already named): the main OT has 0x1001 entries cleared in
- * reverse; entry -1 (g_OrderingTable - 1) is drawn last and, at the frame end, is linked to
- * the top table, so the 4 top entries are drawn after everything else. The game queues its
- * whole 2D HUD there (runtime OT captures, notes/widescreen_20261101): 3D models, stage
- * geometry and stage backdrops use the depth-sorted main OT. */
-void Frame_Begin_excerpt(void)
-{
-    SetGeomScreen(g_GeomScreenH);
-    g_OrderingTable = g_OTBuffers[g_FrameParity];
-    ClearOTagR(g_OrderingTable - 1, 0x1001);
-    g_OrderingTableTop = (u32 *)(0x8006EE48 + g_FrameParity * 0x10);
-    ClearOTagR(g_OrderingTableTop, 4);
-    g_DrawOTHead[g_FrameParity] = g_OrderingTable + 0xFFF;
-    g_DrawTopHead[g_FrameParity] = g_OrderingTableTop + 3;
-    PrimBuffer_Reset();
-    /* ... frame-step and display-mask bookkeeping ... */
-}
+/* 8002C7F0 Frame_Begin: the C is frame_core.c (proven against the USA, prelink and disc images, batch 10, notes/ce_census_20261126/HANDOFF.md). */
 #endif

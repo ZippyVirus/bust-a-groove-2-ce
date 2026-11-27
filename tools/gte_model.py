@@ -290,8 +290,11 @@ class GTE:
     # ---- unicorn
     def attach(self, m, lo, hi, sites=None, delay_slots=()):
         """m: a test Machine (m.u unicorn, m.reg, m.r, m.w) or a unicorn Uc. Executes COP2 instructions in [lo, hi)
-        (or only at `sites`, the addresses of the COP2 instructions there; see cop2_sites). Executing one listed in
-        `delay_slots` raises (skipping it by moving the PC would lose the branch)."""
+        (or only at `sites`, the addresses of the COP2 instructions there; see cop2_sites). A COP2 instruction in
+        `delay_slots` runs from a hook on its branch (2026-11-27): the branch condition is read first (from the
+        registers before the slot, as the R3000 does), then the slot's COP2 instruction, then the PC goes to the
+        target (taken) or past the slot; jal / jalr / bltzal / bgezal write the link register. Branch-likely forms
+        run the slot only when taken."""
         from unicorn import UC_HOOK_CODE
         import unicorn.mips_const as R
         names = ('ZERO AT V0 V1 A0 A1 A2 A3 T0 T1 T2 T3 T4 T5 T6 T7 S0 S1 S2 S3 S4 S5 S6 S7 T8 T9 K0 K1 GP SP FP RA'
@@ -316,10 +319,8 @@ class GTE:
             if i:
                 reg(names[i], v)
 
-        def hook(u, address, size, _):
-            if address in delay_slots:
-                raise NotImplementedError(f'{address:08X}: COP2 instruction in a branch delay slot')
-            w = struct.unpack('<I', rd(address, 4))[0]
+        def run(w, address):
+            """Execute COP2 word w (at address); False if it is not a COP2 instruction."""
             op = w >> 26
             if op == 0x12:
                 rs, rt, rd_ = (w >> 21) & 31, (w >> 16) & 31, (w >> 11) & 31
@@ -343,8 +344,49 @@ class GTE:
                 else:
                     wr(a, struct.pack('<I', self.mfc2(rt)))
             else:
-                return
-            u.reg_write(R.UC_MIPS_REG_PC, address + 4)
+                return False
+            return True
+
+        def hook(u, address, size, _):
+            if address in delay_slots:          # reached only if its branch was not hooked: never skip silently
+                raise NotImplementedError(f'{address:08X}: COP2 instruction in a branch delay slot')
+            if run(struct.unpack('<I', rd(address, 4))[0], address):
+                u.reg_write(R.UC_MIPS_REG_PC, address + 4)
+
+        def branch(u, b, size, _):
+            w = struct.unpack('<I', rd(b, 4))[0]
+            op, rs, rt = w >> 26, (w >> 21) & 31, (w >> 16) & 31
+            x, y = S32(gpr(rs)), S32(gpr(rt))
+            rel = U32(b + 4 + (S16(w) << 2))
+            link, likely = None, False
+            if op == 0 and (w & 0x3F) in (8, 9):                       # jr / jalr
+                taken, target = True, gpr(rs)
+                link = (w >> 11) & 31 if w & 0x3F == 9 else None
+            elif op in (2, 3):                                          # j / jal
+                taken, target = True, ((b + 4) & 0xF0000000) | (w & 0x3FFFFFF) << 2
+                link = 31 if op == 3 else None
+            elif op in (4, 5, 6, 7, 0x14, 0x15, 0x16, 0x17):           # beq bne blez bgtz (+ likely)
+                likely, k = op >= 0x14, op & 3
+                taken = (x == y, x != y, x <= 0, x > 0)[k]
+                target = rel
+            elif op == 1:                                               # REGIMM: bltz bgez bltzal bgezal (+ likely)
+                k = rt & 0x1F
+                if k not in (0, 1, 2, 3, 0x10, 0x11, 0x12, 0x13):
+                    raise NotImplementedError(f'{b:08X}: branch {w:08X} before a COP2 delay slot')
+                taken = (x < 0) if not k & 1 else (x >= 0)
+                likely, target = bool(k & 2), rel
+                link = 31 if k & 0x10 else None
+            else:
+                raise NotImplementedError(f'{b:08X}: {w:08X} before a COP2 delay slot is not a branch')
+            if not likely or taken:
+                if not run(struct.unpack('<I', rd(b + 4, 4))[0], b + 4):
+                    raise NotImplementedError(f'{b + 4:08X}: listed delay slot holds no COP2 instruction')
+            if link is not None:
+                gpr(link, b + 8)
+            u.reg_write(R.UC_MIPS_REG_PC, U32(target) if taken else b + 8)
+        for d in delay_slots:
+            if lo <= d < hi or sites is None:
+                uc.hook_add(UC_HOOK_CODE, branch, begin=d - 4, end=d - 4)
         if sites is None:
             uc.hook_add(UC_HOOK_CODE, hook, begin=lo, end=hi - 1)
         else:

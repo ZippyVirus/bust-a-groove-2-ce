@@ -136,21 +136,7 @@ int Archive_PollRead(void)
     return CdReadSync(1, result);           /* > 0 sectors left, 0 done, < 0 error */
 }
 
-/* ------------------------------------------------------------------------ */
-/* 8001F6C0  Archive_LoadEntry                           Confirmed           */
-/* Synchronous: restart the whole read until it completes without error.         */
-int Archive_LoadEntry(int entry, void *dest)
-{
-    int size, left;
-
-    do {
-        size = Archive_StartRead(entry, dest);
-        do
-            left = Archive_PollRead();
-        while (left > 0);
-    } while (left != 0);
-    return size;
-}
+/* 8001F6C0 Archive_LoadEntry: the C is archive_core.c (proven against the USA, prelink and disc images, batch 10, notes/ce_census_20261126/HANDOFF.md). */
 
 /* ------------------------------------------------------------------------ */
 /* 8002D230  Sfx_Play                                    Confirmed           */
