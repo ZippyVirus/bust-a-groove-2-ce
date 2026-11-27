@@ -18,8 +18,8 @@ SCALE=0x801DB4F0  # reviewed zero padding after animation thunks, before DB6B8
 # solo exit and hid the entry's stage-object pointer from the relink, 2026-10-29).
 HAMM_CAMERA_BASE,HAMM_EXIT_SLOT,HAMM_CAMERA_C,HAMM_CAMERA_END=0x801DC1B8,0x801DDFC8,0x801DDFD0,0x801DE9C0
 ANGLE=0x801DB804  # Hamm's former pose helper (0xB4 bytes before the live hype byte B8B8; cleared 2026-11-27)
-# 2026-11-27: Hamm's copy of the Fever-centre wrapper (camera.c Bag1Camera_DirectCE) does not fit after camera.c in
-# his block; it goes in the former floor-clipper block (tools/hamm_floor.BLOCK, zero in the package and at run time).
+# 2026-11-27: Hamm's overflow block for camera.c helpers (Bag1Camera_DirectCE, Bag1Camera_SoloSpan) that do not fit
+# after camera.c in his block; it is the former floor-clipper block (tools/hamm_floor.BLOCK, zero in the package and at run time).
 HAMM_FEVER,HAMM_FEVER_END=0x801E10D0,0x801E1780
 
 def compile_helpers():
@@ -111,7 +111,7 @@ Camera_BuildMatrix = 0x80017A50;
 Hud_DrawBanner_80092A10 = 0x80092A10;
 Hud_DrawBanner_80092B28 = 0x80092B28;
 SECTIONS {{
-{f' .fever {HAMM_FEVER:#x} : {{ *(.text.Bag1Camera_DirectCE) }}' if base==HAMM_CAMERA_C else ''}
+{f' .fever {HAMM_FEVER:#x} : {{ *(.text.Bag1Camera_DirectCE) *(.text.Bag1Camera_SoloSpan) *(.text.Bag1Camera_SideRecords) }}' if base==HAMM_CAMERA_C else ''}
  .text {base:#x} : {{ *(.text.FridaCamera_Update) *(.text*) *(.rodata*) }}
  .data : {{ *(.data*) *(.bss*) *(.sbss*) *(COMMON) }}
  /DISCARD/ : {{ *(.reginfo .MIPS.* .pdr .comment .note* .gnu.attributes) }}

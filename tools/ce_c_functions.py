@@ -101,6 +101,8 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                    'Bag1Camera_Restart': 'FridaCamera_Angle',     # Update's 0x800 is full
                    'Bag1Camera_Event': 'FridaCamera_Angle',
                    'Bag1Camera_DirectCE': 'FridaCamera_Angle',   # 2026-11-27: the shared Fever centre (bag1_fever_centre.h)
+                   'Bag1Camera_SoloSpan': 'FridaCamera_Angle',   # 2026-11-27: BAG1's solo span (camera.c)
+                   'Bag1Camera_SideRecords': 'FridaCamera_Update',   # 2026-11-27: BAG1's per-side record bits
                    # CE character pool / random rivals (select_pool.c), in the select exit code's padding.
                    **{n: 'SelectState_ExitFade' for n in ('CE_Pool_SelectUpdate', 'rivals_refill', 'pool_pair_members')},
                      'pool_load': 'StagePreview_Upload', 'pool_block': 'StagePreview_Upload', 'pool_store': 'IconGrid_Initialize',

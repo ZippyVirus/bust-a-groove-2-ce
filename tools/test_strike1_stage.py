@@ -432,12 +432,26 @@ class Strike1StageTests(unittest.TestCase):
 
     def test_attacks_stay_with_the_bag1_director(self):
         extras = int(self.report['camera']['extras'], 16)
-        for owner in (0, 1, 2, 3):
+        # 2026-11-27 (BAG1_CAMERA.md item 4): BAG1's per-side records from BAG2's per-side states, not the shared
+        # owner byte 8005E525: attack_state +0x2C -> 0x08; last_attacker +0x2F != 0xFF with recover_bars +0x22 > 0 -> 0x80.
+        MS = 0x8005FC18
+        cases = [(side, kind) for side in (0, 1) for kind in ('idle', 'attack', 'down')]
+        for side, kind in cases:
             def setup(c):
-                c.put(XA_CLOCK, 1000); c.put(0x8005E525, owner, 1); c.put(extras+0x90, 0, 2)
+                c.put(XA_CLOCK, 1000); c.put(extras+0x90, 0, 2)
+                for s in (0, 1):
+                    c.put(MS + 0x32 * s + 0x2F, 0xFF, 1)
+                m = MS + 0x32 * side
+                if kind == 'attack':
+                    c.put(m + 0x2C, 1, 1)
+                elif kind == 'down':
+                    c.put(m + 0x2F, side ^ 1, 1); c.put(m + 0x22, 2, 2)
             c = self.camera_run(setup)
-            self.assertEqual(c.get(extras+0x46, 2), 8 if owner else 0, owner)
-            self.assertNotEqual(c.get(extras+0x90, 2), 0, f'owner {owner}: director bypassed')
+            want = {'idle': 0, 'attack': 8, 'down': 0x80}[kind]
+            self.assertEqual(c.get(extras+0x46+0x14*side, 2), want, (side, kind))
+            self.assertEqual(c.get(extras+0x46+0x14*(side ^ 1), 2), 0, (side, kind))
+            self.assertNotEqual(c.get(extras+0x90, 2), 0, f'{side} {kind}: director bypassed')
+
 
     def test_director_exit_reaches_bag1s_event_handlers(self):
         # BAG1's win, lose and Fever handlers start at 80018CB4, in place (user requests 2026-11-02).
@@ -457,8 +471,8 @@ class Strike1StageTests(unittest.TestCase):
         from frida_camera import BAG1_ONLY
         for i in range(0, len(orig), 4):
             o, n = word(orig, i), word(mine, i)
-            if o == n or 0x80018CB4+i in BAG1_ONLY or 0x80018CB4+i == 0x80019368:
-                continue                                      # frida_camera's documented edits
+            if o == n or 0x80018CB4+i in BAG1_ONLY or 0x80019368 <= 0x80018CB4+i < 0x800193B4:
+                continue      # frida_camera's documented edits (the Fever close-up targets, 2026-11-27: 19 words)
             if o >> 26 in (2, 3):
                 self.assertEqual(o >> 26, n >> 26, hex(0x80018CB4+i))
             else:

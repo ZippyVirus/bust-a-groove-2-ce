@@ -202,3 +202,25 @@ Cannot follow BAG1 (BAG2 needs something BAG1 never had):
   (`runtime/shots/an_low_frames.png`); Kelly (1G)'s duo shot cuts to the leader close-up (eye y 340).
 - Still open: items 3-9 above. Canonical Studio does not have these edits yet (offline edits.json, like the other
   rounds on this branch).
+
+## Items 3-9 applied (2026-11-27, user: "Complete those open tasks")
+
+Recipes: RECIPES.md. Disc `BAG2_build/tests/combat-rebalance-ao`: port gate 1011 OK (1 skipped), BAG1 compatibility
+13 ports. Every port through the shared code (camera.c / frida_camera.py), Frida and Hamm through the C import,
+`tools/bag1_shared_camera.py` and `tools/bag1_event_camera.py --offline` (their frozen baselines unchanged).
+
+- 3 solo length: camera.c `Bag1Camera_SoloSpan`: (beats left + 1) x g_BarFrames / 4 on the solo's first frame.
+- 4 attack window: `Bag1Camera_SideRecords`: per side 0x08 = attack_state, 0x80 = last_attacker != 0xFF with
+  recover_bars > 0 (was BAG2's shared owner byte 8005E525). Tests: ported_stage_guards, heat1, strike1 per side.
+- 5a Fever beat table: no change (the ports already play BAG1's Fever track with chart 12 = 113/895).
+- 5b Fever close-ups: BAG1's three targets (hip, head node, chest node) on BAG2's node array (stride 0xB0, y +0x44);
+  runtime node check `runtime/node_sign.json`: head y 750..850 and chest 630..770 above the hip 554..646.
+- 6/7 offset source and Capoeira (1G): BAG1 80016B80 as a helper in the dead mode-3 range (spawn +0x1524; the live
+  +0x810 during Fever; BRANCH 10/14 pairs -> BAG1's midpoint); its mode-3 dispatch nop'd. Not seen in play (the cold
+  boots used Heat / Kitty-N; Capoeira (1G) not selected).
+- 8 view matrix: identical to BAG1 on all 3,375 frames x 2 (`tools/test_bag1_view_matrix.py`).
+- 9 intro end at BAG1's frames x ticks / 300; no song-end freeze; from BAG2's result decision until BAG1's result /
+  Fever handler the last BAG1 pose is kept (the native pose had shown there once the freeze was gone).
+- 1b shadows: no change (BAG2 already skips dancer shadows at eye y <= 0 on every stage).
+- Cold boots (`runtime/ao_stage{24,14,13}*`): solos below the floor with the floor hidden whole (eye to -2541), the
+  duo framing held after the last beat until the result (Draw) shot, no crash.

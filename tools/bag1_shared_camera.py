@@ -90,7 +90,9 @@ def plan():
     p.put(HAMM, shared.HAMM_FEVER, fever, 'shared Fever-centre wrapper (camera.c Bag1Camera_DirectCE)')
     # Hamm: the director's pose stub to camera.c's Angle; his own helper cleared
     stub = p.get(HAMM, ANGLE_STUB, 4)
-    if stub not in (j(shared.ANGLE), j(sym['FridaCamera_Angle'])):
+    target = (struct.unpack('<I', stub)[0] & 0x3FFFFFF) << 2 | 0x80000000
+    if struct.unpack('<I', stub)[0] >> 26 != 2 or not (target == shared.ANGLE or
+                                                      shared.HAMM_CAMERA_C <= target < shared.HAMM_CAMERA_END):
         raise ValueError(f'801DF4BC holds {stub.hex()}, not j 801DB804')
     p.put(HAMM, ANGLE_STUB, j(sym['FridaCamera_Angle']), "director pose stub -> camera.c FridaCamera_Angle (shared)")
     restore(p, HAMM, shared.ANGLE, shared.ANGLE + ANGLE_ROOM, 'Hamm-only pose helper removed (zero baseline)')
