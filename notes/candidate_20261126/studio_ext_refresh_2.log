@@ -1,0 +1,22 @@
+﻿00:09:52 Game Flow Extension: closed in this CodeBrowser
+
+Game Flow Extension: stale baseline 6300cfe36ea65f1830e52799d3b8d3d8ff15566e65282b012f9ee629d3198b7e removed; BAG2CE_Setup imports the current one
+00:09:52 orkspace: Hamm - Alt - P1
+
+Preserved existing workspace: Hamm - Alt - P2
+
+Preserved existing workspace: CE Select Assets and Hooks
+
+Imported /CE Workspace/CE Additions/Game Flow/Game Flow Extension
+
+CE Workspace ready. Run BAG2CE_Workspace for the component browser, change review and build action.
+00:09:53 imported 2 header types into /BAG2CE_GameFlowExtension; sizes: GfxDiag=52
+
+renamed user function CE_Component_Start -> Gfx_Entry_Gfx_Init
+
+kept primary gfx_diag at 801fc81c; added __gfx_text_end
+
+done: 42 applied, 0 skipped
+00:09:56 Exported changes in 94 components to patches/ghidra/edits.json.
+00:09:56 components differing from the merged edits: []
+00:09:56 done

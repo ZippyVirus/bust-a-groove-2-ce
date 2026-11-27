@@ -86,3 +86,17 @@ disc combat-rebalance-ah, commit 7efb8ef3).
   the refresh since the afternoon); the stale baseline was removed, BAG2CE_Setup imported the current one,
   ApplyAnnotations named it (42 applied), saved; export equals this checkout's edits.json in every component. The
   script change is in ghidra/scripts and copied to the primary checkout's ghidra/scripts (registered folder).
+
+## Whole-letter exit and the logo outline (2026-11-27)
+
+User: "the left edge of the C in the CE logo is cut off a bit. as well, the individual letters should shatter, not
+everything should shatter into a million pieces"; then "A: whole letters". Image 452E8F0B above was not pushed.
+
+- 79f951b5: merge of combat 035c4b9c (SHOW STEALER! letters leave one by one, each whole and spinning; the logo crop
+  keeps the outer outline). Same build steps (crlf_mirror apply / restore, map-workspace).
+- Shared image `BAG2_build/candidate`: port gate **1010 tests OK** (1 skipped), BAG1 compatibility for all 13 ports;
+  CRC32 **02CD2A62**, sha256 d977d39cc2a75d9d....
+- Cold boots (combat worktree `notes/combat_rebalance_20261117/runtime/cand2/`): title with the C's outline whole;
+  FORCED steal: letters leave one by one, spin and fall; packet buffer peak 12,412 of 19,328 bytes (9,032 before).
+- Canonical Studio: `studio_ext_refresh.py` again (log `studio_ext_refresh_2.log`): 42 names, export equals this
+  checkout's edits.json in every component.
