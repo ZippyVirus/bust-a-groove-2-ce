@@ -97,19 +97,22 @@ Results (`proof_game_flow.json`, 2,000 random states per entry and reference; 20
 
 State realism fixes found by the proof (both recorded in the runner): MatchSide.cpu_variant only 0..4 in retail mode (a random 0x80 indexes the CPU timing table 1.3 KB back into code bytes that differ between the two images); Sound_CloseBanksFrom records one argument (it has one; a1 was a leftover register). In vanilla mode the reference really runs routines the CE hooks bypassed, so Command_SelectNext (own unit), TimingGauge_ScaleToPixels and the CD loader Match_LoadSharedArchive are stubs on both sides in the units that call them.
 
-## Progress against the census (updated 2026-11-27, candidate image 5d9497bc pinned as BAG2_build/tests/candidate-20261126, 683 rows)
+## Progress against the census (updated 2026-11-27 after batch 9, candidate image 5d9497bc pinned as BAG2_build/tests/candidate-20261126, 683 rows)
 
-| Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
-|---|---|---|---|---|---|---|---|---|
-| Game Flow | 97 | 63 | 1 | 0 | 8 | 25 | 0 | 0 |
-| Main Executable | 245 | 7 | 0 | 0 | 81 | 42 | 9 | 106 |
-| Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
-| Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
-| Character overlays (P1/P2 copies) | 240 | 98 | 0 | 0 | 2 | 17 | 2 | 121 |
-| Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
-| Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| Stage overlays, endings, other | 19 | 1 | 0 | 0 | 9 | 3 | 0 | 6 |
-| **All** | 683 | 169 | 1 | 0 | 112 | 146 | 12 | 243 |
+| Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing | SDK | SDK space reused | retail space reused |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Game Flow | 97 | 96 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Main Executable | 245 | 65 | 0 | 0 | 32 | 35 | 1 | 9 | 56 | 27 | 20 |
+| Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 | 0 | 0 | 0 |
+| Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 | 0 | 0 | 0 |
+| Character overlays (P1/P2 copies) | 240 | 98 | 0 | 0 | 2 | 17 | 2 | 121 | 0 | 0 | 0 |
+| Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 | 0 | 0 | 0 |
+| Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 |
+| Stage overlays, endings, other | 19 | 1 | 0 | 0 | 9 | 3 | 0 | 6 | 0 | 0 | 0 |
+| **All** | 683 | 260 | 1 | 0 | 55 | 114 | 4 | 146 | 56 | 27 | 20 |
+
+The Game Flow row left is HudPopup_DrawMissText 800916F8 (retail harness pass; its CE pool entry is stubbed on both
+sides of the HudPopups unit, so its CE text needs its own unit).
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -337,6 +340,51 @@ Ghidra renames pending (own CodeBrowser).
 Runner: units may set `modes` (FINAL_ONLY units from a proof_units module run in final mode only) and
 `not_in={mode: reason}` (recorded as result 'n/a', not run: no routine at that entry in that reference); the census
 accepts a final 'n/a'.
+
+## Batch 9 (2026-11-27): XA, pads, memory card, campaign (group X1); drawing, WIDESCREEN, GTE (group X2)
+
+Both groups re-run here together: prove_exe.py, 1000 states, retail / ce / final, 111 pass + 1 n/a (X1 18 units and the
+final-only Song_StageClear; X2 19 units). The GTE regression tests still pass (test_stage_speed 40, test_mesh_draw_skip
+10 when run from tools/, test_hamm_floor 3). Coverage: every reachable retail block (misses are divide-by-zero
+traps, impossible values and dead tails); mutation sensitivity per diff by the delegated agents.
+
+X1 (tools/proof_units/exe_x1.py): Xa_Init / Xa_Play / Xa_SeekFile / Xa_Update (xa_track_map.c; xa_play.c is now a
+pointer to it), Xa_ApplyTrackVolume (xa_volume_native.c), Pad_Read / Pad_RecordSample / Pad_ReadPressedCheckConnected
+(pad_read.c), MemCard_Save / MemCard_Load (memcard_save.c), AutoSave_Enable / AutoSave_Run (memcard_menu.c),
+Campaign_InitNewRun / CampaignMap_Load (campaign_new_run.c), Effect_DancerPoint (effect_dancer_point.c), the PsyQ
+LIBAPI _patch_pad / _remove_ChgclrPAD whose space holds Song_Pick / Song_Walk / Song_StageClear on the disc
+(libapi_pad_patch.c), Gte_Dot (gte_dot.c).
+- BAG2CE: 28 XA files / 224 tracks and the Hamm / Frida / TWEAKS route chain (Xa_RouteTrack), the circle-as-triangle
+  pad remap, the VERSUS CPU pad loop, the CE route row, the campaign-map V0 200, the stage byte +3, keep-CE-bytes in
+  both autosave state machines.
+- BAG2CE_LINKED: the 80010E00 XA name builder, the physical-track map stubs 80056B78..80056BB4 (Xa_SeekFile is
+  remapped on the disc; the old "not remapped" note was wrong), Fever head, Song_XaHook, ControllerRemap_Sample, the
+  0x94 save block (Song_TailPack, SaveBlock_Load, Song_LoadMerge, cleared flags 18 -> 32, offsets +0x10), CE_ROUTES.
+- _remove_ChgclrPAD's final row is 'n/a': on the disc 8004BF2C is no entry (tail of Song_Pick, then Song_StageClear,
+  both proven in final mode).
+- Gte_Dot's only CE change is the busy-wait count 2 -> 0: timing only, invisible to a differential (ce passes with the
+  retail count too). Proven = the C equals both images; the diff itself is not observable here.
+- Names: 80023978 is annotated MemCard_FileExists but both callers create the file on non-zero, the C calls it
+  MemCard_FileMissing (annotation rename pending). 80035C48 is MVMVA (rotation x V0) returning MAC3, a dot product:
+  hit_effects.c's Vec_CrossY name for it is wrong (rename pending).
+
+X2 (tools/proof_units/exe_x2.py): Camera_BuildView (camera_view.c), Game_Main (frame_display.c), the five Sprite3D
+routines (sprite3d.c), Mesh_Draw + CE_MeshBoxCull, Stage_DrawNode (two units), Stage_DrawNodeList (mesh_draw.c),
+Mesh_TransformVertices, Mesh_LightNormals, MeshPrim_Type11 / Type27, PointList_Project (point_list.c), Pose_BlendMatrix,
+Clip_RootOffset (pose_blend.c), 8004BD18 (hamm_stage_cull.c: retail PsyQ_InstallHandlerPair, CE CE_HammStageCull).
+- BAG2CE_LINKED: WIDESCREEN (g_ViewAspectX in Camera_BuildView, CE_WsPutDispEnv in Game_Main, g_BillboardMagic in the
+  sprites). BAG2CE: Mesh_Draw's 390-word rewrite as the same routine plus diffs, CE_MeshBoxCull, seam_sides 15, the
+  Robo-Z (1G) tiny-dancer rule, the busy-wait counts (timing only, as Gte_Dot).
+- tools/gte_model.py now models RTPT, NCLIP, MVMVA (except mx=3 and the cv=2 hardware bug, which raise), NCS/NCT,
+  NCCS/NCCT, NCDS/NCDT, CC, CDP, DPCS/DPCT, DCPL, INTPL, AVSZ3/4, the SXY FIFO, IRGB/ORGB and the sign-extended
+  control registers; FLAG is still not computed. gte_asm.h: one asm instruction per macro under .set noreorder.
+
+Follow-ups from batch 9:
+- One GTE harness: exe_x1.py and exe_x2.py each wrap prove_exe.Machine (they chain correctly); move the wrapper into
+  prove_exe.py as a unit option (gte ranges, scratchpad, same_bytes).
+- The Hamm stage cull is written twice: inline in stage_visibility.c (Exe_FrameUpdateB, batch 8) and as the routine in
+  hamm_stage_cull.c. Make the caller's C call the routine (its private v0 / s1 convention needs an asm shim).
+- Stage_DrawNode's two units share entry 80029DBC and one proof_exe.json row (the later one wins; both pass).
 
 ## Fixed oracle
 

@@ -241,6 +241,258 @@
    "states": 1000,
    "source": "decomp/main_executable/readable/scene_load_step.c",
    "detail": null
+  },
+  "8003564C": {
+   "unit": "Xa_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035760": {
+   "unit": "Xa_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035930": {
+   "unit": "Xa_SeekFile",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035AA8": {
+   "unit": "Xa_Update",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035BE0": {
+   "unit": "Xa_ApplyTrackVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_volume_native.c",
+   "detail": null
+  },
+  "80022940": {
+   "unit": "Pad_Read",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800229FC": {
+   "unit": "Pad_RecordSample",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "80035554": {
+   "unit": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800239CC": {
+   "unit": "MemCard_Save",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "80023C90": {
+   "unit": "MemCard_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "8002414C": {
+   "unit": "AutoSave_Enable",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "80024EA0": {
+   "unit": "AutoSave_Run",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "8001FE24": {
+   "unit": "Campaign_InitNewRun",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8003235C": {
+   "unit": "CampaignMap_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8002EFFC": {
+   "unit": "Effect_DancerPoint",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/effect_dancer_point.c",
+   "detail": null
+  },
+  "8004BEB4": {
+   "unit": "_patch_pad",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "8004BF2C": {
+   "unit": "_remove_ChgclrPAD",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "80035C48": {
+   "unit": "Gte_Dot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/gte_dot.c",
+   "detail": null
+  },
+  "80035F60": {
+   "unit": "Mesh_TransformVertices",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8003602C": {
+   "unit": "Mesh_LightNormals",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036E44": {
+   "unit": "MeshPrim_Type11",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80012140": {
+   "unit": "Pose_BlendMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "800128CC": {
+   "unit": "Clip_RootOffset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "8001F278": {
+   "unit": "PointList_Project",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/point_list.c",
+   "detail": null
+  },
+  "80017A50": {
+   "unit": "Camera_BuildView",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/camera_view.c",
+   "detail": null
+  },
+  "8002DB48": {
+   "unit": "Sprite3D_DrawFT4Cam",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002DDE4": {
+   "unit": "Sprite3D_DrawFT4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E064": {
+   "unit": "Sprite3D_DrawFT4Mirror",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E2E4": {
+   "unit": "Sprite3D_DrawFT4Base",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E580": {
+   "unit": "Sprite3D_DrawFT4Rotated",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "80029588": {
+   "unit": "Mesh_Draw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029DBC": {
+   "unit": "Stage_DrawNode",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029F04": {
+   "unit": "Stage_DrawNodeList",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8004BD18": {
+   "unit": "Exe_8004BD18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hamm_stage_cull.c",
+   "detail": null
+  },
+  "8001E840": {
+   "unit": "Game_Main",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_display.c",
+   "detail": null
+  },
+  "80037D1C": {
+   "unit": "MeshPrim_Type27",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
   }
  },
  "ce": {
@@ -481,6 +733,258 @@
    "states": 1000,
    "source": "decomp/main_executable/readable/scene_load_step.c",
    "detail": null
+  },
+  "8003564C": {
+   "unit": "Xa_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035760": {
+   "unit": "Xa_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035930": {
+   "unit": "Xa_SeekFile",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035AA8": {
+   "unit": "Xa_Update",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035BE0": {
+   "unit": "Xa_ApplyTrackVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_volume_native.c",
+   "detail": null
+  },
+  "80022940": {
+   "unit": "Pad_Read",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800229FC": {
+   "unit": "Pad_RecordSample",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "80035554": {
+   "unit": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800239CC": {
+   "unit": "MemCard_Save",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "80023C90": {
+   "unit": "MemCard_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "8002414C": {
+   "unit": "AutoSave_Enable",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "80024EA0": {
+   "unit": "AutoSave_Run",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "8001FE24": {
+   "unit": "Campaign_InitNewRun",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8003235C": {
+   "unit": "CampaignMap_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8002EFFC": {
+   "unit": "Effect_DancerPoint",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/effect_dancer_point.c",
+   "detail": null
+  },
+  "8004BEB4": {
+   "unit": "_patch_pad",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "8004BF2C": {
+   "unit": "_remove_ChgclrPAD",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "80035C48": {
+   "unit": "Gte_Dot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/gte_dot.c",
+   "detail": null
+  },
+  "80035F60": {
+   "unit": "Mesh_TransformVertices",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8003602C": {
+   "unit": "Mesh_LightNormals",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036E44": {
+   "unit": "MeshPrim_Type11",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80012140": {
+   "unit": "Pose_BlendMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "800128CC": {
+   "unit": "Clip_RootOffset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "8001F278": {
+   "unit": "PointList_Project",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/point_list.c",
+   "detail": null
+  },
+  "80017A50": {
+   "unit": "Camera_BuildView",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/camera_view.c",
+   "detail": null
+  },
+  "8002DB48": {
+   "unit": "Sprite3D_DrawFT4Cam",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002DDE4": {
+   "unit": "Sprite3D_DrawFT4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E064": {
+   "unit": "Sprite3D_DrawFT4Mirror",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E2E4": {
+   "unit": "Sprite3D_DrawFT4Base",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E580": {
+   "unit": "Sprite3D_DrawFT4Rotated",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "80029588": {
+   "unit": "Mesh_Draw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029DBC": {
+   "unit": "Stage_DrawNode",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029F04": {
+   "unit": "Stage_DrawNodeList",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8004BD18": {
+   "unit": "Exe_8004BD18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hamm_stage_cull.c",
+   "detail": null
+  },
+  "8001E840": {
+   "unit": "Game_Main",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_display.c",
+   "detail": null
+  },
+  "80037D1C": {
+   "unit": "MeshPrim_Type27",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
   }
  },
  "final": {
@@ -720,6 +1224,265 @@
    "result": "pass",
    "states": 1000,
    "source": "decomp/main_executable/readable/scene_load_step.c",
+   "detail": null
+  },
+  "8003564C": {
+   "unit": "Xa_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035760": {
+   "unit": "Xa_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035930": {
+   "unit": "Xa_SeekFile",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035AA8": {
+   "unit": "Xa_Update",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035BE0": {
+   "unit": "Xa_ApplyTrackVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_volume_native.c",
+   "detail": null
+  },
+  "80022940": {
+   "unit": "Pad_Read",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800229FC": {
+   "unit": "Pad_RecordSample",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "80035554": {
+   "unit": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800239CC": {
+   "unit": "MemCard_Save",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "80023C90": {
+   "unit": "MemCard_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "8002414C": {
+   "unit": "AutoSave_Enable",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "80024EA0": {
+   "unit": "AutoSave_Run",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "8001FE24": {
+   "unit": "Campaign_InitNewRun",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8003235C": {
+   "unit": "CampaignMap_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8002EFFC": {
+   "unit": "Effect_DancerPoint",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/effect_dancer_point.c",
+   "detail": null
+  },
+  "8004BEB4": {
+   "unit": "_patch_pad",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "8004BF2C": {
+   "unit": "_remove_ChgclrPAD",
+   "result": "n/a",
+   "states": 0,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": "no routine entry on the disc: the words are the tail of Song_Pick (unit _patch_pad, final) and Song_StageClear 8004BF60 (FINAL_ONLY unit, final)"
+  },
+  "80035C48": {
+   "unit": "Gte_Dot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/gte_dot.c",
+   "detail": null
+  },
+  "8004BF60": {
+   "unit": "Song_StageClear",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "80035F60": {
+   "unit": "Mesh_TransformVertices",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8003602C": {
+   "unit": "Mesh_LightNormals",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036E44": {
+   "unit": "MeshPrim_Type11",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80012140": {
+   "unit": "Pose_BlendMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "800128CC": {
+   "unit": "Clip_RootOffset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "8001F278": {
+   "unit": "PointList_Project",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/point_list.c",
+   "detail": null
+  },
+  "80017A50": {
+   "unit": "Camera_BuildView",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/camera_view.c",
+   "detail": null
+  },
+  "8002DB48": {
+   "unit": "Sprite3D_DrawFT4Cam",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002DDE4": {
+   "unit": "Sprite3D_DrawFT4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E064": {
+   "unit": "Sprite3D_DrawFT4Mirror",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E2E4": {
+   "unit": "Sprite3D_DrawFT4Base",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E580": {
+   "unit": "Sprite3D_DrawFT4Rotated",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "80029588": {
+   "unit": "Mesh_Draw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029DBC": {
+   "unit": "Stage_DrawNode",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029F04": {
+   "unit": "Stage_DrawNodeList",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8004BD18": {
+   "unit": "Exe_8004BD18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hamm_stage_cull.c",
+   "detail": null
+  },
+  "8001E840": {
+   "unit": "Game_Main",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_display.c",
+   "detail": null
+  },
+  "80037D1C": {
+   "unit": "MeshPrim_Type27",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
    "detail": null
   }
  },
