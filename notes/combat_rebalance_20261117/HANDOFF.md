@@ -1481,10 +1481,74 @@ attacker's space with the combo words' animation and letter shake, without the f
   `stealer_forced.gif`). A natural 8-minute wait on a second boot saw no steal (2 solos, then the next round).
   Probe pitfall: `drv.read` translates Studio addresses through the relink, raw `drv.call('write_memory')` does not
   (the first forced runs wrote the pre-relink MatchSide and forced nothing); use `drv.write`.
-- Open, for the user: with CHILLIN''s ranges the tightly set letters collide (a neighbour's outline covers part of the
-  next letter: the A's top, reads "n" on some frames). An offline draw simulation (same integer math) with x/y -1..+1
-  and no scale keeps every letter legible; OVERLAP 0/1 instead of 2 barely helps.
-- Not done: CLASSIC shows nothing (retail-like by choice); a combo word at the same moment overlaps it.
+- Shake (user, 2026-11-26: "the same intensity as cool, chillin, and freeze"): kept at CHILLIN' / FREEZE's retail
+  ranges (it already was). Spacing ("The spacing should also be the same"): every letter is now a glyph of its own
+  (the art's fill and blend ramp, a complete outline of the art's 3-texel thickness) laid out like
+  HudPopup_LayoutGlyphs at the retail spacing -3 (median of CHILLIN' / FREEZE's PopupSpacing between letters):
+  lines 109 / 174 px wide (CHILLIN'! 199, FREEZE! 219); 36 slices; `tools/show_stealer.py` letters() / spacing().
+- Sound (user: "a short crowd cheer sound from the ending rather than the usual combo finisher sound"; the ending's
+  SFX banks hold no crowd, it is in the ending show's XA: "Use number 1, but cut it down shorter, and have it fade
+  out"): `tools/show_stealer_cheer.py` cuts BUST2E04.XA ch3 9.6 s + 1.2 s (fade-in 0.03 s, cos^2 fade-out 0.5 s),
+  11,025 Hz mono, SPU ADPCM (7,600 bytes, 24 dB SNR), as program 25 / SFX 0x19 of the boot-resident common bank
+  (entry 1 child 0, opened by Game_Main 8001EC90..8001ECDC; Sound_RegisterBankSfx 8002CBE0 copies the VAB header
+  into the 0x116C0-byte header heap at 8006EFB0, +512 bytes). stealer() plays it panned to the stealer. Pitfall:
+  every ending SFX is keyed at note 60 under a centre note 75..92, so it plays at 7..18.5 kHz; decoding at 44.1 kHz
+  makes crowds sound like clanks.
+- Words behind it (user: "prevent the next combo finisher words from appearing behind it, but the combo finisher
+  sound should still play"): a DrawGlyph check did not fit the timing pool (108 bytes free; the HUD unit's slot
+  packing failed at 43,048 bytes), so meter_hud.c words() does it from the extension, which runs before both sides'
+  UpdateSide: a held word's letters (state 2 with step_time) get scale 0 and its jitter counter is held below the
+  threshold; restored when SHOW STEALER! ends. Timing, flight, lamp events and the judge's sounds are untouched. A word
+  spawned on a frame draws once at full size first (behind the letters).
+- Disc ag (`BAG2_build/tests/combat-rebalance-ag`): gate 966, port suites + test_show_stealer 64 OK; extension 9,048 /
+  16,384; crc 1848FC42. Cold boot, forced steal (P2 Hiro): SHOW STEALER! with the new spacing
+  (`runtime/stealer_ag_full.png`), SFX 0x19 registered (g_SfxTable entry 25, vab 0 program 25) and playing in voice
+  slot 4 at the steal, VAB header heap 64,192 of 71,360 bytes (Heat v Hiro). Not observed: the hiding (no word was held
+  on the stealer's side in the captured bar). Probe pitfall: drv.rt reads runtime addresses untranslated; globals need
+  drv.raw / drv.read.
+- Not done: CLASSIC shows nothing (retail-like by choice).
+- Hiding checked (disc ag, `runtime/stealer_probe.py --force --inject`, FORCED: a type-0 word injected on the
+  stealer's side at the steal): laid out at scale 0x1000, all letters at scale 0 from two frames later to the end of
+  the capture, step_time running (126): about two frames visible, not one.
+
+## Runtime checks of the 2026-11-25 batch (disc ag, 2026-11-26)
+
+- CPU Fever skip (`runtime/fever_skip_probe.py --force`, FORCED scores P1 0 / P2 30000 until the result): P2 (CPU 100)
+  won with Fever (step 6.2); P1's Start left the Fever after 0.02 s. PASS.
+- PIERCED: real play (VERSUS CPU 100 v CPU 100, one song) produced none (the first probe version read the flag after
+  the song, when that memory is the result overlay's: bogus events). Display, FORCED (`runtime/pierced_probe.py
+  --display`: CE_Pierced[1] set and a MISS popup injected on P2): "PIERCED" drawn in the MISS style above P2's name,
+  flag cleared after 94 frames (3/4 bar) (`runtime/pierced_display.png`). Trigger: new unit test
+  `tools/test_combat_rules.py Phase2Rules.test_pierced_flag` (the whole defence matrix: set exactly for a hit through
+  a Guard, Counter or finisher, cleared otherwise). An idle player gets no MISS text (pressing nothing is not a miss).
+- VERSUS persistence (`notes/versus_cpu_20261120/runtime/vs_persist_rt.py vs` on my emulator with [Pad2] None): P1's
+  cell and command difficulty 2 kept after the title and back; the CPU joins on its cell with difficulty 1. PASS.
+- RANDOM stage (`runtime/random_stage_rt.py`): browsing the RANDOM slot still cycles the previews (as designed); once
+  decided, the preview is gone from the first exit frame (one pulsing border line, RANDOM label). PASS for the stage.
+  Open question for the user: P1's RANDOM panel shows the name and colour of the dancer it will be (Pinky; the match
+  started as id 21 Pinky) with no portrait, through the stage select and the fade (`runtime/random_stage_0_select.png`,
+  `random_stage_exit.png`).
+
+## Merged into candidate: the Columbo (1G) conflict (2026-11-26) -- READ before the next combat merge
+
+Combat 8ba1490f is merged into local `candidate-20261110` as bb352966 (C:/workspace/candidate-build-20261112; canonical
+Studio imported: 75 components, the Game Flow Extension program, C receipt; scripts in
+notes/candidate_20261126/ on candidate). Candidate had gained the Columbo (1G) port (3a2d578, 2026-11-25) after
+combat last took candidate in (447713c); the git merge itself only conflicted in edits.json / ce_build.py /
+check_port_compatibility.py (resolved), but four combat rules then failed the port gate against the new port:
+
+1. Sound ids: combat's BAG1 voice fix (a0c0b8c, merged as eb7dd1c) moved Frida's bank to 0x2E00..; Columbo (1G) had
+   taken 0x2E00.. the next day. Columbo (1G) now uses 0x0F00..0x0F0F (winner voice 0x0F03); 0x23..0x2F are all ports,
+   0x30/0x31 name calls, 0x22 the ending bank. Rule for new ports: pick a range no SFX table on the disc uses and that
+   tools/test_port_voices.py still checks (below 0x3000).
+2. Mix lists: Columbo (1G) inherited BAG2 Columbo's OLD Mix lists. He is now in tools/combat/mix_rebalance.py VARIANT
+   (+ LATE_PORTS: ports newer than the command audit take NORMAL from their C table) and mix_lists.py ASSETS; mix_middle.py
+   regenerates every other character byte-identical. Any later 1st Groove port must be added the same way.
+3. tools/test_port_identity.py INHERITED: Columbo (1G) records EndPoseCount (combat's 287d86a extended it to every id).
+4. tools/test_columbo1_port.py test_bag2_columbo_is_untouched compared BAG2 Columbo's code overlay with retail; combat
+   changes every BAG2 dancer's DBI (Mix, effect-module stub), so the DBI child is excluded, as the other 1G ports do.
+These fixes are committed on candidate only: the combat branch must merge candidate back before its next build that
+touches ports or Mix lists, or rebuilding mix_lists.json here drops Columbo (1G).
 
 ## Studio reconciliation (integration owner)
 

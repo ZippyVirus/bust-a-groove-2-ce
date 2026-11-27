@@ -42,6 +42,7 @@ HIRO_ROWS = dict(models=(131, 132), fever=21)
 KITTY_ROWS = dict(models=(135, 136), fever=23)
 CAPO_ROWS = dict(models=(125, 126), fever=16)
 ROBO_ROWS = dict(models=(139, 211), fever=28)
+COLUMBO_ROWS = dict(models=(149, 150), fever=18)
 PORTS = {
     'Frida': dict(bag1_id=2, template=HEAT_ROWS, models=(37,), fever=42, char_id=0,
                   programs=('Frida - Green - P1', 'Frida - Green - P2', 'Frida - Blue - P1', 'Frida - Blue - P2')),
@@ -84,6 +85,9 @@ PORTS = {
                             overlay_rows=((616, True), (617, False), (619, True), (620, False))),
     'Robo-Z (BAG1)': dict(bag1_id=11, template=ROBO_ROWS, models=(626, 629), fever=630, char_id=38, template_id=11,
                           overlay_rows=((624, True), (625, False), (627, True), (628, False))),
+    # Columbo (BAG1) (2026-11-25): roster id 40 on BAG2 Columbo's packages, rows from the registry's roster record
+    'Columbo (BAG1)': dict(bag1_id=12, template=COLUMBO_ROWS, models=(642, 645), fever=646, char_id=40,
+                           template_id=12, overlay_rows=((640, True), (641, False), (643, True), (644, False))),
 }
 # Native-id ports: per-character table rows still equal to the template's, with the reason.
 INHERITED = {
@@ -257,6 +261,27 @@ INHERITED = {
         'FeverClipCount': 'count matches her Fever package: three routines (BAG1 82, 83, 82) like BAG2 Shorty',
         'WinPoseCount': 'win poses: her own BAG1 result clips fill 94..96 (bag1_animation_policy)',
     },
+    'Columbo (BAG1)': {
+        'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Columbo, the code there is his',
+        'CharOverlay_HandlerB': 'entry addresses (his per-frame hook)',
+        'CharOverlay_Init': 'entry addresses (his node map)',
+        'CharOverlay_Setup': 'entry addresses (his init)',
+        'CharOverlay_Event': 'entry addresses (his hand handler)',
+        'CharOverlay_HandlerC': 'entry addresses (his attack wrapper)',
+        'CharTexSlots': 'texture record addresses of his own overlay copy',
+        'CommandTableShort': 'table addresses in his overlay; the lists are his (check 1)',
+        'CommandTableLong': 'table addresses in his overlay; the lists are his (check 1)',
+        'LoadNameVoice': 'same sfx ids (0x30C0/0x30C1), his own BAG1 name calls are in his bank at those ids',
+        'CharAnimBlock': 'second entry only: the shared animation row every dancer uses',
+        'HitReactionClip': 'BAG1 gives attacker 12 the same reaction as BAG2 Columbo (202, effect 1; table 80054E78[12])',
+        'CharDanceBytes': 'pending: per-character dance flags, meaning not decoded yet',
+        'BaseCharacter': "BAG2 Columbo is Shorty's clone (BaseCharacter[12] = 5), as BAG1 Columbo is: kept",
+        'VoiceGroup': 'pending: voice group, meaning not decoded yet',
+        'LoadPortraits': 'the portrait of BAG2 Columbo (his select family); the US VS screen shows it (vs_screen portrait, 2026-11-17)',
+        'FeverClipCount': 'count matches his Fever package: three routines (BAG1 82, 83, 82) like BAG2 Columbo',
+        'WinPoseCount': 'win poses: his own BAG1 result clips fill 94..96 (bag1_animation_policy)',
+        'EndPoseCount': 'end-of-section pose count (clip 0x65 + rand % n): the template count 2 (clips 0x65, 0x66); table moved to capacity 2026-11-24',
+    },
     'Hiro (BAG1)': {
         'CharOverlay_HandlerA': 'entry addresses: his overlay keeps the layout of BAG2 Hiro, the code there is his',
         'CharOverlay_HandlerB': 'entry addresses (his per-frame hook)',
@@ -335,7 +360,8 @@ def _row(spec_value):
 
 
 # Retail TOC rows of the BAG2 characters' P1/P2 overlay packages, by template id (the *_assets TEX_ROWS).
-TEMPLATE_TEX_ROWS = {0: (93, 94), 1: (107, 108), 4: (97, 98), 5: (105, 106), 7: (99, 100), 8: (95, 96), 10: (89, 90), 11: (103, 104)}
+TEMPLATE_TEX_ROWS = {0: (93, 94), 1: (107, 108), 4: (97, 98), 5: (105, 106), 7: (99, 100), 8: (95, 96), 10: (89, 90), 11: (103, 104),
+                     12: (113, 114)}
 
 
 class PortIdentity(unittest.TestCase):

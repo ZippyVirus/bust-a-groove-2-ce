@@ -1,4 +1,6 @@
-# Never commit retail game data. Only our own patches, tools and notes belong here.
+# Retail game data may be committed (user rule, 2026-11-26) when the source or a build needs it in the repository,
+# e.g. the retail data tables of a decompiled overlay as C. The patterns below keep bulky dumps, disc images and
+# regenerated outputs local; to track specific game data, add a `!path` exception here (or `git add -f` it).
 
 # Disc images and dumps
 *.bin

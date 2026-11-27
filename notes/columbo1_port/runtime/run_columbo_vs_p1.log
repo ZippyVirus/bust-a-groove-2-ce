@@ -1,0 +1,14 @@
+﻿PASS P1 CPU LEVEL byte 80 {'level': 80}
+PASS VERSUS select {'game_type': 2}
+PASS stage select previews stage 21 {'previewed': 21}
+to match []
+PASS slot 25 bound to Columbo (1G) {'dancer': 'COLUMBO', 'packed': '0x19', 'window': (37475, 16989), 'file': (37475, 16989)}
+PASS Shorty (1G) stage song (200 or 203) {'track': 203}
+state 19 3
+state 33 56
+state 16 57
+state 13 59
+PASS the beat counter ran through the Shorty (1G) chart (292 beats) {'max_beat': 293}
+PASS Columbo danced many clips {'n': 36}
+PASS the match ran to its end and left the dance state {'states': [19, 33, 16, 13]}
+ALL PASS []

@@ -144,6 +144,7 @@ static s32 Seen[2] = {0};
 /* SHOW STEALER!'s state (2026-11-26; stealer() below) */
 #include "show_stealer_data.h"
 extern u8 g_StolenTurn;                       /* @0x801CC4DA */
+extern HudPopupSide g_HudPopups[2];          /* @0x8009EF70 */
 #define g_SoloSectionCount AT(u8, 0x8005FBA0u)
 typedef struct Stealer {
     u8 side, seen, tick, pad;                 /* side: 1 + the stealer while shown, 0 idle */
@@ -378,6 +379,26 @@ static int st_rand(int n)
     return (St.seed >> 16) % n;
 }
 
+/* user, 2026-11-26: the stealer's combo words do not show behind SHOW STEALER! (their sound, timing, flight to the lamps
+ * and lamp events go on). Done from here, with no timing-pool code (the pool had 108 bytes; a check in DrawGlyph did not
+ * fit its slots): this runs before both sides' HudPopup_UpdateSide each frame (Hud_DrawMatchOverlay -> DrawBothSides:
+ * the stock routines, then UpdateSide), so a held word's letters (state 2 with step_time: HudPopup_DrawGlyphs) get scale
+ * 0, a zero-size quad, and its jitter counter is held below HudPopup_JitterGlyph's every-third-frame threshold so the
+ * retail jitter cannot give the scale back. Restored to the layout's scale and counter when SHOW STEALER! ends. A word
+ * spawned on a frame is laid out and drawn once at full size before this sees it (behind SHOW STEALER!'s letters). */
+static void words(int side, int hide)
+{
+    HudPopup *w;
+    PopupGlyph *g;
+    for (w = g_HudPopups[side].popup; w < g_HudPopups[side].popup + 2; w++) {
+        if (w->state != 2 || w->step_time <= 0)
+            continue;
+        w->jitter_tick = hide ? -0x4000 : 0;
+        for (g = w->glyph; g < w->glyph + 8; g++)
+            g->scale = hide ? 0 : 0x1000;
+    }
+}
+
 static void stealer(void)
 {
     MATCH_BSS;
@@ -389,10 +410,15 @@ static void stealer(void)
         St.side = g_StolenTurn;
         St.time = g_BarFrames;
         St.tick = 3;                              /* shake on the first frame */
+        /* user, 2026-11-26: a short crowd cheer from the ending (not the combo finisher's 0x0F): SFX 0x19, added to the
+         * boot-resident common bank by tools/show_stealer_cheer.py; panned to the stealer as the judge pans sounds */
+        g_SfxSide = St.side - 1;
+        Sfx_Play(0x19, -1, -1, -1);
     }
     St.seen = n;
     if (!St.side)
         return;
+    words(St.side - 1, 1);
     if (!g_PauseFlag) {
         St.tick += g_FrameStep;
         if (St.tick > 2) {
@@ -422,8 +448,10 @@ static void stealer(void)
         q[6] = (u16)x0 | (u32)(u16)y1 << 16;  q[7] = (u8)u0 | (u8)(v0 + p->h) << 8;
         q[8] = (u16)x1 | (u32)(u16)y1 << 16;  q[9] = (u8)(u0 + p->w) | (u8)(v0 + p->h) << 8;
     }
-    if (!g_PauseFlag && (St.time -= g_FrameStep) <= 0)
+    if (!g_PauseFlag && (St.time -= g_FrameStep) <= 0) {
+        words(St.side - 1, 0);
         St.side = 0;
+    }
 }
 #endif
 

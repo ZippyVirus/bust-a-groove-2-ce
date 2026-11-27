@@ -36,7 +36,7 @@ EXPERIMENTS = {
                'tools/build_pinky.py', 'tools/build_gaso.py', 'tools/build_heat1.py',
                'tools/build_strike1.py', 'tools/build_bdog.py', 'tools/build_kelly1.py',
                'tools/build_shorty1.py', 'tools/build_hiro1.py', 'tools/build_kittyn1.py',
-               'tools/build_capoeira1.py', 'tools/build_robo1.py',
+               'tools/build_capoeira1.py', 'tools/build_robo1.py', 'tools/build_columbo1.py',
                # Last: English ending subtitles edit the regenerated archive in place (guarded, same-size).
                'tools/ending_subtitles.py',
                # Port songs in extended ending files, on the retail ending files (Shorty (BAG1), 2026-11-09).

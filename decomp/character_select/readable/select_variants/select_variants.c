@@ -102,11 +102,12 @@
 #define SFX_POOL_ADD     0x201
 #define SFX_POOL_REMOVE  0x200
 #define POOL_DIM         0x30    /* icon brightness outside the pool (0x80 = normal) */
-#define POOL_PORT_BIT    24      /* select_pool.c POOL_PORT: the 1st Groove variant of family object k
-                                  * has pool bit 24 + k (Heat 24, Strike 25; 2026-11-02) */
-#define POOL_PORTS       (0xFFu << POOL_PORT_BIT)
+#define POOL_PORT_BIT    23      /* select_pool.c POOL_PORT: pool entry k has pool bit 23 + k (24 + k until 2026-11-25,
+                                  * when the pool grew to 9 entries for Columbo (1G); Heat 23, Strike 24, ...) */
+#define POOL_ENTRY_COUNT 9       /* select_pool.c POOL_ENTRY_MAX */
+#define POOL_PORTS       (0x1FFu << POOL_PORT_BIT)
 #define SELECT_OBJECTS   ((volatile u8 *)LINKED_SELECT_OBJECTS)
-#define POOL_ENTRIES     ((const u8 *)LINKED_POOL_ENTRIES)     /* {object, route}[8], tools/port_registry.py */
+#define POOL_ENTRIES     ((const u8 *)LINKED_POOL_ENTRIES)     /* {object, route}[9], tools/port_registry.py */
 /* ===== End of editable controls ======================================== */
 
 /* 1st Groove texture (tools/assets/select/first_groove.tim, Lettering Studio First Groove preset):
@@ -202,6 +203,8 @@ typedef struct VariantState {
 #define EXT1 __attribute__((noinline, section(".text.ext1")))   /* tools/select_variants.py EXT_SECTIONS */
 #define EXT2 __attribute__((noinline, section(".text.ext2")))
 #define EXT3 __attribute__((noinline, section(".text.ext3")))
+#define EXT4 __attribute__((noinline, section(".text.ext4")))   /* NEW CE 2026-11-25: the SOUNDTRACK package's spare tail */
+#define EXT5 __attribute__((noinline, section(".text.ext5")))   /* NEW CE 2026-11-25: the tail of SOUNDTRACK gap b */
 /* GCC 12 at -Os threads branchy code into copies of its paths; without that (and its helpers) the frame code is about
  * 130 bytes smaller, the room the 2026-11-23 additions needed (VS_COMPACT below adds noinline as well). */
 #define SV_COMPACT __attribute__((optimize("Os", "no-thread-jumps", "no-tree-dominator-opts", "no-tree-vrp", "no-shrink-wrap")))
@@ -223,7 +226,7 @@ static VariantState st = { 0xFF, 0, { 0xFF, 0xFF } };
 static const s16 label_rect[4] = { 960, 376, LABEL_W / 4, LABEL_H };
 static const s16 name_image_rect[4] = { 960, 256 + NAME_IMAGE_V, NAME_IMAGE_W / 4, NAME_IMAGE_H };
 
-static const SelectVariant *current(int side, int object)
+static EXT5 const SelectVariant *current(int side, int object)   /* ext5 since 2026-11-25 (room for pool_icons) */
 {
     const SelectFamily *f = &variant_families[object];
     int v = st.family[side] == object ? st.variant[side] : 0;
@@ -535,10 +538,10 @@ static __attribute__((noinline)) int pool_entries(const SelectFamily *f, int obj
 }
 
 /* The pool entry of an identity (its route value), or -1. */
-static int pool_entry_of(int identity)
+static __attribute__((noinline)) int pool_entry_of(int identity)
 {
     int k;
-    for (k = 0; k < 8; k++)
+    for (k = 0; k < POOL_ENTRY_COUNT; k++)
         if (POOL_ENTRIES[k * 2 + 1] == identity)
             return k;
     return -1;
@@ -555,7 +558,7 @@ static EXT1 u32 pool_bit(int side, int object)     /* ext3 since 2026-11-22 (roo
 /* NEW CE 2026-11-17 (user request): Robo-Z's entries, Gold (object 11) and his 1st Groove self, are the
  * final fight's candidates only (select_pool.c rivals_refill); the pool keeps at least one of them. */
 #define OBJ_ROBO_Z       11
-static u32 robo_bits(void)
+static EXT4 u32 robo_bits(void)      /* ext4 since 2026-11-25 (room for pool_icons) */
 {
     const SelectFamily *f = &variant_families[OBJ_ROBO_Z];
     u32 m = 1u << OBJ_ROBO_Z;
@@ -700,10 +703,46 @@ static VS_COMPACT void versus_ui(void)
     VS_DRAW(g, open ? c->stage_id : 0, vsp.t, c->side * 364 + 19, v);
 }
 
+/* NEW CE 2026-11-25 (user): "on the pool selector, make it so that the character portrait (for characters that contain
+ * 1g and 2g variants) are split in half. When depending on which variant is selected and deselected, the appropriate half
+ * will be highlighted or darkened (left half for 2nd groove, right half for 1st groove)." The grid icons of the pool
+ * editor: a family that offers its BAG2 self (a variant without an identity, the object's own pool bit) and a 1st Groove
+ * pool entry (pool_split, generated) shows the BAG2 self's state on the icon's left half and the 1st Groove entry's on
+ * its right half. Both chosen: the whole icon lit; neither: the whole icon dim (POOL_DIM, as before); one of them: the
+ * icon lit and the other half drawn again over it at POOL_DIM (its 22 texels, same CLUT, so transparent texels stay
+ * transparent; a subtractive tile, tried first, also darkened the background round the icon's corners), in OT slot 0x9C:
+ * in front of the icons at 0xA0, behind the cursor frame at 0x78. Locked cells stay whole. Every other icon
+ * keeps the rule before 2026-11-25: lit when any of its entries is chosen, the focused one by the entry it shows.
+ * Drawn here, before CharacterSelect_Update moves the icons, so a sliding grid shows the tile one frame behind.
+ * Returns the cells to light (any entry chosen), for selectable_mask. */
+extern const signed char pool_split[24];
+static SV_COMPACT u32 pool_icons(u32 pool, int object, u32 bit)
+{
+    SelectIconGroup *g = ICON_GROUP;
+    u32 unlocked = SCREEN.unlocked_mask, lit = pool & unlocked;
+    int n, k, left, right;
+
+    for (n = 0; n < 24; n++) {
+        SelectIcon *ic = &g->icon[n];
+        k = pool_split[n];
+        left = pool >> n & 1;
+        right = k >= 0 && (pool >> (POOL_PORT_BIT + k) & 1);
+        lit |= (u32)right << n;
+        ic->shade = (k >= 0 ? left | right : n == object ? bit != 0 : lit >> n & 1) ? 0x80 : POOL_DIM;
+        if (k >= 0 && left != right && (unlocked >> n & 1)) {
+            int o = left ? 22 : 0;                        /* the half whose variant is out of the pool */
+            s16 x = g->origin.x + ic->pos.x + o, y = g->origin.y + ic->pos.y;
+            PolyFT4_DrawRect(POOL_DIM, POOL_DIM, POOL_DIM, x, y, x + 22, y + 28, ic->u + o, ic->v, ic->clut, 22, ic->h,
+                             ic->tpage, 0, (u32 *)((u8 *)ORDERING_TABLE + 0x9C));
+        }
+    }
+    return lit;
+}
+
 static void pool_frame(u32 (*load)(void), void (*store)(u32))
 {
     SelectScreenState *s = &SCREEN;
-    int side = ACTIVE_SIDE, object, n;
+    int side = ACTIVE_SIDE, object;
     SelectCursor *c = &CURSORS[side];
     SelectIcon *icon = ICON_GROUP->icon;
     u32 pool, bit, allowed = s->unlocked_mask | POOL_PORTS;
@@ -753,18 +792,7 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     }
     pool &= allowed;
     bit = pool_bit(side, object) & pool;
-    lit = pool & s->unlocked_mask;
-    for (n = 0; n < 24; n++) {
-        const SelectFamily *f = &variant_families[n];
-        int i;
-        for (i = 0; i < f->count; i++)
-            if (pool_entry(f, i) && variant_table[f->first + i].identity >= 0) {
-                int k = pool_entry_of(variant_table[f->first + i].identity);
-                if (k >= 0 && (pool >> (POOL_PORT_BIT + k) & 1))
-                    lit |= 1u << n;
-            }
-        icon[n].shade = (n == object ? bit : lit >> n & 1) ? 0x80 : POOL_DIM;
-    }
+    lit = pool_icons(pool, object, bit);
     /* Portrait and name follow the entry under the cursor. */
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }

@@ -451,8 +451,8 @@ def apply_range_fixes(prog):
 RESERVED = (('GasoValues', 56), ('RosterState', 4), ('RosterNames', 24), ('FeverStub', 152), ('PropClass', 8),
             ('VsPortraitRows', 4))
 # Blocks in the freed RAM after its tables. RosterIcons: map record per roster id. PoolEntries: {object, route} per
-# rival pool entry (bit 24 + k). Their addresses are fixed: Studio C reads them (select_pool.c, campaign_icons.c).
-FREED_RESERVED = (('PoolEntries', 16), ('RosterIcons', 56))
+# rival pool entry (bit 23 + k since 2026-11-25; 9 entries, 20 bytes with a spare pair). Their addresses are fixed: Studio C reads them (select_pool.c, campaign_icons.c).
+FREED_RESERVED = (('PoolEntries', 20), ('RosterIcons', 52))   # 16 / 56 until 2026-11-25: same end (roster code fixed)
 _reserved = {}
 
 

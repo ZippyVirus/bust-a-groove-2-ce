@@ -47,26 +47,31 @@
 #define ROBO_BITS        (1u << OBJ_ROBO_Z | POOL_PORT << ROBO_ENTRY)
 #define OBJ_FRIDA        18
 /* The 1st Groove variant of a family that also has its BAG2 self (Heat, user request 2026-11-02;
- * Strike, 2026-11-02) is a pool entry of its own: pool bit 24 + k for family object k, route value
- * 23 + k (Heat 24 / 23, Strike 25 / 24). Heat's is saved in Robo-Z's unused raw bit 11, Strike's in
- * expanded-save +91 bit 5, which held Pander (bosses stay out of the pool). L1/R1 pick the entry in
- * the editor (select_variants.c pool_frame); costumes are not pooled. With REPEAT RIVALS off it is
- * the BAG2 self's counterpart, like a clone pair. */
-#define POOL_PORT        (1u << 24)
-#define POOL_PORTS       (0xFFu << 24)
+ * Strike, 2026-11-02) is a pool entry of its own: pool bit POOL_PORT_BIT + k for entry k (its route value is
+ * POOL_ENTRIES[k][1]). L1/R1 pick the entry in the editor (select_variants.c pool_frame); costumes are not pooled.
+ * With REPEAT RIVALS off it is the BAG2 self's counterpart, like a clone pair.
+ * NEW CE 2026-11-25 (user: "expand the pool", for Columbo (1G)): nine entries. The entries start at bit 23, the
+ * reserved / RANDOM cell's bit, which is never a pool member (RANDOM is not offered in the editor and its bit never
+ * loads), so entry k is bit 23 + k (until 2026-11-25: 24 + k, eight entries). Their save bits are unchanged
+ * (pool_load / pool_store), so old cards keep their entries; entry 8 is saved in bit 7 of POOL_ENTRY_SAVE. */
+#define POOL_PORT_BIT    23
+#define POOL_PORT        (1u << POOL_PORT_BIT)
+#define POOL_PORTS       (0x1FFu << POOL_PORT_BIT)
 /* Pool entry k: its family's select object and its route value, from the registry (tools/port_registry.py,
  * written at link into the freed RAM; Studio address, the relink moves it). */
 /* An explicit lui/addiu pair: GCC would otherwise share an upper half with other globals, and the relink moves this
  * address and BaseCharacter's far enough apart that no shared upper half can reach both. */
 #define POOL_ENTRIES     ({ const u8 *p_; __asm__("lui %0, 0x8006; addiu %0, %0, -0x1658" : "=r"(p_)); p_; })
-#define POOL_ENTRY_MAX   8
+#define POOL_ENTRY_MAX   9
 /* Entries 2..7 are saved in bits 0..5 of cleared[27], a byte of the save that ids never use and old cards hold
- * as zero, which means "not in the pool"; bit 6 is ROBO_GOLD_OUT (2026-11-17), bit 7 is preserved. */
+ * as zero, which means "not in the pool"; bit 6 is ROBO_GOLD_OUT (2026-11-17), bit 7 entry 8 (2026-11-25, Columbo
+ * (1G); it was preserved, nothing else writes this byte). */
 #define POOL_ENTRY_SAVE  0x3A
+#define POOL_ENTRY8      0x80
 #define ROUTE_FRIDA      19     /* route marker for Frida (experiment helpers resolve it) */
 /* Expanded-save layout byte +91: low bits 3 = independent remaps plus the
  * extended pool. Bits 2/3/4 store objects 19/20/22; bit 5 stored Pander (hidden since 2026-10-29,
- * so never pooled) and stores Strike's 1st Groove entry (pool bit 25) since 2026-11-02;
+ * so never pooled) and stores Strike's 1st Groove entry (entry 1: pool bit 25 until 2026-11-25, 24 since) since 2026-11-02;
  * bit 6 stores Gas-O (object 21, 2026-10-29; it was a reserved, preserved bit).
  * Tweak bit 5 independently enables Repeat Rivals (both members of a pair).
  * Legacy raw bit 6 still stores Frida, and raw bit 11 now stores Robo-Z. */
@@ -125,12 +130,13 @@ __attribute__((noinline)) static u32 pool_load(void)
     u8 version = save[0x91];
     u32 pool = (raw & ~(1u << OBJ_PANDER)) | ((raw & (1u << OBJ_PANDER)) << 12);
     if ((version & 3) == 3)
-        pool |= (u32)(version & 0x20) << 20 | (u32)(version & 12) << 17
+        pool |= (u32)(version & 0x20) << (POOL_PORT_BIT - 4) | (u32)(version & 12) << 17
               | (u32)(version & 16) << 18 | (u32)(version & 0x40) << 15
-              | (u32)(save[POOL_ENTRY_SAVE] & 0x3F) << 26;
+              | (u32)(save[POOL_ENTRY_SAVE] & 0x3F) << (POOL_PORT_BIT + 2)
+              | (u32)(save[POOL_ENTRY_SAVE] & POOL_ENTRY8) << (POOL_PORT_BIT + 1);
     else pool &= ~(1u << 11); /* Previously reserved; do not invent a legacy choice. */
     pool ^= POOL_DEFAULT;
-    pool = (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << 24;   /* POOL_PORT: legacy saves cleared bit 11 */
+    pool = (pool & ~POOL_HIDDEN) | (pool >> 11 & 1) << POOL_PORT_BIT;   /* POOL_PORT: legacy saves cleared bit 11 */
     /* Gold unless left out by a layout-3 save, and always when no other Robo-Z is chosen (2026-11-17) */
     if ((version & 3) != 3 || !(save[POOL_ENTRY_SAVE] & ROBO_GOLD_OUT) || !(pool & ROBO_BITS))
         pool |= 1u << OBJ_ROBO_Z;
@@ -142,17 +148,17 @@ __attribute__((noinline)) static void pool_store(u32 pool)
     u32 raw = pool ^ POOL_DEFAULT;
     u8 *save = pool_block();
     u8 version = save[0x91];
-    raw = (raw & ~(1u << OBJ_PANDER | 1u << 11)) | ((pool >> 12) & (1u << OBJ_PANDER)) | (pool >> 24 & 1) << 11;
+    raw = (raw & ~(1u << OBJ_PANDER | 1u << 11)) | ((pool >> 12) & (1u << OBJ_PANDER)) | (pool >> POOL_PORT_BIT & 1) << 11;
     save[0x45] = (u8)raw;
     save[0x46] = (u8)(raw >> 8);
     save[0x47] = (save[0x47] & 0x3F) | (u8)((raw >> 10) & 0xC0);
     if ((version & 3) < 2) { /* Preserve a legacy shared P2 mapping on migration. */
         save[0x92] = save[0x3F];save[0x93] = save[0x40];
     }
-    save[POOL_ENTRY_SAVE] = ((u8)(pool >> 26) & 0x3F) | (save[POOL_ENTRY_SAVE] & 0x80)
+    save[POOL_ENTRY_SAVE] = ((u8)(pool >> (POOL_PORT_BIT + 2)) & 0x3F) | ((u8)(pool >> (POOL_PORT_BIT + 1)) & POOL_ENTRY8)
                           | (pool >> OBJ_ROBO_Z & 1 ? 0 : ROBO_GOLD_OUT);
     save[0x91] = (version & 0x80) | 3 | (u8)((pool >> 17) & 12) | (u8)((pool >> 18) & 16)
-              | (u8)((pool >> 20) & 0x20) | (u8)((pool >> 15) & 0x40);
+              | (u8)((pool >> (POOL_PORT_BIT - 4)) & 0x20) | (u8)((pool >> 15) & 0x40);
 }
 
 /* The native BaseCharacter table defines the six clone pairs (12..17).
@@ -186,7 +192,7 @@ __attribute__((noinline)) static u32 pool_pair_members(u32 pool)
     const u8 *entry = POOL_ENTRIES;
     if (TWEAK_BYTE & 0x20) return 0;
     for (clone = 0; clone < POOL_ENTRY_MAX; clone++)  /* entry k and its family's own character */
-        if ((pool >> (24 + clone) & 1) && (pool >> entry[clone * 2] & 1))
+        if ((pool >> (POOL_PORT_BIT + clone) & 1) && (pool >> entry[clone * 2] & 1))
             pairs |= POOL_PORT << clone | 1u << entry[clone * 2];
     for (clone = 12; clone < 18; clone++) {
         base = ((const u8 *)0x80052684)[clone];
@@ -242,7 +248,7 @@ __attribute__((noinline)) static u32 rivals_slots(u32 pool, u32 *singles)
 __attribute__((noinline)) static void rivals_final(u8 *row, const u8 *pristine, u32 finals, int r)
 {
     /* Gold (object 11 = route 11) and/or Robo-Z (1G) (entry ROBO_ENTRY, route ROBO_ROUTE); r: a rand() value */
-    int pick = (finals >> (24 + ROBO_ENTRY) & 1) && (!(finals >> OBJ_ROBO_Z & 1) || (r & 1))
+    int pick = (finals >> (POOL_PORT_BIT + ROBO_ENTRY) & 1) && (!(finals >> OBJ_ROBO_Z & 1) || (r & 1))
              ? ROBO_ROUTE : OBJ_ROBO_Z;
 
     /* BOSS_NODES' Robo-Z nodes 7, 12, 15 (Pander's 16 stays) */
@@ -308,8 +314,8 @@ __attribute__((noinline)) static void rivals_refill(void)
              * that the relocated function's link has no room for. */
             if (pick == 22)
                 pick = burger >= 0 ? burger : 20;
-            else if (pick >= 24)
-                pick = POOL_ENTRIES[(pick - 24) * 2 + 1];
+            else if (pick >= POOL_PORT_BIT)           /* a pool entry (bit 23 is entry 0 since 2026-11-25) */
+                pick = POOL_ENTRIES[(pick - POOL_PORT_BIT) * 2 + 1];
             else if ((unsigned)(pick - OBJ_FRIDA) < 4)
                 pick += ROUTE_FRIDA - OBJ_FRIDA;
             for (k = 0; k < 17; k++)

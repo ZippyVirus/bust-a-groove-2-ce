@@ -86,7 +86,7 @@ class VsPresentation(unittest.TestCase):
     def test_registry_marks_exactly_the_first_groove_characters(self):
         marked = {c['name'] for c in port_registry.NATIVE + port_registry.ROSTER if VS.slot_value(c) == 0}
         self.assertEqual(marked, {'Heat (BAG1)', 'Strike (BAG1)', 'Kelly (BAG1)', 'Shorty (BAG1)', 'Hiro (BAG1)',
-                                  'Kitty-N (BAG1)', 'Capoeira (BAG1)', 'Robo-Z (BAG1)'})
+                                  'Kitty-N (BAG1)', 'Capoeira (BAG1)', 'Robo-Z (BAG1)', 'Columbo (BAG1)'})
         bdog = next(c for c in port_registry.ROSTER if c['name'] == 'Burger Dog')
         self.assertEqual(VS.slot_value(bdog), 1)
 

@@ -265,6 +265,16 @@ def main():
             with open(os.path.join(a.out, 'SHOW_STEALER.json'), 'w') as stream:
                 json.dump(stealer_receipt, stream, indent=2)
             print('  added SHOW STEALER! lettering to the combo-word sheet')
+            # its crowd cheer (SFX 0x19) in the boot-resident common sound bank (entry 1), 2026-11-26
+            from show_stealer_cheer import install as add_stealer_cheer
+            with open(copies['BUST2.BIN'], 'rb') as stream:
+                cheer_archive, cheer_receipt = add_stealer_cheer(stream.read())
+            with open(copies['BUST2.BIN'], 'wb') as stream:
+                stream.write(cheer_archive)
+            stealer_receipt['cheer'] = cheer_receipt
+            with open(os.path.join(a.out, 'SHOW_STEALER.json'), 'w') as stream:
+                json.dump(stealer_receipt, stream, indent=2)
+            print('  added the SHOW STEALER! crowd cheer (SFX 0x19) to the common sound bank')
         # After hud_hints (same pack, same-size sheet edit) and before the relink's compaction.
         from song_title import install as add_song_title
         with open(copies['BUST2.BIN'], 'rb') as stream:

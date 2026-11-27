@@ -92,8 +92,25 @@ INHERIT = {'Burger Dog': 'Hamm'}       # dances Hamm's moves in every mode
 # 1st Groove versions (user, 2026-11-19): inherit their BAG2 counterpart's rebalanced Mix lists, varied slightly.
 VARIANT = {'Heat (BAG1)': 'Heat', 'Strike (BAG1)': 'Strike', 'Kelly (BAG1)': 'Kelly', 'Shorty (BAG1)': 'Shorty',
            'Hiro (BAG1)': 'Hiro', 'Kitty-N (BAG1)': 'Kitty-N', 'Capoeira (BAG1)': 'Capoeira',
-           'Robo-Z (BAG1)': 'Robo-Z Gold'}
+           'Robo-Z (BAG1)': 'Robo-Z Gold', 'Columbo (BAG1)': 'Columbo'}
+# 1st Groove ports newer than the command audit (AUDIT, 2026-11-19): their NORMAL lists come from their own C command
+# table and their tempo from the stage they dance on (Columbo (1G), 2026-11-25, shares Shorty (1G)'s stage 21).
+# Added 2026-11-26 when the combat rebalance met the Columbo (1G) port on candidate.
+LATE_PORTS = {'Columbo (BAG1)': dict(stem='columbo1', tempo_of='Shorty (BAG1)')}
 VARY_SHARE = 0.2                     # of the 73 commands, each changed in one preliminary step
+C_TOKEN = {'UP': 'U', 'RIGHT': 'R', 'DOWN': 'D', 'LEFT': 'L', 'TRIANGLE': 'T', 'CIRCLE': 'O', 'CROSS': 'X',
+           'SQUARE': 'S'}
+
+
+def port_normal(stem):
+    """{id: tokens} of the NORMAL block of decomp/<stem>/assets/<stem>_commands.c (rows `[id] = {{ UP, CIRCLE }},`)."""
+    import re
+    text = (ROOT / f'decomp/{stem}/assets/{stem}_commands.c').read_text(encoding='utf-8')
+    block = text.split('/* NORMAL */', 1)[1].split('/* MIX */', 1)[0]
+    out = {}
+    for m in re.finditer(r'\[(\d+)\]\s*=\s*\{\{([^}]*)\}\}', block):
+        out[int(m[1])] = [C_TOKEN[t.strip()] for t in m[2].split(',') if t.strip()]
+    return out
 
 
 def group(r):
@@ -112,6 +129,11 @@ def load():
         if r['mode'] in ('mix', 'normal', 'easy'):
             c.setdefault(r['mode'], {}).setdefault(int(r['id']), r['inputs'].split())
         c['grp'][int(r['id'])] = group(r)
+    for name, spec in LATE_PORTS.items():
+        if name not in chars:
+            parent, tempo = chars[VARIANT[name]], chars[spec['tempo_of']]
+            chars[name] = dict(bpm=tempo['bpm'], cap=parent['cap'], mix={}, normal=port_normal(spec['stem']),
+                               grp=dict(parent['grp']))
     return chars
 
 

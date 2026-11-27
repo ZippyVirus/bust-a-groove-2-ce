@@ -2,12 +2,880 @@
  "kind": "forced",
  "p1": 0,
  "p2": 8,
- "disc": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af\\BAG2CE_USA.cue",
- "forced": "P1 hit_flag_b = 1, recover_bars = 2, P2 hit_flag_b = 0 until the solo",
+ "disc": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-ag\\BAG2CE_USA.cue",
+ "forced": "P1 hit_flag_b = 1, recover_bars = 2, P2 hit_flag_b = 0 until the solo; a type-0 combo word injected on the stealer's side",
  "events": [
   "boot + match forced",
   "dancing; solo count 0",
-  "solo 1 stolen turn 2"
+  "solo 1 stolen turn 2",
+  "cheer 0x19 in slots [4] | VAB header heap 64192 of 71360"
+ ],
+ "cheer_slots_at_steal": [
+  4
+ ],
+ "vab_header_heap": {
+  "used": 64192,
+  "limit": 71360
+ },
+ "injected_word": [
+  {
+   "frame": 0,
+   "state": 1,
+   "step_time": 0,
+   "scales": [
+    4944,
+    3776,
+    3968,
+    4416,
+    4416,
+    3776
+   ]
+  },
+  {
+   "frame": 1,
+   "state": 1,
+   "step_time": 0,
+   "scales": [
+    4944,
+    3776,
+    3968,
+    4416,
+    4416,
+    3776
+   ]
+  },
+  {
+   "frame": 2,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    4096,
+    4096,
+    4096,
+    4096,
+    4096,
+    4096
+   ]
+  },
+  {
+   "frame": 3,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    4096,
+    4096,
+    4096,
+    4096,
+    4096,
+    4096
+   ]
+  },
+  {
+   "frame": 4,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 5,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 6,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 7,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 8,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 9,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 10,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 11,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 12,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 13,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 14,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 15,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 16,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 17,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 18,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 19,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 20,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 21,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 22,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 23,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 24,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 25,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 26,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 27,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 28,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 29,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 30,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 31,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 32,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 33,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 34,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 35,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 36,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 37,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 38,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 39,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 40,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 41,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 42,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 43,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 44,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 45,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 46,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 47,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 48,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 49,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 50,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 51,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 52,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 53,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 54,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 55,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 56,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 57,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 58,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 59,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 60,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 61,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 62,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 63,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 64,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  {
+   "frame": 65,
+   "state": 2,
+   "step_time": 126,
+   "scales": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  }
  ],
  "verdict": "captured 22 frames"
 }
