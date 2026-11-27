@@ -1,8 +1,13 @@
-/* Stage object visibility: Exe_FrameUpdateB 8002F1EC (retail), reconstructed 2026-11-13.
+/* Stage object visibility: Exe_FrameUpdateB 8002F1EC..8002F527 (Main Executable): compilable C, the vanilla routine plus
+ * the CE Hamm-stage cull as `#if BAG2CE`.
  *
- * Readable C checked against the current listing (notes/context_packs/8002F1EC.md, bytes read
- * from the 2026-11-13 test build). Documentation only: not compiled, not linked.
- * "Confirmed" lines are read straight off the instructions; the field names are ours.
+ * Reconstructed 2026-11-13 (readable); DECOMPILED in full from the USA bytes and PROVEN 2026-11-27 by tools/prove_exe.py
+ * (tools/proof_units/exe_x3.py, unit Exe_FrameUpdateB) beside the USA executable, the CE prelink executable and the
+ * disc's executable (the final link only relocates: g_StageObject, g_DrawParamPtr and g_CameraView move with the BSS).
+ * Field names are ours (Likely); the operations are read off the instructions.
+ *
+ * Per frame, while a stage is loaded (also paused, and in overlay 3): the stage's colour state, its PRE step, an
+ * on-screen test of every stage object's ORIGIN, then each visible object's matrices and node draw, then its POST step.
  *
  * g_StageObject (8008A2C8, +14A0 after the final link) points at the active stage record:
  *   +0x00 u8  stage kind (index into the per-stage tables below)
@@ -13,63 +18,107 @@
  *   +0x20     first root object, next root at +0x9C
  *   +0x28 MATRIX[n], 0x20 bytes each  (translation at +0x14/+0x18/+0x1C, low halves)
  *   +0x30 per-object 0x10-byte records
+ *   +0x5C draw parameters (g_DrawParamPtr), +0x7C colour matrix, +0x9C..+0x9E far colour
  */
-typedef struct { s16 vx, vy, vz; } SVECTOR;
+typedef unsigned char  u8;
+typedef signed char    s8;
+typedef short          s16;
+typedef unsigned short u16;
+typedef int            s32;
+typedef unsigned int   u32;
+typedef struct { s16 vx, vy, vz, pad; } SVECTOR;
+typedef void (*StageStep)(void);
 
 extern u8 *g_StageObject;                    /* 8008A2C8 */
 extern u32 g_StageCullScale[];               /* 80052E1C: 0xC0000, stage 5 = 0x240000 */
-extern void (*g_StagePreDraw[])(void);       /* 80052F44 */
-extern void (*g_StagePostDraw[])(void);      /* 80052F78 */
+extern StageStep g_StagePreDraw[];           /* 80052F44 [kind] */
+extern StageStep g_StagePostDraw[];          /* 80052F78 [kind] */
 extern s8  g_ShortyTunnelPhase;              /* 801E67D8, Shorty's stage overlay (steps 11..14) */
 extern u8  g_Stage6Flag;                     /* 801E53C7 */
+extern u8 *g_DrawParamPtr;                   /* 80060CB8 */
+extern u8  g_CameraView[32];                 /* 8005E4D0 MATRIX */
+
+void Stage_BeginFrame(u8 *stage);            /* 8002FC80 (Speculative name) */
+void SetBackColor(int r, int g, int b);      /* 8004603C */
+void SetColorMatrix(void *m);                /* 80045FAC */
+void SetRotMatrix(void *m);                  /* 80045F4C */
+void SetTransMatrix(void *m);                /* 80045FDC */
+s32  RotTransPers(SVECTOR *v, s16 *sxy, s32 *p, s32 *flag);   /* 800460AC (GTE) */
+void Stage_SetObjectMatrix(void *obj, void *matrix, void *record);   /* 80013430 (Speculative name) */
+int  Stage_DrawNodeList(void *obj, s16 *nodes, u8 *flags);    /* 80029F04 (readable/mesh_draw.c) */
+
+#define OBJ        g_StageObject
+#define PTR(o)     (*(u8 **)(OBJ + (o)))
 
 void Exe_FrameUpdateB(void)
 {
-    u8 vis[0x80];                            /* sp+0x10 */
-    SVECTOR p; s16 sxy[2]; s32 dummy, flag;  /* sp+0x78, sp+0x70, sp+0x80, sp+0x84 */
-    u8 kind, n;
-    u32 K, otz, r;
-    int i, nodes;
-    void *obj;
+    union { u8 b[0x60]; u32 w[0x18]; } vis;  /* sp+0x10 */
+    s16 sxy[2];                              /* sp+0x70 */
+    SVECTOR p;                               /* sp+0x78 */
+    s32 depth, flag;                         /* sp+0x80, sp+0x84 */
+    u32 K, otz, r, i, nodes;
+    u8 *obj, *m;
 
-    FUN_8002FC80(g_StageObject);
-    FUN_8004603C(g_StageObject[0x9C], g_StageObject[0x9D], g_StageObject[0x9E]);   /* far colour */
-    FUN_80045FAC(g_StageObject + 0x7C);                                           /* light/ambient */
-    g_StagePreDraw[g_StageObject[0]]();      /* the stage's own per-frame step (Shorty: 801DB430) */
-    SetRotMatrix(&g_CameraView);             /* 8005E4D0 */
-    FUN_80045FDC(&g_CameraView);
-    kind = g_StageObject[0];
-    K = g_StageCullScale[kind];
-    n = g_StageObject[1];
+    Stage_BeginFrame(OBJ);
+    SetBackColor(OBJ[0x9C], OBJ[0x9D], OBJ[0x9E]);           /* far colour */
+    SetColorMatrix(OBJ + 0x7C);
+    g_StagePreDraw[OBJ[0]]();                /* the stage's own per-frame step (Shorty: 801DB430) */
+    SetRotMatrix(g_CameraView);
+    SetTransMatrix(g_CameraView);
+    K = g_StageCullScale[OBJ[0]];
 
-    for (i = 0; i < n; i++) {
-        vis[i] = 0;
-        p.vx = translation(g_StageObject, i).x;         /* the object's ORIGIN, nothing else */
-        p.vy = translation(g_StageObject, i).y;
-        p.vz = translation(g_StageObject, i).z;
-        otz = RotTransPers(&p, sxy, &dummy, &flag);     /* with the camera loaded */
-        if ((u32)(otz - 0x60) >= 0x1000) continue;      /* 8002F300: view z outside 96..4191 (OT units) */
-        if (flag < 0) continue;                         /* 8002F318: ANY GTE error bit, see below */
-        r = K / otz;                                    /* 8002F320: radius allowance; break if otz == 0 */
-        if (sxy[0] > -(s32)r && sxy[0] < (s32)r + 0x200 &&
-            sxy[1] > -(s32)r && sxy[1] < (s32)r + 0xF0)
-            vis[i] = 1;
+    for (i = 0; i < OBJ[1]; i++) {
+        vis.b[i] = 0;
+        m = PTR(0x28) + i * 32;              /* the object's ORIGIN, nothing else */
+        p.vx = *(s16 *)(m + 0x14);
+        p.vy = *(s16 *)(m + 0x18);
+        p.vz = *(s16 *)(m + 0x1C);
+        otz = RotTransPers(&p, sxy, &depth, &flag);   /* with the camera loaded */
+        if (otz - 0x60 >= 0x1000)            /* 8002F300: view z outside 96..4191 (OT units) */
+            continue;
+#if BAG2CE
+        /* NEW CE CE_HammStageCull (8004BD18, called at 8002F314; notes/hamm_despawn_20261119/stage_cull_edit.py): on
+         * Hamm's stage (kind 0 with Hamm's DRAW wrapper installed: PRE step 801DB6B8 and its call word at 801DB704)
+         * the GTE flag is accepted and K becomes 0x10000000 (r >= 64,000: the range tests always pass) for this and
+         * every later object. */
+        if (g_StagePreDraw[0] == (StageStep)0x801DB6B8 && *(u32 *)0x801DB704 == 0x0C078859u && OBJ[0] == 0) {
+            flag = 0;
+            K = 0x10000000;
+        }
+#endif
+        if (flag < 0)                        /* 8002F318: ANY GTE error bit, see below */
+            continue;
+        r = K / otz;                         /* 8002F320: radius allowance */
+        if (-(s32)r < sxy[0] && sxy[0] < (s32)(r + 0x200) &&
+            -(s32)r < sxy[1] && sxy[1] < (s32)(r + 0xF0))
+            vis.b[i] = 1;
     }
-    if (kind == 5) { if (g_ShortyTunnelPhase)  *(u32 *)&vis[4] = 0x01010101; }   /* 8002F3D8: objects 4..7 */
-    if (kind == 6) { if (g_Stage6Flag)         vis[1] = vis[2] = 1; }            /* 8002F3F4 */
-    if (kind == 12) vis[0] = 1;                                                  /* 8002F414 */
+    switch (OBJ[0]) {
+    case 5:                                  /* 8002F3D8: Shorty's tunnel, objects 4..7 */
+        if (g_ShortyTunnelPhase)
+            vis.w[1] = 0x01010101;
+        break;
+    case 6:                                  /* 8002F3F4 */
+        if (g_Stage6Flag)
+            vis.b[1] = vis.b[2] = 1;
+        break;
+    case 12:                                 /* 8002F414 */
+        vis.b[0] = 1;
+        break;
+    }
 
-    for (i = 0, nodes = 0, obj = *(void **)(g_StageObject + 0x20); obj; obj = *(void **)((u8 *)obj + 0x9C), i++) {
-        g_StageObject[0xC][i] = vis[i];                 /* 8002F44C */
-        if (vis[i]) {
-            g_DrawParamPtr = g_StageObject + 0x5C;      /* 80060CB8 */
-            FUN_80013430(obj, matrix(g_StageObject, i), record(g_StageObject, i));
-            nodes += Stage_DrawNodeList(obj, (s16 *)g_StageObject[0x10] + nodes, g_StageObject[0x14] + nodes);
+    nodes = 0;
+    for (i = 0, obj = PTR(0x20); obj; obj = *(u8 **)(obj + 0x9C), i++) {
+        PTR(0x0C)[i] = vis.b[i];             /* 8002F44C */
+        if (vis.b[i]) {
+            g_DrawParamPtr = OBJ + 0x5C;
+            Stage_SetObjectMatrix(obj, PTR(0x28) + i * 32, PTR(0x30) + i * 16);
+            nodes += Stage_DrawNodeList(obj, (s16 *)PTR(0x10) + nodes, PTR(0x14) + nodes);
         } else {
-            nodes += g_StageObject[8][i];
+            nodes += PTR(0x08)[i];
         }
     }
-    g_StagePostDraw[g_StageObject[0]]();
+    g_StagePostDraw[OBJ[0]]();
 }
 
 /* The GTE FLAG test at 8002F318.
@@ -78,20 +127,17 @@ void Exe_FrameUpdateB(void)
  * object for: x/y saturation (bits 14/13: the projected origin is beyond +-1024 and was clamped), IR0 saturation
  * (bit 12), and divide overflow (bit 17: view z under H/2). Only the last makes sxy unusable.
  *
+ * Retail quirks kept: the visibility buffer is 0x60 bytes of the frame; an object count above it would overwrite the
+ * frame's other locals (no stage has that many objects), and objects past the count in the root chain read
+ * uninitialised bytes (the chain and the count agree on every stage).
+ *
  * History: 2026-11-13..18 a WIDESCREEN-only CE_WsCullFlag (8004BD18, called at 8002F314) admitted x-saturated origins
  * on Shorty's and Heat's stages and set K = 0x240000 on Strike (1G)'s prison. Removed 2026-11-19 at the user's
  * request (the WIDESCREEN edge fixes cost frame time for little gain): retail behaviour on those stages again.
  * Records: notes/widescreen_edges_20261113, notes/ws_shorty_20261116, notes/ws_heat_strike_20261118.
  *
- * Hamm's stage (CE, 2026-11-19; NEW CE CODE CE_HammStageCull, 8004BD18, the unreferenced PsyQ routine FUN_8004BD18;
- * generator notes/hamm_despawn_20261119/stage_cull_edit.py, a Main Executable edit). 8002F314 `nop` (load delay)
- * becomes `jal CE_HammStageCull`, the bltz moves to 8002F31C (offset -1) and the divu becomes its delay slot:
- *   if (kind == 0 && g_StagePreDraw[0] == 801DB6B8 && *(u32 *)801DB704 == 0x0C078859) {   // Hamm's DRAW wrapper
- *       flag = 0; K = 0x10000000;                     // r = K / otz >= 64,000: the range tests always pass
- *   }
- * so every object whose origin lies in the depth window is drawn (CE_MeshBoxCull still skips meshes off the picture).
- * Why: BAG1 used the same origin test with K = 0xC0000 on every stage (BAG1 USA 80037AF4, table 80056D4C); its camera
- * director never looked from the angles BAG2's cameras use on the restaurant, where the walls, the counter front and
- * the burger stack (objects 1..7, left of the stage) reach far from their origins and vanished at some angles
- * (notes/hamm_despawn_20261119/HANDOFF.md: forced cameras, built vs every object admitted).
- * The near limit (otz >= 96) is unchanged: no origin at or behind the camera is admitted. */
+ * Why the Hamm-stage cull: BAG1 used the same origin test with K = 0xC0000 on every stage (BAG1 USA 80037AF4, table
+ * 80056D4C); its camera director never looked from the angles BAG2's cameras use on the restaurant, where the walls,
+ * the counter front and the burger stack (objects 1..7, left of the stage) reach far from their origins and vanished
+ * at some angles (notes/hamm_despawn_20261119/HANDOFF.md: forced cameras, built vs every object admitted). The near
+ * limit (otz >= 96) is unchanged: no origin at or behind the camera is admitted. */

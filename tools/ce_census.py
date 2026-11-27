@@ -351,7 +351,7 @@ def main(image):
                                    'any overlay; CE overwrote it with its own code (needs a CE source owner)'
                                    + (f" (PsyQ {lib['lib']} {lib['name']})" if lib else ''))
         # the CE proofs run against prelink/: a routine the final link rewrites is not CE-proven by them
-        if r['status'] == 'proven' and any(h.startswith('final-link rewrite') for h in r['how'])                 and (pr or {}).get('final') != 'pass':        # prove_exe.py --modes final covers the disc's code
+        if r['status'] == 'proven' and any(h.startswith('final-link rewrite') for h in r['how'])                 and (pr or {}).get('final') not in ('pass', 'n/a'):   # n/a: no routine there on the disc        # prove_exe.py --modes final covers the disc's code
             r['status'] = 'vanilla proven'
             r['open'] = 'CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check'
     out = sorted(merged.values(), key=lambda r: (r['status'] != 'nothing', r['module'], r['entry']))

@@ -443,6 +443,8 @@ def plugin_units():
         mod = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(mod)
         out += getattr(mod, 'UNITS', [])
+        # code that exists only on the disc (no retail / prelink routine at that entry): final mode only
+        out += [dict(u, modes=('final',)) for u in getattr(mod, 'FINAL_ONLY', [])]
     return out
 
 
@@ -464,6 +466,14 @@ def main():
         rows = out.setdefault(mode, {})
         for u in UNITS:
             if only and u['name'] not in only:
+                continue
+            if mode not in u.get('modes', (mode,)):
+                continue
+            if mode in u.get('not_in', {}):      # no routine at this entry in that reference: recorded, not run
+                rows[f'{u["entry"]:08X}'] = dict(unit=u['name'], result='n/a', states=0,
+                                                 source=str(Path(u['source']).relative_to(ROOT)).replace('\\', '/'),
+                                                 detail=u['not_in'][mode])
+                print(f'{mode:6} {u["name"]:24} {u["entry"]:08X} n/a ({u["not_in"][mode][:120]})', flush=True)
                 continue
             try:
                 problem = run_unit(u, mode, a.image, a.states, work)

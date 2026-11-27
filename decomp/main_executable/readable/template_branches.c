@@ -26,6 +26,10 @@ extern short g_GameType;                       /* 8005E6A4 (relinked) */
 extern u8 BRANCH[32];
 #define BR(a)    BRANCH[ID(a)]                  /* retail: ID(a) */
 
+/* 2026-11-27: S1 (in Actor_PoseAndDraw 8002BEB4) and S2 (in Actor_LoadModelPackage 80030A4C) are proven, compilable
+ * C in actor_package.c (vanilla, with the BRANCH reads as BAG2CE_LINKED), against the USA, prelink and disc
+ * executables; S2's Actor_LoadCompanion takes the texture-slot record as its first argument (shown as 0 below). */
+
 /* ---- S1: pose selector, actor pose loop (8002C0B8..8002C2C4) -------------------------------------------------
  * 8002C0B8 (companions): id 12 (Columbo) first calls the companion pre-pose hook of the overlay loaded for its
  * side, 801D0920 / 801D7F74 = overlay +0x4410 (BAG2 Shorty's layout), then every actor takes the selector. */

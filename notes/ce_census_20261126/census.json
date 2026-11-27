@@ -2420,498 +2420,6 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "800306B4",
-   "ghidra": "FUN_800306b4",
-   "how": [
-    "final-link rewrite: native_tables/save_block index edit (3 words)"
-   ],
-   "words": 3,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80031740",
-   "ghidra": "FUN_80031740",
-   "how": [
-    "changed"
-   ],
-   "words": 2,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036310",
-   "ghidra": "FUN_80036310",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036424",
-   "ghidra": "FUN_80036424",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036618",
-   "ghidra": "FUN_80036618",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036778",
-   "ghidra": "FUN_80036778",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036874",
-   "ghidra": "FUN_80036874",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "800369B0",
-   "ghidra": "FUN_800369b0",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036AAC",
-   "ghidra": "FUN_80036aac",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036BE8",
-   "ghidra": "FUN_80036be8",
-   "how": [
-    "called by CE code in Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036D90",
-   "ghidra": "FUN_80036d90",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036E44",
-   "ghidra": "FUN_80036e44",
-   "how": [
-    "changed"
-   ],
-   "words": 1,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80036F20",
-   "ghidra": "FUN_80036f20",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8003703C",
-   "ghidra": "FUN_8003703c",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037188",
-   "ghidra": "FUN_80037188",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8003728C",
-   "ghidra": "FUN_8003728c",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "800373B0",
-   "ghidra": "FUN_800373b0",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037464",
-   "ghidra": "FUN_80037464",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037534",
-   "ghidra": "FUN_80037534",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037614",
-   "ghidra": "FUN_80037614",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037710",
-   "ghidra": "FUN_80037710",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037824",
-   "ghidra": "FUN_80037824",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037960",
-   "ghidra": "FUN_80037960",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037A14",
-   "ghidra": "FUN_80037a14",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037AE4",
-   "ghidra": "FUN_80037ae4",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037B98",
-   "ghidra": "FUN_80037b98",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037C68",
-   "ghidra": "FUN_80037c68",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037D1C",
-   "ghidra": "FUN_80037d1c",
-   "how": [
-    "changed"
-   ],
-   "words": 1,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037DF8",
-   "ghidra": "FUN_80037df8",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037EB8",
-   "ghidra": "FUN_80037eb8",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80037F98",
-   "ghidra": "FUN_80037f98",
-   "how": [
-    "function pointer (CE value) in a CE-changed word of Main Executable",
-    "original call target of a CE-changed site in Main Executable"
-   ],
-   "words": 0,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
    "entry": "80038F3C",
    "ghidra": "FUN_80038f3c",
    "how": [
@@ -9469,6 +8977,7 @@
     "decomp/hiro1/assets/hiro1_clips.c",
     "decomp/kelly1/assets/kelly1_clips.c",
     "decomp/kittyn1/assets/kittyn1_clips.c",
+    "decomp/main_executable/readable/pose_blend.c",
     "decomp/pinky/assets/pinky_clips.c",
     "decomp/robo1/assets/robo1_clips.c",
     "decomp/shorty1/assets/shorty1_clips.c",
@@ -9492,6 +9001,7 @@
    "confidence": [],
    "c_files": [
     "decomp/main_executable/readable/battle_camera.c",
+    "decomp/main_executable/readable/pose_blend.c",
     "decomp/robo1/stage/robo1_stage.c"
    ],
    "tests": [
@@ -9514,7 +9024,8 @@
    "c_files": [
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/hamm/hamm_burger.c",
-    "decomp/kittyn1/overlay/kittyn1_attack.c"
+    "decomp/kittyn1/overlay/kittyn1_attack.c",
+    "decomp/main_executable/readable/stage_visibility.c"
    ],
    "tests": [
     "test_gaso_overlay.py",
@@ -9687,6 +9198,7 @@
     "decomp/endings/readable/ending_pictures.c",
     "decomp/main_executable/readable/actor_root_clamp.c",
     "decomp/main_executable/readable/camera_frame_excerpt.c",
+    "decomp/main_executable/readable/camera_view.c",
     "decomp/main_executable/readable/frame_display.c"
    ],
    "tests": [
@@ -10002,7 +9514,9 @@
     "decomp/hamm/hamm_burger.c",
     "decomp/kelly1/overlay/kelly1_hair.c",
     "decomp/main_executable/readable/actor_package.c",
-    "decomp/main_executable/readable/animation_request.c"
+    "decomp/main_executable/readable/animation_request.c",
+    "decomp/main_executable/readable/camera_view.c",
+    "decomp/main_executable/readable/stage_build_model.c"
    ],
    "tests": [
     "test_kittyn1_overlay.py"
@@ -10030,6 +9544,7 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
+    "decomp/main_executable/readable/point_list.c",
     "decomp/stage_overlays/readable/shorty_panel.c",
     "decomp/stage_overlays/readable/shorty_strip.c"
    ],
@@ -10059,7 +9574,12 @@
     "decomp/main_executable/readable/archive_load.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10081,13 +9601,19 @@
    "c_files": [
     "decomp/main_executable/c_build/archive_dir.c",
     "decomp/main_executable/readable/archive_load.c",
+    "decomp/main_executable/readable/fever_load_step.c",
     "decomp/main_executable/readable/scene_load_step.c",
     "decomp/port_integration/readable/fever_load.c"
    ],
    "tests": [
     "test_port_identity.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10200,6 +9726,8 @@
     "decomp/character_select/readable/select_soundtrack/soundtrack_preload.c",
     "decomp/main_executable/readable/actor_package.c",
     "decomp/main_executable/readable/campaign_new_run.c",
+    "decomp/main_executable/readable/fever_load_step.c",
+    "decomp/main_executable/readable/stage_build_model.c",
     "decomp/main_executable/readable/tim_table_load.c",
     "decomp/port_integration/readable/fever_load.c"
    ],
@@ -10598,12 +10126,18 @@
     "Unknown"
    ],
    "c_files": [
-    "decomp/game_flow/match_judge/match_load.c"
+    "decomp/game_flow/match_judge/match_load.c",
+    "decomp/main_executable/readable/actor_bind.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10694,7 +10228,8 @@
    "c_files": [
     "decomp/main_executable/readable/mesh_draw.c",
     "decomp/main_executable/readable/model_nodes.c",
-    "decomp/main_executable/readable/overlay_loader.c"
+    "decomp/main_executable/readable/overlay_loader.c",
+    "decomp/main_executable/readable/stage_visibility.c"
    ],
    "tests": [
     "test_mesh_draw_skip.py",
@@ -10724,7 +10259,12 @@
     "decomp/port_integration/readable/mode_overlay_load.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10748,7 +10288,12 @@
    "tests": [
     "test_ported_stage_guards.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -10768,7 +10313,12 @@
     "decomp/shorty1/overlay/shorty1_attack.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11235,7 +10785,8 @@
    "c_files": [
     "decomp/character_select/readable/external/ce_external_hooks.c",
     "decomp/gaso/overlay/gaso_attack.c",
-    "decomp/main_executable/readable/frame_display.c"
+    "decomp/main_executable/readable/frame_display.c",
+    "decomp/main_executable/readable/sprite3d.c"
    ],
    "tests": [
     "test_gaso_overlay.py"
@@ -11266,6 +10817,7 @@
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/main_executable/readable/frame_display.c",
     "decomp/main_executable/readable/hit_effects.c",
+    "decomp/main_executable/readable/sprite3d.c",
     "decomp/strike1/overlay/strike1_attack.c"
    ],
    "tests": [
@@ -11291,7 +10843,8 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/frame_display.c",
-    "decomp/main_executable/readable/hit_effects.c"
+    "decomp/main_executable/readable/hit_effects.c",
+    "decomp/main_executable/readable/sprite3d.c"
    ],
    "tests": [],
    "status": "C, no test"
@@ -11312,7 +10865,8 @@
     "Confirmed"
    ],
    "c_files": [
-    "decomp/main_executable/readable/frame_display.c"
+    "decomp/main_executable/readable/frame_display.c",
+    "decomp/main_executable/readable/sprite3d.c"
    ],
    "tests": [],
    "status": "C, no test"
@@ -11333,7 +10887,8 @@
     "Confirmed"
    ],
    "c_files": [
-    "decomp/main_executable/readable/frame_display.c"
+    "decomp/main_executable/readable/frame_display.c",
+    "decomp/main_executable/readable/sprite3d.c"
    ],
    "tests": [],
    "status": "C, no test"
@@ -11428,7 +10983,12 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11508,12 +11068,40 @@
     "decomp/endings/readable/ending_subtitles.c",
     "decomp/game_flow/match_judge/match_frame.c",
     "decomp/game_flow/match_judge/match_judge.c",
+    "decomp/main_executable/readable/actor_dispatch.c",
     "decomp/main_executable/readable/battle_support.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800306B4",
+   "ghidra": "FUN_800306b4",
+   "how": [
+    "final-link rewrite: native_tables/save_block index edit (3 words)"
+   ],
+   "words": 3,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/actor_dispatch.c"
+   ],
+   "tests": [],
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11540,7 +11128,12 @@
     "test_capoeira1_overlay.py",
     "test_shorty1_overlay.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11571,7 +11164,12 @@
     "decomp/shorty1/overlay/shorty1_overlay.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11589,12 +11187,40 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/main_executable/readable/fever_load_step.c",
     "decomp/port_integration/readable/fever_load.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80031740",
+   "ghidra": "FUN_80031740",
+   "how": [
+    "changed"
+   ],
+   "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/stage_build_model.c"
+   ],
+   "tests": [],
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11684,7 +11310,12 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Main Executable",
@@ -11955,6 +11586,7 @@
    "confidence": [],
    "c_files": [
     "decomp/kelly1/overlay/kelly1_hair.c",
+    "decomp/main_executable/readable/gte_dot.c",
     "decomp/main_executable/readable/hit_effects.c",
     "decomp/main_executable/readable/mesh_draw.c",
     "decomp/shorty1/overlay/shorty1_hair.c"
@@ -12070,6 +11702,526 @@
   {
    "module": "Main Executable",
    "module_id": "main",
+   "entry": "80036310",
+   "ghidra": "FUN_80036310",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036424",
+   "ghidra": "FUN_80036424",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036618",
+   "ghidra": "FUN_80036618",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036778",
+   "ghidra": "FUN_80036778",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036874",
+   "ghidra": "FUN_80036874",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800369B0",
+   "ghidra": "FUN_800369b0",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036AAC",
+   "ghidra": "FUN_80036aac",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036BE8",
+   "ghidra": "FUN_80036be8",
+   "how": [
+    "called by CE code in Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036D90",
+   "ghidra": "FUN_80036d90",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036E44",
+   "ghidra": "FUN_80036e44",
+   "how": [
+    "changed"
+   ],
+   "words": 1,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80036F20",
+   "ghidra": "FUN_80036f20",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003703C",
+   "ghidra": "FUN_8003703c",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037188",
+   "ghidra": "FUN_80037188",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8003728C",
+   "ghidra": "FUN_8003728c",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "800373B0",
+   "ghidra": "FUN_800373b0",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037464",
+   "ghidra": "FUN_80037464",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037534",
+   "ghidra": "FUN_80037534",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037614",
+   "ghidra": "FUN_80037614",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037710",
+   "ghidra": "FUN_80037710",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037824",
+   "ghidra": "FUN_80037824",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037960",
+   "ghidra": "FUN_80037960",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037A14",
+   "ghidra": "FUN_80037a14",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037AE4",
+   "ghidra": "FUN_80037ae4",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037B98",
+   "ghidra": "FUN_80037b98",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037C68",
+   "ghidra": "FUN_80037c68",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037D1C",
+   "ghidra": "FUN_80037d1c",
+   "how": [
+    "changed"
+   ],
+   "words": 1,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037DF8",
+   "ghidra": "FUN_80037df8",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037EB8",
+   "ghidra": "FUN_80037eb8",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80037F98",
+   "ghidra": "FUN_80037f98",
+   "how": [
+    "function pointer (CE value) in a CE-changed word of Main Executable",
+    "original call target of a CE-changed site in Main Executable"
+   ],
+   "words": 0,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/mesh_draw.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
    "entry": "8003804C",
    "ghidra": "FUN_8003804c",
    "how": [
@@ -12118,7 +12270,6 @@
    ],
    "c_files": [
     "decomp/main_executable/c_build/xa_map.c",
-    "decomp/main_executable/readable/xa_play.c",
     "decomp/main_executable/readable/xa_track_map.c"
    ],
    "tests": [
@@ -12586,7 +12737,6 @@
    "c_files": [
     "decomp/feature_integration/retail_xa_helpers.c",
     "decomp/main_executable/readable/archive_load.c",
-    "decomp/main_executable/readable/xa_play.c",
     "decomp/main_executable/readable/xa_track_map.c"
    ],
    "tests": [
@@ -12877,7 +13027,10 @@
     "decomp/kelly1/overlay/kelly1_attack.c",
     "decomp/main_executable/readable/actor_package.c",
     "decomp/main_executable/readable/hit_effects.c",
+    "decomp/main_executable/readable/mesh_draw.c",
     "decomp/main_executable/readable/model_nodes.c",
+    "decomp/main_executable/readable/sprite3d.c",
+    "decomp/main_executable/readable/stage_visibility.c",
     "decomp/pinky/overlay/pinky_tarot.c",
     "decomp/shorty1/overlay/shorty1_attack.c",
     "decomp/stage_overlays/readable/comet_floor_grid.c",
@@ -12932,7 +13085,10 @@
     "decomp/kelly1/overlay/kelly1_attack.c",
     "decomp/main_executable/readable/actor_package.c",
     "decomp/main_executable/readable/hit_effects.c",
+    "decomp/main_executable/readable/mesh_draw.c",
     "decomp/main_executable/readable/model_nodes.c",
+    "decomp/main_executable/readable/sprite3d.c",
+    "decomp/main_executable/readable/stage_visibility.c",
     "decomp/pinky/overlay/pinky_tarot.c",
     "decomp/shorty1/overlay/shorty1_attack.c",
     "decomp/stage_overlays/readable/comet_floor_grid.c",
@@ -12982,6 +13138,9 @@
     "decomp/main_executable/readable/actor_package.c",
     "decomp/main_executable/readable/frame_display.c",
     "decomp/main_executable/readable/hit_effects.c",
+    "decomp/main_executable/readable/point_list.c",
+    "decomp/main_executable/readable/sprite3d.c",
+    "decomp/main_executable/readable/stage_visibility.c",
     "decomp/shorty1/overlay/shorty1_attack.c",
     "decomp/stage_overlays/readable/comet_sky.c",
     "decomp/strike1/overlay/strike1_attack.c"
@@ -13049,6 +13208,7 @@
     "decomp/game_flow/match_judge/hud_popups.c",
     "decomp/gaso/overlay/gaso_attack.c",
     "decomp/hiro1/overlay/hiro1_attack.c",
+    "decomp/main_executable/readable/camera_view.c",
     "decomp/pinky/overlay/pinky_tarot.c"
    ],
    "tests": [
@@ -13072,6 +13232,7 @@
    "names": [],
    "confidence": [],
    "c_files": [
+    "decomp/main_executable/readable/camera_view.c",
     "decomp/stage_overlays/readable/shorty_sprite.c"
    ],
    "tests": [
@@ -13575,6 +13736,7 @@
     "decomp/main_executable/readable/font_text.c",
     "decomp/main_executable/readable/hit_effects.c",
     "decomp/main_executable/readable/scene_load_step.c",
+    "decomp/main_executable/readable/sprite3d.c",
     "decomp/pinky/overlay/pinky_tarot.c",
     "decomp/shorty1/overlay/shorty1_attack.c",
     "decomp/stage_overlays/readable/shorty_sky.c",
@@ -13641,6 +13803,7 @@
     "decomp/heat1/overlay/heat1_attack.c",
     "decomp/hiro1/overlay/hiro1_attack.c",
     "decomp/kelly1/overlay/kelly1_attack.c",
+    "decomp/main_executable/readable/sprite3d.c",
     "decomp/pinky/overlay/pinky_tarot.c",
     "decomp/shorty1/overlay/shorty1_attack.c",
     "decomp/stage_overlays/readable/shorty_panel.c",
@@ -13885,6 +14048,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/fever_load_step.c",
     "decomp/port_integration/readable/fever_load.c"
    ],
    "tests": [],

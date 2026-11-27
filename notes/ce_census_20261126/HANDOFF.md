@@ -308,6 +308,36 @@ final_link_g1..g5.py, re-run here): every copy passes USA, prelink and disc. Ful
   the executable, so Hud_DrawNameLabel's final-mode pass was not seen), and two runners reporting one entry merge
   (a fail in either wins). record_proofs.py still writes those rows' proof fields to the executable annotations only.
 
+## Batch 8 (2026-11-27): actors, archive, overlays and scene loading (group X3)
+
+14 executable routines, tools/proof_units/exe_x3.py, all pass retail / ce / final at 1000 states (42/42, re-run here);
+retail block coverage complete except traps and impossible values; every BAG2CE / BAG2CE_LINKED removal and a vanilla
+constant per routine fail (delegated agent's mutation runs).
+
+| Entry | Routine | C | CE diff |
+|---|---|---|---|
+| 8002A858 | Actor_ClampRootTravel | actor_root_clamp.c | BAG2CE: guard 8002DA20 (id < 19, costume < 2, no BAG1 camera word) else 800403E0 (stub; the disc's BAG1 soft clamp is not covered here) |
+| 8002A6C0 | ModeOverlay_Load | overlay_loader.c | BAG2CE: frame 0x15068 -> 0x19068 (buffer offsets logged by the stubs) |
+| 8001F454 / 8001F5E8 | Archive_OpenToc / Archive_StartRead | archive_load.c | LINKED: `#include "../c_build/archive_dir.c"` (the shipped source, one implementation) |
+| 80030600 / 800306B4 | Actor_SendEvent / Actor_SendClipEvent | actor_dispatch.c | LINKED: event / handler-C tables 19/18 -> 32 rows, handler C at 8005E880 |
+| 8002F1EC | Exe_FrameUpdateB | stage_visibility.c | BAG2CE: CE_HammStageCull 8004BD18 inline |
+| 800313EC | Fever_LoadStep | fever_load_step.c | BAG2CE: costumes 4/5 row 0x32, 2/3 row 0x2A for 0x14 |
+| 80029088 | Actor_BindData | actor_bind.c | BAG2CE: no giant when g_Stage11Side < 0; LINKED: ids 12..26 height from the s8 table 80052C7C |
+| 80031740 | Stage_BuildModel | stage_build_model.c | BAG2CE: word stores clear bytes +3, +6..7 |
+| 80033324 | Scene_LoadStep | scene_load_step.c | ~18 BAG2CE + ~19 LINKED blocks (roster bind, 32-row tables, VS portraits, Frida id 19, added stages, route icons) |
+| 80030A4C / 80030704 / 8002BEB4 | Actor_LoadModelPackage / Actor_LoadCompanion / Actor_PoseAndDraw | actor_package.c | BAG2CE: prop hook 800240AC; LINKED: 32-row tables, g_TemplateBranch, PropClass hook |
+
+Findings: the Robo-Z giant scale is 1/14 (mult-high 0x92492493 then sra 3), not the 1/7 of older notes; the disc's
+PropClass hook uses xor where prelink used or (differs only for costumes >= 4 on ids 4..7 / 12..15); the PropClass
+hook covers ids 19..26 (model_prop_class.c said 22..26). Unproven: Scene_LoadStep's Studio-image jump to the empty
+8005FE90 for a route opponent >= 12 outside 19..22 (states avoid it). Names Likely: Actor_SendClipEvent,
+Stage_BuildModel, Actor_PoseAndDraw, Sprite_DrawMirrored, Stage_Install; Scene_Install* / Scene_Build* Speculative.
+Ghidra renames pending (own CodeBrowser).
+
+Runner: units may set `modes` (FINAL_ONLY units from a proof_units module run in final mode only) and
+`not_in={mode: reason}` (recorded as result 'n/a', not run: no routine at that entry in that reference); the census
+accepts a final 'n/a'.
+
 ## Fixed oracle
 
 `HudPopupsDifferential.test_equal_on_random_states` failed because the native (Studio) image jumped to the fresh

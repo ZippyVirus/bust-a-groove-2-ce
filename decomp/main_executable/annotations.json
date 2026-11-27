@@ -36,7 +36,8 @@
    "component": "Main Executable",
    "name": "Actor_ClampRootTravel",
    "confidence": "Confirmed",
-   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024. Original8002A858..8002A937 reconciled in readable/actor_root_clamp.c and native_clamp_listing.txt. CE framing guard uses installed stage-camera call, not spawn!=origin: native ending scripts deliberately change their clamp origin (Kitty timer2136 origin(0,80,-4550), spawn(-672,0,0))."
+   "evidence": "Retail routine computes XZ distance from origin param1 to world position param2 and subtracts normalized excess beyond param3 from permanent anchor param4. Animation update passes actor+810 and actor+14B8. Separate from clip-transition rebasing; observed Hamm anchor drift until the shared CE import guard was added. See notes/hamm_movement_20261024. Original8002A858..8002A937 reconciled in readable/actor_root_clamp.c and native_clamp_listing.txt. CE framing guard uses installed stage-camera call, not spawn!=origin: native ending scripts deliberately change their clamp origin (Kitty timer2136 origin(0,80,-4550), spawn(-672,0,0)).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_ClampRootTravel (decomp/main_executable/readable/actor_root_clamp.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80048234",
@@ -508,29 +509,33 @@
    "address": "80029088",
    "component": "Main Executable",
    "name": "Actor_BindData",
-   "confidence": "Unknown",
-   "evidence": "(obj, data): binds a dancer object to its data at scene setup. Confirmed excerpt (2026-11-07, readable/actor_floor_offset.c): 80029390..800293CC gives ids 12+ a vertical bind offset from 80052C9C[id - 12] (negative lowers the dancer; runtime-checked with Burger Dog), then scales by CharDrawParam and calls 8002B40C with the {x, y, z} bind position. CE rewrites that excerpt twice: the range fix (ids 12..18) and tools/roster.py draw_offset_hook (ids 12..26 from the byte table at 80052C7C, the roster slots written by their records)."
+   "confidence": "Confirmed",
+   "evidence": "(obj, data): binds a dancer object to its data at scene setup. Confirmed excerpt (2026-11-07, readable/actor_floor_offset.c): 80029390..800293CC gives ids 12+ a vertical bind offset from 80052C9C[id - 12] (negative lowers the dancer; runtime-checked with Burger Dog), then scales by CharDrawParam and calls 8002B40C with the {x, y, z} bind position. CE rewrites that excerpt twice: the range fix (ids 12..18) and tools/roster.py draw_offset_hook (ids 12..26 from the byte table at 80052C7C, the roster slots written by their records).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_BindData (decomp/main_executable/readable/actor_bind.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80030600",
    "component": "Main Executable",
    "name": "Actor_SendEvent",
    "confidence": "Confirmed",
-   "evidence": "2026-11-06 instructions 80030600..800306B0: handler 0x800565DC[(actor side & 1) * 19 + character](actor, event); word +4 & 0x2FF == 0x20C (character 12 Columbo, companion bit) uses entry 5 of the row. readable/battle_support.c."
+   "evidence": "2026-11-06 instructions 80030600..800306B0: handler 0x800565DC[(actor side & 1) * 19 + character](actor, event); word +4 & 0x2FF == 0x20C (character 12 Columbo, companion bit) uses entry 5 of the row. readable/battle_support.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_SendEvent (decomp/main_executable/readable/actor_dispatch.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80033324",
    "component": "Main Executable",
    "name": "Scene_LoadStep",
-   "confidence": "Likely",
-   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry."
+   "confidence": "Confirmed",
+   "evidence": "(0) start, (1) poll; 0 = done (docs/ANSWER_KEY_STAGES.md, docs/RESEARCH.md). CE 2026-11-02: its first two instructions moved to Roster_SceneEntry in the freed RAM (tools/roster.py), which runs Roster_Bind when a0 == 0. Map-node sprite fields around80034770..800348CC are reconciled in readable/campaign_map_sprite_excerpt.c: native shade128/96, node XY, descriptor+rect UV, CLUT and unsigned record width/height. Separate height-table pointer must follow the base. The port shadow correction edits only TIM pixels, not this renderer. CE 2026-11-18: the first word is j Song_SceneEntry (tools/soundtrack_pick.py), which clears the rolled soundtrack key when a0 == 0 (one variant roll per scene load) and continues at Roster_SceneEntry.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Scene_LoadStep (decomp/main_executable/readable/scene_load_step.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800313EC",
    "component": "Main Executable",
    "name": "Fever_LoadStep",
-   "confidence": "Likely",
-   "evidence": "(0) start loading the Fever routine, (1) poll (notes/FRIDA_PORT_RESEARCH.md section 12)."
+   "confidence": "Confirmed",
+   "evidence": "(0) start loading the Fever routine, (1) poll (notes/FRIDA_PORT_RESEARCH.md section 12).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Fever_LoadStep (decomp/main_executable/readable/fever_load_step.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80011C3C",
@@ -557,8 +562,9 @@
    "address": "8002F1EC",
    "component": "Main Executable",
    "name": "Exe_FrameUpdateB",
-   "confidence": "Likely",
-   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity. 2026-11-18 (listing, built image): the per-object allowance K = g_StageCullScale[kind] (80052E1C) is loaded into s1 once before the object loop (8002F298), read only by the divu in the bltz delay slot (8002F320, r = K / otz) and reassigned at 8002F42C after the loop; 2026-11-19: the WIDESCREEN CE_WsCullFlag (8004BD18) is removed; CE_HammStageCull (8004BD18, called at 8002F314, NEW CE CODE) sets K = 0x10000000 and accepts the GTE flag on Hamm's stage only (every object with an origin in the depth window is drawn). BAG1 USA's twin of this loop is 80037A40..80037B78 (K table 80056D4C, 0xC0000 on every stage). Readable: readable/stage_visibility.c."
+   "confidence": "Confirmed",
+   "evidence": "2026-11-06 Studio pseudocode: per-frame stage update and draw. Stage-kind callback 0x80052F44 before and 0x80052F78 after; RotTransPers on-screen test of each stage node; Stage_DrawNodeList for visible nodes (forced visible nodes for stage kinds 5, 6, 12). Runs while paused and in overlay 3. Name kept for continuity. 2026-11-18 (listing, built image): the per-object allowance K = g_StageCullScale[kind] (80052E1C) is loaded into s1 once before the object loop (8002F298), read only by the divu in the bltz delay slot (8002F320, r = K / otz) and reassigned at 8002F42C after the loop; 2026-11-19: the WIDESCREEN CE_WsCullFlag (8004BD18) is removed; CE_HammStageCull (8004BD18, called at 8002F314, NEW CE CODE) sets K = 0x10000000 and accepts the GTE flag on Hamm's stage only (every object with an origin in the depth window is drawn). BAG1 USA's twin of this loop is 80037A40..80037B78 (K table 80056D4C, 0xC0000 on every stage). Readable: readable/stage_visibility.c.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Exe_FrameUpdateB (decomp/main_executable/readable/stage_visibility.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800187B0",
@@ -828,7 +834,8 @@
    "component": "Main Executable",
    "name": "Archive_StartRead",
    "confidence": "Confirmed",
-   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c; it returns the size rounded up to 16 bytes. Only row 13 (Character Select 8009284C) sees a change, 4 bytes (notes/character_capacity/research/size_users.py)."
+   "evidence": "Reads the entry offset/size from the RAM TOC (8005E7F0), CdIntToPos(CdPosToInt(8005E7D8)+offset/2048), CdControl(2=Setloc), CdRead(sectors, dest, 0x80); returns the size (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c; it returns the size rounded up to 16 bytes. Only row 13 (Character Select 8009284C) sees a change, 4 bytes (notes/character_capacity/research/size_users.py).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Archive_StartRead (decomp/main_executable/readable/archive_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001F69C",
@@ -970,7 +977,8 @@
    "component": "Main Executable",
    "name": "Archive_OpenToc",
    "confidence": "Confirmed",
-   "evidence": "Called once from Game_Main 8001E8F4. Builds \"\\NAME;1\" (800102B4/800102B8, upper-cased), CdSearchFile 80040FCC, CdRead 2 sectors (4096 B, room for 511 entries) into a stack buffer until the read succeeds and IsDf2Magic holds, stores the CdlFILE at 8005E7D8, Memcpy_Fast 0xFB0 bytes (501 entries) to 8005E7F8 and points g_ArchiveToc there; returns the count. Globals follow the copy at 8005F7A8, so rows cannot be appended without moving them (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c (compact RAM directory); the Studio program keeps the retail bytes."
+   "evidence": "Called once from Game_Main 8001E8F4. Builds \"\\NAME;1\" (800102B4/800102B8, upper-cased), CdSearchFile 80040FCC, CdRead 2 sectors (4096 B, room for 511 entries) into a stack buffer until the read succeeds and IsDf2Magic holds, stores the CdlFILE at 8005E7D8, Memcpy_Fast 0xFB0 bytes (501 entries) to 8005E7F8 and points g_ArchiveToc there; returns the count. Globals follow the copy at 8005F7A8, so rows cannot be appended without moving them (decomp/main_executable/readable/archive_load.c). CE 2026-11-02: the final link replaces this routine with decomp/main_executable/c_build/archive_dir.c (compact RAM directory); the Studio program keeps the retail bytes.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Archive_OpenToc (decomp/main_executable/readable/archive_load.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001F8B4",
@@ -1074,8 +1082,9 @@
    "address": "80030A4C",
    "component": "Main Executable",
    "name": "Actor_LoadModelPackage",
-   "confidence": "Likely",
-   "evidence": "Studio/retail bytes 80030A4C..800313E8: reads the model package children (Archive_GetChild 8001F8CC x2), builds the clip tables +0x824/+0x828/+0x82C, loads nodes (Model_LoadNode), calls CharOverlay_Init/Setup [side][id] (80054964/800549FC), then the prop-object count 800310E0..80031174 (decomp/main_executable/readable/model_prop_class.c) for child 2 into 80060E20/28."
+   "confidence": "Confirmed",
+   "evidence": "Studio/retail bytes 80030A4C..800313E8: reads the model package children (Archive_GetChild 8001F8CC x2), builds the clip tables +0x824/+0x828/+0x82C, loads nodes (Model_LoadNode), calls CharOverlay_Init/Setup [side][id] (80054964/800549FC), then the prop-object count 800310E0..80031174 (decomp/main_executable/readable/model_prop_class.c) for child 2 into 80060E20/28.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_LoadModelPackage (decomp/main_executable/readable/actor_package.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800240AC",
@@ -1197,7 +1206,8 @@
    "component": "Main Executable",
    "name": "Actor_LoadCompanion",
    "confidence": "Confirmed",
-   "evidence": "2026-11-09 Studio pseudocode and bytes: reads the next model-package child (Archive_GetChild), shares the main actor's clip data (+0x10), writes id/side+2/costume, node list, clip tables +0x820..+0x82C, node maps 0xFF, then the companion's node map: id 6 -> 801CF6B0/801D6D04, id 12 -> 801CED3C/801D6390 (overlay +0x282C), else CharOverlay_Init[side][id]; inactive (+0 = 0); stores it in slots[1]. Called from Actor_LoadModelPackage for ids 5 (companion 12), 6, 10, 14. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)"
+   "evidence": "2026-11-09 Studio pseudocode and bytes: reads the next model-package child (Archive_GetChild), shares the main actor's clip data (+0x10), writes id/side+2/costume, node list, clip tables +0x820..+0x82C, node maps 0xFF, then the companion's node map: id 6 -> 801CF6B0/801D6D04, id 12 -> 801CED3C/801D6390 (overlay +0x282C), else CharOverlay_Init[side][id]; inactive (+0 = 0); stores it in slots[1]. Called from Actor_LoadModelPackage for ids 5 (companion 12), 6, 10, 14. decomp/main_executable/readable/template_branches.c, tools/roster_template_branches.py (2026-11-09)",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Actor_LoadCompanion (decomp/main_executable/readable/actor_package.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8002C0EC",
@@ -1385,7 +1395,8 @@
    "component": "Main Executable",
    "name": "Mode_LoadOverlay",
    "confidence": "Confirmed",
-   "evidence": "Disassembly 2026-11-23: frame 0x19068 (CE Studio edit; retail 0x15068). mode < 5: Archive_LoadEntry(g_ModeEntry[mode] (80052CBC), sp+0x10) until IsDbiMagic; else loads to sp+0xA830 until IsBpeMagic and Bpe_Decompress into sp+0x10. Then Overlay_Install(sp+0x10, *(80010E50) = 8008F6C0). Whole-sector reads: a top-level overlay entry is limited to 50 sectors. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c"
+   "evidence": "Disassembly 2026-11-23: frame 0x19068 (CE Studio edit; retail 0x15068). mode < 5: Archive_LoadEntry(g_ModeEntry[mode] (80052CBC), sp+0x10) until IsDbiMagic; else loads to sp+0xA830 until IsBpeMagic and Bpe_Decompress into sp+0x10. Then Overlay_Install(sp+0x10, *(80010E50) = 8008F6C0). Whole-sector reads: a top-level overlay entry is limited to 50 sectors. notes/code_space_20261123/HANDOFF.md; readable/overlay_loader.c",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit ModeOverlay_Load (decomp/main_executable/readable/overlay_loader.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001F7E0",

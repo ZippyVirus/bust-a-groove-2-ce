@@ -143,6 +143,104 @@
    "states": 1000,
    "source": "decomp/game_flow/flow/game_flow_finish.c",
    "detail": null
+  },
+  "8002A858": {
+   "unit": "Actor_ClampRootTravel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_root_clamp.c",
+   "detail": null
+  },
+  "8002A6C0": {
+   "unit": "ModeOverlay_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/overlay_loader.c",
+   "detail": null
+  },
+  "8001F454": {
+   "unit": "Archive_OpenToc",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "8001F5E8": {
+   "unit": "Archive_StartRead",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "80030600": {
+   "unit": "Actor_SendEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "800306B4": {
+   "unit": "Actor_SendClipEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "8002F1EC": {
+   "unit": "Exe_FrameUpdateB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_visibility.c",
+   "detail": null
+  },
+  "800313EC": {
+   "unit": "Fever_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/fever_load_step.c",
+   "detail": null
+  },
+  "80029088": {
+   "unit": "Actor_BindData",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_bind.c",
+   "detail": null
+  },
+  "80031740": {
+   "unit": "Stage_BuildModel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_build_model.c",
+   "detail": null
+  },
+  "80030704": {
+   "unit": "Actor_LoadCompanion",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80030A4C": {
+   "unit": "Actor_LoadModelPackage",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "8002BEB4": {
+   "unit": "Actor_PoseAndDraw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80033324": {
+   "unit": "Scene_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/scene_load_step.c",
+   "detail": null
   }
  },
  "ce": {
@@ -285,6 +383,104 @@
    "states": 1000,
    "source": "decomp/game_flow/flow/game_flow_finish.c",
    "detail": null
+  },
+  "8002A858": {
+   "unit": "Actor_ClampRootTravel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_root_clamp.c",
+   "detail": null
+  },
+  "8002A6C0": {
+   "unit": "ModeOverlay_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/overlay_loader.c",
+   "detail": null
+  },
+  "8001F454": {
+   "unit": "Archive_OpenToc",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "8001F5E8": {
+   "unit": "Archive_StartRead",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "80030600": {
+   "unit": "Actor_SendEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "800306B4": {
+   "unit": "Actor_SendClipEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "8002F1EC": {
+   "unit": "Exe_FrameUpdateB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_visibility.c",
+   "detail": null
+  },
+  "800313EC": {
+   "unit": "Fever_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/fever_load_step.c",
+   "detail": null
+  },
+  "80029088": {
+   "unit": "Actor_BindData",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_bind.c",
+   "detail": null
+  },
+  "80031740": {
+   "unit": "Stage_BuildModel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_build_model.c",
+   "detail": null
+  },
+  "80030704": {
+   "unit": "Actor_LoadCompanion",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80030A4C": {
+   "unit": "Actor_LoadModelPackage",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "8002BEB4": {
+   "unit": "Actor_PoseAndDraw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80033324": {
+   "unit": "Scene_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/scene_load_step.c",
+   "detail": null
   }
  },
  "final": {
@@ -426,6 +622,104 @@
    "result": "pass",
    "states": 1000,
    "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "8002A858": {
+   "unit": "Actor_ClampRootTravel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_root_clamp.c",
+   "detail": null
+  },
+  "8002A6C0": {
+   "unit": "ModeOverlay_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/overlay_loader.c",
+   "detail": null
+  },
+  "8001F454": {
+   "unit": "Archive_OpenToc",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "8001F5E8": {
+   "unit": "Archive_StartRead",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "80030600": {
+   "unit": "Actor_SendEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "800306B4": {
+   "unit": "Actor_SendClipEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "8002F1EC": {
+   "unit": "Exe_FrameUpdateB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_visibility.c",
+   "detail": null
+  },
+  "800313EC": {
+   "unit": "Fever_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/fever_load_step.c",
+   "detail": null
+  },
+  "80029088": {
+   "unit": "Actor_BindData",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_bind.c",
+   "detail": null
+  },
+  "80031740": {
+   "unit": "Stage_BuildModel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_build_model.c",
+   "detail": null
+  },
+  "80030704": {
+   "unit": "Actor_LoadCompanion",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80030A4C": {
+   "unit": "Actor_LoadModelPackage",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "8002BEB4": {
+   "unit": "Actor_PoseAndDraw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80033324": {
+   "unit": "Scene_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/scene_load_step.c",
    "detail": null
   }
  },
