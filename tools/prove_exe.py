@@ -45,8 +45,12 @@ OUT = ROOT / 'notes/ce_census_20261126/proof_exe.json'
 BLOB = 0x801A0000
 BLOB_END = 0x801B0000
 SLOTS = 0x80171000              # stub return words
-SP = 0x801F0000                # free in both images (the GF Extension is 801FA000..801FE000)
-STACK = (SP - 0x20000, SP + 0x400)   # frames up to 128 KB (TimTable_DecompressUpload takes 0x15058)
+# The stack lives below the character overlay windows (P1 801CC510.., P2 801D3B64..801DB1B8): until 2026-11-27 it was
+# at 801F0000 with 801D0000..801F0400 excluded from the comparison, which hid an overlay routine's writes into its
+# own copy (found by a Setup proof's mutation check). 801B0000..801CC400 holds frames up to 0x1C000 bytes
+# (TimTable_DecompressUpload takes 0x15058) and touches no code or data of either image.
+SP = 0x801CC000
+STACK = (0x801B0000, SP + 0x400)
 RET = 0x80000300               # return sentinel (never executed)
 GF_BASE = 0x8008F6C0
 SAVED = [R.UC_MIPS_REG_S0, R.UC_MIPS_REG_S1, R.UC_MIPS_REG_S2, R.UC_MIPS_REG_S3, R.UC_MIPS_REG_S4,

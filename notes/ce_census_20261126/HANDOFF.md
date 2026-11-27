@@ -105,11 +105,11 @@ State realism fixes found by the proof (both recorded in the runner): MatchSide.
 | Main Executable | 245 | 7 | 0 | 0 | 81 | 42 | 9 | 106 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
-| Character overlays (P1/P2 copies) | 240 | 0 | 0 | 32 | 2 | 27 | 6 | 173 |
+| Character overlays (P1/P2 copies) | 240 | 32 | 0 | 0 | 2 | 58 | 2 | 146 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 19 | 0 | 0 | 0 | 9 | 3 | 0 | 7 |
-| **All** | 683 | 43 | 0 | 34 | 136 | 158 | 16 | 296 |
+| **All** | 683 | 75 | 0 | 2 | 136 | 189 | 12 | 269 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -230,6 +230,22 @@ and on the disc (300 states each); a guard-less prologue and a wrong side slot b
 
 Census: those Setup rows are "CE proven" (the CE diff), not "proven": the Setup bodies are vanilla but not yet in C.
 The 44 port copies are BAG1 code outside the retail inventory (the port census is still to do).
+
+## Batch 4 (2026-11-27): the vanilla Setup bodies of the 16 effect-module characters
+
+decomp/character_overlays/setup/*.c (Columbo by hand; Heat, Strike, Tsutomu, Shorty, Pander / Comet, Kitty-N, Hiro,
+Chichi and Sally, McLoad / Kelly, Bi-O, Capoeira, Sushi Boy, Michael Doi by three delegated agents, re-run here):
+units in tools/proof_units/character_setups{,_a,_b,_c}.py, one C per character compiled at each copy's base, the
+proven registration first as FX_REGISTER() under `#if BAG2CE`. Every copy (costume 1 and 2, P1 and P2; Capoeira
+costume 2 is a different module in CE, its retail bytes equal costume 1) passes USA, prelink and disc: 207/207 with
+the executable units (1,000 states each, prove_exe.py full run 2026-11-27). P2 is a different build for Kitty-N, Bi-O
+and Tsutomu (other offsets, same code); the C picks callees with `#if OVL_BASE == 0x801D3B64u`. Every retail block is
+covered; per-character mutations are detected (the agents' reports: node numbers, map bytes, call arguments,
+store order). Callees are stubs with neutral or Likely names; their bodies are not decompiled.
+
+**Harness fix (2026-11-27):** prove_exe.py's stack window 801D0000..801F0400 was excluded from the comparison and
+hid writes into the P2 overlay window and the top of P1 (Strike, Shorty and Sushi Boy mutations passed before the
+fix). The stack is now at 801CC000, excluded 801B0000..801CC400; everything was re-run after the fix.
 
 ## Fixed oracle
 
