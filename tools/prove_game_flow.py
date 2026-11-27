@@ -52,12 +52,34 @@ def units():
     miss = lambda s, side: {**M.STUBS, **({0x800916F8: 'HudPopup_DrawMissText'} if side == 'ref' else
                                           {s['HudPopup_DrawMissText']: 'HudPopup_DrawMissText'})}
     plain = lambda s, side: dict(M.STUBS)
-    return [
+    # the HUD routines (timing_display.c, meter_hud.c; tools/proof_units/game_flow_hud.py, 2026-11-27)
+    from proof_units import game_flow_hud as H
+    H.mask_extension()           # CE: the extension's CE-only meter statics, as the pool's (NEW_STATE)
+    real = H.sprites_realistic   # g_HudSprites texture pages as GetTPage makes them
+    hud = [
+        ('HudScoreColor', (0x800946D8,), H.score_color_state, plain),
+        ('HudScore', (0x80094B44,), H.score_draw_state, plain),
+        ('HudPanels', (0x80093FA4, 0x800940FC, 0x8009424C), H.panel_state, plain),
+        ('HudGradient', (0x80095520, 0x80095704), H.gradient_state, plain),
+        ('HudButtonPopup', (0x800958F4,), H.button_state, plain),
+        ('HudCommandRow', (0x80097DA0, 0x800981D4, 0x80098610), H.row_state, plain),
+        ('HudBanners', (0x80092FB8, 0x800931E0, 0x80093404, 0x80093620, 0x80093840, 0x80092A10, 0x80092B28,
+                        0x80092E78), H.hud_state, plain),
+        ('HudStageNumber', (0x80092C44,), H.stage_state, plain),
+        ('HudJitterWord', (0x80092818,), H.jitter_state, plain),
+        ('HudQuadY85', (0x800919F8,), H.y85_state, plain),
+        ('HudRetryMenu', (0x80095F90,), H.retry_state, plain),
+        ('HudNameLabel', (0x80093D88,), H.name_state, plain),
+        # HudPopup_DrawMissText (800916F8) has no entry in the compiled pool: it runs inside the overlay, unstubbed
+        ('HudMissText', (0x80093AD4,), H.miss_state, plain),
+        ('HudStock', (0x80095004, 0x800951F0), H.stock_state, H.stock_stubs),
+    ]
+    return hud + [
         ('CommandSelect', (0x80099280,), M.command_select_state, plain),
         ('LampMeter', M.LampMeterDifferential.entries, M.lamp_state, plain),
         ('PracticeScreens', M.PracticeScreensDifferential.entries, M.practice_state, plain),
         ('HudPopup', M.HudPopupDifferential.entries, M.popup_state, plain),
-        ('HudPopups', M.HudPopupsDifferential.entries, M.popups_state, miss),
+        ('HudPopups', M.HudPopupsDifferential.entries, real(M.popups_state), miss),
         ('MatchFlow', M.MatchFlowDifferential.entries, M.flow_state, plain),
         ('RetryMenu', M.RetryMenuDifferential.entries, M.pause_state, plain),
         # the banner routines are their own proofs (test_song_title.py): stubbed at their native entries in both

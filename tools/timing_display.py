@@ -474,7 +474,8 @@ def compile_code(work=None, override=None, defines=()):
         b=out.read_bytes()
         if len(b)>size: raise ValueError('Compiler output escaped slot')
         blobs[address]=b+bytes(size-len(b))
-    blobs[0x8009EBFC]=bytes((5,5,5)) # New CE policy: yellow battle names in all three modes.
+    if '-DBAG2CE=0' not in defines:   # vanilla proof builds keep retail NameLabel_ClutRowByMode {5, 12, 7}
+        blobs[0x8009EBFC]=bytes((5,5,5)) # New CE policy: yellow battle names in all three modes.
 
     (WORK/'timing.dis.txt').write_text(subprocess.check_output([str(tc['objdump']),'-dr',str(elf)],text=True))
     (WORK/'symbols.json').write_text(json.dumps(symbols,indent=2)+'\n')

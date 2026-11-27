@@ -97,11 +97,11 @@ Results (`proof_game_flow.json`, 2,000 random states per entry and reference; 20
 
 State realism fixes found by the proof (both recorded in the runner): MatchSide.cpu_variant only 0..4 in retail mode (a random 0x80 indexes the CPU timing table 1.3 KB back into code bytes that differ between the two images); Sound_CloseBanksFrom records one argument (it has one; a1 was a leftover register). In vanilla mode the reference really runs routines the CE hooks bypassed, so Command_SelectNext (own unit), TimingGauge_ScaleToPixels and the CD loader Match_LoadSharedArchive are stubs on both sides in the units that call them.
 
-## Progress against the census (updated 2026-11-27, disc combat-rebalance-af, 683 rows)
+## Progress against the census (updated 2026-11-27, candidate image 5d9497bc pinned as BAG2_build/tests/candidate-20261126, 683 rows)
 
 | Component | Rows | proven | vanilla proven | CE proven | C + test (loose) | C, no test | annotated only | nothing |
 |---|---|---|---|---|---|---|---|---|
-| Game Flow | 97 | 36 | 0 | 2 | 32 | 27 | 0 | 0 |
+| Game Flow | 97 | 63 | 1 | 0 | 8 | 25 | 0 | 0 |
 | Main Executable | 245 | 7 | 0 | 0 | 81 | 42 | 9 | 106 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
@@ -109,7 +109,7 @@ State realism fixes found by the proof (both recorded in the runner): MatchSide.
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
 | Stage overlays, endings, other | 19 | 1 | 0 | 0 | 9 | 3 | 0 | 6 |
-| **All** | 683 | 142 | 0 | 2 | 136 | 148 | 12 | 243 |
+| **All** | 683 | 169 | 1 | 0 | 112 | 146 | 12 | 243 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -270,6 +270,29 @@ final_link_g1..g5.py, re-run here): every copy passes USA, prelink and disc. Ful
   <Char>_Event everywhere (no behaviour change; the full run above is after the rename).
 - Stubs of note: the two empty Game Flow routines 800976D4 / 800976DC are 8 bytes apart, so their 12-byte stubs
   overlap and a call to D4 also records DC (same on both sides). GTE calls are modelled or recorded.
+
+## Batch 6 (2026-11-27): combat 79ba3357 merged; the Game Flow HUD; every proof on the candidate image
+
+- Merged the combat tip 79ba3357 (it includes the candidate-20261110 merge f8e8a9db: Columbo (1G) reconciliation).
+  Disc combat-rebalance-ag predates that merge (the replay fails in roster.install); the candidate image built from
+  5d9497bc replays byte-exactly from this tree, so it is the reference now: a pinned copy (prelink/, files/, receipts;
+  imported_symbols.json written from the repository's timing receipt, whose regions it equals) at
+  BAG2_build/tests/candidate-20261126 (git-ignored). All runs below are on it.
+- hud_popups.c (by hand) and the HUD unit timing_display.c + meter_hud.c (delegated agent, checked here): retail in
+  `#else`, CE text verbatim; CE pool bytes unchanged (pool sha256 b68e55a4..., receipt regions and symbols equal).
+  15 HUD units in prove_game_flow.py (states in tools/proof_units/game_flow_hud.py). tools/timing_display.py skips
+  the name-colour table write (8009EBFC, CE {5,5,5} / retail {5,12,7}) when -DBAG2CE=0.
+  Limits: the attack-stock meter is compared with the pool build while the shipped one runs from the Game Flow
+  Extension (its extension-only losses() / SHOW STEALER! are CE-only and not exercised); Font_DrawText's stub now
+  returns a scripted width (retail Hud_DrawStageNumber uses it).
+- Stale stubs: a Game Flow pool stub is kept only where that image's own symbol of the name lies (the old
+  CE_TimingNext address 80094104 holds another routine in both pools).
+- Results on the candidate image: final-link replay byte-exact; prove_exe.py 624/624; prove_fx_setup.py 106/106 copies
+  (prelink and disc); prove_game_flow.py 130/130 (every Game Flow unit, HUD included, USA and CE); the match-judge and
+  timing-display test suites pass (one stale mutation string in MatchJudgeDifferential updated: the line reads
+  CPU_LEVEL + (classic ? 0x3C ...) since the 2026-11-23 REVISED answer rule and batch 1's macro).
+- Receipt: input digests refreshed only for the files this branch changed relative to the combat tip (the other
+  digests keep the combat receipt's CRLF values); regions, symbols and ELF unchanged.
 
 ## Fixed oracle
 

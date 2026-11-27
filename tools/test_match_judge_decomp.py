@@ -478,7 +478,7 @@ class MatchJudgeDifferential(unittest.TestCase):
         """Each deliberate error in a copy of match_judge.c must produce a difference."""
         source = T.MATCH_JUDGE.read_text()
         mutations = [
-            ('rand() % 200 < S->cpu_level + 0x3C', 'rand() % 200 < S->cpu_level + 0x3D'),
+            ('rand() % 200 < CPU_LEVEL + (classic ? 0x3C', 'rand() % 200 < CPU_LEVEL + (classic ? 0x3D'),
             ('pts = (T->attack_power - 1) * 200 + 1000;', 'pts = (T->attack_power - 1) * 200 + 1001;'),
             ('if (k > 4) k = 4;', 'if (k > 3) k = 3;'),
             ('J->clip_param = g_BeatTimes[g_BarBeat + nbars * 4 + 3]', 'J->clip_param = g_BeatTimes[g_BarBeat + nbars * 4 + 2]'),

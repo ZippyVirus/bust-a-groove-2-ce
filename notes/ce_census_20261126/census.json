@@ -1,5 +1,5 @@
 {
- "image": "..\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\decomp-proof-3b2856\\BAG2_build\\tests\\candidate-20261126",
  "modules": [
   {
    "id": "dbi_252_0",
@@ -1139,7 +1139,7 @@
      "path": [
       5
      ],
-     "changed_words": 4708,
+     "changed_words": 4707,
      "added": 436
     }
    ],
@@ -5951,7 +5951,7 @@
    "how": [
     "changed"
    ],
-   "words": 67,
+   "words": 66,
    "names": [
     "IconGrid_Draw"
    ],
@@ -7103,7 +7103,11 @@
    "tests": [
     "test_song_title.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7212,7 +7216,7 @@
     "Hud_DrawJitterWord"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7221,7 +7225,11 @@
    "tests": [
     "test_song_title.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7248,7 +7256,11 @@
     "test_ported_stage_guards.py",
     "test_song_title.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7275,7 +7287,11 @@
     "test_ported_stage_guards.py",
     "test_song_title.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7299,7 +7315,11 @@
     "decomp/timing_display/timing_display.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7336,7 +7356,7 @@
     "Continue_DrawGameOver"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7345,7 +7365,11 @@
    "tests": [
     "test_song_title.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7361,8 +7385,7 @@
     "Result_DrawLose1P"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7371,7 +7394,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7387,8 +7414,7 @@
     "Result_DrawWin1P"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7397,7 +7423,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7413,8 +7443,7 @@
     "Result_DrawP1Wins"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7423,7 +7452,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7439,8 +7472,7 @@
     "Result_DrawP2Wins"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7449,7 +7481,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7465,8 +7501,7 @@
     "Result_DrawDraw"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c",
@@ -7475,7 +7510,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7490,7 +7529,7 @@
     "Hud_ResetMatchState"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/hud_popups.c",
@@ -7501,9 +7540,9 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "CE proven",
+   "status": "proven",
    "proof": {
-    "retail": "fail",
+    "retail": "pass",
     "ce": "pass"
    }
   },
@@ -7520,7 +7559,7 @@
     "Hud_DrawMatchOverlay"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/hud_popups.c",
@@ -7530,9 +7569,9 @@
    "tests": [
     "test_match_judge_decomp.py"
    ],
-   "status": "CE proven",
+   "status": "proven",
    "proof": {
-    "retail": "fail",
+    "retail": "pass",
     "ce": "pass"
    }
   },
@@ -7581,7 +7620,12 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "vanilla proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   },
+   "open": "CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check"
   },
   {
    "module": "Game Flow",
@@ -7597,8 +7641,7 @@
     "Hud_DrawScorePanelP1"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c"
@@ -7606,7 +7649,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7622,8 +7669,7 @@
     "Hud_DrawScorePanelP2"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_words_banners_panels.c"
@@ -7631,7 +7677,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7646,13 +7696,17 @@
     "Hud_UpdateScorePanelColors"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
    ],
    "tests": [],
-   "status": "C, no test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7667,7 +7721,7 @@
     "Hud_ScoreColorForScore"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
@@ -7675,7 +7729,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7690,15 +7748,20 @@
     "Hud_DrawScore"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
-    "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
+    "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
+    "decomp/timing_display/timing_display.c"
    ],
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7713,7 +7776,7 @@
     "Hud_DrawAttackStockP1"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/meter_hud.c",
@@ -7723,7 +7786,11 @@
     "test_match_judge_decomp.py",
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7738,7 +7805,7 @@
     "Hud_DrawAttackStockP2"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/meter_hud.c",
@@ -7748,7 +7815,11 @@
     "test_match_judge_decomp.py",
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7768,6 +7839,7 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/game_flow/match_judge/meter_hud.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
    ],
    "tests": [],
@@ -7794,7 +7866,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7817,7 +7893,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7832,7 +7912,7 @@
     "Hud_DrawButtonPopup"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
@@ -7840,7 +7920,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7855,7 +7939,7 @@
     "RetryMenu_Draw"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c",
@@ -7864,7 +7948,11 @@
    "tests": [
     "test_song_title.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8453,8 +8541,7 @@
     "Hud_DrawCommandFrame"
    ],
    "confidence": [
-    "Confirmed",
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c"
@@ -8462,7 +8549,11 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8485,7 +8576,8 @@
     "decomp/character_select/readable/character_select/select_assets.c",
     "decomp/character_select/readable/character_select/select_flow.c",
     "decomp/character_select/readable/select_extension/select_extension.c",
-    "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c"
+    "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/timing_display/timing_display.c"
    ],
    "tests": [
     "test_burger_select.py",
@@ -8506,19 +8598,24 @@
     "Hud_DrawCommandRow"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/combat_fx/combat_fx_module.c",
     "decomp/game_flow/match_judge/match_frame.c",
-    "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c"
+    "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/timing_display/timing_display.c"
    ],
    "tests": [
     "test_combat_rules.py",
     "test_match_judge_decomp.py",
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -8533,7 +8630,7 @@
     "Hud_AddResetDrawMode"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_frame.c",
@@ -8543,7 +8640,11 @@
     "test_match_judge_decomp.py",
     "test_timing_display.py"
    ],
-   "status": "C + test"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -10317,6 +10418,7 @@
    "c_files": [
     "decomp/bdog/assets/bdog_clips.c",
     "decomp/capoeira1/assets/capoeira1_clips.c",
+    "decomp/columbo1/assets/columbo1_clips.c",
     "decomp/gaso/assets/gaso_clips.c",
     "decomp/heat1/assets/heat1_clips.c",
     "decomp/hiro1/assets/hiro1_clips.c",
@@ -12078,6 +12180,7 @@
    ],
    "c_files": [
     "decomp/capoeira1/overlay/capoeira1_overlay.c",
+    "decomp/columbo1/overlay/columbo1_overlay.c",
     "decomp/hiro1/overlay/hiro1_overlay.c",
     "decomp/kittyn1/overlay/kittyn1_overlay.c",
     "decomp/main_executable/readable/model_prop_class.c",

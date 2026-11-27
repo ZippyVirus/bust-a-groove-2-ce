@@ -1,9 +1,171 @@
 {
  "module_id": "dbi_4",
  "module": "Game Flow",
- "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\decomp-proof-3b2856\\BAG2_build\\tests\\candidate-20261126",
  "states": 2000,
  "retail": {
+  "800946D8": {
+   "unit": "HudScoreColor",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80094B44": {
+   "unit": "HudScore",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093FA4": {
+   "unit": "HudPanels",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800940FC": {
+   "unit": "HudPanels",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009424C": {
+   "unit": "HudPanels",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095520": {
+   "unit": "HudGradient",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095704": {
+   "unit": "HudGradient",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800958F4": {
+   "unit": "HudButtonPopup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097DA0": {
+   "unit": "HudCommandRow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800981D4": {
+   "unit": "HudCommandRow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098610": {
+   "unit": "HudCommandRow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092FB8": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800931E0": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093404": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093620": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093840": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092A10": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092B28": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092E78": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092C44": {
+   "unit": "HudStageNumber",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092818": {
+   "unit": "HudJitterWord",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800919F8": {
+   "unit": "HudQuadY85",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095F90": {
+   "unit": "HudRetryMenu",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "HudNameLabel",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093AD4": {
+   "unit": "HudPopups",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095004": {
+   "unit": "HudStock",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800951F0": {
+   "unit": "HudStock",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
   "80099280": {
    "unit": "CommandSelect",
    "result": "pass",
@@ -46,17 +208,11 @@
    "states": 2000,
    "detail": null
   },
-  "80093AD4": {
-   "unit": "HudPopups",
-   "result": "fail",
-   "states": 2000,
-   "detail": "state 0: calls differ\n native   []\n compiled [('CE_TimingNext',)]"
-  },
   "80093954": {
    "unit": "HudPopups",
-   "result": "fail",
+   "result": "pass",
    "states": 2000,
-   "detail": "state 0: 2 bytes differ, first at 8009EE42 (02/01), 8009EE49 (02/01)"
+   "detail": null
   },
   "80096E04": {
    "unit": "MatchFlow",
@@ -234,6 +390,168 @@
   }
  },
  "ce": {
+  "800946D8": {
+   "unit": "HudScoreColor",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80094B44": {
+   "unit": "HudScore",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093FA4": {
+   "unit": "HudPanels",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800940FC": {
+   "unit": "HudPanels",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "8009424C": {
+   "unit": "HudPanels",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095520": {
+   "unit": "HudGradient",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095704": {
+   "unit": "HudGradient",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800958F4": {
+   "unit": "HudButtonPopup",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80097DA0": {
+   "unit": "HudCommandRow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800981D4": {
+   "unit": "HudCommandRow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80098610": {
+   "unit": "HudCommandRow",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092FB8": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800931E0": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093404": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093620": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093840": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092A10": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092B28": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092E78": {
+   "unit": "HudBanners",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092C44": {
+   "unit": "HudStageNumber",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80092818": {
+   "unit": "HudJitterWord",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800919F8": {
+   "unit": "HudQuadY85",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095F90": {
+   "unit": "HudRetryMenu",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "HudNameLabel",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80093AD4": {
+   "unit": "HudPopups",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "80095004": {
+   "unit": "HudStock",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
+  "800951F0": {
+   "unit": "HudStock",
+   "result": "pass",
+   "states": 2000,
+   "detail": null
+  },
   "80099280": {
    "unit": "CommandSelect",
    "result": "pass",
@@ -272,12 +590,6 @@
   },
   "80091C00": {
    "unit": "HudPopup",
-   "result": "pass",
-   "states": 2000,
-   "detail": null
-  },
-  "80093AD4": {
-   "unit": "HudPopups",
    "result": "pass",
    "states": 2000,
    "detail": null
