@@ -9,6 +9,8 @@ import java.nio.file.Path;
 import java.util.Set;
 import com.google.gson.*;
 import ghidra.app.script.GhidraScript;
+import ghidra.app.services.ProgramManager;
+import ghidra.util.Swing;
 import ghidra.framework.model.*;
 import ghidra.program.model.listing.Program;
 
@@ -35,6 +37,16 @@ public class BAG2CE_RefreshComponent extends GhidraScript {
         try { stored = p.getOptions(Program.PROGRAM_INFO).getString("BAG2 CE baseline", ""); }
         finally { p.release(this); }
         if (stored.equals(c.get("baseline_sha256").getAsString())) { println(name + ": current, kept"); return; }
+        // 2026-11-26: a copy open in this script's own CodeBrowser (left on the component's tab) is closed here first,
+        // only when it has no unsaved changes; any other user of the file still refuses.
+        ProgramManager pm = state.getTool() == null ? null : state.getTool().getService(ProgramManager.class);
+        if (pm != null)
+            for (Program open : pm.getAllOpenPrograms())
+                if (open.getDomainFile().equals(f)) {
+                    if (open.isChanged()) throw new IOException(name + " has unsaved changes in the CodeBrowser; save or close it.");
+                    Swing.runNow(() -> pm.closeProgram(open, true));
+                    println(name + ": closed in this CodeBrowser");
+                }
         if (f.isCheckedOut() || f.isBusy()) throw new IOException(name + " is in use; close it first.");
         f.delete();
         println(name + ": stale baseline " + stored + " removed; BAG2CE_Setup imports the current one");

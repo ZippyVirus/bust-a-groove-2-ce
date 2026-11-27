@@ -64,3 +64,25 @@ spacing / cheer / word hiding from the combat line).
   the build). BAG2CE_RefreshComponent refuses while the program is open in the CodeBrowser and patch_bytes refuses
   writes over defined instructions; rerun `studio_ext_refresh.py` once its tab is closed. (BAG2CE_RefreshComponent.java
   was copied unchanged into the primary checkout's ghidra/scripts, Ghidra's registered script folder.)
+
+## Logo and SHOW STEALER! exit (evening)
+
+User: "Finish what's not done" (after the smoothed CE logo and the SHOW STEALER! break-up exit were verified on combat
+disc combat-rebalance-ah, commit 7efb8ef3).
+
+- 054aa52f: merge of combat 7efb8ef3 on top of local f5a6225b (the retail Game Flow decomp merge). No conflicts.
+- Build fixes, no source changes: `game_flow_extension.py map-workspace` (the extension C changed); the
+  controller-remapping receipt hashes the CRLF copy of tools/options_menus/remapping.c, but the 13:38 EOL cleanup
+  before 5d9497bc had put the LF checkout back. `notes/combat_rebalance_20261117/tools/crlf_mirror.py apply` before
+  the build, `restore` after it (mirrored 1 file).
+- Shared image `BAG2_build/candidate` (ce_build build --experiment community, Game Flow Extension on): port gate
+  **1010 tests OK** (1 skipped), BAG1 compatibility for all 13 ports; CRC32 **452E8F0B**, sha256 bc4834e2254bc1ce....
+- Cold boots of the shared image (combat DuckStation, MCP 2433, private card), records in the combat worktree's
+  `notes/combat_rebalance_20261117/runtime/cand/`: the title (smoothed COMMUNITY EDITION strip, black outlines,
+  title blue through the clear texels); VERSUS Heat v Hiro, FORCED steal: SHOW STEALER! holds one bar, breaks into
+  shards that spin and fall, none left by frame 180; packet buffer peak 14,100 of 19,328 bytes (8,736 before the steal).
+- Canonical Studio: `studio_ext_refresh.py` (log `studio_ext_refresh.log`). BAG2CE_RefreshComponent now closes the
+  component in its own CodeBrowser first when it has no unsaved changes (it was left open on that tab, which blocked
+  the refresh since the afternoon); the stale baseline was removed, BAG2CE_Setup imported the current one,
+  ApplyAnnotations named it (42 applied), saved; export equals this checkout's edits.json in every component. The
+  script change is in ghidra/scripts and copied to the primary checkout's ghidra/scripts (registered folder).
