@@ -46,10 +46,14 @@ try:
     time.sleep(1.5)
     call('set_speed', speed=1)
     say('VERSUS select, P1 opens on cell', cursor(0))
-    drv.choose(0)                                         # Strike
-    tap('Up', .6)                                         # wrap: RANDOM
+    drv.choose(23)                                        # RANDOM_OBJECT (bottom right; drv.GRID)
+    out['shots'] = []
+    for i in range(3):                                    # the cycling RANDOM panel while choosing
+        out['shots'].append(Path(shot(f'random_stage_choose_{i}', HERE)).name)
+        time.sleep(.3)
     say('P1 on', cursor(0))
     tap('Cross', .8); tap('Cross', 1.0)
+    out['p1_after_decide'] = cursor(0)
     for _ in range(4):                                    # the CPU's pick, mode and CPU LEVEL boxes
         if select_state() == 3:
             break
@@ -65,6 +69,7 @@ try:
     time.sleep(.8)
     out['random_stage_slot'] = rt(CURSORS + 0x40 + 0x1A, 1)[0]
     p = shot('random_stage_0_select', HERE)
+    out['p1_at_stage_select'] = cursor(0)
     say('RANDOM stage slot', out['random_stage_slot'], 'shot', Path(p).name)
     tap('Cross', 0.05)
     frames = []

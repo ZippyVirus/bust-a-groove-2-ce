@@ -1,15 +1,22 @@
 {
  "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-ag\\BAG2CE_USA.cue",
  "events": [
-  "VERSUS select, P1 opens on cell 2",
-  "P1 on 20",
+  "VERSUS select, P1 opens on cell 20",
+  "P1 on 23",
   "RANDOM stage slot 24 shot random_stage_0_select.png",
-  "match {'state': 19, 'char': [21, 0]}"
+  "match {'state': 19, 'char': [23, 0]}"
  ],
+ "shots": [
+  "random_stage_choose_0.png",
+  "random_stage_choose_1.png",
+  "random_stage_choose_2.png"
+ ],
+ "p1_after_decide": 23,
  "random_stage_slot": 24,
+ "p1_at_stage_select": 23,
  "exit": [
   [
-   0.1,
+   0.12,
    13,
    "random_stage_exit_00.png"
   ],
@@ -19,7 +26,7 @@
    "random_stage_exit_01.png"
   ],
   [
-   0.62,
+   0.63,
    13,
    "random_stage_exit_02.png"
   ],
@@ -29,62 +36,62 @@
    "random_stage_exit_03.png"
   ],
   [
-   1.12,
+   1.13,
    13,
    "random_stage_exit_04.png"
   ],
   [
-   1.37,
+   1.38,
    13,
    "random_stage_exit_05.png"
   ],
   [
-   1.63,
+   1.64,
    13,
    "random_stage_exit_06.png"
   ],
   [
-   1.88,
+   1.9,
    13,
    "random_stage_exit_07.png"
   ],
   [
-   2.13,
+   2.15,
    13,
    "random_stage_exit_08.png"
   ],
   [
-   2.38,
+   2.41,
    13,
    "random_stage_exit_09.png"
   ],
   [
-   2.63,
+   2.67,
    13,
    "random_stage_exit_10.png"
   ],
   [
-   2.88,
+   2.94,
    13,
    "random_stage_exit_11.png"
   ],
   [
-   3.11,
+   3.19,
    13,
    "random_stage_exit_12.png"
   ],
   [
-   3.36,
+   3.44,
    13,
    "random_stage_exit_13.png"
   ],
   [
-   3.61,
+   3.69,
    13,
    "random_stage_exit_14.png"
   ],
   [
-   3.86,
+   3.93,
    33,
    "random_stage_exit_15.png"
   ]
@@ -92,7 +99,7 @@
  "match": {
   "state": 19,
   "char": [
-   21,
+   23,
    0
   ]
  },

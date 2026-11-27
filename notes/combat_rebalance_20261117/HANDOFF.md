@@ -1525,9 +1525,12 @@ attacker's space with the combo words' animation and letter shake, without the f
   cell and command difficulty 2 kept after the title and back; the CPU joins on its cell with difficulty 1. PASS.
 - RANDOM stage (`runtime/random_stage_rt.py`): browsing the RANDOM slot still cycles the previews (as designed); once
   decided, the preview is gone from the first exit frame (one pulsing border line, RANDOM label). PASS for the stage.
-  Open question for the user: P1's RANDOM panel shows the name and colour of the dancer it will be (Pinky; the match
-  started as id 21 Pinky) with no portrait, through the stage select and the fade (`runtime/random_stage_0_select.png`,
-  `random_stage_exit.png`).
+  Correction (same day): the first run's "spoiler" (P1's panel already Pinky) was the probe's own mistake: Up from
+  Strike wraps to cell 20 (Pinky) now, and RANDOM is object 23 (bottom right, drv.GRID). With P1 really on RANDOM
+  (`drv.choose(23)`): the panel keeps the name "Random" on RANDOM_PANEL's blue with the portrait cycling dancers
+  through the stage select and the exit fade; the dancer (id 23) shows only in the match (the roll is on the fade's
+  black frame, select_variants.c). Nothing to hide; no change (the user had answered "Yes, hide them" to the wrong
+  report).
 
 ## Merged into candidate: the Columbo (1G) conflict (2026-11-26) -- READ before the next combat merge
 
