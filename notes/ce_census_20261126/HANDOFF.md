@@ -294,6 +294,20 @@ final_link_g1..g5.py, re-run here): every copy passes USA, prelink and disc. Ful
 - Receipt: input digests refreshed only for the files this branch changed relative to the combat tip (the other
   digests keep the combat receipt's CRLF values); regions, symbols and ELF unchanged.
 
+## Batch 7 (2026-11-27): GameFlow_FinishMatch and GameFlow_Init
+
+- decomp/game_flow/flow/game_flow_finish.c (delegated agent, re-run here): retail in `#else`, CE in `#if BAG2CE`.
+  GameFlow_FinishMatch 80096A94 and GameFlow_Init 800972BC pass retail / ce / final, 1000 states each
+  (tools/proof_units/game_flow_flow.py, run by prove_exe.py since the images load Game Flow at 8008F6C0).
+- Two implementations of one routine (follow-up): the CE FinishMatch is the compiled output of
+  decomp/game_flow/c_build/debug_match.c (the Debug Stage Select exit; Song_StageClear 8004BF60; the lbu route
+  index). game_flow_finish.c restates it so the vanilla and CE versions sit in one file; the build still uses
+  debug_match.c. Make one the source of the other (or have the build compile game_flow_finish.c) before more CE
+  changes to the routine. Init's STAGE SKIP loop reads the raw address 800527FE (no symbol yet).
+- ce_census.py: prove_exe.py rows whose C is under decomp/game_flow/ now count for Game Flow (they were filed under
+  the executable, so Hud_DrawNameLabel's final-mode pass was not seen), and two runners reporting one entry merge
+  (a fail in either wins). record_proofs.py still writes those rows' proof fields to the executable annotations only.
+
 ## Fixed oracle
 
 `HudPopupsDifferential.test_equal_on_random_states` failed because the native (Studio) image jumped to the fresh

@@ -141,7 +141,11 @@ def proof_results():
         mid = d.get('module_id', 'dbi_4')
         for mode in ('retail', 'ce', 'final'):
             for e, row in d.get(mode, {}).items():
-                out.setdefault((mid, e.upper()), {})[mode] = row['result']
+                # prove_exe.py also runs native Game Flow routines (loaded next to the executable): their C lives
+                # under decomp/game_flow/, so the row belongs to that module, not the executable
+                m = 'dbi_4' if str(row.get('source', '')).replace('\\', '/').startswith('decomp/game_flow/') else mid
+                prev = out.setdefault((m, e.upper()), {}).get(mode)
+                out[(m, e.upper())][mode] = 'fail' if 'fail' in (prev, row['result']) else row['result']
     return out
 
 

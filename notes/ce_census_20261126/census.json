@@ -2404,54 +2404,6 @@
   {
    "module": "Main Executable",
    "module_id": "main",
-   "entry": "80023E3C",
-   "ghidra": "FUN_80023e3c",
-   "how": [
-    "called by CE code in Title and Options"
-   ],
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [
-    "test_rival_pool.py"
-   ],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "8002414C",
-   "ghidra": "FUN_8002414c",
-   "how": [
-    "changed",
-    "final-link rewrite: native_tables/save_block index edit (1 words), soundtrack_pick.install (1 words)"
-   ],
-   "words": 2,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
-   "entry": "80024EA0",
-   "ghidra": "FUN_80024ea0",
-   "how": [
-    "changed",
-    "final-link rewrite: native_tables/save_block index edit (1 words), soundtrack_pick.install (1 words)"
-   ],
-   "words": 2,
-   "names": [],
-   "confidence": [],
-   "c_files": [],
-   "tests": [],
-   "status": "nothing"
-  },
-  {
-   "module": "Main Executable",
-   "module_id": "main",
    "entry": "8002B63C",
    "ghidra": "FUN_8002b63c",
    "how": [
@@ -6680,12 +6632,12 @@
    "tests": [
     "test_timing_display.py"
    ],
-   "status": "vanilla proven",
+   "status": "proven",
    "proof": {
     "retail": "pass",
-    "ce": "pass"
-   },
-   "open": "CE proof covers prelink only; the final-link rewrite still needs a C diff and a final-image check"
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7085,6 +7037,7 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
    ],
    "tests": [],
@@ -7107,6 +7060,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/readable/game_flow/hud_score_and_match_setup.c"
    ],
@@ -7138,14 +7092,19 @@
    ],
    "c_files": [
     "decomp/character_select/readable/character_select/select_cursor.c",
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c"
    ],
    "tests": [
     "test_match_judge_decomp.py",
     "test_soundtrack_songs.py"
    ],
-   "status": "vanilla proven",
-   "proof_note": "retail Game Flow harness pass; CE change not proven"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -7191,12 +7150,17 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
     "decomp/legacy_features/readable/legacy_ce_dispatch.c"
    ],
    "tests": [],
-   "status": "vanilla proven",
-   "proof_note": "retail Game Flow harness pass; CE change not proven"
+   "status": "proven",
+   "proof": {
+    "retail": "pass",
+    "ce": "pass",
+    "final": "pass"
+   }
   },
   {
    "module": "Game Flow",
@@ -9721,6 +9685,7 @@
    ],
    "c_files": [
     "decomp/endings/readable/ending_pictures.c",
+    "decomp/main_executable/readable/actor_root_clamp.c",
     "decomp/main_executable/readable/camera_frame_excerpt.c",
     "decomp/main_executable/readable/frame_display.c"
    ],
@@ -9817,7 +9782,7 @@
     "Effect_StartHitA"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/main_executable/readable/battle_support.c",
@@ -9867,7 +9832,7 @@
     "Effect_StartBurst"
    ],
    "confidence": [
-    "Likely"
+    "Confirmed"
    ],
    "c_files": [
     "decomp/main_executable/readable/battle_support.c",
@@ -10265,6 +10230,7 @@
    "c_files": [
     "decomp/game_flow/match_judge/practice_screens.c",
     "decomp/main_executable/readable/font_text.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/scene_load_step.c",
     "decomp/options/readable/sound_options.c",
     "decomp/timing_display/timing_display.c"
@@ -10326,6 +10292,7 @@
    ],
    "c_files": [
     "decomp/main_executable/readable/font_text.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/scene_load_step.c"
    ],
    "tests": [
@@ -10463,11 +10430,31 @@
    "confidence": [
     "Confirmed"
    ],
-   "c_files": [],
+   "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c"
+   ],
    "tests": [
     "test_rival_pool.py"
    ],
-   "status": "annotated only"
+   "status": "C + test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80023E3C",
+   "ghidra": "FUN_80023e3c",
+   "how": [
+    "called by CE code in Title and Options"
+   ],
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c"
+   ],
+   "tests": [
+    "test_rival_pool.py"
+   ],
+   "status": "C + test"
   },
   {
    "module": "Main Executable",
@@ -10492,6 +10479,42 @@
    "tests": [],
    "status": "retail space reused",
    "proof_note": "no retail call, jump or pointer word to this routine found in the executable or any overlay; CE overwrote it with its own code (needs a CE source owner)"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "8002414C",
+   "ghidra": "FUN_8002414c",
+   "how": [
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (1 words), soundtrack_pick.install (1 words)"
+   ],
+   "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
+  },
+  {
+   "module": "Main Executable",
+   "module_id": "main",
+   "entry": "80024EA0",
+   "ghidra": "FUN_80024ea0",
+   "how": [
+    "changed",
+    "final-link rewrite: native_tables/save_block index edit (1 words), soundtrack_pick.install (1 words)"
+   ],
+   "words": 2,
+   "names": [],
+   "confidence": [],
+   "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c"
+   ],
+   "tests": [],
+   "status": "C, no test"
   },
   {
    "module": "Main Executable",
@@ -10768,7 +10791,8 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
     "decomp/game_flow/match_judge/meter_hud.c",
-    "decomp/main_executable/readable/frame_display.c"
+    "decomp/main_executable/readable/frame_display.c",
+    "decomp/main_executable/readable/memcard_menu.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
@@ -10793,7 +10817,9 @@
     "Unknown"
    ],
    "c_files": [
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/options/readable/ce_pages.c"
    ],
    "tests": [
@@ -10821,6 +10847,7 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/replay_reset.c"
    ],
    "tests": [
@@ -10893,6 +10920,7 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
     "decomp/options/readable/sound_options.c"
@@ -10922,6 +10950,7 @@
    ],
    "c_files": [
     "decomp/game_flow/match_judge/match_flow.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/scene_load_step.c"
    ],
    "tests": [
@@ -11006,6 +11035,7 @@
     "decomp/kitty/readable/kitty_claw.c",
     "decomp/main_executable/readable/archive_load.c",
     "decomp/main_executable/readable/hit_effects.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/scene_load_step.c",
     "decomp/main_executable/readable/sfx_lookup.c",
     "decomp/options/readable/sound_options.c",
@@ -11103,6 +11133,7 @@
     "Likely"
    ],
    "c_files": [
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/match_judge/match_flow.c"
    ],
    "tests": [
@@ -11589,6 +11620,7 @@
     "decomp/character_overlays/setup/strike_setup.c",
     "decomp/character_overlays/setup/tsutomu_setup.c",
     "decomp/frida_stage/readable/camera.c",
+    "decomp/game_flow/flow/game_flow_finish.c",
     "decomp/game_flow/readable/game_flow/flow_pause_sound_gauge.c",
     "decomp/main_executable/readable/battle_support.c",
     "decomp/main_executable/readable/replay_reset.c"
@@ -11715,6 +11747,7 @@
    "c_files": [
     "decomp/game_flow/match_judge/match_load.c",
     "decomp/main_executable/c_build/xa_map.c",
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/main_executable/readable/xa_track_map.c"
    ],
    "tests": [
@@ -12351,6 +12384,7 @@
    "names": [],
    "confidence": [],
    "c_files": [
+    "decomp/main_executable/readable/actor_root_clamp.c",
     "decomp/main_executable/readable/scene_load_step.c",
     "decomp/pinky/stage/added_stages.c"
    ],
@@ -13878,7 +13912,8 @@
     "Confirmed"
    ],
    "c_files": [
-    "decomp/game_flow/match_judge/lamp_meter.c"
+    "decomp/game_flow/match_judge/lamp_meter.c",
+    "decomp/main_executable/readable/archive_load.c"
    ],
    "tests": [
     "test_match_judge_decomp.py"
@@ -15641,6 +15676,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/options/readable/options_animation.c"
    ],
    "tests": [
@@ -15664,6 +15700,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/options/readable/options_animation.c"
    ],
    "tests": [],
@@ -15684,6 +15721,7 @@
     "Confirmed"
    ],
    "c_files": [
+    "decomp/main_executable/readable/memcard_menu.c",
     "decomp/options/readable/sound_options.c"
    ],
    "tests": [],
