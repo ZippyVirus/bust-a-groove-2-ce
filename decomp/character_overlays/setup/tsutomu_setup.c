@@ -13,6 +13,7 @@
  * body is unchanged in prelink and on the disc (victim_framing's final-link rewrites are in other routines).
  * Proof: python tools/prove_exe.py --units Tsutomu_Setup_C1_P1,... (tools/proof_units/character_setups_a.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -38,11 +39,11 @@ void RotMatrix(void *r, void *m);                /* 8001EEF8 the game's Rz*Ry*Rx
 void RotMatrixY(int r, void *m);                 /* 80046C8C PsyQ LIBGTE */
 
 /* the same four overlay routines in both copies, 0x408 apart */
-void Tsutomu_Ovl2B44(Actor *actor, int arg);     /* ovl+0x2B44 (P1) */
+void Tsutomu_Event(Actor *actor, int arg);     /* ovl+0x2B44 (P1) */
 void Tsutomu_Ovl30B4(Actor *actor, int arg);     /* ovl+0x30B4 (P1) */
 void Tsutomu_Ovl2A28(int arg);                   /* ovl+0x2A28 (P1) */
 void Tsutomu_Ovl04BC(void);                      /* ovl+0x4BC (P1) */
-void Tsutomu_Ovl2B44_P2(Actor *actor, int arg);  /* ovl+0x273C (P2) */
+void Tsutomu_Event_P2(Actor *actor, int arg);  /* ovl+0x273C (P2) */
 void Tsutomu_Ovl30B4_P2(Actor *actor, int arg);  /* ovl+0x2CAC (P2) */
 void Tsutomu_Ovl2A28_P2(int arg);                /* ovl+0x2620 (P2) */
 void Tsutomu_Ovl04BC_P2(void);                   /* ovl+0xB4 (P2) */
@@ -69,7 +70,7 @@ void Tsutomu_Setup(Actor *actor)
     RotMatrixY(0x800, n[25].matrix);
     COPY_HAND(n, 26, 18);
     COPY_HAND(n, 27, 21);
-    OVL(Tsutomu_Ovl2B44)(actor, 0);
+    OVL(Tsutomu_Event)(actor, 0);
     OVL(Tsutomu_Ovl30B4)(actor, -1);
     OVL(Tsutomu_Ovl2A28)(-1);
     OVL(Tsutomu_Ovl04BC)();

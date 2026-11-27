@@ -11,6 +11,7 @@
  * +0x28): nodes 26 and 28 from 22, nodes 27 and 29 from 25; then the overlay's own init routines.
  * Proof: python tools/prove_exe.py --units KittyN_Setup_C1_P1,... (tools/proof_units/character_setups_b.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -30,15 +31,15 @@ typedef struct Actor {
     ModelNode *nodes;                      /* +0x028 node list */
 } Actor;
 
-void KittyN_InitPose(Actor *actor, int flag);      /* ovl+0x2ED4 (P1 build) */
+void KittyN_Event(Actor *actor, int flag);      /* ovl+0x2ED4 (P1 build) */
 void KittyN_InitProps(Actor *actor, int which);    /* ovl+0x3608 (P1 build; calls the pose routine twice) */
 void KittyN_Init1518(void);                        /* ovl+0x1518 (P1 build) */
-void KittyN_P2_InitPose(Actor *actor, int flag);   /* ovl+0x269C (P2 build) */
+void KittyN_P2_Event(Actor *actor, int flag);   /* ovl+0x269C (P2 build) */
 void KittyN_P2_InitProps(Actor *actor, int which); /* ovl+0x2DD0 (P2 build) */
 void KittyN_P2_Init1518(void);                     /* ovl+0xCE0 (P2 build: the P1 build's ovl+0x1518) */
 
 #if defined(OVL_BASE) && OVL_BASE == 0x801D3B64u
-#define KittyN_InitPose KittyN_P2_InitPose
+#define KittyN_Event KittyN_P2_Event
 #define KittyN_InitProps KittyN_P2_InitProps
 #define KittyN_Init1518 KittyN_P2_Init1518
 #endif
@@ -56,7 +57,7 @@ void KittyN_Setup(Actor *actor)
     COPY_POSE(n, 27, 25);
     COPY_POSE(n, 28, 22);
     COPY_POSE(n, 29, 25);
-    KittyN_InitPose(actor, 0);
+    KittyN_Event(actor, 0);
     KittyN_InitProps(actor, -1);
     KittyN_Init1518();
 }

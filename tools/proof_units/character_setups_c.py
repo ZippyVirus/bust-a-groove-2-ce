@@ -30,25 +30,25 @@ P = 32                                      # pointer / int argument width
 _COMMON = lambda off, calls: {0: (off, calls), 1: (off, calls)}
 CHARACTERS = {
     'Kelly': ('kelly_setup.c', 'Kelly_Setup', _COMMON(0x4E1C, {
-        'Kelly_PoseEvent': (0x3FE4, (P, P)), 'Kelly_PropState': (0x4A98, (P, P)),
+        'Kelly_Event': (0x3FE4, (P, P)), 'Kelly_PropState': (0x4A98, (P, P)),
         'Kelly_ResetVectors': (0x284, ()), 'Kelly_ResetFlag': (0x27F8, (P,))}),
         ('Kelly - Costume 1', 'Kelly - Costume 2'), [(0x6276, 20)]),
     'Bi-O': ('bio_setup.c', 'BiO_Setup', {
-        0: (0x30B4, {'BiO_PoseEvent_P1': (0x2DE0, (P, P)), 'BiO_ResetVectors_P1': (0xF9C, ()),
+        0: (0x30B4, {'BiO_Event_P1': (0x2DE0, (P, P)), 'BiO_ResetVectors_P1': (0xF9C, ()),
                      'BiO_ResetFlags_P1': (0xBEC, (P,))}),
-        1: (0x252C, {'BiO_PoseEvent_P2': (0x2258, (P, P)), 'BiO_ResetVectors_P2': (0x414, ()),
+        1: (0x252C, {'BiO_Event_P2': (0x2258, (P, P)), 'BiO_ResetVectors_P2': (0x414, ()),
                      'BiO_ResetFlags_P2': (0x64, (P,))})},
         ('Bi-O - Costume 1', 'Bi-O - Costume 2'), []),
     'Capoeira': ('capoeira_setup.c', 'Capoeira_Setup', _COMMON(0x2BBC, {
-        'Capoeira_PoseEvent': (0x294C, (P, P)), 'Capoeira_ResetVectors': (0x104, ()),
+        'Capoeira_Event': (0x294C, (P, P)), 'Capoeira_ResetVectors': (0x104, ()),
         'Capoeira_ResetFlag': (0x25CC, (P,))}),
         ('Capoeira - Costume 1',), []),
     'Sushi Boy': ('sushi_boy_setup.c', 'SushiBoy_Setup', _COMMON(0x452C, {
-        'Sushi_PoseEvent': (0x3E64, (P, P)), 'Sushi_PropState': (0x4314, (P, P)),
+        'Sushi_Event': (0x3E64, (P, P)), 'Sushi_PropState': (0x4314, (P, P)),
         'Sushi_InitEffects': (0x4FC, (P,)), 'Sushi_PlaceProps': (0x4, (P,))}),
         ('Sushi Boy - Costume 1', 'Sushi Boy - Costume 2'), [(0x5472, 1)]),
     'Michael Doi': ('michael_doi_setup.c', 'MichaelDoi_Setup', _COMMON(0x2154, {
-        'Doi_PoseEvent': (0x1A8C, (P, P)), 'Doi_PropState': (0x1F34, (P, P)), 'Doi_ResetVectors': (0xE8, ())}),
+        'Doi_Event': (0x1A8C, (P, P)), 'Doi_PropState': (0x1F34, (P, P)), 'Doi_ResetVectors': (0xE8, ())}),
         ('Michael Doi - Costume 1', 'Michael Doi - Costume 2'), []),
 }
 

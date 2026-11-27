@@ -9,6 +9,7 @@
  * link points at node 19; node 20 copies node 14's shape; then the overlay's own init routines run in this order:
  * pose event 0, prop state reset (-1), a state byte to 0xFF, effect init, prop placement.
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -33,7 +34,7 @@ typedef struct Actor {
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
 #define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
 
-void Sushi_PoseEvent(Actor *actor, int event);   /* ovl+0x3E64: switch on the event (0, 1, 4, 0x65..0x67, 0xC9, ...) */
+void Sushi_Event(Actor *actor, int event);   /* ovl+0x3E64: switch on the event (0, 1, 4, 0x65..0x67, 0xC9, ...) */
 void Sushi_PropState(Actor *actor, int cmd);     /* ovl+0x4314: -1 clears its three state bytes, 1 starts */
 void Sushi_InitEffects(Actor *actor);            /* ovl+0x4FC: clears the effect tables (memset 0x30 bytes) */
 void Sushi_PlaceProps(Actor *actor);             /* ovl+0x4: reads node 0's world matrix (+0x2C) */
@@ -50,7 +51,7 @@ void SushiBoy_Setup(Actor *actor)
     NODE_COPY(n, 18, 17);
     n[18].link98 = &n[19];
     NODE_COPY(n, 20, 14);
-    Sushi_PoseEvent(actor, 0);
+    Sushi_Event(actor, 0);
     Sushi_PropState(actor, -1);
     Sushi_StateByte = 0xFF;                /* in the delay slot of the next call */
     Sushi_InitEffects(actor);

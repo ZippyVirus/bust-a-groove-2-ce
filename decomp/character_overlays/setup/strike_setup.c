@@ -10,6 +10,7 @@
  * body is unchanged in prelink and on the disc.
  * Proof: python tools/prove_exe.py --units Strike_Setup_C1_P1,... (tools/proof_units/character_setups_a.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -35,7 +36,7 @@ typedef struct Actor {
 extern unsigned char Strike_HandSel[2];          /* ovl+0x3E18 */
 extern unsigned char Strike_HandNode[16];        /* ovl+0x3E22 */
 
-void Strike_Ovl1EA0(Actor *actor, int arg);      /* ovl+0x1EA0 */
+void Strike_Event(Actor *actor, int arg);      /* ovl+0x1EA0 */
 void Strike_Ovl00B0(Actor *actor);               /* ovl+0xB0 */
 
 void Strike_Setup(Actor *actor)
@@ -65,6 +66,6 @@ void Strike_Setup(Actor *actor)
     COPY_HAND(n, Strike_HandNode[10], Strike_HandNode[0]);
     COPY_HAND(n, Strike_HandNode[11], Strike_HandNode[1]);
     COPY_HAND(n, Strike_HandNode[12], Strike_HandNode[1]);
-    Strike_Ovl1EA0(actor, 0);
+    Strike_Event(actor, 0);
     Strike_Ovl00B0(actor);
 }

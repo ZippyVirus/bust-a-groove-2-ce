@@ -203,6 +203,8 @@ class Machine:
             uc.reg_write(r, 0x0BADF00D)
         for i, r in enumerate(SAVED):
             uc.reg_write(r, 0x5A5A0000 + i)
+        for name, v in state.get('regs', {}).items():  # e.g. a caller-left register a retail routine reads
+            uc.reg_write(getattr(R, f'UC_MIPS_REG_{name.upper()}'), v & 0xFFFFFFFF)
         args = state.get('args', [])
         for i, v in enumerate(args[:4]):
             uc.reg_write(ARGS[i], v & 0xFFFFFFFF)

@@ -12,6 +12,7 @@
  * reset. The other map entries are read by the overlay's other routines (the hair spring / pose code, not traced).
  * QUIRK kept: every copy re-reads both map bytes from the overlay (the C does too: they are separate statements).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -36,7 +37,7 @@ typedef struct Actor {
 #define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
 
 extern u8 Kelly_NodeMap[20];                 /* ovl+0x6276: node indices for the loaded costume's model */
-void Kelly_PoseEvent(Actor *actor, int event);   /* ovl+0x3FE4: switch on the event (0, 5, 0x6A, ...) */
+void Kelly_Event(Actor *actor, int event);   /* ovl+0x3FE4: switch on the event (0, 5, 0x6A, ...) */
 void Kelly_PropState(Actor *actor, int cmd);     /* ovl+0x4A98: -1 resets, 1 / 2 start */
 void Kelly_ResetVectors(void);                   /* ovl+0x284: clears a block of halfword vectors */
 void Kelly_ResetFlag(Actor *actor);              /* ovl+0x27F8: clears one state byte when a test passes (a0 passed) */
@@ -67,7 +68,7 @@ void Kelly_Setup(Actor *actor)
     NODE_COPY(n, m[7], m[5]);
     NODE_COPY(n, m[8], m[1]);
     NODE_COPY(n, m[9], m[1]);
-    Kelly_PoseEvent(actor, 0);
+    Kelly_Event(actor, 0);
     Kelly_PropState(actor, -1);
     Kelly_ResetVectors();
     Kelly_ResetFlag(actor);

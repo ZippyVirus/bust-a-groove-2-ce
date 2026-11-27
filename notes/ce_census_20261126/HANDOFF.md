@@ -105,11 +105,11 @@ State realism fixes found by the proof (both recorded in the runner): MatchSide.
 | Main Executable | 245 | 7 | 0 | 0 | 81 | 42 | 9 | 106 |
 | Character Select | 54 | 0 | 0 | 0 | 8 | 46 | 0 | 0 |
 | Title and Options | 24 | 0 | 0 | 0 | 4 | 11 | 1 | 8 |
-| Character overlays (P1/P2 copies) | 240 | 32 | 0 | 0 | 2 | 58 | 2 | 146 |
+| Character overlays (P1/P2 copies) | 240 | 98 | 0 | 0 | 2 | 17 | 2 | 121 |
 | Stage Play | 3 | 0 | 0 | 0 | 0 | 2 | 0 | 1 |
 | Mode 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 1 |
-| Stage overlays, endings, other | 19 | 0 | 0 | 0 | 9 | 3 | 0 | 7 |
-| **All** | 683 | 75 | 0 | 2 | 136 | 189 | 12 | 269 |
+| Stage overlays, endings, other | 19 | 1 | 0 | 0 | 9 | 3 | 0 | 6 |
+| **All** | 683 | 142 | 0 | 2 | 136 | 148 | 12 | 243 |
 
 The denominator grew from 548 to 614 rows (user, 2026-11-26: "it should also be from routines and functions patched or
 hook on to from the vanilla BAG2"): ce_census.py now also counts the retail call/jump target of every CE-changed word
@@ -246,6 +246,30 @@ store order). Callees are stubs with neutral or Likely names; their bodies are n
 **Harness fix (2026-11-27):** prove_exe.py's stack window 801D0000..801F0400 was excluded from the comparison and
 hid writes into the P2 overlay window and the top of P1 (Strike, Shorty and Sushi Boy mutations passed before the
 fix). The stack is now at 801CC000, excluded 801B0000..801CC400; everything was re-run after the fix.
+
+## Batch 5 (2026-11-27): the final-link rewrites in character overlays and ending hosts
+
+decomp/character_overlays/final_link/*.c (39 routines; five delegated agents, groups in tools/proof_units/
+final_link_g1..g5.py, re-run here): every copy passes USA, prelink and disc. Full prove_exe.py run 2026-11-27:
+624/624 (208 units x 3 references, 1,000 states each), with the executable, effect-module and Setup units.
+
+- What the final link did: every routine reads CharTexSlots[side][own id] (800548CC, moved to 8005E4C0, 32 rows per
+  side); the side stride `side*76` became `sll 7` (CHAR_ROWS 19 -> 32 under BAG2CE_LINKED). Tsutomu's attack camera
+  (victim_framing.patch_readers) reads g_FramingH = Framing[id < 18 ? id : BaseCharacter[id]] (GetActors compacted;
+  Start / Reframe read it instead of Framing[id]); stated as BAG2CE_LINKED C, with CE ids 19..26 and BaseCharacter rows
+  25/26 in the states. The ending host routine (801D5370, 11 copies; Pander's host is retired in CE, its retail bytes
+  equal the others) reads row 18.
+- Prelink CE changes found inside these routines (tools/stage11_view.py: the stage kind from object byte +3, the scale
+  from +6): Tsutomu_AttackCamera_Reframe and Heat_DrawHandGlow, as `#if BAG2CE`.
+- Sensitivity (agents' reports): a 19-row stride under BAG2CE_LINKED fails final for every routine; one vanilla
+  constant per routine fails retail; removing the stage11 diff fails ce and final.
+- Coverage: every reachable retail block; the misses are divide-by-zero traps and switch fall-throughs no value
+  reaches. Pander_DrawGlow tests the caller's $v1: the runner's states may now set registers (`regs`), so both paths
+  are in the proof.
+- The Setup files' `(actor, 0)` callee is each character's CharOverlay_Event handler (exe table 800565DC): renamed
+  <Char>_Event everywhere (no behaviour change; the full run above is after the rename).
+- Stubs of note: the two empty Game Flow routines 800976D4 / 800976DC are 8 bytes apart, so their 12-byte stubs
+  overlap and a call to D4 also records DC (same on both sides). GTE calls are modelled or recorded.
 
 ## Fixed oracle
 

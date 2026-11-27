@@ -10,6 +10,7 @@
  * 21 become copies of node 15's shape, nodes 20 and 22 copies of node 18's; then the overlay's own init: pose event 0,
  * vector reset, flag reset.
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -34,7 +35,7 @@ typedef struct Actor {
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
 #define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
 
-void Capoeira_PoseEvent(Actor *actor, int event);  /* ovl+0x294C: switch on the event (0, 2, 5, ...) */
+void Capoeira_Event(Actor *actor, int event);  /* ovl+0x294C: switch on the event (0, 2, 5, ...) */
 void Capoeira_ResetVectors(void);                  /* ovl+0x104: clears a block of words and halfwords */
 void Capoeira_ResetFlag(Actor *actor);             /* ovl+0x25CC: clears one state byte (a0 passed, unused there) */
 
@@ -53,7 +54,7 @@ void Capoeira_Setup(Actor *actor)
     NODE_COPY(n, 20, 18);
     NODE_COPY(n, 21, 15);
     NODE_COPY(n, 22, 18);
-    Capoeira_PoseEvent(actor, 0);
+    Capoeira_Event(actor, 0);
     Capoeira_ResetVectors();
     Capoeira_ResetFlag(actor);
 }

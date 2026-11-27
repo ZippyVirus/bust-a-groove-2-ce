@@ -11,6 +11,7 @@
  * What it does (Confirmed by the proof; names Likely): nodes 23 and 24 become copies of node 19's shape, nodes 25, 26
  * and 27 copies of node 22's; then the overlay's own init: pose event 0, vector reset, flag reset.
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -33,20 +34,20 @@ typedef struct Actor {
 #define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
 
 /* P1 copy (801CC510) */
-void BiO_PoseEvent_P1(Actor *actor, int event);  /* ovl+0x2DE0: switch on the event (0, 3, 0x386, ...) */
+void BiO_Event_P1(Actor *actor, int event);  /* ovl+0x2DE0: switch on the event (0, 3, 0x386, ...) */
 void BiO_ResetVectors_P1(void);                  /* ovl+0xF9C: clears a block of halfword vectors */
 void BiO_ResetFlags_P1(Actor *actor);            /* ovl+0xBEC: clears two state bytes (a0 passed) */
 /* P2 copy (801D3B64): the same three routines in the smaller P2 build */
-void BiO_PoseEvent_P2(Actor *actor, int event);  /* ovl+0x2258 */
+void BiO_Event_P2(Actor *actor, int event);  /* ovl+0x2258 */
 void BiO_ResetVectors_P2(void);                  /* ovl+0x414 */
 void BiO_ResetFlags_P2(Actor *actor);            /* ovl+0x64 */
 
 #if OVL_BASE == 0x801D3B64u
-#define BiO_PoseEvent    BiO_PoseEvent_P2
+#define BiO_PoseEvent    BiO_Event_P2
 #define BiO_ResetVectors BiO_ResetVectors_P2
 #define BiO_ResetFlags   BiO_ResetFlags_P2
 #else
-#define BiO_PoseEvent    BiO_PoseEvent_P1
+#define BiO_PoseEvent    BiO_Event_P1
 #define BiO_ResetVectors BiO_ResetVectors_P1
 #define BiO_ResetFlags   BiO_ResetFlags_P1
 #endif

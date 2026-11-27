@@ -8,6 +8,7 @@
  * body is unchanged in prelink and on the disc.
  * Proof: python tools/prove_exe.py --units Pander_Setup_C1_P1,... (tools/proof_units/character_setups_a.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -22,7 +23,7 @@ typedef struct Actor {
     ModelNode *nodes;                             /* +0x28 node list */
 } Actor;
 
-void Pander_Ovl3244(Actor *actor, int arg);      /* ovl+0x3244 */
+void Pander_Event(Actor *actor, int arg);      /* ovl+0x3244 */
 void Pander_Ovl33F0(Actor *actor, int arg);      /* ovl+0x33F0 */
 void Pander_Ovl00A4(Actor *actor);               /* ovl+0xA4 (a0 = actor is set in the call's delay slot) */
 void Pander_Ovl2F90(void);                       /* ovl+0x2F90 */
@@ -37,7 +38,7 @@ void Pander_Setup(Actor *actor)
     n = actor->nodes;
     n[19].matrix = n[18].matrix;                 /* the word first, then the transform */
     n[19].xf = n[18].xf;
-    Pander_Ovl3244(actor, 0);
+    Pander_Event(actor, 0);
     Pander_Ovl33F0(actor, -1);
     Pander_Ovl00A4(actor);
     Pander_Ovl2F90();

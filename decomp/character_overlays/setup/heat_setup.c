@@ -9,6 +9,7 @@
  * its own by tools/prove_fx_setup.py) comes first; the body is unchanged in prelink and on the disc.
  * Proof: python tools/prove_exe.py --units Heat_Setup_C1_P1,... (tools/proof_units/character_setups_a.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -33,7 +34,7 @@ typedef struct Actor {
  * [0], [4], [8]..[10] are only set here (used by the overlay's event code). */
 extern unsigned char Heat_HandNode[11];          /* ovl+0x4E49 */
 
-void Heat_Ovl2FDC(Actor *actor, int arg);        /* ovl+0x2FDC writes the hand state bytes ovl+0x4E40.. */
+void Heat_Event(Actor *actor, int arg);        /* ovl+0x2FDC writes the hand state bytes ovl+0x4E40.. */
 void Heat_Ovl38FC(Actor *actor, int arg);        /* ovl+0x38FC */
 void Heat_Ovl00A4(void);                         /* ovl+0xA4 (the same slot Columbo's Setup calls) */
 void Heat_Ovl2778(Actor *actor);                 /* ovl+0x2778 */
@@ -58,7 +59,7 @@ void Heat_Setup(Actor *actor)
     COPY_HAND(n, Heat_HandNode[6], Heat_HandNode[5]);
     COPY_HAND(n, Heat_HandNode[3], Heat_HandNode[1]);
     COPY_HAND(n, Heat_HandNode[7], Heat_HandNode[5]);
-    Heat_Ovl2FDC(actor, 0);
+    Heat_Event(actor, 0);
     Heat_Ovl38FC(actor, -1);
     Heat_Ovl00A4();
     Heat_Ovl2778(actor);

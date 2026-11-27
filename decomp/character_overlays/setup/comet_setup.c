@@ -13,6 +13,7 @@
  * Retail quirk kept: the map is rebuilt on every call even though it is constant per actor byte.
  * Proof: python tools/prove_exe.py --units Comet_Setup_C1_P1,... (tools/proof_units/character_setups_b.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -37,7 +38,7 @@ typedef struct Actor {
 } Actor;
 
 extern u8 Comet_NodeMap[13];                    /* ovl+0x60BD (BSS) */
-void Comet_InitPose(Actor *actor, int flag);    /* ovl+0x3D50 (shape as Columbo_InitPose) */
+void Comet_Event(Actor *actor, int flag);    /* ovl+0x3D50 (shape as Columbo_Event) */
 void Comet_InitProps(Actor *actor, int which);  /* ovl+0x47EC (calls ovl+0x3D50 twice) */
 void Comet_InitA4(Actor *actor);                /* ovl+0xA4 */
 
@@ -70,7 +71,7 @@ void Comet_Setup(Actor *actor)
     n[m[6]].link_94 = n[m[5]].link_94;
     n[m[7]].link_94 = n[m[5]].link_94;
     n[m[9]].link_94 = n[m[5]].link_94;
-    Comet_InitPose(actor, 0);
+    Comet_Event(actor, 0);
     Comet_InitProps(actor, -1);
     Comet_InitA4(actor);
 }

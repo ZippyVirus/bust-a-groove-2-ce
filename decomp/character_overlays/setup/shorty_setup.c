@@ -8,6 +8,7 @@
  * body is unchanged in prelink and on the disc.
  * Proof: python tools/prove_exe.py --units Shorty_Setup_C1_P1,... (tools/proof_units/character_setups_a.py).
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -19,7 +20,7 @@ typedef struct Actor {
 /* BSS past the payload (ovl+0x52DC); only set here (read by the overlay's other routines) */
 extern unsigned char Shorty_Node[5];             /* ovl+0x5391 */
 
-void Shorty_Ovl28E0(Actor *actor, int arg);      /* ovl+0x28E0 */
+void Shorty_Event(Actor *actor, int arg);      /* ovl+0x28E0 */
 void Shorty_Ovl31C0(Actor *actor, int arg);      /* ovl+0x31C0 */
 void Shorty_Ovl3444(Actor *actor, int arg);      /* ovl+0x3444 */
 void Shorty_Ovl0224(void);                       /* ovl+0x224 */
@@ -37,7 +38,7 @@ void Shorty_Setup(Actor *actor)
         Shorty_Node[0] = 0x13; Shorty_Node[1] = 0x16; Shorty_Node[2] = 0x0F; Shorty_Node[3] = 0x10;
         Shorty_Node[4] = 0x0E;
     }
-    Shorty_Ovl28E0(actor, 0);
+    Shorty_Event(actor, 0);
     Shorty_Ovl31C0(actor, -1);
     Shorty_Ovl3444(actor, -1);
     Shorty_Ovl0224();

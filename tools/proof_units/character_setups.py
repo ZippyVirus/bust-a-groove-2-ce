@@ -14,7 +14,7 @@ FXTAG, FXMOD = 0x80090EA4, 0x80098EE4      # placeholders overwritten from the i
 # character: (source, symbol, Setup offset, {callee: (offset, arg widths)}, copies)
 CHARACTERS = {
     'Columbo': ('columbo_setup.c', 'Columbo_Setup', 0x1748,
-                {'Columbo_InitPose': (0x11F0, (32, 32)), 'Columbo_InitProps': (0x1574, (32, 32)),
+                {'Columbo_Event': (0x11F0, (32, 32)), 'Columbo_InitProps': (0x1574, (32, 32)),
                  'Columbo_InitStage': (0xA4, ())}, ('Columbo - Costume 1',)),
 }
 

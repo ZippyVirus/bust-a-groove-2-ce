@@ -8,6 +8,7 @@
  * What it does (Confirmed by the proof; names Likely): nodes 22 and 24 become copies of node 18's shape, nodes 23 and
  * 25 copies of node 21's; then the overlay's own init: pose event 0, prop state reset (-1), vector reset.
  */
+/* 2026-11-27: the callee Setup sends event 0 is the character's CharOverlay_Event handler (exe table 800565DC; decomp/character_overlays/final_link): named <Char>_Event. */
 #include "../../game_flow/match_judge/bag2ce.h"
 #include "../../combat_fx/fx_register.h"
 
@@ -29,7 +30,7 @@ typedef struct Actor {
 /* Retail order: the +0x28 word first, then the 40-byte shape (an inline 16-byte block move plus an 8-byte tail). */
 #define NODE_COPY(n, dst, src) do { (n)[dst].word28 = (n)[src].word28; (n)[dst].shape = (n)[src].shape; } while (0)
 
-void Doi_PoseEvent(Actor *actor, int event);     /* ovl+0x1A8C: switch on the event (0, 3, 0x65, ...) */
+void Doi_Event(Actor *actor, int event);     /* ovl+0x1A8C: switch on the event (0, 3, 0x65, ...) */
 void Doi_PropState(Actor *actor, int cmd);       /* ovl+0x1F34: -1 clears its state bytes, 1 starts */
 void Doi_ResetVectors(void);                     /* ovl+0xE8: clears a block of halfword vectors */
 
@@ -45,7 +46,7 @@ void MichaelDoi_Setup(Actor *actor)
     NODE_COPY(n, 23, 21);
     NODE_COPY(n, 24, 18);
     NODE_COPY(n, 25, 21);
-    Doi_PoseEvent(actor, 0);
+    Doi_Event(actor, 0);
     Doi_PropState(actor, -1);
     Doi_ResetVectors();
 }
