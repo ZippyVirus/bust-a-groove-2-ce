@@ -952,11 +952,22 @@ HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 C
   - Rendering: BAG1's floor routine and the retail origin test for objects on every port. Hamm's own floor clipper
     (tools/hamm_floor.py) and CE_HammStageCull (notes/hamm_despawn_20261119/stage_cull_edit.py) were removed; both
     tools are marked RETIRED. Do not add a per-port renderer change: change the shared code or none.
+  - Floor clipper (2026-11-27, user: "Fix what's not covered"): ONE clipper in the Game Flow Extension
+    (`decomp/ports/bag1_floor.c`, `bag1_floor_glue.S`; notes/bag1_floor_analysis_20261127/FLOOR_CLIPPER.md) fills the
+    near tiles BAG1's one-corner depth test drops when the eye sits just above the floor (the black wedge, Heat (1G)
+    eye 29..263, the 640-pitch floors below ~60). Every port floor routine of BAG1's kind takes it: variant A (Hamm /
+    Burger Dog, Gas-O, Heat (1G), Kelly (1G), Capoeira (1G)), B (Shorty (1G) / Columbo (1G)), C (Kitty-N (1G)). The
+    disc and Studio keep BAG1's bytes; `Floor_Hook` (each match frame) writes the `jal` into the LOADED overlay,
+    because stage overlays also run where the extension is absent (Dance View). **A new port whose stage carries
+    BAG1's floor routine goes into `floor_at` (bag1_floor.c), with a new variant if its registers differ:** the
+    extension build's `tools/port_floor.py` check refuses a disc whose routines and table differ, and
+    `tools/test_port_floor.py` (in the gate) runs each variant's routine with and without the hook.
   - Gates: test_stage_camera_policy (BAG1 range, BAG1 words present), test_stage_actor_scale and the four port tests
     (rendered eye == BAG1's eye for every solo-path frame), test_ported_presentation (Hamm's shared camera, Fever
     wrapper, pose stub, BAG1 floor sites, retail 8002F314). Runtime A/B: `notes/bag1_floor_analysis_20261127/runtime/`.
-  - Remaining deviations from BAG1 (BAG1_CAMERA.md items 3-9: solo length, attack trigger, Fever node targets,
-    Capoeira midpoint, offset source, view-matrix check, intro timing) are open.
+  - The former deviations (BAG1_CAMERA.md items 3-9: solo length, attack trigger, Fever node targets, Capoeira
+    midpoint, offset source, view-matrix check, intro timing) were applied 2026-11-27; the Capoeira (1G) midpoint and
+    the Fever close-ups were seen in play (FLOOR_CLIPPER.md, "The two other open camera items").
 - Keep the two camera-table ABIs separate. `ported_camera_paths` in
   `build_frida_stage.py` retains intro + 21 BAG1 dance paths at slots 0..21,
   then uses native BAG2 paths at slots 22..27. Native result dispatch 8001525C

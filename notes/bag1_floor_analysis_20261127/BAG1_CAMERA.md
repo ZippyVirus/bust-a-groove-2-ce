@@ -216,8 +216,9 @@ Recipes: RECIPES.md. Disc `BAG2_build/tests/combat-rebalance-ao`: port gate 1011
 - 5b Fever close-ups: BAG1's three targets (hip, head node, chest node) on BAG2's node array (stride 0xB0, y +0x44);
   runtime node check `runtime/node_sign.json`: head y 750..850 and chest 630..770 above the hip 554..646.
 - 6/7 offset source and Capoeira (1G): BAG1 80016B80 as a helper in the dead mode-3 range (spawn +0x1524; the live
-  +0x810 during Fever; BRANCH 10/14 pairs -> BAG1's midpoint); its mode-3 dispatch nop'd. Not seen in play (the cold
-  boots used Heat / Kitty-N; Capoeira (1G) not selected).
+  +0x810 during Fever; BRANCH 10/14 pairs -> BAG1's midpoint); its mode-3 dispatch nop'd. Seen in play 2026-11-27
+  (FLOOR_CLIPPER.md: Capoeira (1G)'s offset = BAG1's pair midpoint at every duo-shot start; Fever close-up cuts at
+  counters 117..128 on standing + hip and node targets).
 - 8 view matrix: identical to BAG1 on all 3,375 frames x 2 (`tools/test_bag1_view_matrix.py`).
 - 9 intro end at BAG1's frames x ticks / 300; no song-end freeze; from BAG2's result decision until BAG1's result /
   Fever handler the last BAG1 pose is kept (the native pose had shown there once the freeze was gone).
