@@ -33,10 +33,10 @@ def smooth_art(retail_colors):
     import numpy as np
     from tim2png import c16
     source = Image.open(ROOT / 'tools/assets/title/community_edition.png').convert('RGBA')
-    # Remove the supplied black border, then deliberately stretch to the full
-    # retail logo width. The user requested a wider, tightly tucked subtitle.
-    mask = source.convert('RGB').convert('L').point(lambda value: 255 if value > 20 else 0)
-    source = source.crop(mask.getbbox())
+    # Crop to the art (its black outline included), then deliberately stretch to the full retail logo width. The
+    # user requested a wider, tightly tucked subtitle. Until 2026-11-26 the crop used the bright pixels only, which
+    # cut the outline off the outer edges (user: "the left edge of the C in the CE logo is cut off a bit").
+    source = source.crop(source.getchannel('A').point(lambda value: 255 if value > 0 else 0).getbbox())
     a = np.asarray(source).astype(np.float64) / 255
     # Coverage is the source's own alpha, its black outline included (user, 2026-11-26: "it needs dark black
     # outlines, but it shouldnt have a dark blue background"): the outline stays opaque black, everything outside it
