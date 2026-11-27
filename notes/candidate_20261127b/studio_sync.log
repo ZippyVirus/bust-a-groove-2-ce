@@ -1,0 +1,33 @@
+17:15:22 A. live export vs 7e657d22
+17:15:23 Exported changes in 94 components to patches/ghidra/edits.json.
+17:15:24 live == candidate before the merge; components the merge changes: 0
+17:15:24 B. refresh Game Flow Extension
+17:15:24 Game Flow Extension: closed in this CodeBrowser
+Game Flow Extension: stale baseline 4f2c4523fad044e3132e23f6c5fa5dc31a6d64fb9a398d9d3001509bf813f842 removed; BAG2CE_Setup imports the current one
+17:15:25 rved existing workspace: Hamm - P2
+Preserved existing workspace: Hamm - Stage
+Preserved existing workspace: Hamm - Alt - P1
+Preserved existing workspace: Hamm - Alt - P2
+Preserved existing workspace: CE Select Assets and Hooks
+Imported /CE Workspace/CE Additions/Game Flow/Game Flow Extension
+CE Workspace ready. Run BAG2CE_Workspace for the component browser, change review and build action.
+17:15:25 C. name Game Flow Extension /CE Workspace/CE Additions/Game Flow/Game Flow Extension
+17:15:25 imported 2 header types into /BAG2CE_GameFlowExtension; sizes: GfxDiag=52
+renamed user function CE_Component_Start -> Gfx_Entry_Gfx_Init
+kept primary gfx_diag at 801fd494; added __gfx_text_end
+done: 58 applied, 0 skipped
+17:15:27 D. delta to the merged edits
+17:15:27 delta: 0 components, 0 bytes
+17:15:28 Imported 0 ranges in 0 components (0 code ranges disassembled again).
+17:15:29 Exported changes in 94 components to patches/ghidra/edits.json.
+17:15:29 components still differing from the merged edits: []
+17:15:29 E. C sync
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Xa_ApplyTrackVolume, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, CharacterSelect_Update, ScreenFade_UpdateExit, SelectState_Setup, SelectState_Choosing, SelectState_BeginExit, CharacterSelect_TryCommit, CommandMode_Input, CharacterCursor_Input, SelectCursors_Setup, Challenger_Begin, SelectState_Challenger, IconGrid_Draw, PlayerPanel_Draw, PlayerTag_Draw, PanelBackground_Draw, PlayerPanel_DrawChoosing, PlayerPanel_DrawCommandMode, PlayerPanel_DrawDecided, Sprite_DrawWaveStrips, CharacterSelect_Init, SelectAssets_Load, CE_Select_LoadIconsAndDescriptors, CE_IconGrid_InitWrapper, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+Compiled 10 C tables and 59 MIPS functions; 0 guarded regions. Plan: C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\BAG2_build\generated\c_source\plan.json
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+
+Exported changes in 94 components to patches/ghidra/edits.json.
+
+17:15:57 after the C sync, components differing from the merged edits: []
+17:15:57 C receipt synced: True
+17:15:57 done
