@@ -26,7 +26,7 @@ ACT, COMP, MODEL, STAGE_OBJ = 0x80100000, 0x80104000, 0x80110000, 0x80120000
 STUBS = {'Frame_ResetGraphics': (0x8002CA20, ()), 'Actor_ResetPoseB': (0x80019D18, (32,)),
          'Stage_ResetObjects': (0x80031C1C, ()), 'Stage_ResetObject': (0x8002F0E8, (32,))}
 # the disc's table (tools/native_tables.py: new home, 32 ids per side, CE rows) adds its own targets
-_A = ROOT.parent / 'readme-execution-905386/BAG2_build/tests/combat-rebalance-af/files/SLUS_011.59'
+_A = ROOT / 'BAG2_build/tests/candidate-20261126/files/SLUS_011.59'
 if _A.exists():
     import sys
     sys.path.insert(0, str(ROOT / 'tools'))

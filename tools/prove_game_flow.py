@@ -33,7 +33,7 @@ from ce_census import resolve, dbi_code, exe_code  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 INV = ROOT / 'notes/vanilla_inventory_20261102/inventory.json'
-DEFAULT_IMAGE = ROOT.parent / 'readme-execution-905386/BAG2_build/tests/combat-rebalance-af'
+DEFAULT_IMAGE = ROOT / 'BAG2_build/tests/candidate-20261126'   # candidate image C9F79E33 (5d9497bc), pinned 2026-11-27
 GFX_CARRY_DATA, GFX_BASE, GFX_SIZE = 0x8009F3E0, 0x801FA000, 0x4000
 RULES = M.RULES
 WRAPPED = {0x80093954: 'Hud_ResetMatchState'}   # gfx_pool.c __wrap_: the shipped body is entered directly
@@ -159,6 +159,15 @@ def run(mode, image, states, only):
                     sa = {a: n for a, n in sa.items() if a not in set(symbols.values()) or a in ref_entries}
                 skip = sa.get(e) or sb.get(e)
                 sa = with_aliases(sa, ctx.get('shipped', {}), skip, ctx.get('redirected', ()))   # retail: none
+                # a pool stub address from the shipped receipt (e.g. CE_TimingNext) may hold another routine in this
+                # compile (BAG2CE 0 packs the pool differently): keep it only where this compile's symbol of that name is
+                sb = {ad: nm for ad, nm in sb.items()
+                      if ad in retail_entries() or not (M.GF_BASE <= ad < 0x8009F3C0) or symbols.get(nm) == ad}
+                if mode != 'retail':                  # the same rule for the shipped image and its own symbols
+                    sa = {ad: nm for ad, nm in sa.items()
+                          if ad in retail_entries() or not (M.GF_BASE <= ad < 0x8009F3C0)
+                          or ref_symbols.get(nm) == ad or nm not in ref_symbols
+                          or ad in {new for _, new in ctx.get('redirected', ())}}   # the extension's --wrap targets
                 sb = with_aliases(sb, symbols, skip)
                 ea = e
                 if mode == 'ce' and e in WRAPPED:      # the native entry reaches the extension loader first (NEW CE)

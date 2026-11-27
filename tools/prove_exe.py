@@ -40,7 +40,7 @@ from ce_census import resolve, dbi_code, exe_code  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 TC = ROOT / 'tools/toolchains/psn00bsdk-0.24/bin'
 GCC, NM, OBJCOPY, LD = (TC / f'mipsel-none-elf-{n}.exe' for n in ('gcc', 'nm', 'objcopy', 'ld'))
-DEFAULT_IMAGE = ROOT.parent / 'readme-execution-905386/BAG2_build/tests/combat-rebalance-af'
+DEFAULT_IMAGE = ROOT / 'BAG2_build/tests/candidate-20261126'   # candidate image C9F79E33 (5d9497bc), pinned 2026-11-27
 OUT = ROOT / 'notes/ce_census_20261126/proof_exe.json'
 BLOB = 0x801A0000
 BLOB_END = 0x801B0000

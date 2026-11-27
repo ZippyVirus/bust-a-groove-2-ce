@@ -33,7 +33,7 @@ import relayout as RL  # noqa: E402
 ROOT = Path(__file__).resolve().parents[1]
 INV = ROOT / 'notes/vanilla_inventory_20261102/inventory.json'
 OUT = ROOT / 'notes/ce_census_20261126/final_link.json'
-DEFAULT = ROOT.parent / 'readme-execution-905386/BAG2_build/tests/combat-rebalance-af'
+DEFAULT = ROOT / 'BAG2_build/tests/candidate-20261126'   # candidate image C9F79E33 (5d9497bc), pinned 2026-11-27
 EXE_BASE = 0x80010000
 IMM_OPS = {0x0F, 0x09, 0x0D} | RL.LOADS | RL.STORES        # lui addiu ori, loads, stores
 

@@ -19,7 +19,7 @@ vanilla C under it". Decompilation status is joined from the decomp/*/annotation
 define or reconstruct each entry (decomp/**/*.c headers naming the address), and from the differential tests that
 name it (tools/test_*.py). Rows CE added as new archive entries (ports, CE packages) are counted separately.
 
-    python tools/ce_census.py BAG2_build/tests/combat-rebalance-af      # writes notes/ce_census_20261126/
+    python tools/ce_census.py BAG2_build/tests/candidate-20261126      # writes notes/ce_census_20261126/
 """
 import collections
 import json
@@ -282,4 +282,4 @@ def main(image):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'BAG2_build/tests/combat-rebalance-af')
+    main(sys.argv[1] if len(sys.argv) > 1 else ROOT / 'BAG2_build/tests/candidate-20261126')
