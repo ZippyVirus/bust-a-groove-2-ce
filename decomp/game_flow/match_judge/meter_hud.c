@@ -399,16 +399,19 @@ static void words(int side, int hide)
     }
 }
 
-/* ---- SHOW STEALER!'s exit (NEW CE 2026-11-26, user: "have the show stealer text disappear by breaking into a bunch
- * of pieces, and spinning around until it falls down offscreen"; mock-up approved the same day) ----
- * When the bar is over the word breaks into StealerShards (tools/show_stealer.py shards(): every slice cut into
- * columns at most 16 texels wide). Each shard starts where its part of the shaking letter was on the last frame (the
- * letters' jitter and scale stay frozen), gets a kick away from the word centre and upwards, a spin, and falls under
- * gravity until FALL_END frames, by which time every shard is far below the screen. A shard's motion is a closed
- * form of the frames since the break (no per-shard state): velocity and spin come from a hash of its index and a
- * seed taken at the break. Units: half pixels, velocities Q8 per frame, gravity GRAV_Q8 = 0.2 px per frame^2;
- * angles 128 per turn. Paused: the shards hold still. */
-#define FALL_END 80
+/* ---- SHOW STEALER!'s exit (NEW CE 2026-11-26) ----
+ * User: "have the show stealer text disappear by breaking into a bunch of pieces, and spinning around until it falls
+ * down offscreen"; then "the individual letters should shatter, not everything should shatter into a million pieces",
+ * and of two mock-ups "A: whole letters". When the bar is over the letters leave one after another in reading order
+ * (LETTER_GAP frames apart), each whole: it starts where it was on the last shaking frame (jitter and scale stay
+ * frozen), gets a sideways kick (away from the word centre, plus a random part) and an upward one, a spin, and falls
+ * under gravity. A letter is drawn as its slices rotated about the letter centre, so the shared cut lines stay
+ * shared (no seams). The motion is a closed form of the frames since the letter left (no per-letter state):
+ * velocity and spin come from a hash of the letter index and the frozen shake seed. Units: half pixels, velocities
+ * Q8 per frame, gravity GRAV_Q8 = 0.2 px per frame^2; angles 128 per turn. By FALL_END every letter is more than a
+ * screen below where it started. Paused: the letters hold still. */
+#define LETTER_GAP 3
+#define FALL_END (LETTER_GAP * (STEALER_LETTERS - 1) + 77)
 #define GRAV_Q8 102
 static const s16 SinQ12[33] = {               /* sin(k x 90 / 32 degrees) x 4096 */
     0, 201, 401, 601, 799, 995, 1189, 1380, 1567, 1751, 1931, 2106, 2276, 2440, 2598, 2751,
@@ -429,42 +432,45 @@ static void letter_centre(int k, int x2, int y2, int *cx, int *cy)
     *cy = y2 + (2 * L->y + L->h - STEALER_ART_H) * 85 / 100 + 2 * St.jy[k];
 }
 
-static void shards(int x2, int y2)
+/* A corner offset (half pixels, from the letter centre) rotated by (c, s), packed as a vertex. */
+static u32 vtx(int cx, int cy, int dx, int dy, int c, int s)
+{
+    return (u16)((cx + ((dx * c - dy * s) >> 12)) >> 1) | (u32)(u16)((cy + ((dx * s + dy * c) >> 12)) >> 1) << 16;
+}
+
+static void fly(int x2, int y2)
 {
     const HudSprite *t = &g_HudSprites[2];
-    const StealerShard *d;
-    int tt = St.fall, i = 0;
-    for (d = StealerShards; d < StealerShards + STEALER_SHARDS; d++, i++) {
-        const StealerPiece *p = &StealerPieces[d->piece];
-        const StealerLetter *L = &StealerLetters[p->letter];
-        int k = p->letter, sx = St.scale[k], sy = sx * 85 / 100, cx, cy, hw, hh, c, s, ax, ay, bx, by, u0, v0;
-        u32 h = (u32)(i + 1) * 0x9E3779B1u ^ St.seed;
-        u32 *q;
+    const StealerPiece *p;
+    int k;
+    for (k = 0; k < STEALER_LETTERS; k++) {
+        const StealerLetter *L = &StealerLetters[k];
+        int sx = St.scale[k], sy = sx * 85 / 100, tt = St.fall - LETTER_GAP * k, cx, cy, a, c, s;
+        u32 h = (u32)(k + 1) * 0x9E3779B1u ^ St.seed;
+        if (tt < 0) tt = 0;
         h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
         letter_centre(k, x2, y2, &cx, &cy);
-        /* the shard centre at the break */
-        cx += (2 * (p->ox + d->dx) + d->w - L->w) * sx >> 12;
-        cy += (2 * p->oy + p->h - L->h) * sy >> 12;
-        /* closed-form flight: x = x0 + vx t, y = y0 + vy t + g t^2 / 2 (Q8 half pixels) */
-        cx += ((cx - x2) * 9 + (int)(h & 0x3FF) * 717 / 1024 - 358) * tt >> 8;
-        cy += (((cy - y2) * 8 - 1024 - (int)(h >> 10 & 0x3FF)) * tt + GRAV_Q8 / 2 * tt * tt) >> 8;
-        ax = (28 + (int)(h >> 20 & 0x3F) * 52 / 64) * tt >> 4;          /* 2..5 units (5..14 degrees) per frame */
-        if (h >> 31) ax = -ax;
-        c = sin128(ax + 32); s = sin128(ax);
-        hw = d->w * sx >> 12;  hh = p->h * sy >> 12;                    /* half extents, half pixels */
-        /* corners (-hw,-hh) (hw,-hh) (-hw,hh) (hw,hh) rotated: a = (hw c, hw s), b = (-hh s, hh c) */
-        ax = hw * c >> 12; ay = hw * s >> 12; bx = -hh * s >> 12; by = hh * c >> 12;
-        u0 = t->u + p->u + d->dx; v0 = t->v + p->v;
-        q = packet(10, 0);
-        q[1] = 0x2C808080;
-        q[2] = (u16)((cx - ax - bx) >> 1) | (u32)(u16)((cy - ay - by) >> 1) << 16;
-        q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
-        q[4] = (u16)((cx + ax - bx) >> 1) | (u32)(u16)((cy + ay - by) >> 1) << 16;
-        q[5] = (u8)(u0 + d->w) | (u8)v0 << 8 | (u32)t->tpage << 16;
-        q[6] = (u16)((cx - ax + bx) >> 1) | (u32)(u16)((cy - ay + by) >> 1) << 16;
-        q[7] = (u8)u0 | (u8)(v0 + p->h) << 8;
-        q[8] = (u16)((cx + ax + bx) >> 1) | (u32)(u16)((cy + ay + by) >> 1) << 16;
-        q[9] = (u8)(u0 + d->w) | (u8)(v0 + p->h) << 8;
+        /* x = x0 + vx t, y = y0 + vy t + g t^2 / 2: vx 0.02 x the offset from the word centre + -0.9..0.9 px,
+         * vy -2..-3.5 px (Q8 half pixels per frame) */
+        cx += ((cx - x2) * 5 + (int)(h & 0x3FF) * 923 / 1024 - 461) * tt >> 8;
+        cy += ((-1024 - (int)(h >> 10 & 0x3FF) * 3 / 4) * tt + GRAV_Q8 / 2 * tt * tt) >> 8;
+        a = (23 + (int)(h >> 20 & 0x3F) * 34 / 64) * tt >> 4;          /* 1.4..3.6 units (4..10 degrees) per frame */
+        if (h >> 31) a = -a;
+        c = sin128(a + 32); s = sin128(a);
+        for (p = StealerPieces; p < StealerPieces + STEALER_PIECES; p++) {
+            int x0, x1, y0, y1, u0, v0;
+            u32 *q;
+            if (p->letter != k) continue;
+            x0 = (2 * p->ox - L->w) * sx >> 12;  x1 = (2 * (p->ox + p->w) - L->w) * sx >> 12;
+            y0 = (2 * p->oy - L->h) * sy >> 12;  y1 = (2 * (p->oy + p->h) - L->h) * sy >> 12;
+            u0 = t->u + p->u; v0 = t->v + p->v;
+            q = packet(10, 0);
+            q[1] = 0x2C808080;
+            q[2] = vtx(cx, cy, x0, y0, c, s);  q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
+            q[4] = vtx(cx, cy, x1, y0, c, s);  q[5] = (u8)(u0 + p->w) | (u8)v0 << 8 | (u32)t->tpage << 16;
+            q[6] = vtx(cx, cy, x0, y1, c, s);  q[7] = (u8)u0 | (u8)(v0 + p->h) << 8;
+            q[8] = vtx(cx, cy, x1, y1, c, s);  q[9] = (u8)(u0 + p->w) | (u8)(v0 + p->h) << 8;
+        }
     }
 }
 
@@ -491,8 +497,8 @@ static void stealer(void)
     words(St.side - 1, 1);
     x2 = ((St.side - 1) * 0x100 + 0x80) * 2;      /* the word centre, in half pixels */
     y2 = 0xA6 * 2;
-    if (St.fall) {                                /* breaking up: the shards fly, then the words come back */
-        shards(x2, y2);
+    if (St.fall) {                                /* the letters fly off, then the words come back */
+        fly(x2, y2);
         if (!g_PauseFlag && (St.fall += g_FrameStep) > FALL_END) {
             words(St.side - 1, 0);
             St.side = 0;

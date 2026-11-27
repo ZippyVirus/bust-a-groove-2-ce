@@ -257,26 +257,6 @@ def pieces():
     return out
 
 
-SHARD_W = 16                       # the break-up (2026-11-26): shards at most this wide
-
-
-def shards():
-    """SHOW STEALER!'s exit (user request 2026-11-26: "disappear by breaking into a bunch of pieces, and spinning around
-    until it falls down offscreen"; mock-up approved the same day): every slice of pieces() split into columns at most
-    SHARD_W wide (equal widths, cut on the same column for draw and texture). Dicts piece (index into pieces()), dx
-    (first column inside the slice), w. Shards with no ink are dropped."""
-    out = []
-    for k, P in enumerate(pieces()):
-        bm = P['bitmap']
-        w = bm.shape[1]
-        n = -(-w // SHARD_W)
-        cuts = [round(i * w / n) for i in range(n + 1)]
-        for a, b in zip(cuts, cuts[1:]):
-            if bm[:, a:b].any():
-                out.append(dict(piece=k, dx=a, w=b - a))
-    return out
-
-
 def layout(sheet, rects):
     """(placements [(u, v)] per piece, CLUT texel (tx, ty)) on a 256 x 256 index sheet. Deterministic: largest piece
     first, first free position in row order. u + w and v + h stay below 256 (u8 texture coordinates)."""
@@ -347,17 +327,14 @@ def header_text():
              ' * Letters: x, y = the letter rectangle top left in the layout box (STEALER_ART_W x _H, laid out with the retail',
              ' * letter spacing tools/show_stealer.py spacing()), w, h its size.',
              ' * Pieces: horizontal slices of a letter, at (u, v) on the sheet, w x h, placed at (ox, oy)',
-             ' * inside the letter rectangle. CLUT: its own row inside the sheet.',
-             ' * Shards (the exit, 2026-11-26): columns of a piece, from its column dx, w wide. */',
+             ' * inside the letter rectangle. CLUT: its own row inside the sheet. */',
              '#ifndef SHOW_STEALER_DATA_H', '#define SHOW_STEALER_DATA_H',
              f'#define STEALER_ART_W {box()[0]}', f'#define STEALER_ART_H {box()[1]}',
              f'#define STEALER_LETTERS {len(letters())}',
              f'#define STEALER_PIECES {len(places)}',
-             f'#define STEALER_SHARDS {len(shards())}',
              f'#define STEALER_CLUT 0x{clut_word(tx, ty):04X}u   /* VRAM {SHEET_VRAM[0] + tx // 4},{SHEET_VRAM[1] + ty} */',
              'typedef struct StealerLetter { u8 x, y, w, h; } StealerLetter;',
              'typedef struct StealerPiece { u8 letter, u, v, w, h, ox, oy, pad; } StealerPiece;',
-             'typedef struct StealerShard { u8 piece, dx, w; } StealerShard;   /* the exit: a column of a piece */',
              'static const StealerLetter StealerLetters[STEALER_LETTERS] = {']
     for L in letters():
         h, w = L['bitmap'].shape
@@ -366,8 +343,6 @@ def header_text():
     for P, (u, v) in zip(pieces(), places):
         h, w = P['bitmap'].shape
         lines.append(f'    {{{P["letter"]}, {u}, {v}, {w}, {h}, {P["ox"]}, {P["oy"]}, 0}},')
-    lines += ['};', 'static const StealerShard StealerShards[STEALER_SHARDS] = {']
-    lines += [f'    {{{d["piece"]}, {d["dx"]}, {d["w"]}}},' for d in shards()]
     lines += ['};', '#endif', '']
     return '\n'.join(lines)
 

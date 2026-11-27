@@ -3,19 +3,16 @@
  * Letters: x, y = the letter rectangle top left in the layout box (STEALER_ART_W x _H, laid out with the retail
  * letter spacing tools/show_stealer.py spacing()), w, h its size.
  * Pieces: horizontal slices of a letter, at (u, v) on the sheet, w x h, placed at (ox, oy)
- * inside the letter rectangle. CLUT: its own row inside the sheet.
- * Shards (the exit, 2026-11-26): columns of a piece, from its column dx, w wide. */
+ * inside the letter rectangle. CLUT: its own row inside the sheet. */
 #ifndef SHOW_STEALER_DATA_H
 #define SHOW_STEALER_DATA_H
 #define STEALER_ART_W 174
 #define STEALER_ART_H 46
 #define STEALER_LETTERS 12
 #define STEALER_PIECES 36
-#define STEALER_SHARDS 73
 #define STEALER_CLUT 0x7FE7u   /* VRAM 624,511 */
 typedef struct StealerLetter { u8 x, y, w, h; } StealerLetter;
 typedef struct StealerPiece { u8 letter, u, v, w, h, ox, oy, pad; } StealerPiece;
-typedef struct StealerShard { u8 piece, dx, w; } StealerShard;   /* the exit: a column of a piece */
 static const StealerLetter StealerLetters[STEALER_LETTERS] = {
     {32, 0, 27, 24},
     {56, 1, 22, 23},
@@ -67,80 +64,5 @@ static const StealerPiece StealerPieces[STEALER_PIECES] = {
     {11, 198, 193, 16, 9, 3, 0, 0},
     {11, 214, 194, 18, 8, 1, 9, 0},
     {11, 238, 185, 17, 9, 0, 17, 0},
-};
-static const StealerShard StealerShards[STEALER_SHARDS] = {
-    {0, 0, 12},
-    {0, 12, 12},
-    {1, 0, 14},
-    {1, 14, 13},
-    {2, 0, 14},
-    {2, 14, 13},
-    {3, 0, 10},
-    {3, 10, 10},
-    {4, 0, 10},
-    {4, 10, 11},
-    {5, 0, 10},
-    {5, 10, 10},
-    {6, 0, 15},
-    {6, 15, 15},
-    {7, 0, 16},
-    {7, 16, 16},
-    {8, 0, 16},
-    {8, 16, 16},
-    {9, 0, 12},
-    {9, 12, 13},
-    {9, 25, 12},
-    {10, 0, 12},
-    {10, 12, 13},
-    {10, 25, 12},
-    {11, 0, 11},
-    {11, 11, 12},
-    {11, 23, 11},
-    {12, 0, 12},
-    {12, 12, 11},
-    {13, 0, 14},
-    {13, 14, 14},
-    {14, 0, 14},
-    {14, 14, 14},
-    {15, 0, 14},
-    {15, 14, 13},
-    {16, 0, 14},
-    {16, 14, 13},
-    {17, 0, 8},
-    {17, 8, 9},
-    {18, 0, 9},
-    {18, 9, 9},
-    {19, 0, 10},
-    {19, 10, 11},
-    {20, 0, 10},
-    {20, 10, 10},
-    {21, 0, 8},
-    {21, 8, 9},
-    {22, 0, 12},
-    {22, 12, 11},
-    {23, 0, 12},
-    {23, 12, 12},
-    {24, 0, 15},
-    {25, 0, 12},
-    {25, 12, 11},
-    {26, 0, 12},
-    {26, 12, 11},
-    {27, 0, 9},
-    {27, 9, 9},
-    {28, 0, 10},
-    {28, 10, 11},
-    {29, 0, 10},
-    {29, 10, 10},
-    {30, 0, 14},
-    {30, 14, 15},
-    {31, 0, 16},
-    {31, 16, 15},
-    {32, 0, 14},
-    {32, 14, 15},
-    {33, 0, 16},
-    {34, 0, 9},
-    {34, 9, 9},
-    {35, 0, 8},
-    {35, 8, 9},
 };
 #endif
