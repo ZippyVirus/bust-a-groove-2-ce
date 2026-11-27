@@ -340,18 +340,18 @@ class Heat1StageTests(unittest.TestCase):
 
     # --- camera -----------------------------------------------------------------------------
     def test_camera_uses_shared_presentation(self):
-        from bag1_camera_policy import score_limit_patches
+        from bag1_camera_policy import capped_words   # 2026-11-27: BAG1's score range, no cap
         cam, c = int(self.report['camera_base'], 16), self.report['camera_c']
         update, angle = int(c['FridaCamera_Update'], 16), int(c['FridaCamera_Angle'], 16)
         self.assertEqual(self.slots[0x80013E18], 0x0C000000 | (update >> 2) & 0x3FFFFFF)
-        for a, old, new in score_limit_patches('Heat (BAG1) - Stage', cam):
-            self.assertEqual(self.at(a), new, hex(a))
+        for a, old, new in capped_words('Heat (BAG1) - Stage', cam):
+            self.assertEqual(self.at(a), old, hex(a))       # BAG1's own word
         old_angle = int(self.report['camera']['angle'], 16)
         self.assertEqual(struct.unpack('<II', self.at(old_angle, 8)), (0x08000000 | (angle >> 2) & 0x3FFFFFF, 0))
         code = self.at(update, int(c['bytes']))
         consts = {w & 0xFFFF for w in struct.unpack(f'<{len(code)//4}I', code) if w >> 26 in (9, 10, 11)}
         self.assertFalse(consts & {149, 150}, 'intro hold must come from the path header, not a fixed 150')
-        from test_stage_actor_scale import execute       # solo floor: rendered eye Y >= 128
+        from test_stage_actor_scale import execute       # 2026-11-27: BAG1's eye Y, no clamp
         state = int(self.report['camera']['state'], 16)
         shadow = lambda old: state+old-0x800612B0
         for y in (-2548, 0, 127, 128, 900):
@@ -364,7 +364,7 @@ class Heat1StageTests(unittest.TestCase):
                 put(a, v)
             calls = []
             execute(self.at(angle, 0x100), m, angle, calls, angle)
-            self.assertEqual([get(0x8005E538+i*4) for i in range(3)], [-811, max(128, y), 2100])
+            self.assertEqual([get(0x8005E538+i*4) for i in range(3)], [-811, y, 2100])
             self.assertEqual(calls, [0x80017998])
 
     def test_intro_path_and_28_camera_paths(self):

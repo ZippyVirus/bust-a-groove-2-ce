@@ -1,4 +1,8 @@
-"""Hamm's stage floor: near tiles clipped, no floor from below (NEW CE CODE, 2026-11-19).
+"""RETIRED 2026-11-27 (user: "Ensure that Frida and Hamm uses this shared behavior rather than their own manual
+implementation"): tools/bag1_shared_camera.py restored BAG1's floor routine on Hamm's stage; do not re-apply. The
+constants stay as the record of the ranges. Original description:
+
+Hamm's stage floor: near tiles clipped, no floor from below (NEW CE CODE, 2026-11-19).
 
 Sources: decomp/hamm/hamm_floor.c, decomp/hamm/hamm_floor_glue.S (design and evidence in their headers and in
 notes/hamm_despawn_20261119/HANDOFF.md). Compiled into two gaps of Hamm - Stage that are zero in the package and stayed zero at run time

@@ -932,32 +932,31 @@ HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 C
 - Campaign map: the native code reads records as table + index*4; added ids need a record and an
   icon (Pinky: index 118 at 800485E8, diamond beside the burger). The blink read after the icon
   bridge must be relinkable (lui outside the call's delay slot), or every map blinks node 0.
-- Hybrid score framing: `Bag1Camera_UpdateScoreView` at Frida801DBC04 /
-  Hamm801DC6E4 now caps camera-only lead at +/-6144 BAG1 score units
-  (2048 native points after the existing x3 conversion), before the >8192
-  winner close-up tier. Keep original ties/small leads, easing and solo
-  splines; BAG1's director owns attacks (above); native BAG2 owns Fever and results. Actual score/hype
-  values must remain untouched. `tools/bag1_camera_policy.py` records all
-  six guarded immediate edits per director, including three scheduled
-  negative tests in predecessor/delay paths. Never update just one test.
-  `test_stage_camera_policy.py` executes both candidate routines across
-  signed extreme leads and compares original behavior below the limit.
-  See `notes/hybrid_camera_20261026/HANDOFF.md`.
-- Shared solo-path floor clearance is in `bag1_camera_pose.h`. All eight
-  selectable BAG1 solo splines contain negative eye-Y samples; path15 reaches
-  -2548 before the dancer-relative offset, and went below Y=0 on BOTH ports.
-  FridaCamera_Angle and Hamm's shared pose helper at 801DB804 now limit only
-  rendered eye Y to at least128 before native LookAt. Keep private splines,
-  X/Z, target and roll intact. Native attack/result cameras bypass this
-  output boundary. Hamm's old angle entry801DF4BC jumps to the helper in
-  reviewed padding B804..B88F. B8B8 is LIVE hype state, written by draw-wrapper
-  801DB708 and read at801E224C/801E3034. Zero bytes do not establish free
-  code space: check references in the correct stage program and runtime data
-  writes. The linker bounds the camera code before B8B8 and the gate protects
-  its initial zero value. The mandatory gate executes both actual
-  candidate angle functions against every frame of all eight solo paths,
-  checks above-floor samples remain unchanged, and checks the Hamm hook.
-  Runtime proof: `notes/solo_camera_20261026/HANDOFF.md`.
+- **BAG1 camera and rendering on every port (2026-11-27; user: "Implement the bag1 camera system and rendering to all
+  1st Groove stages. Ensure that Frida and Hamm uses this shared behavior rather than their own manual
+  implementation").** BAG1's code, decompiled in `notes/bag1_floor_analysis_20261127/` (BAG1_STAGE_DRAW.md,
+  BAG1_CAMERA.md), is the reference; every port follows it through ONE implementation:
+  - Camera wrapper: `decomp/frida_stage/readable/camera.c` (+ `bag1_camera_pose.h`, `decomp/ports/bag1_fever_centre.h`,
+    which camera.c includes itself). Generated stages compile it at build time; Frida's copy is ce_c's
+    (`tools/ce_c.py compile` + the C import); Hamm's is `tools/bag1_shared_camera.py` (camera.c at HAMM_CAMERA_C, its
+    Fever-centre wrapper at 801E10D0). Hamm's director pose stub 801DF4BC jumps to camera.c's FridaCamera_Angle like
+    every port's; his own helper at 801DB804 is gone (B8B8 stays LIVE hype state).
+  - No eye clamp. BAG1 clamps nothing: its solo splines (path 15 reaches -2548) go below Y = 0, and BAG1's floor
+    routines and floor shadows then skip the whole floor (stub on the eye Y, BAG1 8006141C = BAG2 8005E53C, which
+    the ported floor code still reads). The former 128 clamp (2026-10-29) kept the eye just above the floor, where
+    BAG1's one-corner tile test drops rows: the "square by square" floors. Native attack/result cameras never pass
+    through the pose copy.
+  - Score framing: BAG1's own +-12288 range (three tiers, the third a close-up on the leader);
+    `tools/bag1_camera_policy.score_limit_patches()` returns no changes, `capped_words()` records the former +-6144
+    cap (2026-10-26, made for unscaled BAG2 dancers) for the migration and the tests.
+  - Rendering: BAG1's floor routine and the retail origin test for objects on every port. Hamm's own floor clipper
+    (tools/hamm_floor.py) and CE_HammStageCull (notes/hamm_despawn_20261119/stage_cull_edit.py) were removed; both
+    tools are marked RETIRED. Do not add a per-port renderer change: change the shared code or none.
+  - Gates: test_stage_camera_policy (BAG1 range, BAG1 words present), test_stage_actor_scale and the four port tests
+    (rendered eye == BAG1's eye for every solo-path frame), test_ported_presentation (Hamm's shared camera, Fever
+    wrapper, pose stub, BAG1 floor sites, retail 8002F314). Runtime A/B: `notes/bag1_floor_analysis_20261127/runtime/`.
+  - Remaining deviations from BAG1 (BAG1_CAMERA.md items 3-9: solo length, attack trigger, Fever node targets,
+    Capoeira midpoint, offset source, view-matrix check, intro timing) are open.
 - Keep the two camera-table ABIs separate. `ported_camera_paths` in
   `build_frida_stage.py` retains intro + 21 BAG1 dance paths at slots 0..21,
   then uses native BAG2 paths at slots 22..27. Native result dispatch 8001525C

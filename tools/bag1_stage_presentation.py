@@ -17,13 +17,15 @@ SCALE=0x801DB4F0  # reviewed zero padding after animation thunks, before DB6B8
 # the director's exit `j 800196B0` at 801DDFC4 and must stay a nop (code there ran on every
 # solo exit and hid the entry's stage-object pointer from the relink, 2026-10-29).
 HAMM_CAMERA_BASE,HAMM_EXIT_SLOT,HAMM_CAMERA_C,HAMM_CAMERA_END=0x801DC1B8,0x801DDFC8,0x801DDFD0,0x801DE9C0
-ANGLE=0x801DB804  # immediately after pre-hook; MUST end before live hype byte B8B8
+ANGLE=0x801DB804  # Hamm's former pose helper (0xB4 bytes before the live hype byte B8B8; cleared 2026-11-27)
+# 2026-11-27: Hamm's copy of the Fever-centre wrapper (camera.c Bag1Camera_DirectCE) does not fit after camera.c in
+# his block; it goes in the former floor-clipper block (tools/hamm_floor.BLOCK, zero in the package and at run time).
+HAMM_FEVER,HAMM_FEVER_END=0x801E10D0,0x801E1780
 
 def compile_helpers():
     WORK.mkdir(parents=True,exist_ok=True)
     source=WORK/'presentation.c'
     header=(ROOT/'decomp/frida_stage/readable/bag1_presentation.h').as_posix()
-    pose=(ROOT/'decomp/frida_stage/readable/bag1_camera_pose.h').as_posix()
     source.write_text('''typedef unsigned char u8;
 typedef unsigned int u32;
 typedef int s32;
@@ -33,12 +35,9 @@ typedef short s16;
 extern void Hud_DrawBanner_80092A10(void), Hud_DrawBanner_80092B28(void);
 extern void Camera_BuildMatrix(void), HammCamera_Update(void), HammCamera_C(void);
 extern void Camera_LookAt(const void *target);
-''' + f'#include "{header}"\n#include "{pose}"\n' + '''
-void Bag1Stage_CameraAngle(void)
-{
-    Bag1Camera_CopyPose(0x801DEBEC, 0x801DEB6C, 0x801DEC0C);
-    Camera_LookAt((const void *)0x8005E4A8);
-}
+''' + f'#include "{header}"\n' + '''
+/* 2026-11-27: Hamm's own pose helper Bag1Stage_CameraAngle (801DB804, a second copy of the eye clamp) is gone: his
+ * director's pose stub 801DF4BC jumps to camera.c's FridaCamera_Angle like every port's (tools/bag1_shared_camera.py). */
 /* Hamm's camera is the shared decomp/frida_stage/readable/camera.c (framing,
  * Ready/Go, BAG1 intro and BAG1 attack front shot), compiled into his camera
  * block's dead event-handler range (HAMM_CAMERA_C); the wrapper only enters it. */
@@ -60,13 +59,11 @@ SECTIONS {{
  .ready 0x{READY:X} : {{ *(.text.Bag1Stage_ReadyGoDraw) }}
  .scale 0x{SCALE:X} : {{ *(.text.Bag1Stage_ApplyActorScale) }}
  .wrapper 0x{WRAPPER:X} : {{ *(.text.Bag1Stage_CameraUpdate) }}
- .angle 0x{ANGLE:X} : {{ *(.text.Bag1Stage_CameraAngle) }}
  /DISCARD/ : {{ *(.reginfo .MIPS.abiflags .pdr .comment .note* .gnu.attributes) }}
  ASSERT(SIZEOF(.framing) <= 0x1C0, "framing overflow")
  ASSERT(SIZEOF(.ready) <= 0x1C0, "countdown overflow")
  ASSERT(SIZEOF(.scale) <= 0x1C0, "actor scale overflow")
- ASSERT(SIZEOF(.wrapper) <= 0x4C, "camera wrapper overlaps angle helper")
- ASSERT(SIZEOF(.angle) <= 0xB4, "camera angle overlaps live hype byte")
+ ASSERT(SIZEOF(.wrapper) <= 0x4C, "camera wrapper overlaps the former angle helper")
 }}
 ''')
     tc=toolchain();obj=WORK/'presentation.o';elf=WORK/'presentation.linked'
@@ -78,7 +75,7 @@ SECTIONS {{
         '-o',str(elf),str(obj)],check=True)
     copy=tc['gcc'].with_name('mipsel-none-elf-objcopy.exe')
     result={}
-    for name,address in [('framing',FRAMING),('ready',READY),('scale',SCALE),('wrapper',WRAPPER),('angle',ANGLE)]:
+    for name,address in [('framing',FRAMING),('ready',READY),('scale',SCALE),('wrapper',WRAPPER)]:
         path=WORK/(name+'.bin')
         subprocess.run([str(copy),'-O','binary','-j','.'+name,str(elf),str(path)],check=True)
         result[address]=path.read_bytes()
@@ -98,10 +95,8 @@ def compile_camera(base,camera_base,creport,work):
         '-fno-pic','-G0','-Os','-ffreestanding','-fno-builtin','-ffunction-sections','-fno-unwind-tables',
         '-fno-asynchronous-unwind-tables','-Wall','-Werror',
         *(['-DBAG1_SCALE_EXTERNAL','-DBAG1_PRESENTATION_EXTERNAL'] if base==HAMM_CAMERA_C else []),
-        # NEW CE 2026-11-16: Fever paths centred on the stage (decomp/ports/bag1_fever_centre.h, force-included so
-        # camera.c, whose hash belongs to the Studio C import, stays as it is). Generated stages only: Hamm's copy is
-        # a Studio edit (tools/hamm_camera_import.py) and Frida's is ce_c's; both need the Studio lock to follow.
-        *([] if base==HAMM_CAMERA_C else ['-include',str(ROOT/'decomp/ports/bag1_fever_centre.h')]),
+        # The Fever-centre wrapper (decomp/ports/bag1_fever_centre.h) is included by camera.c itself since 2026-11-27,
+        # for every stage alike (it was force-included here for the generated stages only).
         f'-DBAG1_CAMERA_STATE={state:#x}u',
         f'-DBAG1_CAMERA_EXTRA={extras:#x}u',f'-DBAG1_SOLO_TICKS={creport["solo_ticks"]}',
         '-c',str(source),'-o',str(obj)],check=True)
@@ -116,6 +111,7 @@ Camera_BuildMatrix = 0x80017A50;
 Hud_DrawBanner_80092A10 = 0x80092A10;
 Hud_DrawBanner_80092B28 = 0x80092B28;
 SECTIONS {{
+{f' .fever {HAMM_FEVER:#x} : {{ *(.text.Bag1Camera_DirectCE) }}' if base==HAMM_CAMERA_C else ''}
  .text {base:#x} : {{ *(.text.FridaCamera_Update) *(.text*) *(.rodata*) }}
  .data : {{ *(.data*) *(.bss*) *(.sbss*) *(COMMON) }}
  /DISCARD/ : {{ *(.reginfo .MIPS.* .pdr .comment .note* .gnu.attributes) }}
@@ -127,16 +123,23 @@ SECTIONS {{
     subprocess.run([tool('objcopy'),'-O','binary','-j','.text',str(elf),str(out)],check=True)
     names=subprocess.run([tool('nm'),str(elf)],check=True,capture_output=True,text=True).stdout
     symbols={n:int(a,16)&0xFFFFFFFF for a,_,n in (l.split() for l in names.splitlines() if len(l.split())==3)}
+    if base==HAMM_CAMERA_C:
+        fever=work/'camera_fever.bin'
+        subprocess.run([tool('objcopy'),'-O','binary','-j','.fever',str(elf),str(fever)],check=True)
+        symbols['.fever']=fever.read_bytes()
     return out.read_bytes(),symbols
 
 def hamm_camera():
-    """(code, symbols) of camera.c for Hamm's block, entry FridaCamera_Update == HAMM_CAMERA_C."""
+    """(code, symbols, fever) of camera.c for Hamm's block, entry FridaCamera_Update == HAMM_CAMERA_C; `fever` is the
+    Fever-centre wrapper linked at HAMM_FEVER (2026-11-27)."""
     import hamm_stage, frida_camera
     _,timing=hamm_stage.chart()
     _,_,report=frida_camera.build(HAMM_CAMERA_BASE,timing)
     code,symbols=compile_camera(HAMM_CAMERA_C,HAMM_CAMERA_BASE,report,WORK/'hamm_camera')
+    fever=symbols.pop('.fever')
     assert symbols['FridaCamera_Update']==HAMM_CAMERA_C and HAMM_CAMERA_C+len(code)<=HAMM_CAMERA_END,len(code)
-    return code,symbols
+    assert symbols['Bag1Camera_DirectCE']==HAMM_FEVER and HAMM_FEVER+len(fever)<=HAMM_FEVER_END,len(fever)
+    return code,symbols,fever
 
 if __name__=='__main__':
     for address,code in compile_helpers().items():print(f'{address:08X}: {len(code)} bytes')

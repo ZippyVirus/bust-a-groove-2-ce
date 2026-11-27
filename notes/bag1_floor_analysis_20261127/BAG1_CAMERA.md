@@ -184,3 +184,21 @@ Cannot follow BAG1 (BAG2 needs something BAG1 never had):
 - Which record bits BAG1 sets for parry-like states (BAG1 has none known) and the exact durations of 0x08 / 0x80.
 - Whether BAG1's 80068458..80068478 span is always 16 beats (CE assumes so via BAG1_SOLO_TICKS).
 - Retail behaviour was not run; all of section 1 is from code.
+
+## Applied 2026-11-27 (user: "Implement the bag1 camera system and rendering to all 1st Groove stages. Ensure that Frida and Hamm uses this shared behavior rather than their own manual implementation")
+
+- Deviations 1 and 2 removed for every port through the shared code: `bag1_camera_pose.h` (no eye clamp),
+  `tools/bag1_camera_policy.py` (BAG1's +-12288 score range; `capped_words()` records the old cap),
+  `camera.c` includes `decomp/ports/bag1_fever_centre.h` itself (Frida and Hamm take the Fever centre too).
+- Frida: camera.c re-imported through `tools/ce_c.py compile` + the offline C import (Bag1Camera_DirectCE placed with
+  FridaCamera_Angle); her six cap words back to BAG1's.
+- Hamm: `tools/bag1_shared_camera.py --offline`: camera.c at HAMM_CAMERA_C, its Fever wrapper at 801E10D0, his own
+  pose helper (801DB804) cleared, director stub 801DF4BC -> camera.c FridaCamera_Angle (801DE924), cap words back,
+  his floor clipper and CE_HammStageCull removed (BAG1 floor routine, retail origin test; the former far piece
+  801E9560..95F0 zeroed: the dead code copy there jumps past the disc cut).
+- Disc `BAG2_build/tests/combat-rebalance-an`: port gate 1011 OK (1 skipped), BAG1 compatibility for all 13 ports.
+  Cold boots (`runtime/an_stage{13,14,20}*`, P1 20,000 ahead, FORCED): the eye goes below the floor on Frida's
+  (-1643), Hamm's (-1565) and Kelly (1G)'s (-133) stages with the floor hidden whole, no tile rows missing
+  (`runtime/shots/an_low_frames.png`); Kelly (1G)'s duo shot cuts to the leader close-up (eye y 340).
+- Still open: items 3-9 above. Canonical Studio does not have these edits yet (offline edits.json, like the other
+  rounds on this branch).

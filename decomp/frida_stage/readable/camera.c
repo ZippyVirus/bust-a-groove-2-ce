@@ -29,6 +29,10 @@ extern void Hud_DrawBanner_80092A10(void);
 extern void Hud_DrawBanner_80092B28(void);
 _Static_assert(sizeof(void *) == 4, "PS1 pointers");
 #include "bag1_camera_pose.h"
+/* 2026-11-27: the Fever-centre director wrapper (decomp/ports/bag1_fever_centre.h) for EVERY BAG1-camera stage,
+ * Frida's and Hamm's Studio copies included (until now only the generated stages took it, by -include): one shared
+ * camera behaviour on all ports (user: "Ensure that Frida and Hamm uses this shared behavior"). */
+#include "../../ports/bag1_fever_centre.h"
 
 void FridaCamera_Angle(void)
 {
