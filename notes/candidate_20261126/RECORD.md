@@ -100,3 +100,11 @@ everything should shatter into a million pieces"; then "A: whole letters". Image
   FORCED steal: letters leave one by one, spin and fall; packet buffer peak 12,412 of 19,328 bytes (9,032 before).
 - Canonical Studio: `studio_ext_refresh.py` again (log `studio_ext_refresh_2.log`): 42 names, export equals this
   checkout's edits.json in every component.
+
+## SHOW STEALER! behind the HUD (2026-11-27)
+
+User: "The letters animations need to be behind the UI layer (including command bars and score". 09e2608a: merge of
+combat 0a0a0fe9 (both SHOW STEALER! draws on FX_SLOT 3, as the orbs). Shared image: port gate **1010 tests OK**
+(1 skipped), BAG1 compatibility for all 13 ports; CRC32 **94AEB67C**, sha256 b268442c4f91494a.... Cold boot, FORCED
+steal: letters behind the command row, the name and the score bar (combat worktree `runtime/cand3/zoom.png`); packet
+peak 14,084. Studio: `studio_ext_refresh_3.log`, export equals edits.json in every component.
