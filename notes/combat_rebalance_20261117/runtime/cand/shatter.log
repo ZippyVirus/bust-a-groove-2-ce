@@ -1,0 +1,9 @@
+﻿23:33:43 boot + match (forced steal)
+cold boot title {'state': 'running', 'game_serial': 'SLUS-01159', 'game_title': 'Bust A Groove 2', 'game_path': 'C:\\workspace\\candidate-build-20261112\\BAG2_build\\candidate\\BAG2CE_USA.cue', 'region': 'NTSC-U', 'frame_number': 1545, 'internal_frame_number': 395, 'global_tick_counter': 874203567, 'session_played_time_seconds': 13, 'boot_mode': 2, 'taints': [], 'target_speed': 2, 'video_frame_rate': 59.81733322143555, 'fast_forward': False, 'turbo': False, 'rewinding': False, 'latency_stats': '17ms \x02AL\x01 • 8ms \x02AF\x01 • 0ms \x02PF\x01 • 9ms \x02IL\x01 • 1 \x02QF\x01'}
+CPU menu exit 21 3 3
+CPU menu exit 21 0 4
+CPU menu exit 6 0 4
+CPU menu exit 7 0 4
+23:34:58 packet buffer before the steal: max 8736 of 19328
+23:35:13 solo 1 stolen turn 2
+23:35:28 done 48 frames captured; packet buffer max 14100 after the steal vs 8736 before, of 19328
