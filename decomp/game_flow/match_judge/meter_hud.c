@@ -148,7 +148,7 @@ extern HudPopupSide g_HudPopups[2];          /* @0x8009EF70 */
 #define g_SoloSectionCount AT(u8, 0x8005FBA0u)
 typedef struct Stealer {
     u8 side, seen, tick, pad;                 /* side: 1 + the stealer while shown, 0 idle */
-    s16 time;
+    s16 time, fall;                           /* fall: frames since the word broke up (0 = still whole) */
     s8 jx[STEALER_LETTERS], jy[STEALER_LETTERS];
     s16 scale[STEALER_LETTERS];
     u32 seed;
@@ -399,6 +399,75 @@ static void words(int side, int hide)
     }
 }
 
+/* ---- SHOW STEALER!'s exit (NEW CE 2026-11-26, user: "have the show stealer text disappear by breaking into a bunch
+ * of pieces, and spinning around until it falls down offscreen"; mock-up approved the same day) ----
+ * When the bar is over the word breaks into StealerShards (tools/show_stealer.py shards(): every slice cut into
+ * columns at most 16 texels wide). Each shard starts where its part of the shaking letter was on the last frame (the
+ * letters' jitter and scale stay frozen), gets a kick away from the word centre and upwards, a spin, and falls under
+ * gravity until FALL_END frames, by which time every shard is far below the screen. A shard's motion is a closed
+ * form of the frames since the break (no per-shard state): velocity and spin come from a hash of its index and a
+ * seed taken at the break. Units: half pixels, velocities Q8 per frame, gravity GRAV_Q8 = 0.2 px per frame^2;
+ * angles 128 per turn. Paused: the shards hold still. */
+#define FALL_END 80
+#define GRAV_Q8 102
+static const s16 SinQ12[33] = {               /* sin(k x 90 / 32 degrees) x 4096 */
+    0, 201, 401, 601, 799, 995, 1189, 1380, 1567, 1751, 1931, 2106, 2276, 2440, 2598, 2751,
+    2896, 3035, 3166, 3290, 3406, 3513, 3612, 3703, 3784, 3857, 3920, 3973, 4017, 4052, 4076, 4091, 4096};
+
+static int sin128(int a)
+{
+    a &= 127;
+    if (a > 64) return -sin128(a - 64);
+    return SinQ12[a > 32 ? 64 - a : a];
+}
+
+/* The letter centre in half pixels (the shake included), as the whole word draws it. */
+static void letter_centre(int k, int x2, int y2, int *cx, int *cy)
+{
+    const StealerLetter *L = &StealerLetters[k];
+    *cx = x2 + 2 * L->x + L->w - STEALER_ART_W + 2 * St.jx[k];
+    *cy = y2 + (2 * L->y + L->h - STEALER_ART_H) * 85 / 100 + 2 * St.jy[k];
+}
+
+static void shards(int x2, int y2)
+{
+    const HudSprite *t = &g_HudSprites[2];
+    const StealerShard *d;
+    int tt = St.fall, i = 0;
+    for (d = StealerShards; d < StealerShards + STEALER_SHARDS; d++, i++) {
+        const StealerPiece *p = &StealerPieces[d->piece];
+        const StealerLetter *L = &StealerLetters[p->letter];
+        int k = p->letter, sx = St.scale[k], sy = sx * 85 / 100, cx, cy, hw, hh, c, s, ax, ay, bx, by, u0, v0;
+        u32 h = (u32)(i + 1) * 0x9E3779B1u ^ St.seed;
+        u32 *q;
+        h ^= h >> 15; h *= 0x2C1B3C6Du; h ^= h >> 12;
+        letter_centre(k, x2, y2, &cx, &cy);
+        /* the shard centre at the break */
+        cx += (2 * (p->ox + d->dx) + d->w - L->w) * sx >> 12;
+        cy += (2 * p->oy + p->h - L->h) * sy >> 12;
+        /* closed-form flight: x = x0 + vx t, y = y0 + vy t + g t^2 / 2 (Q8 half pixels) */
+        cx += ((cx - x2) * 9 + (int)(h & 0x3FF) * 717 / 1024 - 358) * tt >> 8;
+        cy += (((cy - y2) * 8 - 1024 - (int)(h >> 10 & 0x3FF)) * tt + GRAV_Q8 / 2 * tt * tt) >> 8;
+        ax = (28 + (int)(h >> 20 & 0x3F) * 52 / 64) * tt >> 4;          /* 2..5 units (5..14 degrees) per frame */
+        if (h >> 31) ax = -ax;
+        c = sin128(ax + 32); s = sin128(ax);
+        hw = d->w * sx >> 12;  hh = p->h * sy >> 12;                    /* half extents, half pixels */
+        /* corners (-hw,-hh) (hw,-hh) (-hw,hh) (hw,hh) rotated: a = (hw c, hw s), b = (-hh s, hh c) */
+        ax = hw * c >> 12; ay = hw * s >> 12; bx = -hh * s >> 12; by = hh * c >> 12;
+        u0 = t->u + p->u + d->dx; v0 = t->v + p->v;
+        q = packet(10, 0);
+        q[1] = 0x2C808080;
+        q[2] = (u16)((cx - ax - bx) >> 1) | (u32)(u16)((cy - ay - by) >> 1) << 16;
+        q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
+        q[4] = (u16)((cx + ax - bx) >> 1) | (u32)(u16)((cy + ay - by) >> 1) << 16;
+        q[5] = (u8)(u0 + d->w) | (u8)v0 << 8 | (u32)t->tpage << 16;
+        q[6] = (u16)((cx - ax + bx) >> 1) | (u32)(u16)((cy - ay + by) >> 1) << 16;
+        q[7] = (u8)u0 | (u8)(v0 + p->h) << 8;
+        q[8] = (u16)((cx + ax + bx) >> 1) | (u32)(u16)((cy + ay + by) >> 1) << 16;
+        q[9] = (u8)(u0 + d->w) | (u8)(v0 + p->h) << 8;
+    }
+}
+
 static void stealer(void)
 {
     MATCH_BSS;
@@ -409,6 +478,7 @@ static void stealer(void)
     if ((u8)(n - St.seen) == 1 && g_StolenTurn) {
         St.side = g_StolenTurn;
         St.time = g_BarFrames;
+        St.fall = 0;
         St.tick = 3;                              /* shake on the first frame */
         /* user, 2026-11-26: a short crowd cheer from the ending (not the combo finisher's 0x0F): SFX 0x19, added to the
          * boot-resident common bank by tools/show_stealer_cheer.py; panned to the stealer as the judge pans sounds */
@@ -419,6 +489,16 @@ static void stealer(void)
     if (!St.side)
         return;
     words(St.side - 1, 1);
+    x2 = ((St.side - 1) * 0x100 + 0x80) * 2;      /* the word centre, in half pixels */
+    y2 = 0xA6 * 2;
+    if (St.fall) {                                /* breaking up: the shards fly, then the words come back */
+        shards(x2, y2);
+        if (!g_PauseFlag && (St.fall += g_FrameStep) > FALL_END) {
+            words(St.side - 1, 0);
+            St.side = 0;
+        }
+        return;
+    }
     if (!g_PauseFlag) {
         St.tick += g_FrameStep;
         if (St.tick > 2) {
@@ -430,28 +510,25 @@ static void stealer(void)
             }
         }
     }
-    x2 = ((St.side - 1) * 0x100 + 0x80) * 2;      /* the word centre, in half pixels */
-    y2 = 0xA6 * 2;
     for (p = StealerPieces; p < StealerPieces + STEALER_PIECES; p++) {
         const StealerLetter *L = &StealerLetters[p->letter];
         int k = p->letter, sx = St.scale[k], sy = sx * 85 / 100;
         /* the letter centre (half pixels): its art offset from the word centre, heights at 85 %, plus the shake */
-        int cx = x2 + 2 * L->x + L->w - STEALER_ART_W + 2 * St.jx[k];
-        int cy = y2 + (2 * L->y + L->h - STEALER_ART_H) * 85 / 100 + 2 * St.jy[k];
-        int x0 = (cx + ((2 * p->ox - L->w) * sx >> 12)) >> 1, x1 = (cx + ((2 * (p->ox + p->w) - L->w) * sx >> 12)) >> 1;
-        int y0 = (cy + ((2 * p->oy - L->h) * sy >> 12)) >> 1, y1 = (cy + ((2 * (p->oy + p->h) - L->h) * sy >> 12)) >> 1;
-        int u0 = t->u + p->u, v0 = t->v + p->v;
-        u32 *q = packet(10, 0);                   /* slot 0, as the combo words (DrawGlyph: g_OrderingTableTop) */
+        int cx, cy, x0, x1;
+        int y0, y1, u0 = t->u + p->u, v0 = t->v + p->v;
+        u32 *q;
+        letter_centre(k, x2, y2, &cx, &cy);
+        x0 = (cx + ((2 * p->ox - L->w) * sx >> 12)) >> 1; x1 = (cx + ((2 * (p->ox + p->w) - L->w) * sx >> 12)) >> 1;
+        y0 = (cy + ((2 * p->oy - L->h) * sy >> 12)) >> 1; y1 = (cy + ((2 * (p->oy + p->h) - L->h) * sy >> 12)) >> 1;
+        q = packet(10, 0);                   /* slot 0, as the combo words (DrawGlyph: g_OrderingTableTop) */
         q[1] = 0x2C808080;
         q[2] = (u16)x0 | (u32)(u16)y0 << 16;  q[3] = (u8)u0 | (u8)v0 << 8 | STEALER_CLUT << 16;
         q[4] = (u16)x1 | (u32)(u16)y0 << 16;  q[5] = (u8)(u0 + p->w) | (u8)v0 << 8 | (u32)t->tpage << 16;
         q[6] = (u16)x0 | (u32)(u16)y1 << 16;  q[7] = (u8)u0 | (u8)(v0 + p->h) << 8;
         q[8] = (u16)x1 | (u32)(u16)y1 << 16;  q[9] = (u8)(u0 + p->w) | (u8)(v0 + p->h) << 8;
     }
-    if (!g_PauseFlag && (St.time -= g_FrameStep) <= 0) {
-        words(St.side - 1, 0);
-        St.side = 0;
-    }
+    if (!g_PauseFlag && (St.time -= g_FrameStep) <= 0)
+        St.fall = 1;                              /* the bar is over: break up from the next frame (above) */
 }
 #endif
 

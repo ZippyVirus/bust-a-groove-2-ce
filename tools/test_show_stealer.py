@@ -63,6 +63,33 @@ class Art(unittest.TestCase):
             self.assertTrue((canvas == L['bitmap']).all(), f'letter {k}')
 
 
+class Exit(unittest.TestCase):
+    """The break-up exit (2026-11-26): shards() and meter_hud.c shards()."""
+
+    def test_shards_rebuild_each_piece(self):
+        P = S.pieces()
+        for k, piece in enumerate(P):
+            bm = piece['bitmap']
+            canvas = np.zeros_like(bm)
+            for d in S.shards():
+                if d['piece'] == k:
+                    self.assertLessEqual(d['w'], S.SHARD_W)
+                    canvas[:, d['dx']:d['dx'] + d['w']] |= bm[:, d['dx']:d['dx'] + d['w']]
+            self.assertTrue((canvas == bm).all(), f'piece {k}')
+
+    def test_every_shard_leaves_the_screen(self):
+        """A port of the C flight: the slowest shard (strongest upward kick, highest in the word) has dropped more
+        than a whole screen (240 lines) below its start by FALL_END."""
+        import re
+        src = (S.ROOT / 'decomp/game_flow/match_judge/meter_hud.c').read_text()
+        end = int(re.search(r'#define FALL_END (\d+)', src)[1])
+        grav = int(re.search(r'#define GRAV_Q8 (\d+)', src)[1])
+        top = -(S.box()[1] * 85 // 100)                  # half pixels above the word centre, at most
+        vy = top * 8 - 1024 - 1023
+        drop = (vy * end + grav // 2 * end * end) >> 8   # half pixels
+        self.assertGreater(drop // 2, 240)
+
+
 class Sheet(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
