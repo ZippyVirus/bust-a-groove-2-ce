@@ -98,7 +98,7 @@ def linked(a):
     if _TABLES is None:
         import native_tables
         native_tables.layout()
-        _TABLES = [t for t in native_tables.TABLES if t.new is not None and t.module == 'Main Executable']
+        _TABLES = [t for t in native_tables.TABLES if t.new is not None]   # executable and Game Flow homes
     for t in _TABLES:
         if t.old <= a < t.old + t.size:
             return t.new + t.remap_offset(a - t.old)

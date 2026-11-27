@@ -8,385 +8,547 @@
    "unit": "HudScoreColor",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80094B44": {
    "unit": "HudScore",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80093FA4": {
    "unit": "HudPanels",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "8009424C",
+    "800946D8",
+    "80095520"
+   ]
   },
   "800940FC": {
    "unit": "HudPanels",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "8009424C",
+    "800946D8",
+    "80095704"
+   ]
   },
   "8009424C": {
    "unit": "HudPanels",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "800946D8"
+   ]
   },
   "80095520": {
    "unit": "HudGradient",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80095704": {
    "unit": "HudGradient",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800958F4": {
    "unit": "HudButtonPopup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80097DA0": {
    "unit": "HudCommandRow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800981D4": {
    "unit": "HudCommandRow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097D08",
+    "80097DA0",
+    "80098000"
+   ]
   },
   "80098610": {
    "unit": "HudCommandRow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80092FB8": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800931E0": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80093404": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80093620": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80093840": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80092A10": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80092B28": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80092E78": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80092C44": {
    "unit": "HudStageNumber",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80092818": {
    "unit": "HudJitterWord",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800919F8": {
    "unit": "HudQuadY85",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80095F90": {
    "unit": "HudRetryMenu",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097384"
+   ]
   },
   "80093D88": {
    "unit": "HudNameLabel",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80093AD4": {
    "unit": "HudPopups",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "8008FA3C",
+    "800905B8",
+    "80090EA8",
+    "800911EC",
+    "80091538",
+    "800915A8",
+    "800915DC",
+    "800917B0",
+    "800918D4",
+    "800919F8",
+    "80091C00",
+    "80091F38",
+    "80091F40",
+    "80092098",
+    "80092524",
+    "80092FB8",
+    "800931E0",
+    "80093404",
+    "80093620",
+    "80093840",
+    "80093CA0",
+    "80093D88",
+    "80093FA4",
+    "800940FC",
+    "8009424C",
+    "800946D8",
+    "80094B44",
+    "80095520",
+    "80095704",
+    "800958F4"
+   ]
   },
   "80095004": {
    "unit": "HudStock",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "800953D4"
+   ]
   },
   "800951F0": {
    "unit": "HudStock",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "800953D4"
+   ]
   },
   "80099280": {
    "unit": "CommandSelect",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8008FA3C": {
    "unit": "LampMeter",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80090EA8"
+   ]
   },
   "800905B8": {
    "unit": "LampMeter",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80090EA8"
+   ]
   },
   "8008F864": {
    "unit": "LampMeter",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8009DB04": {
    "unit": "PracticeScreens",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8009DDE0": {
    "unit": "PracticeScreens",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80091C00": {
    "unit": "HudPopup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80093954": {
    "unit": "HudPopups",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "8008F864",
+    "80091128"
+   ]
   },
   "80096E04": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80092D88",
+    "80092E78",
+    "800966A4",
+    "80097384",
+    "8009747C",
+    "80097834",
+    "80097B14"
+   ]
   },
   "800988CC": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097778"
+   ]
   },
   "80098F04": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "800977F4"
+   ]
   },
   "80099190": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80092818",
+    "80097778"
+   ]
   },
   "8009E5D0": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097384",
+    "8009747C",
+    "80097834",
+    "8009DB04",
+    "8009DD08",
+    "8009DDA8",
+    "8009DDD4",
+    "8009DDE0",
+    "8009E2F0",
+    "8009E568"
+   ]
   },
   "80097834": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80096A58": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800976E4": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80097778": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800977B4": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800977F4": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80097AAC": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80097B14": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800986A8": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80098740": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80098834": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80098864": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80098894": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8009D65C": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097384",
+    "8009747C",
+    "80097834",
+    "8009D594"
+   ]
   },
   "8009D7B8": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8009747C": {
    "unit": "RetryMenu",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097384"
+   ]
   },
   "8009752C": {
    "unit": "RetryMenu",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80095F90",
+    "80097384"
+   ]
   },
   "8009A058": {
    "unit": "MatchFrame",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80099DC0"
+   ]
   },
   "80099748": {
    "unit": "MatchSetup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "80099DC0": {
    "unit": "MatchSetup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8009999C": {
    "unit": "ChartLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": [
+    "80097C40"
+   ]
   },
   "80099B5C": {
    "unit": "SceneLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "8009D824": {
    "unit": "SceneLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   },
   "800962F4": {
    "unit": "SceneLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": []
   }
  },
  "ce": {
@@ -394,385 +556,449 @@
    "unit": "HudScoreColor",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80094B44": {
    "unit": "HudScore",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093FA4": {
    "unit": "HudPanels",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800940FC": {
    "unit": "HudPanels",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009424C": {
    "unit": "HudPanels",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80095520": {
    "unit": "HudGradient",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80095704": {
    "unit": "HudGradient",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800958F4": {
    "unit": "HudButtonPopup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80097DA0": {
    "unit": "HudCommandRow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800981D4": {
    "unit": "HudCommandRow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80098610": {
    "unit": "HudCommandRow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80092FB8": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800931E0": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093404": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093620": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093840": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80092A10": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80092B28": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80092E78": {
    "unit": "HudBanners",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80092C44": {
    "unit": "HudStageNumber",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80092818": {
    "unit": "HudJitterWord",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800919F8": {
    "unit": "HudQuadY85",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80095F90": {
    "unit": "HudRetryMenu",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093D88": {
    "unit": "HudNameLabel",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093AD4": {
    "unit": "HudPopups",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80095004": {
    "unit": "HudStock",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800951F0": {
    "unit": "HudStock",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80099280": {
    "unit": "CommandSelect",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8008FA3C": {
    "unit": "LampMeter",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800905B8": {
    "unit": "LampMeter",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8008F864": {
    "unit": "LampMeter",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009DB04": {
    "unit": "PracticeScreens",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009DDE0": {
    "unit": "PracticeScreens",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80091C00": {
    "unit": "HudPopup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80093954": {
    "unit": "HudPopups",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80096E04": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800988CC": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80098F04": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80099190": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009E5D0": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80097834": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80096A58": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800976E4": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80097778": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800977B4": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800977F4": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80097AAC": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80097B14": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800986A8": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80098740": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80098834": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80098864": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80098894": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009D65C": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009D7B8": {
    "unit": "MatchFlow",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009747C": {
    "unit": "RetryMenu",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009752C": {
    "unit": "RetryMenu",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009A058": {
    "unit": "MatchFrame",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80099748": {
    "unit": "MatchSetup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80099DC0": {
    "unit": "MatchSetup",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009999C": {
    "unit": "ChartLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "80099B5C": {
    "unit": "SceneLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "8009D824": {
    "unit": "SceneLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   },
   "800962F4": {
    "unit": "SceneLoad",
    "result": "pass",
    "states": 2000,
-   "detail": null
+   "detail": null,
+   "reached": null
   }
  }
 }

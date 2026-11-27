@@ -20,16 +20,21 @@ typedef unsigned int u32;
 typedef void (*ActorFn)(u8 *actor);
 typedef void (*ActorEventFn)(u8 *actor,int event);
 
-void Effect_StartHitA(u8 *actor);        /* 8001A640, effect 1. Unknown detail */
+void Effect_StartHitA(u8 *actor);        /* 8001A640, effect 1: hit_effects.c (proven, 2026-11-27) */
 void Effect_StartHitB(u8 *actor);        /* 80019D20, effects 2/3 (variant 0 / 7). Unknown detail */
-void Effect_StartBurst(u8 *actor);       /* 8001B320, effects 10..19: ids 10..14 set a radius of
-                                            300..600 x actor scale (+0x1518); ids 15..19 take sizes
-                                            from the per-level table 0x8004F748.. */
+void Effect_StartBurst(u8 *actor);       /* 8001B320, effects 10..19: hit_effects.c (proven, 2026-11-27):
+                                            ids 10..14 set a radius of 300/400/500/600/600 x actor
+                                            scale (+0x1518); ids 15..19 take sizes from fixed values
+                                            and the per-level table 0x8004F748.. x the stage scale */
 void Effect_StartCounterRing(u8 *actor); /* 80018BE0, effect 21: 24 particles, angle step 0x2AA,
                                             lasting actor+0x1726 frames (then cleared) */
 
 /* The four Effect_* names above are descriptive names from this pass (Likely);
- * only their selection by id is decompiled here. */
+ * only their selection by id is decompiled here. The per-frame update / draw of
+ * effects 1, 2/3 and 10..19 (Effect_UpdateHitA 8001A8AC, Effect_UpdateHitB 80019E0C,
+ * Effect_DrawBurstFan 8001D028, Effect_DrawBurstRing 8001D408) and the result /
+ * attack camera (battle_camera.c: Camera_StartResultShot 8001525C,
+ * Camera_UpdateAttackTarget 800163DC) are in their own proven files. */
 
 /* 80019AE0 Actor_StartEffect, Confirmed dispatch (instructions 80019AE0..80019BA0,
  * jump table 0x80010198 over id-1 < 21).

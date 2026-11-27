@@ -7,7 +7,8 @@
    "component": "Main Executable",
    "name": "Camera_UpdateAttackTarget",
    "confidence": "Confirmed",
-   "evidence": "Studio decompilation 2026-10-26: owner byte 8005E525 selects P1/P2/both; mode2/submode1 calls this target update before easing and final stage callback. Targets actor center/height via80014068, eye target plus rotated1800, hold8005E44E. Both BAG1 directors omitted this owner gate and overwrote the eased pose. See notes/attack_camera_20261026/HANDOFF.md."
+   "evidence": "Studio decompilation 2026-10-26: owner byte 8005E525 selects P1/P2/both; mode2/submode1 calls this target update before easing and final stage callback. Targets actor center/height via80014068, eye target plus rotated1800, hold8005E44E. Both BAG1 directors omitted this owner gate and overwrote the eased pose. See notes/attack_camera_20261026/HANDOFF.md.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Camera_UpdateAttackTarget (decomp/main_executable/readable/battle_camera.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "800359A0",
@@ -804,7 +805,8 @@
    "name": "Camera_StartResultShot",
    "confidence": "Confirmed",
    "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
-   "comment": "Confirmed result camera dispatcher: selects path slots 24..26 for host stage zero and calls Camera_PlayPath at -1024 (quarter path frame per game frame). Native paths are 60 frames; a repeated 240-frame BAG1 dance path caused the long ported-stage result wait."
+   "comment": "Confirmed result camera dispatcher: selects path slots 24..26 for host stage zero and calls Camera_PlayPath at -1024 (quarter path frame per game frame). Native paths are 60 frames; a repeated 240-frame BAG1 dance path caused the long ported-stage result wait.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Camera_StartResultShot (decomp/main_executable/readable/battle_camera.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "8001467C",
@@ -1142,8 +1144,9 @@
    "address": "8001A640",
    "component": "Main Executable",
    "name": "Effect_StartHitA",
-   "confidence": "Likely",
-   "evidence": "Actor_StartEffect id 1 (HitReaction value 1 for most attackers). Body not decompiled (2026-11-06)."
+   "confidence": "Confirmed",
+   "evidence": "Actor_StartEffect id 1 (HitReaction value 1 for most attackers). Body not decompiled (2026-11-06).",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Effect_StartHitA (decomp/main_executable/readable/hit_effects.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80019D20",
@@ -1156,8 +1159,9 @@
    "address": "8001B320",
    "component": "Main Executable",
    "name": "Effect_StartBurst",
-   "confidence": "Likely",
-   "evidence": "Actor_StartEffect ids 10..19 (streak reactions 0x0F..0x13): ids 10..14 radius 300/400/500/600 x actor scale +0x1518, ids 15..19 sizes from 0x8004F748.. x stage scale; particle state at actor+0x15A0; stage kind 11 shrinks the non-stage-side dancer. Studio pseudocode 2026-11-06."
+   "confidence": "Confirmed",
+   "evidence": "Actor_StartEffect ids 10..19 (streak reactions 0x0F..0x13): ids 10..14 radius 300/400/500/600 x actor scale +0x1518, ids 15..19 sizes from 0x8004F748.. x stage scale; particle state at actor+0x15A0; stage kind 11 shrinks the non-stage-side dancer. Studio pseudocode 2026-11-06.",
+   "proof": "2026-11-26 tools/prove_exe.py proof_exe.json, unit Effect_StartBurst (decomp/main_executable/readable/hit_effects.c); the C with BAG2CE 0 against the USA bytes and BAG2CE 1 against disc combat-rebalance-af. vanilla: pass (1000 states); CE: pass (1000 states); disc executable (files/, BAG2CE_LINKED): pass (1000 states)."
   },
   {
    "address": "80018BE0",

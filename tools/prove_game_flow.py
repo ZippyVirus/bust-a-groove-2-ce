@@ -172,6 +172,7 @@ def run(mode, image, states, only):
             continue
         for e in entries:
             ref_symbols = ctx.get('shipped') or symbols
+            reached = set()
             try:
                 # the retail reference parks CE-only callees (setup_stubs native=True); the shipped CE image has them
                 exe = retail_entries('main') if mode == 'retail' else None
@@ -196,6 +197,10 @@ def run(mode, image, states, only):
                     ea = ref_symbols[WRAPPED[e]]
                 a = M.Machine(ref, main, entry=ea, stop=M.RET, stubs=sa, extra=extra)
                 b = M.Machine(comp, main, entry=e, stop=M.RET, stubs=sb, extra=extra)
+                if mode == 'retail':                 # which retail routines this unit really runs (not stubs)
+                    from unicorn import UC_HOOK_CODE
+                    for re_ in retail_entries() - set(sa) - {e}:
+                        a.uc.hook_add(UC_HOOK_CODE, lambda uc, ad, sz, _, r=re_: reached.add(r), begin=re_, end=re_)
                 problem = compare(a, b, state, states, 20261126 ^ e, mode)
             except Exception as ex:      # noqa: BLE001 - a crash is a result too
                 pcs = []
@@ -203,8 +208,16 @@ def run(mode, image, states, only):
                     if m is not None:
                         pcs.append(f'{side} pc {m.uc.reg_read(M.R.UC_MIPS_REG_PC):08X} ra {m.uc.reg_read(M.R.UC_MIPS_REG_RA):08X}')
                 problem = f'error: {type(ex).__name__}: {ex} ({"; ".join(pcs)})'
+            prev = rows.get(f'{e:08X}')          # two units may enter at the same routine: merge (any failure wins)
+            if prev is not None and problem is None and prev['result'] == 'fail':
+                continue
+            if prev is not None and problem is None:
+                prev['unit'] += '+' + name
+                prev['reached'] = sorted(set(prev.get('reached') or ()) | {f'{r:08X}' for r in reached})                     if mode == 'retail' else None
+                continue
             rows[f'{e:08X}'] = dict(unit=name, result='pass' if problem is None else 'fail',
-                                    states=states, detail=None if problem is None else problem[:2000])
+                                    states=states, detail=None if problem is None else problem[:2000],
+                                    reached=sorted(f'{r:08X}' for r in reached) if mode == 'retail' else None)
             print(f'{mode:6} {name:15} {e:08X} {"pass" if problem is None else "FAIL " + problem[:160]}', flush=True)
     return rows
 

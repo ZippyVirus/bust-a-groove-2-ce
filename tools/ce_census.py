@@ -145,6 +145,57 @@ def proof_results():
     return out
 
 
+def retail_references():
+    """{address: set of modules} for every jal/j target and every word that equals an executable address, over the
+    USA executable and every retail overlay (one copy per unique module). Function pointers built from lui/addiu pairs
+    are not seen: a 'no reference' class below says "none found", not "none exists"."""
+    inv = json.loads(INV.read_text(encoding='utf-8-sig'))
+    refs = collections.defaultdict(set)
+
+    def scan(code, base, name):
+        for o in range(0, len(code) - 3, 4):
+            w = struct.unpack_from('<I', code, o)[0]
+            if w >> 26 in (2, 3):
+                refs[((base + o) & 0xF0000000) | (w & 0x3FFFFFF) << 2].add(name)
+            if 0x80010000 <= w < 0x80060000:
+                refs[w].add(name + ' (word)')
+    scan(exe_code((ROOT / 'extracted/USA/SLUS_011.59').read_bytes()), EXE_BASE, 'Main Executable')
+    bust = (ROOT / 'extracted/USA/BUST2.BIN').read_bytes()
+    for m in inv['module_inventory']:
+        if m['id'] == 'main':
+            continue
+        al = (m.get('aliases') or [None])[0]
+        if al and al.get('path'):
+            try:
+                scan(dbi_code(resolve(bust, al['path'])), int(m['base'], 16), m['name'])
+            except Exception:
+                pass
+    return refs
+
+
+def psyq_entries():
+    import csv
+    path = ROOT / 'decomp/main_executable/psyq_symbols_USA.csv'
+    return {r['address'].upper().replace('0X', ''): r for r in csv.DictReader(path.open(encoding='utf-8'))}         if path.exists() else {}
+
+
+def indirect_evidence():
+    """({(module id, entry): unit} retail routines executed inside a unit that passed both references,
+        {(module id, entry): harness row} the retail Game Flow harness evidence (proof_game_flow_retail_harness.json))."""
+    inside, harness = {}, {}
+    for p in sorted(OUT.glob('proof_*.json')):
+        d = json.loads(p.read_text(encoding='utf-8'))
+        mid = d.get('module_id', 'dbi_4')
+        for e, row in d.get('retail_harness', {}).items():
+            harness[(mid, e.upper())] = row
+        for e, row in d.get('retail', {}).items():
+            ce = d.get('ce', {}).get(e, {})
+            if row.get('result') == 'pass' and ce.get('result') == 'pass':
+                for r in row.get('reached') or ():
+                    inside.setdefault((mid, r.upper()), row['unit'])
+    return inside, harness
+
+
 def main(image):
     image = Path(image)
     inv = json.loads(INV.read_text(encoding='utf-8-sig'))
@@ -158,6 +209,8 @@ def main(image):
     ce_exe = (image / 'prelink/SLUS_011.59').read_bytes()
     ev = evidence()
     proofs = proof_results()
+    inside, harness = indirect_evidence()
+    refs, sdk = retail_references(), psyq_entries()
     modules, rows = [], []
     all_entries = {}
     for m in inv['module_inventory']:
@@ -265,6 +318,34 @@ def main(image):
                 r['status'] = 'vanilla proven'
             elif 'ce' in ok:
                 r['status'] = 'CE proven'
+        # proven indirectly: executed by the retail side of a unit that passed both references (an absorbed helper
+        # with no entry of its own in the CE pool), or unchanged in CE with the retail Game Flow harness's pass
+        if r['status'] not in ('proven',):
+            unit = inside.get((r['module_id'], e))
+            hv = harness.get((r['module_id'], e))
+            unchanged = not any(h == 'changed' or h.startswith('final-link rewrite') for h in r['how'])
+            if unit:
+                r['status'], r['proof_note'] = 'proven', f'executed inside the proven unit {unit} (both references)'
+            elif hv and hv.get('result') == 'pass' and unchanged:
+                r['status'] = 'proven'
+                r['proof_note'] = ('retail Game Flow harness pass (claude/gameflow-decomp-20261125); CE bytes '
+                                   'identical (no changed word; final link relocation only)')
+            elif hv and hv.get('result') == 'pass' and r['status'] not in ('vanilla proven', 'CE proven'):
+                r['status'], r['proof_note'] = 'vanilla proven', 'retail Game Flow harness pass; CE change not proven'
+        # executable rows that need no vanilla C (2026-11-27): PsyQ SDK code CE leaves alone (a documented
+        # dependency), and retail routines with no retail reference that CE overwrote (dead space reused for CE code,
+        # which is accounted for by its own CE source). Signature list: decomp/main_executable/psyq_symbols_USA.csv.
+        if r['module_id'] == 'main' and r['status'] not in ('proven', 'vanilla proven'):
+            lib = sdk.get(e)
+            changed = 'changed' in r['how'] or any(h.startswith('final-link rewrite') for h in r['how'])
+            if lib and not changed:
+                r['status'] = 'SDK'
+                r['proof_note'] = f"PsyQ {lib['lib']} {lib['name']} (signature match), unchanged by CE: SDK dependency"
+            elif changed and not refs.get(int(e, 16)):
+                r['status'] = 'SDK space reused' if lib else 'retail space reused'
+                r['proof_note'] = ('no retail call, jump or pointer word to this routine found in the executable or '
+                                   'any overlay; CE overwrote it with its own code (needs a CE source owner)'
+                                   + (f" (PsyQ {lib['lib']} {lib['name']})" if lib else ''))
         # the CE proofs run against prelink/: a routine the final link rewrites is not CE-proven by them
         if r['status'] == 'proven' and any(h.startswith('final-link rewrite') for h in r['how'])                 and (pr or {}).get('final') != 'pass':        # prove_exe.py --modes final covers the disc's code
             r['status'] = 'vanilla proven'

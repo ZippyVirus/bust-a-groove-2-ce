@@ -66,6 +66,69 @@
    "states": 1000,
    "source": "decomp/main_executable/readable/animation_request.c",
    "detail": null
+  },
+  "8001A640": {
+   "unit": "Effect_StartHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001A8AC": {
+   "unit": "Effect_UpdateHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "80019E0C": {
+   "unit": "Effect_UpdateHitB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001B320": {
+   "unit": "Effect_StartBurst",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D028": {
+   "unit": "Effect_DrawBurstFan",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D408": {
+   "unit": "Effect_DrawBurstRing",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001525C": {
+   "unit": "Camera_StartResultShot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "800163DC": {
+   "unit": "Camera_UpdateAttackTarget",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "Hud_DrawNameLabel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/final_link/hud_draw_name_label.c",
+   "detail": null
   }
  },
  "ce": {
@@ -131,6 +194,69 @@
    "states": 1000,
    "source": "decomp/main_executable/readable/animation_request.c",
    "detail": null
+  },
+  "8001A640": {
+   "unit": "Effect_StartHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001A8AC": {
+   "unit": "Effect_UpdateHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "80019E0C": {
+   "unit": "Effect_UpdateHitB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001B320": {
+   "unit": "Effect_StartBurst",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D028": {
+   "unit": "Effect_DrawBurstFan",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D408": {
+   "unit": "Effect_DrawBurstRing",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001525C": {
+   "unit": "Camera_StartResultShot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "800163DC": {
+   "unit": "Camera_UpdateAttackTarget",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "Hud_DrawNameLabel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/final_link/hud_draw_name_label.c",
+   "detail": null
   }
  },
  "final": {
@@ -195,6 +321,69 @@
    "result": "pass",
    "states": 1000,
    "source": "decomp/main_executable/readable/replay_reset.c",
+   "detail": null
+  },
+  "8001A640": {
+   "unit": "Effect_StartHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001A8AC": {
+   "unit": "Effect_UpdateHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "80019E0C": {
+   "unit": "Effect_UpdateHitB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001B320": {
+   "unit": "Effect_StartBurst",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D028": {
+   "unit": "Effect_DrawBurstFan",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D408": {
+   "unit": "Effect_DrawBurstRing",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001525C": {
+   "unit": "Camera_StartResultShot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "800163DC": {
+   "unit": "Camera_UpdateAttackTarget",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "Hud_DrawNameLabel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/final_link/hud_draw_name_label.c",
    "detail": null
   }
  },
