@@ -81,7 +81,8 @@ def components(manifest_components, bust2):
         return list(manifest_components)
     return [c for c in manifest_components if c['name'] != COMPONENT]
 EXE_LIB = dict(EnterCriticalSection=0x8004B6DC, ExitCriticalSection=0x8004B6EC, FlushCache=0x8004B60C)
-EXT_GLOBALS = dict(g_DisplayBuffer=0x8006EE90, g_ArenaEnd=0x8008A2CC)
+EXT_GLOBALS = dict(g_DisplayBuffer=0x8006EE90, g_ArenaEnd=0x8008A2CC,
+                   g_StagePreDraw=0x80052F44)   # 2026-11-27: Meter_SongTail (a ported stage: [0] = 801DB6B8)
 # Measured 2026-11-23 (notes/code_space_20261123/litbase_*.json, timtable_bases.json): highest lit-colour table
 # base of any draw work area (stage node list 801F6268; dancers 801F6150/801F6238; Comet, Tsutomu, Chichi & Sally
 # overlay drawers 801F6148) and highest TimTable buffer base (801EAF20, Character Select). Margins cover call depth.

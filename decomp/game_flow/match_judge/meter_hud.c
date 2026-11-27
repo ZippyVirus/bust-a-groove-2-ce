@@ -541,6 +541,45 @@ static void stealer(void)
 }
 #endif
 
+#ifdef CE_GFX_EXTENSION
+/* ---- NEW CE (2026-11-27), Game Flow Extension builds: a ported stage's song tail ----
+ * User: "First groove stages hang for too long when waiting for a fever time". After the chart's last beat (flow step
+ * 4, MatchEnd_DecideWinner) the result flow waits for the stage song to stop (MatchEnd_WaitIdleAndBranch,
+ * g_XaTrackPlaying == -1) before Fever Time or the result. Retail stops its songs 3.7..11.4 s after the chart (their
+ * duration entries 80048CB0 are a few seconds short of the recordings); a ported stage's entry is the whole recording
+ * (docs/PORTING_BAG1.md s6), 13..23 s after the chart on Capoeira, Heat, Hiro, Strike and Kitty-N (1G). On a ported
+ * stage (its kind-0 pre-draw is the ports' shared wrapper 801DB6B8; the stage byte reads 0 there, measured on disc al),
+ * outside Practice, a song still playing SONG_TAIL frames after step 4 began now fades out over a
+ * second (Xa_RequestFade(0x3C), as Pause; Xa_Update calls Xa_StopNow at the fade's end), and the flow carries on as
+ * retail. Native stages keep their own timing. Called once per displayed frame from Gfx_Frame (gfx_ext.c): the pool's
+ * HUD unit had no room (43,124 bytes needed). */
+#define SONG_TAIL (4 * 60)
+extern s16 g_XaTrackPlaying;                 /* @0x8008A350 -1 none */
+extern void (*g_StagePreDraw[])(void);      /* @0x80052F44 per stage kind; [0] = 801DB6B8 on every BAG1 port */
+#define BAG1_PORT_PREDRAW 0x801DB6B8u        /* the ported stages' shared draw wrapper (as CE_HammStageCull) */
+extern void Xa_RequestFade(int v);           /* exe 80035A80 */
+static s32 Tail = 0;                         /* g_XaClock when step 4 was first seen; -1 once faded; 0 outside */
+
+void Meter_SongTail(void)
+{
+    MATCH_BSS;
+    if (g_FlowStep < 4 || g_FlowStep > 5 || g_GameType == 3) {
+        Tail = 0;
+        return;
+    }
+    if (g_XaTrackPlaying == -1 || Tail < 0)
+        return;
+    if (Tail == 0) {
+        Tail = g_XaClock > 0 ? g_XaClock : 1;
+        return;
+    }
+    if ((u32)g_StagePreDraw[0] == BAG1_PORT_PREDRAW && g_XaClock - Tail > SONG_TAIL) {
+        Tail = -1;
+        Xa_RequestFade(0x3C);
+    }
+}
+#endif
+
 void Meter_DrawEffects(void)
 {
     Orb *o;

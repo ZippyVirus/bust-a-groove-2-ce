@@ -1684,3 +1684,18 @@ chain, but how is it possible for a level up to occur in the middle of a combo?"
   `runtime/ak/levelup.log` (FORCED CE_LevelUp + level 1 at streak 3): route start 5 offered with streak 0, chain rebuilt
   from 1. `runtime/ak/classic_steal_*` (rule byte 800527FF = 1, FORCED steal): SHOW STEALER! holds and its letters
   fly off under the retail HUD. A full CPU 100 song on disc aj peaked at streak 7 (no mid-route level-up).
+
+## Ported stages: the song's tail before Fever / the result (2026-11-27)
+
+User: "First groove stages hang for too long when waiting for a fever time". Cause (research + runtime): the result flow
+(MatchEnd_WaitIdleAndBranch) waits for the stage song to stop; retail stops its songs 3.7..11.4 s after the chart's
+last beat, while the ported songs' duration entries are the whole recordings (docs/PORTING_BAG1.md s6), 13..23 s on
+Capoeira, Heat, Hiro, Strike and Kitty-N (1G). Fix (Game Flow Extension, meter_hud.c Meter_SongTail, called once per
+displayed frame from Gfx_Frame; the pool's HUD unit could not take it: 43,124 bytes needed): on a ported stage
+(g_StagePreDraw[0] == 801DB6B8, the ports' shared draw wrapper; the stage byte reads 0 there) outside Practice, a song
+still playing 4 s after flow step 4 fades out over a second (Xa_RequestFade(0x3C); Xa_Update calls Xa_StopNow at the
+fade's end). Native stages keep their timing. g_StagePreDraw added to game_flow_extension.EXT_GLOBALS.
+Disc `BAG2_build/tests/combat-rebalance-am` (BAG1 compatibility passed), `runtime/fever_wait_probe.py`:
+Capoeira (1G) (stage 24, JP track 182) song stop 6.1 s after the chart (17.6 s on disc ak), flow on at 9.8 s (21.7);
+Heat's native stage (0): stop 4.9 s, no fade. The probe's score write did not reach Fever (VERSUS, address unverified):
+the Fever entry is the same flow step, not observed.
