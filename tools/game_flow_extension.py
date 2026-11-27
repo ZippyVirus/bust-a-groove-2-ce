@@ -82,7 +82,13 @@ def components(manifest_components, bust2):
     return [c for c in manifest_components if c['name'] != COMPONENT]
 EXE_LIB = dict(EnterCriticalSection=0x8004B6DC, ExitCriticalSection=0x8004B6EC, FlushCache=0x8004B60C)
 EXT_GLOBALS = dict(g_DisplayBuffer=0x8006EE90, g_ArenaEnd=0x8008A2CC,
-                   g_StagePreDraw=0x80052F44)   # 2026-11-27: Meter_SongTail (a ported stage: [0] = 801DB6B8)
+                   g_StagePreDraw=0x80052F44,   # 2026-11-27: Meter_SongTail (a ported stage: [0] = 801DB6B8)
+                   # 2026-11-27: the BAG1 ports' floor clipper (decomp/ports/bag1_floor.c): view matrix, primitive
+                   # cursor, the two primitive buffers, the buffer parity and the ordering table base
+                   Floor_View=0x8005E4D0, Floor_PrimNext=0x80052E10, Floor_PrimBuffer=0x80080BA8,
+                   Floor_Parity=0x8005E7C8, Floor_OT=0x8006EE88)
+FLOOR_SRC = ROOT / 'decomp/ports/bag1_floor.c'
+FLOOR_GLUE = ROOT / 'decomp/ports/bag1_floor_glue.S'
 # Measured 2026-11-23 (notes/code_space_20261123/litbase_*.json, timtable_bases.json): highest lit-colour table
 # base of any draw work area (stage node list 801F6268; dancers 801F6150/801F6238; Comet, Tsutomu, Chichi & Sally
 # overlay drawers 801F6148) and highest TimTable buffer base (801EAF20, Character Select). Margins cover call depth.
@@ -293,7 +299,11 @@ def compile_extension(pool_symbols, linked):
     # -DCE_GFX_EXTENSION (2026-11-23, combat feedback): code that exists only in the extension (meter_hud.c #ifdef)
     _run([tc['gcc'], *_unit_flags(), *T.SOURCES[T.METER_HUD], '-DCE_GFX_EXTENSION', '-c', T.METER_HUD, '-o', meter_o])
     _run([tc['gcc'], *_unit_flags(), *T.REBUILT, '-c', EXT_SRC, '-o', ext_o])
-    need = set(_undefined(tc, meter_o)) | set(_undefined(tc, ext_o))
+    floor_o, glue_o = work / 'bag1_floor.o', work / 'bag1_floor_glue.o'
+    _run([tc['gcc'], *_unit_flags(), '-c', FLOOR_SRC, '-o', floor_o])
+    _run([tc['gcc'], '-march=r3000', '-mabi=32', '-msoft-float', '-mno-abicalls', '-fno-pic', '-G0', '-c', FLOOR_GLUE,
+          '-o', glue_o])
+    need = set(_undefined(tc, meter_o)) | set(_undefined(tc, ext_o)) | set(_undefined(tc, floor_o))
     bind = {**T.BINDINGS, **EXE_LIB, **EXT_GLOBALS}
     provide, problems = {}, []
     for n in sorted(need):
@@ -316,13 +326,14 @@ def compile_extension(pool_symbols, linked):
                   newline='\n')
     elf = work / 'gfx.elf'
     _run([tc['ld'], '--no-undefined', '--fatal-warnings', '-T', ld, '-Map', work / 'gfx.map', '-o', elf,
-          ext_o, meter_o])
+          ext_o, meter_o, floor_o, glue_o])
     objcopy = Path(str(tc['gcc'])).with_name('mipsel-none-elf-objcopy.exe')
     _run([objcopy, '-O', 'binary', '-j', '.gfx', elf, work / 'gfx.bin'])
     body = (work / 'gfx.bin').read_bytes()
     syms = _symbols(tc, elf)
     for name, i in [('Gfx_Init', E['INIT']), ('Meter_Reset', E['METER_RESET']), ('Meter_HintLabel', E['HINT_LABEL']),
-                    ('Meter_StockP1', E['STOCK_P1']), ('Meter_StockP2', E['STOCK_P2']), ('Gfx_Frame', E['FRAME'])]:
+                    ('Meter_StockP1', E['STOCK_P1']), ('Meter_StockP2', E['STOCK_P2']), ('Gfx_Frame', E['FRAME']),
+                    ('Floor_Depth', E['FLOOR']), ('Floor_DepthB', E['FLOOR_B']), ('Floor_DepthC', E['FLOOR_C'])]:
         w = struct.unpack_from('<I', body, 8 * i)[0]
         if w != 0x08000000 | ((syms[name] >> 2) & 0x3FFFFFF):
             raise SystemExit(f'game_flow_extension: entry {i} is not j {name}')
@@ -399,6 +410,8 @@ def install(copies, log=print):
         raise SystemExit('game_flow_extension: the extension C (meter_hud.c, gfx_ext.c, the pool it calls) changed '
                          f'since its Studio registration; run `python tools/game_flow_extension.py map-workspace` '
                          'to refresh the Studio component (then `... studio` to re-import the program)')
+    import port_floor                    # 2026-11-27: Floor_Hook's table = every BAG1 floor routine on this disc
+    port_floor.check(Path(copies['BUST2.BIN']).read_bytes(), log=log)
     grown, info = grow_entry(Path(copies['BUST2.BIN']).read_bytes(), image)
     Path(copies['BUST2.BIN']).write_bytes(grown)
     (WORK / 'prelink_install.json').write_text(json.dumps(dict(used=len(image), studio_sha256=sha(padded(image)),
@@ -593,7 +606,7 @@ def annotations(tc):
     work = WORK / 'ext_prelink'
     syms = _typed(tc, work / 'gfx.elf')
     owner = {}
-    for src, obj in ((EXT_SRC, 'gfx_ext.o'), (Path(T.METER_HUD), 'meter_hud.o')):
+    for src, obj in ((EXT_SRC, 'gfx_ext.o'), (Path(T.METER_HUD), 'meter_hud.o'), (FLOOR_SRC, 'bag1_floor.o')):
         src = Path(src).resolve().relative_to(ROOT).as_posix()
         for n, (_, k) in _typed(tc, work / obj).items():
             if k:
@@ -601,7 +614,8 @@ def annotations(tc):
     lo, hi = L['GFX_BASE'], L['GFX_END']
     entries = {ENTRY(i): n for n, i in [('Gfx_Init', E['INIT']), ('Meter_Reset', E['METER_RESET']),
                                         ('Meter_HintLabel', E['HINT_LABEL']), ('Meter_StockP1', E['STOCK_P1']),
-                                        ('Meter_StockP2', E['STOCK_P2']), ('Gfx_Frame', E['FRAME'])]}
+                                        ('Meter_StockP2', E['STOCK_P2']), ('Gfx_Frame', E['FRAME']),
+                    ('Floor_Depth', E['FLOOR']), ('Floor_DepthB', E['FLOOR_B']), ('Floor_DepthC', E['FLOOR_C'])]}
     functions = [dict(entry=f'{a:08X}', name='Gfx_Entry_' + n, confidence='Confirmed',
                       comment=f'Fixed entry table slot (j {n}; nop): pool code calls only these addresses.',
                       evidence='gfx_layout.h GFX_E_*; gfx_ext.c .gfx_entries') for a, n in sorted(entries.items())]

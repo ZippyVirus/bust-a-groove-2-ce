@@ -38,6 +38,10 @@
 #define GFX_E_STOCK_P1    3
 #define GFX_E_STOCK_P2    4
 #define GFX_E_FRAME       5   /* per-frame diagnostics, from the pool's Exe_FrameUpdateA wrapper */
-#define GFX_E_COUNT       6
+#define GFX_E_FLOOR       6   /* 2026-11-27: the BAG1 ports' floor clipper (decomp/ports/bag1_floor*.{c,S}); bag1_floor.c
+                                 Floor_Hook writes `jal` to it into each loaded port floor routine's tile loop */
+#define GFX_E_FLOOR_B     7   /* 2026-11-27: the same for Shorty (1G) / Columbo (1G)'s floor routine (bag1_floor_glue.S) */
+#define GFX_E_FLOOR_C     8   /* 2026-11-27: the same for Kitty-N (1G)'s floor routine */
+#define GFX_E_COUNT       9
 
 #endif

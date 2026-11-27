@@ -23,6 +23,7 @@ extern void Meter_HintLabel(int side, int word, int button, int alpha, int scale
 extern void Meter_StockP1(void);
 extern void Meter_StockP2(void);
 extern void Meter_SongTail(void);             /* meter_hud.c: a ported stage's song tail (2026-11-27) */
+extern void Floor_Hook(void);                 /* decomp/ports/bag1_floor.c: the ported stages' floor clipper hooks */
 extern volatile s32 g_DisplayBuffer;          /* exe 8006EE90 (prelink): this frame's buffer, 0/1 */
 extern volatile u32 g_ArenaEnd;               /* exe 8008A2CC (prelink): stage arena cursor */
 extern const u32 __gfx_text_end[];            /* linker: end of entry table + code + read-only data */
@@ -35,6 +36,9 @@ __asm__(".section .gfx_entries,\"ax\",@progbits\n"
         "j Meter_StockP1\n nop\n"
         "j Meter_StockP2\n nop\n"
         "j Gfx_Frame\n nop\n"
+        "j Floor_Depth\n nop\n"         /* GFX_E_FLOOR (2026-11-27): decomp/ports/bag1_floor_glue.S */
+        "j Floor_DepthB\n nop\n"        /* GFX_E_FLOOR_B: Shorty (1G) / Columbo (1G) */
+        "j Floor_DepthC\n nop\n"        /* GFX_E_FLOOR_C: Kitty-N (1G) */
         ".set reorder\n"
         ".previous\n");
 
@@ -86,6 +90,7 @@ void Gfx_Frame(void)
     gfx_diag.last_buffer = buf;
     gfx_diag.frames++;
     Meter_SongTail();
+    Floor_Hook();
 
     hit = 0;                                      /* guard band, every frame (1,024 words) */
     for (p = (volatile u32 *)GFX_GUARD_LO; p < (volatile u32 *)GFX_BASE; p++)
