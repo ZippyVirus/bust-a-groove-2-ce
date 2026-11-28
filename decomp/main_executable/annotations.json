@@ -795,8 +795,8 @@
    "component": "Main Executable",
    "name": "Camera_StartResultShot",
    "confidence": "Confirmed",
-   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/.",
-   "comment": "Confirmed result camera dispatcher: selects path slots 24..26 for host stage zero and calls Camera_PlayPath at -1024 (quarter path frame per game frame). Native paths are 60 frames; a repeated 240-frame BAG1 dance path caused the long ported-stage result wait."
+   "evidence": "Live Studio decompilation and cold-boot results: notes/port_regressions_20261024/. Stage-11 branches read 2026-11-28 (notes/robo_end_camera_20261128/HANDOFF.md): instructions 80015328 / 80015424 / 800154F0, runtime on stage 11 (Columbo v Robo-Z Gold).",
+   "comment": "Confirmed result camera dispatcher: selects path slots 24..26 for host stage zero and calls Camera_PlayPath at -1024 (quarter path frame per game frame). Native paths are 60 frames; a repeated 240-frame BAG1 dance path caused the long ported-stage result wait. Winner side = g_MatchWinner-1 (draw -> 80014584). Winner CPU and loser human: focus the loser (Actor_GetCameraTarget), slots 21+rand%3 (kind 5: 11+rand%2); kind 11: stage paths 4+rand%3 with flags 0 (absolute, no focus). Otherwise kind 11: stage paths 7+rand%3, flags 0, unless the winner is the giant (side == g_Stage11Side 801EA08C, CE: thunk at 80015640) -> 80014068(giant) framing, flags |= 0x7E, slot 11. Flag 0x100 for side 1 (mirror). A stage-11 rider is framed by its own stage paths in the rider's frame (Camera_BuildView), never by the generic offset shots."
   },
   {
    "address": "8001467C",
