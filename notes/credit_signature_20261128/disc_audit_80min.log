@@ -1,0 +1,77 @@
+﻿python :   16384/357600
+At line:1 char:487
++ ... ectors'])"; python tools/disc_audit.py BAG2_build/tests/credits/BAG2C ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  16384/357600:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  32768/357600
+  49152/357600
+  65536/357600
+  81920/357600
+  98304/357600
+  114688/357600
+  131072/357600
+  147456/357600
+  163840/357600
+  180224/357600
+  196608/357600
+  212992/357600
+  229376/357600
+  245760/357600
+  262144/357600
+  278528/357600
+  294912/357600
+  311296/357600
+  327680/357600
+  344064/357600
+  357600/357600
+
+{
+ "image": "BAG2_build/tests/credits/BAG2CE_USA_80MIN.bin",
+ "sectors": 357600,
+ "error_counts": {
+  "sync": 0,
+  "msf": 0,
+  "mode": 0,
+  "subheader_copy": 0,
+  "edc_form1": 0,
+  "ecc_form1": 0,
+  "edc_form2": 0
+ },
+ "error_first": {},
+ "form2_zero_edc": 0
+}
+BUST2.BIN                lba     187 sec  30759 last 0x89 {'0x08': 30758, '0x89': 1}  
+CREDITS.TXT              lba   40307 sec      1 last 0x89 {'0x89': 1}  
+SLUS_011.59              lba      24 sec    163 last 0x89 {'0x08': 162, '0x89': 1}  
+STR/BUST2_OP.STR         lba   30947 sec   9360 last 0xE4 {'0x48': 8190, '0x64': 1169, '0xE4': 1}  
+SYSTEM.CNF               lba      23 sec      1 last 0x89 {'0x89': 1}  
+XA/BUST2E01.XA           lba  152621 sec  21880 last 0x80 {'0x00': 587, '0x64': 21284, '0x80': 1, '0xE4': 8}  
+XA/BUST2E02.XA           lba  174501 sec  20536 last 0x80 {'0x00': 586, '0x64': 19941, '0x80': 1, '0xE4': 8}  
+XA/BUST2E03.XA           lba  195037 sec  19224 last 0x80 {'0x00': 6041, '0x64': 13174, '0x80': 1, '0xE4': 8}  
+XA/BUST2E04.XA           lba  214261 sec  23256 last 0x80 {'0x00': 12133, '0x64': 11114, '0x80': 1, '0xE4': 8}  
+XA/BUST2E05.XA           lba  237517 sec   6984 last 0x80 {'0x00': 1269, '0x64': 5706, '0x80': 1, '0xE4': 8}  
+XA/BUST2E06.XA           lba  244501 sec   3760 last 0x80 {'0x00': 210, '0x64': 3541, '0x80': 1, '0xE4': 8}  
+XA/BUST2E07.XA           lba  248261 sec   3160 last 0x80 {'0x00': 156, '0x64': 2995, '0x80': 1, '0xE4': 8}  
+XA/BUST2E08.XA           lba  251421 sec   2640 last 0x80 {'0x00': 79, '0x64': 2552, '0x80': 1, '0xE4': 8}  
+XA/BUST2E09.XA           lba  254061 sec   2416 last 0x80 {'0x00': 67, '0x64': 2340, '0x80': 1, '0xE4': 8}  
+XA/BUST2E10.XA           lba  256477 sec   2264 last 0x80 {'0x00': 93, '0x64': 2162, '0x80': 1, '0xE4': 8}  
+XA/BUST2E11.XA           lba  258741 sec   2056 last 0x80 {'0x00': 61, '0x64': 1986, '0x80': 1, '0xE4': 8}  
+XA/BUST2E12.XA           lba  260797 sec   1888 last 0x80 {'0x00': 74, '0x64': 1805, '0x80': 1, '0xE4': 8}  
+XA/BUST2E13.XA           lba  262685 sec   1736 last 0x80 {'0x00': 81, '0x64': 1646, '0x80': 1, '0xE4': 8}  
+XA/BUST2E14.XA           lba  264421 sec   1512 last 0x80 {'0x00': 61, '0x64': 1442, '0x80': 1, '0xE4': 8}  
+XA/BUST2E15.XA           lba  265933 sec   1440 last 0x80 {'0x00': 140, '0x64': 1291, '0x80': 1, '0xE4': 8}  
+XA/BUST2E16.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E17.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E18.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E19.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E20.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E21.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E22.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E23.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2E24.XA           lba  267373 sec   1064 last 0x80 {'0x00': 931, '0x64': 131, '0x80': 1, '0xE4': 1}  
+XA/BUST2_01.XA           lba   40309 sec  39688 last 0x80 {'0x00': 6443, '0x64': 33236, '0x80': 1, '0xE4': 8}  
+XA/BUST2_02.XA           lba   79997 sec  26408 last 0x80 {'0x00': 1192, '0x64': 25207, '0x80': 1, '0xE4': 8}  
+XA/BUST2_03.XA           lba  106405 sec  23536 last 0x80 {'0x00': 435, '0x64': 23092, '0x80': 1, '0xE4': 8}  
+XA/BUST2_04.XA           lba  129941 sec  22680 last 0x80 {'0x00': 296, '0x64': 22375, '0x80': 1, '0xE4': 8}  

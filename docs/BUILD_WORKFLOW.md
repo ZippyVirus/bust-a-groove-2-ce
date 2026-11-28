@@ -104,6 +104,26 @@ lays out the USA image and enforces these rules; the build fails when they break
   burning. PS2 browser PS1 options: Disc Speed and Texture Mapping both Standard. POPStarter
   (USB/HDD .VCD) emulates the PS1 in software and does not test the disc layout.
 
+## Developer credit (user request, 2026-11-28)
+
+Every USA CE build credits **ZippyVirus** as the developer (`tools/ce_credits.py`). A PS1 disc has
+no cryptographic code signing (the console checks only the license sectors and SYSTEM.CNF), so this
+is attribution in the places a disc or executable inspector looks:
+
+- **ISO 9660 primary volume descriptor:** publisher `ZIPPYVIRUS`, data preparer
+  `BAG2CE DEVELOPED BY ZIPPYVIRUS`, volume set `BUST A GROOVE 2 COMMUNITY EDITION BY ZIPPYVIRUS`,
+  copyright file `CREDITS.TXT;1`. System and application stay retail's `PLAYSTATION`; the volume
+  identifier stays blank like retail's.
+- **`CREDITS.TXT`** in the disc root: one plain-text sector, physically after the opening movie and
+  before the XA files (duplicate XA extents must stay last).
+- **SLUS_011.59 header:** an ASCII credit at file offset 0x100, inside the PS-X EXE header pad
+  (0x84..0x7FF, zero in retail and every CE executable). The BIOS never loads the header pad into RAM,
+  so no code or allocation changes. `sign_executable()` refuses to write if anything else ever uses
+  the pad. It runs before the relink, so `prelink/`, `files/` and `disc/` all carry it.
+
+The build reads all three back from the image (`CREDITS.json`, `credits` in `BUILD.json`) and fails
+if one is missing. Check any image with `python tools/ce_credits.py IMAGE.bin`.
+
 ## Main editing workflow
 
 Use `BAG2_ghidra/BAG2CE_Studio.gpr` as the CE editing workspace. Open it with

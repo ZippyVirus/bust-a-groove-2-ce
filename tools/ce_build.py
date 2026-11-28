@@ -234,6 +234,9 @@ def main():
             receipt['disc_layout'] = digest(out_dir / 'DISC_LAYOUT.json')
             for name in ('BAG2CE_USA_80MIN.bin', 'BAG2CE_USA_80MIN.cue'):
                 receipt[name] = digest(out_dir / name)
+        # Developer credit (tools/ce_credits.py, 2026-11-28): PVD identifiers, CREDITS.TXT, executable header.
+        if (out_dir / 'CREDITS.json').exists():
+            receipt['credits'] = json.loads((out_dir / 'CREDITS.json').read_text())
         if (out_dir / 'HUD_HINTS.json').exists():
             receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
         if (out_dir / 'SONG_TITLE.json').exists():
