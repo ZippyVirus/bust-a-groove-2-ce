@@ -53,7 +53,12 @@ def patches():
  addiu sp, sp, 56
 ''')
     assert len(clamp)==64
+    # The retired anchor guard's first five words hold tools/port_clip_reset.py's stub since 2026-11-27 (Strike (1G)'s
+    # clip-start prop reset); only its last word is still checked as free.
+    import port_clip_reset
+    reused=port_clip_reset.STUB+4*len(port_clip_reset.STUB_WORDS)
+    assert port_clip_reset.STUB==ANCHOR_GUARD and reused<=CLAMP_GUARD
     return {ANCHOR_HOOK:ANCHOR_NATIVE,              # every dancer rebases (as BAG1)
-            ANCHOR_GUARD:bytes(CLAMP_GUARD-ANCHOR_GUARD),   # retired anchor guard
+            reused:bytes(CLAMP_GUARD-reused),       # rest of the retired anchor guard
             CLAMP_HOOK:asm(CLAMP_HOOK,f'j {CLAMP_GUARD}\naddiu sp, sp, -56'),
             CLAMP_GUARD:clamp}

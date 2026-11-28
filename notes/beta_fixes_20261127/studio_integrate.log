@@ -1,0 +1,294 @@
+﻿>> tools/apply_ending_studio_edits.py --from notes/beta_fixes_20261127/studio_edits_before.json
+python : INFO:ghidra_mcp:Connected to Ghidra 12.1.4 (gui mode) at http://127.0.0.1:8080/: Character Select
+At line:1 char:392
++ ... -20261127"; python tools\multi_llm.py run --resource ghidra -- python ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (INFO:ghidra_mcp...haracter Select:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+Exported changes in 94 components to patches/ghidra/edits.json.
+{
+  "saved": false,
+  "changes": 1,
+  "path": "/CE Workspace/Stage Play"
+}
+{
+  "saved_programs": 1
+}
+Exported changes in 94 components to patches/ghidra/edits.json.
+>> tools/robo1_studio.py --apply
+{
+ "Heat - Costume 1 - P1": [
+  {
+   "address": "801CC988",
+   "old": "03004490",
+   "new": "00004490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Heat - Costume 1 - P2": [
+  {
+   "address": "801D3FDC",
+   "old": "03004490",
+   "new": "00004490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Shorty - Costume 1 - P1": [
+  {
+   "address": "801CD158",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Shorty - Costume 1 - P2": [
+  {
+   "address": "801D47AC",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Tsutomu - Costume 1 - P1": [
+  {
+   "address": "801CD69C",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Tsutomu - Costume 1 - P2": [
+  {
+   "address": "801D48E8",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Columbo - Costume 1 - P1": [
+  {
+   "address": "801CCC9C",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Columbo - Costume 1 - P2": [
+  {
+   "address": "801D42F0",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Michael Doi - Costume 1 - P1": [
+  {
+   "address": "801CD2FC",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Michael Doi - Costume 1 - P2": [
+  {
+   "address": "801D4950",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Heat - Costume 2 - P1": [
+  {
+   "address": "801CC988",
+   "old": "03004490",
+   "new": "00004490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Heat - Costume 2 - P2": [
+  {
+   "address": "801D3FDC",
+   "old": "03004490",
+   "new": "00004490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Shorty - Costume 2 - P1": [
+  {
+   "address": "801CD158",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Shorty - Costume 2 - P2": [
+  {
+   "address": "801D47AC",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Tsutomu - Costume 2 - P1": [
+  {
+   "address": "801CD69C",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Tsutomu - Costume 2 - P2": [
+  {
+   "address": "801D48E8",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Columbo - Costume 2 - P1": [
+  {
+   "address": "801CCC9C",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Columbo - Costume 2 - P2": [
+  {
+   "address": "801D42F0",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Michael Doi - Costume 2 - P1": [
+  {
+   "address": "801CD2FC",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ],
+ "Michael Doi - Costume 2 - P2": [
+  {
+   "address": "801D4950",
+   "old": "03006490",
+   "new": "00006490",
+   "disassemble": true,
+   "reason": "rider view patch no longer selected: retail read back (stage11_view.py fix 2026-11-20)"
+  }
+ ]
+}
+Heat - Costume 1 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Heat/Heat - Costume 1 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Heat - Costume 1 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Heat/Heat - Costume 1 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Shorty - Costume 1 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Shorty/Shorty - Costume 1 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Shorty - Costume 1 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Shorty/Shorty - Costume 1 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Tsutomu - Costume 1 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 1 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Tsutomu - Costume 1 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 1 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Columbo - Costume 1 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Columbo/Columbo - Costume 1 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Columbo - Costume 1 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Columbo/Columbo - Costume 1 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Michael Doi - Costume 1 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 1 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Michael Doi - Costume 1 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 1 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Heat - Costume 2 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Heat/Heat - Costume 2 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Heat - Costume 2 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Heat/Heat - Costume 2 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Shorty - Costume 2 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Shorty/Shorty - Costume 2 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Shorty - Costume 2 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Shorty/Shorty - Costume 2 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Tsutomu - Costume 2 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 2 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Tsutomu - Costume 2 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Tsutomu/Tsutomu - Costume 2 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Columbo - Costume 2 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Columbo/Columbo - Costume 2 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Columbo - Costume 2 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Columbo/Columbo - Costume 2 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Michael Doi - Costume 2 - P1 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 2 - P1'}}
+{'success': True, 'data': {'saved_programs': 1}}
+Michael Doi - Costume 2 - P2 {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Characters/Michael Doi/Michael Doi - Costume 2 - P2'}}
+{'success': True, 'data': {'saved_programs': 1}}
+>> tools/ending_height.py --apply
+{
+ "Stage Play": [
+  {
+   "address": "800932A8",
+   "old": "030000120200022408000216000000004010030021104c000800e3940000449400000000211864000800e3a4",
+   "new": "fdff0232090040141200622c070040104010030021104c00000044940800e594000000002128a4000800e5a4",
+   "disassemble": true,
+   "reason": "ending: ported winners (ids >= 18) add no hidden-character height (g_EndingHeight 8009A17C has 18 entries; NEW CE ending_height.py 2026-11-27)"
+  }
+ ]
+}
+Stage Play {'success': True, 'data': {'saved': False, 'changes': 1, 'path': '/CE Workspace/Stage Play'}}
+{'success': True, 'data': {'saved_programs': 1}}
+>> tools/port_clip_reset.py --apply
+{
+ "Main Executable": [
+  {
+   "address": "8002DA08",
+   "old": "0000000000000000000000000000000000000000",
+   "new": "18000224d5f562140000000024ac000800000000",
+   "disassemble": true,
+   "reason": "clip start: Strike (1G) (id 24) takes Strike's prop reset (NEW CE port_clip_reset.py 2026-11-27)"
+  },
+  {
+   "address": "8002B06C",
+   "old": "3d004010",
+   "new": "660a4010",
+   "disassemble": true,
+   "reason": "clip start: Strike (1G) (id 24) takes Strike's prop reset (NEW CE port_clip_reset.py 2026-11-27)"
+  }
+ ]
+}
+Main Executable {'success': True, 'data': {'saved': False, 'changes': 2, 'path': '/CE Workspace/Main Executable'}}
+{'success': True, 'data': {'saved_programs': 1}}
+INFO:ghidra_mcp:Connected to Ghidra 12.1.4 (gui mode) at http://127.0.0.1:8080/: Main Executable
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type ListToolsRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+INFO:mcp.server.lowlevel.server:Processing request of type CallToolRequest
+Exported changes in 94 components to patches/ghidra/edits.json.
+done

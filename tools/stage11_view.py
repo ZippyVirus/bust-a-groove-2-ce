@@ -185,6 +185,58 @@ def components(plan):
     return out
 
 
+STAGE_WINDOW = (0x801DB1B8, 0x801EA098)   # the stage overlay (BAG2 stage 11's helpers 801E3C1C / 801E3C78 live here)
+
+
+def stage_call_flags(code, base, size):
+    """Overlay bytes whose load reaches a `jal` into the stage-overlay window within 16 instructions with no real
+    kind test (an `lw` of g_StageObject) in between (NEW CE, 2026-11-27).
+
+    BAG2 Heat, Tsutomu, Columbo, Shorty and Michael Doi answer a hit on the stage-11 rider with a private event flag
+    (e.g. Heat's 801D2936 / 801D2937) that a per-frame routine turns into `801E3C78(4, 0, 0, 8)`, the helicopter /
+    claw event in BAG2's stage-11 overlay, gated by the flag alone. Set from a rider-view test on Robo-Z (1G)'s stage
+    25, that call ran BAG1 ST_ROBO's crowd code at the same address and the game crashed (beta report 2026-11-27:
+    Heat's Jammer and Tsutomu's door; runtime notes/beta_fixes_20261127). Evidence and scan:
+    notes/beta_fixes_20261127/scan_rider_flags.py."""
+    out = set()
+    for o in range(0, size - 3, 4):
+        a = base + o
+        w = code.w(a)
+        if w >> 26 not in (0x20, 0x24):                          # lb / lbu
+            continue
+        lui = def_of(code, a, rs(w), back=6)
+        if not lui or lui[1] >> 26 != 0x0F:
+            continue
+        off = imm(w) - 0x10000 if imm(w) & 0x8000 else imm(w)
+        flag = ((imm(lui[1]) << 16) + off) & 0xFFFFFFFF
+        for k in range(1, 17):
+            x = code.w(a + 4 * k)
+            if x is None or (x >> 26 == 0x23 and imm(x) == 0xA2C8):   # lw g_StageObject: a real kind test
+                break
+            if x >> 26 == 3:
+                t = (base & 0xF0000000) | (x & 0x3FFFFFF) << 2
+                if STAGE_WINDOW[0] <= t < STAGE_WINDOW[1]:
+                    out.add(flag)
+            if x >> 26 == 0 and (x & 0x3F) == 8:                 # jr: the routine ends
+                break
+    return out
+
+
+def arm_stores(code, start, n=24):
+    """Overlay bytes a kind-11 arm stores (`sb` through a lui-loaded base) in its first n instructions."""
+    his, out = {}, set()
+    for k in range(n):
+        w = code.w(start + 4 * k)
+        if w is None:
+            break
+        if w >> 26 == 0x0F:
+            his[rt(w)] = imm(w) << 16
+        elif w >> 26 == 0x28 and rs(w) in his:
+            off = imm(w) - 0x10000 if imm(w) & 0x8000 else imm(w)
+            out.add((his[rs(w)] + off) & 0xFFFFFFFF)
+    return out
+
+
 def select(plan):
     """[(component, address, old word, new word, why)] for every patched instruction, plus a report."""
     doc = json.loads(SITES.read_text())
@@ -229,6 +281,7 @@ def select(plan):
                 d = def_of(code, int(t['cmp'], 16), k) if k is not None else None
                 if d:
                     c_reads.add(d[0])
+        event_flags = stage_call_flags(code, base, size)          # 2026-11-27: flags that gate stage-11 helper calls
         non11 = {}                                                # every kind-11 test: compare -> its non-11 path
         for t in mod['tests']:
             e = eleven_successor(code, int(t['cmp'], 16))
@@ -259,6 +312,9 @@ def select(plan):
             d = (d[0], d[1] & ~0xFFFF)                            # the retail word (idempotent on a patched plan)
             if d[0] in c_reads:
                 report['skipped'].append((code_name, t['cmp'], 'kind read shared with a group-c test'))
+                continue
+            if arm_stores(code, yes) & event_flags:
+                report['skipped'].append((code_name, t['cmp'], 'its 11 arm sets a flag that calls the stage-11 overlay'))
                 continue
             picks.append((d[0], d[1], (d[1] & ~0xFFFF) | KIND_VIEW, f'kind-11 test {cmp_at:08X}: kind from +3'))
             fn = int(t['func'], 16)

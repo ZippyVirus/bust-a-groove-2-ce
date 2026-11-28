@@ -1536,6 +1536,11 @@
           "new": "88b60008c8ffbd27"
         },
         {
+          "offset": 110700,
+          "old": "3d00",
+          "new": "660a"
+        },
+        {
           "offset": 118864,
           "old": "b0ffbd2700340600",
           "new": "1ab60008b0ffbd27"
@@ -1743,27 +1748,22 @@
         {
           "offset": 121350,
           "old": "e2a614",
-          "new": "bd2700"
+          "new": "bd2718"
         },
         {
           "offset": 121354,
-          "old": "af8f",
-          "new": "0000"
-        },
-        {
-          "offset": 121360,
-          "old": "0e",
-          "new": "00"
+          "old": "af8f000000000e",
+          "new": "0224d5f5621400"
         },
         {
           "offset": 121362,
-          "old": "e291",
-          "new": "0000"
+          "old": "e2910000",
+          "new": "000024ac"
         },
         {
-          "offset": 121368,
-          "old": "1c",
-          "new": "00"
+          "offset": 121367,
+          "old": "001c",
+          "new": "0800"
         },
         {
           "offset": 121370,
@@ -5101,6 +5101,56 @@
           "new": "99"
         },
         {
+          "offset": 15336,
+          "old": "0300001202",
+          "new": "fdff023209"
+        },
+        {
+          "offset": 15342,
+          "old": "022408",
+          "new": "401412"
+        },
+        {
+          "offset": 15346,
+          "old": "021600",
+          "new": "622c07"
+        },
+        {
+          "offset": 15350,
+          "old": "0000",
+          "new": "4010"
+        },
+        {
+          "offset": 15360,
+          "old": "08",
+          "new": "00"
+        },
+        {
+          "offset": 15362,
+          "old": "e3",
+          "new": "44"
+        },
+        {
+          "offset": 15364,
+          "old": "00",
+          "new": "08"
+        },
+        {
+          "offset": 15366,
+          "old": "44",
+          "new": "e5"
+        },
+        {
+          "offset": 15373,
+          "old": "1864",
+          "new": "28a4"
+        },
+        {
+          "offset": 15378,
+          "old": "e3",
+          "new": "e5"
+        },
+        {
           "offset": 16312,
           "old": "0a",
           "new": "09"
@@ -5513,7 +5563,7 @@
         {
           "offset": 25792,
           "old": "e8b018",
-          "new": "e5300a"
+          "new": "e53014"
         },
         {
           "offset": 25796,
@@ -110192,11 +110242,6 @@
       "address_status": "Static loader mapping; not runtime-verified in this expansion",
       "changes": [
         {
-          "offset": 1144,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 2548,
           "old": "00",
           "new": "03"
@@ -115753,11 +115798,6 @@
       "mapping_evidence": "Character overlay; original loader table. CE may redirect a costume to another package.",
       "address_status": "Static loader mapping; not runtime-verified in this expansion",
       "changes": [
-        {
-          "offset": 1144,
-          "old": "00",
-          "new": "03"
-        },
         {
           "offset": 2548,
           "old": "00",
@@ -152711,11 +152751,6 @@
           "new": "06"
         },
         {
-          "offset": 3144,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 3448,
           "old": "00",
           "new": "03"
@@ -157216,11 +157251,6 @@
           "offset": 2116,
           "old": "04",
           "new": "06"
-        },
-        {
-          "offset": 3144,
-          "old": "00",
-          "new": "03"
         },
         {
           "offset": 3448,
@@ -171444,11 +171474,6 @@
           "new": "06"
         },
         {
-          "offset": 4492,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 5836,
           "old": "00",
           "new": "03"
@@ -177364,11 +177389,6 @@
           "offset": 2356,
           "old": "04",
           "new": "06"
-        },
-        {
-          "offset": 3460,
-          "old": "00",
-          "new": "03"
         },
         {
           "offset": 4804,
@@ -191672,11 +191692,6 @@
           "new": "06"
         },
         {
-          "offset": 1932,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 2236,
           "old": "00",
           "new": "03"
@@ -196442,11 +196457,6 @@
           "offset": 1408,
           "old": "04",
           "new": "06"
-        },
-        {
-          "offset": 1932,
-          "old": "00",
-          "new": "03"
         },
         {
           "offset": 2236,
@@ -219834,11 +219844,6 @@
           "new": "03"
         },
         {
-          "offset": 3564,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 4740,
           "old": "00",
           "new": "03"
@@ -224407,11 +224412,6 @@
         },
         {
           "offset": 3480,
-          "old": "00",
-          "new": "03"
-        },
-        {
-          "offset": 3564,
           "old": "00",
           "new": "03"
         },
@@ -258975,11 +258975,6 @@
       "address_status": "Static loader mapping; not runtime-verified in this expansion",
       "changes": [
         {
-          "offset": 1144,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 2548,
           "old": "00",
           "new": "03"
@@ -264536,11 +264531,6 @@
       "mapping_evidence": "Character overlay; original loader table. CE may redirect a costume to another package.",
       "address_status": "Static loader mapping; not runtime-verified in this expansion",
       "changes": [
-        {
-          "offset": 1144,
-          "old": "00",
-          "new": "03"
-        },
         {
           "offset": 2548,
           "old": "00",
@@ -301494,11 +301484,6 @@
           "new": "06"
         },
         {
-          "offset": 3144,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 3448,
           "old": "00",
           "new": "03"
@@ -305999,11 +305984,6 @@
           "offset": 2116,
           "old": "04",
           "new": "06"
-        },
-        {
-          "offset": 3144,
-          "old": "00",
-          "new": "03"
         },
         {
           "offset": 3448,
@@ -320227,11 +320207,6 @@
           "new": "06"
         },
         {
-          "offset": 4492,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 5836,
           "old": "00",
           "new": "03"
@@ -326147,11 +326122,6 @@
           "offset": 2356,
           "old": "04",
           "new": "06"
-        },
-        {
-          "offset": 3460,
-          "old": "00",
-          "new": "03"
         },
         {
           "offset": 4804,
@@ -340455,11 +340425,6 @@
           "new": "06"
         },
         {
-          "offset": 1932,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 2236,
           "old": "00",
           "new": "03"
@@ -345225,11 +345190,6 @@
           "offset": 1408,
           "old": "04",
           "new": "06"
-        },
-        {
-          "offset": 1932,
-          "old": "00",
-          "new": "03"
         },
         {
           "offset": 2236,
@@ -368617,11 +368577,6 @@
           "new": "03"
         },
         {
-          "offset": 3564,
-          "old": "00",
-          "new": "03"
-        },
-        {
           "offset": 4740,
           "old": "00",
           "new": "03"
@@ -373190,11 +373145,6 @@
         },
         {
           "offset": 3480,
-          "old": "00",
-          "new": "03"
-        },
-        {
-          "offset": 3564,
           "old": "00",
           "new": "03"
         },
