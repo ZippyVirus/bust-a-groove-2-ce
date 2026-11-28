@@ -93,6 +93,8 @@ campaign loading as well as Debug Stage Select and conditional VS loading.
 Compilation and Debug-only matches do not establish campaign compatibility.
 Never use BAG1 2D artwork in a port (select/VS name text, portraits): letter
 names with BAG2 glyphs and take select art from the user (PORTING_BAG1.md s0).
+Exception (user rule, 2026-11-27): the FIRST GROOVE 1P mode's BAG1 select, VS screen
+and credits may reuse BAG1 2D art (PORTING_BAG1.md s0).
 Port builds must pass the mandatory tools/check_port_compatibility.py gate in
 ce_build.py. Register finished ports in tools/bag1_ports.json. Do not skip the
 gate, weaken an invariant, or discard Studio edits to make a port build pass.

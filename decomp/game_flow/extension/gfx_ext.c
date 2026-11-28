@@ -65,8 +65,69 @@ static u32 checksum(void)
     return s;
 }
 
+/* ---- FIRST GROOVE campaign (NEW CE, 2026-11-27; notes/one_player_modes_20261127/HANDOFF.md) -----------------------
+ * The title's MODE box stores the one-player mode at 8002ED4A (decomp/options/readable/title_menu.c): 1 = FIRST GROOVE.
+ * User rules: 8 rivals; stage 4 is Capoeira (1G), stage 8 Robo-Z (1G); the other 6 are random 1st Groove dancers from
+ * the 10 BAG1 regulars + Columbo (1G) + Burger Dog, no repeats, never the player's own character (plan decision).
+ * Where: Gfx_Init runs at the first Hud_ResetMatchState after the Game Flow install (match_load.c load_scene case 0),
+ * the frame pick_opponent chose node 0's rival and one frame before the scene's players are packed (case 1); so the
+ * route is filled here and node 0's rival is picked again. pick_opponent (every later node) reads the filled row.
+ * The rival's stage: pick_opponent sets stage 0 for ids 19 and up and the roster loader puts a port on its own stage.
+ * Path: Route_BranchTable (Game Flow data 8009EC80, reloaded by every install) is patched so both branches (nodes 2
+ * and 4) take next_a: nodes 0..7, and GameFlow_FinishMatch ends the campaign on the node-7 win, as retail path A. */
+#define FG_MODE           (*(volatile unsigned char *)0x8002ED4A)   /* exe CE byte, below the relinked BSS */
+#define FG_ROUTES         ((unsigned char *)0x800526AC)              /* g_RouteTable, initialised data (not moved) */
+#define FG_BRANCHES       ((unsigned char *)0x8009EC80)              /* Route_BranchTable: 3 x 8 bytes */
+#define FG_CAPOEIRA1      37                                         /* tools/bag1_ports.json roster ids */
+#define FG_ROBO1          38
+extern unsigned char FirstGroove_RouteIndex;  /* exe 8005FB50 (prelink) */
+extern unsigned char FirstGroove_RouteNode;   /* exe 8005FC7C (prelink) */
+extern int FirstGroove_PlayerId[2];           /* exe 8005FB90 (prelink) g_PlayerCharacter */
+extern unsigned char FirstGroove_Costume[2];  /* exe 8005FB58 (prelink) g_PlayerCostume */
+extern signed char FirstGroove_ActiveSide;    /* exe 8005FBB8 (prelink) */
+extern short FirstGroove_GameType;            /* exe 8005E6A4 (prelink) */
+extern short FirstGroove_StageId;             /* exe 8005FB56 (prelink) */
+extern int rand(void);                        /* exe 8004B5DC */
+/* Heat, Frida, Strike, Hamm, Kelly, Shorty, Hiro, Pinky, Gas-O, Kitty-N (1G) + Columbo (1G), Burger Dog. */
+static const unsigned char fg_pool[12] = { 23, 19, 24, 20, 33, 34, 35, 21, 22, 36, 40, 32 };
+
+static void FirstGroove_Begin(void)
+{
+    unsigned char *row;
+    int me, mine, i, k, used = 0;
+
+    if (FirstGroove_GameType != 1 || FG_MODE != 1)
+        return;
+    for (i = 0; i < 2; i++) {                     /* nodes 2 and 4: next_b = next_a, record_b = record_a */
+        FG_BRANCHES[i * 8 + 2] = FG_BRANCHES[i * 8 + 1];
+        FG_BRANCHES[i * 8 + 5] = FG_BRANCHES[i * 8 + 4];
+    }
+    row = FG_ROUTES + FirstGroove_RouteIndex * 17;
+    if (row[3] == FG_CAPOEIRA1 && row[7] == FG_ROBO1)
+        return;                                   /* filled earlier in this campaign (a later Game Flow install) */
+    me = FirstGroove_ActiveSide;
+    mine = FirstGroove_PlayerId[me];
+    for (i = 0; i < 8; i++) {
+        if (i == 3 || i == 7) {
+            row[i] = i == 3 ? FG_CAPOEIRA1 : FG_ROBO1;
+            continue;
+        }
+        do
+            k = rand() % 12;
+        while ((used >> k & 1) || fg_pool[k] == mine);
+        used |= 1 << k;
+        row[i] = fg_pool[k];
+    }
+    if (FirstGroove_RouteNode == 0) {             /* pick_opponent already took node 0 from the unfilled row */
+        FirstGroove_PlayerId[me ^ 1] = row[0];
+        FirstGroove_Costume[me ^ 1] = 0;
+        FirstGroove_StageId = 0;
+    }
+}
+
 void Gfx_Init(void)
 {
+    FirstGroove_Begin();
     fill(GFX_MEASURE_LO, GFX_BASE);
     fill(GFX_END, GFX_STACK_HI);
     gfx_diag.magic = GFX_DIAG_MAGIC;

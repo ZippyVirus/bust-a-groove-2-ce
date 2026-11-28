@@ -112,8 +112,14 @@ def build(raw):
             tim = child(package, i)
             if tim[:4] == b'\x10\0\0\0':
                 others.extend(rects_for_tim(tim, i))
-    changed = [r for i in [2, 3, 4] for r in rects_for_tim(entries[i], i)]
+    # NEW CE 2026-11-27: the 1 PLAYER MODE box and its descriptions (tools/title_mode_box.py), children 7 and 8,
+    # uploaded by Title_Init (decomp/options/readable/title_menu.c); they join the disjointness check below.
+    from title_mode_box import append_children
+    entries = append_children(entries)
+    changed = [r for i in [2, 3, 4, 7, 8] for r in rects_for_tim(entries[i], i)]
     fixed = [r for i in [1, 5, 6] for r in rects_for_tim(entries[i], i)]
+    # The mode textures must also stay clear of the font sheet's CLUT rows and bank 8 (resident with the title).
+    assert all(r['x'] >= 640 for i in (7, 8) for r in rects_for_tim(entries[i], i))
     for i, rect in enumerate(changed):
         if rect['index'] == 4 and rect['kind'] == 'clut':
             continue  # Unchanged retail palette aliases bank 8 in other modes.

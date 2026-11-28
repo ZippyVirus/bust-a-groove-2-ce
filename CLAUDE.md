@@ -20,6 +20,8 @@ do not establish campaign compatibility. These requirements also appear in
 AGENTS.md so Codex and Claude follow the same porting contract.
 Never use BAG1 2D artwork in a port (select/VS name text, portraits): letter
 names with BAG2 glyphs and take select art from the user (PORTING_BAG1.md s0).
+Exception (user rule, 2026-11-27): the FIRST GROOVE 1P mode's BAG1 select, VS screen
+and credits may reuse BAG1 2D art (PORTING_BAG1.md s0).
 Port builds must pass tools/check_port_compatibility.py through ce_build.py;
 register finished ports in tools/bag1_ports.json. Never skip this gate or weaken
 its invariants to force a build through. Animation validation must log both

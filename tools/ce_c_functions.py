@@ -81,8 +81,13 @@ IN_PLACE = {
     'Options_TransitionUpdate': (0x80096254, 0x118),
     'Options_TransitionStart': (0x8009636C, 0x20),
     'Options_TransitionAtPeak': (0x8009638C, 0x44),
+    # Title menu (title substate 2) + the NEW CE 1 PLAYER MODE box (2026-11-27, decomp/options/readable/title_menu.c).
+    'Title_MenuUpdate': (0x8009996C, 0x1348),
 }
-OPTIONS_FUNCTIONS = {name for name in IN_PLACE if name.startswith('Options_')}
+# In-place slots whose last bytes are CE state, not code: zero on disc (the importer's NOP padding), so they start at
+# zero on every overlay load. The code must end before them.
+IN_PLACE_STATE_TAIL = {'Title_MenuUpdate': 0x10}
+OPTIONS_FUNCTIONS = {name for name in IN_PLACE if name.startswith('Options_')} | {'Title_MenuUpdate'}
 # Replace the complete preview function, bypassing the old jump-entry fragment.
 # This second reservation is zero padding between loader code and table thunks.
 RELOCATED = {
@@ -120,7 +125,11 @@ LOCAL_FUNCTIONS = {'link_for': 'Profile_Draw', 'alloc_sprt': 'IconGrid_DrawCurso
                   # 1P select path (2026-11-04): NEW CE C identity chain in the cursor input's spare bytes.
                   'select_commit_identity': 'CharacterCursor_Input', 'command_mode_step': 'CommandMode_Input',
                   'select_stage_for_marker': 'CommandMode_Input', 'choosing_input_pass': 'SelectCursors_Setup',
-                  'select_store_choices': 'CharacterSelect_TryCommit', 'ot_link_pair': 'Sprite_DrawWaveStrips'}
+                  'select_store_choices': 'CharacterSelect_TryCommit', 'ot_link_pair': 'Sprite_DrawWaveStrips',
+                  # Title menu helpers (title_menu.c, 2026-11-27): in the menu's own slot.
+                  **{n: 'Title_MenuUpdate' for n in ('tm_alloc_prim', 'tm_link', 'tm_sprite', 'tm_record_sprite',
+                      'tm_flat_quad', 'tm_cursor_step', 'tm_cursor_dir', 'tm_title_choose', 'tm_mode_upload',
+                      'tm_mode_open', 'tm_mode_step', 'tm_mode_input', 'tm_dark_row', 'tm_mode_draw')}}
 # Static functions entered through a data pointer: name -> (component, pointer address).
 POINTER_HOOKS = {'CE_Pool_SelectUpdate': ('Main Executable', 0x8004F7AC)}   # state 13 table entry
 HOOK_ADDRESSES = {}
@@ -241,10 +250,17 @@ BINDINGS = {
     'Sound_UpdateVoiceSlots': ('Main Executable', 0x8002CFCC, 16, 'function'),
     'Sound_SetMixLevel': ('Main Executable', 0x8002D574, 16, 'function'),
     'Sound_CloseBanksFrom': ('Main Executable', 0x8002CE88, 16, 'function'),
+    # Title menu (title_menu.c, 2026-11-27)
+    'SetPolyF4': ('Main Executable', 0x8004AE4C, 16, 'function'),
+    'Campaign_InitNewRun': ('Main Executable', 0x8001FE24, 16, 'function'),
+    'Title_InitOtherModes': ('Main Executable', 0x8001FEF4, 16, 'function'),
+    'Title_DrawMirroredQuad': ('Title and Options', 0x8009ACB4, 16, 'function'),
+    'Title_DrawLogoWobble': ('Title and Options', 0x8009AE4C, 16, 'function'),
 }
 for _name, _binding in marker_bindings([ROOT / 'decomp/game_flow/readable/game_flow_globals.h',
                                         ROOT / 'decomp/game_flow/readable/bag2_game_flow_externals.h',
-                                        READABLE / 'bag2_select_externals.h']).items():
+                                        READABLE / 'bag2_select_externals.h',
+                                        OPTIONS_READABLE / 'title_menu.h']).items():
     BINDINGS.setdefault(_name, _binding)
 
 
@@ -541,6 +557,8 @@ def compile_functions():
             extra += ['-fno-ipa-ra']
             import port_registry
             extra += [f'-DSTAGE_RING_RANDOM_SLOT={len(port_registry.STAGE_RING) - 1}']
+        if source.name == 'title_menu.c':
+            extra += ['-fno-ipa-ra']   # relinked resident globals: the same call-clobber rule as the select code
         unit_flags = flags[:-2] if source.parent in (FRIDA_READABLE,FLOW_BUILD) else flags
         translation_unit_flags[source.name] = extra + (['no-select-prototypes'] if unit_flags != flags else [])
         subprocess.run([str(tools['gcc']), *unit_flags, *extra, '-c', str(source), '-o', str(obj)], check=True)
@@ -579,7 +597,7 @@ def compile_functions():
         '\n'.join(f' KEEP(*(.text.{name}))' for name in FUNCTIONS) +
         '\n }\n' + '\n'.join(
             f'.fn.{n} 0x{a:08X} : {{ {slot_contents(n)} }}\n' +
-            f'ASSERT(SIZEOF(.fn.{n}) <= 0x{s:X}, "{n} exceeds original slot")'
+            f'ASSERT(SIZEOF(.fn.{n}) <= 0x{s - IN_PLACE_STATE_TAIL.get(n, 0):X}, "{n} exceeds original slot")'
             for n,(a,s) in IN_PLACE.items()) +
         '\n' + '\n'.join(f'.code.{n} 0x{v[1]:08X} : {{ KEEP(*(.text.{n})) ' + ' '.join(f'KEEP(*(.text.{local}))' for local,owner in LOCAL_FUNCTIONS.items() if owner == n) + ' }\n'
             f'ASSERT(SIZEOF(.code.{n}) <= 0x{v[2]:X}, "{n} exceeds reservation")' for n,v in RELOCATED.items()) +

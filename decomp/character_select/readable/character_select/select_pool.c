@@ -352,7 +352,10 @@ __attribute__((used)) static void CE_Pool_SelectUpdate(void)
      * SOUNDTRACK package; any other select returns at once. */
     if (VARIANT_PACKAGE->magic == VARIANT_MAGIC)
         VARIANT_PACKAGE->pool_frame(pool_load, pool_store);
-    if (mode == 0 && (TWEAK_BYTE & RANDOM_SELECT) && g_GameType == 1 && g_RouteNode == 0)
+    /* NEW CE 2026-11-27: TENGOKU MIX (the title's one-player mode 3, 8002ED4A) always draws the rivals from the pool;
+     * the TWEAKS > RIVALS RANDOM SELECT bit (TWEAK_BYTE & RANDOM_SELECT) no longer decides. FIRST GROOVE fills its own
+     * route in the Game Flow Extension; SECOND GROOVE keeps the retail route. */
+    if (mode == 0 && g_CE_DebugRoute[2] == 3 && g_GameType == 1 && g_RouteNode == 0)
         rivals_refill();
     CharacterSelect_Update();                    /* 8008F9B0, compiled in place since 2026-11-04 */
     variants_frame();

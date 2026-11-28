@@ -119,6 +119,11 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
   Studio; portraits and select art come from the user or are left as an
   explicit placeholder that is reported. BAG1 3D data (models, their model
   textures, clips, stages, sounds, songs) is still the port's source.
+  **Exception: the FIRST GROOVE 1P mode** (user rule, 2026-11-27). Its own BAG1-style
+  character select (ported from BAG1 `SELECT.DBI`), its BAG1 VS screen and its BAG1 staff
+  credits may reuse BAG1 2D art. The arcade-style blue name column is still lettered new with
+  BAG2 glyphs (no source has it). Everywhere else (the BAG2 select, BAG2 VS screen, Dance View,
+  ports in SECOND GROOVE / TENGOKU MIX) the rule above stands.
 - **VS screen: BAG1-only characters use the Japanese-style name-only VS screen**
   (user rule, 2026-10-28): names, VS and NOW LOADING, no side portraits. A
   conditional Main Executable helper selects that route (`CE_VsPresentationMode`
