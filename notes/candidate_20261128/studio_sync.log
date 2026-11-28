@@ -1,0 +1,34 @@
+14:25:32 A. live export vs 39f0b73c
+14:25:33 Exported changes in 94 components to patches/ghidra/edits.json.
+14:25:34 live changes since 39f0b73c are all in the merge: ['Columbo - Costume 1 - P1', 'Columbo - Costume 1 - P2', 'Columbo - Costume 2 - P1', 'Columbo - Costume 2 - P2', 'Heat - Costume 1 - P1', 'Heat - Costume 1 - P2', 'Heat - Costume 2 - P1', 'Heat - Costume 2 - P2', 'Main Executable', 'Michael Doi - Costume 1 - P1', 'Michael Doi - Costume 1 - P2', 'Michael Doi - Costume 2 - P1', 'Michael Doi - Costume 2 - P2', 'Shorty - Costume 1 - P1', 'Shorty - Costume 1 - P2', 'Shorty - Costume 2 - P1', 'Shorty - Costume 2 - P2', 'Stage Play', 'Tsutomu - Costume 1 - P1', 'Tsutomu - Costume 1 - P2', 'Tsutomu - Costume 2 - P1', 'Tsutomu - Costume 2 - P2']
+14:25:34 live == candidate before the merge; components the merge changes: 6
+14:25:34 B. refresh Game Flow Extension
+14:25:34 Game Flow Extension: closed in this CodeBrowser
+Game Flow Extension: stale baseline 02c165adc0a050598fd1938da8805436d46559cde1f94f5bfe71ee9e60193b7f removed; BAG2CE_Setup imports the current one
+14:25:35 rved existing workspace: Hamm - P2
+Preserved existing workspace: Hamm - Stage
+Preserved existing workspace: Hamm - Alt - P1
+Preserved existing workspace: Hamm - Alt - P2
+Preserved existing workspace: CE Select Assets and Hooks
+Imported /CE Workspace/CE Additions/Game Flow/Game Flow Extension
+CE Workspace ready. Run BAG2CE_Workspace for the component browser, change review and build action.
+14:25:35 C. name Game Flow Extension /CE Workspace/CE Additions/Game Flow/Game Flow Extension
+14:25:36 imported 2 header types into /BAG2CE_GameFlowExtension; sizes: GfxDiag=52
+renamed user function CE_Component_Start -> Gfx_Entry_Gfx_Init
+kept primary gfx_diag at 801fd66c; added __gfx_text_end
+done: 59 applied, 0 skipped
+14:25:37 D. delta to the merged edits
+14:25:38 delta: 6 components, 7287 bytes
+14:25:39 Imported 1149 ranges in 6 components (478 code ranges disassembled again).
+14:25:40 Exported changes in 94 components to patches/ghidra/edits.json.
+14:25:40 components still differing from the merged edits: []
+14:25:40 E. C sync
+MIPS integration allowlist: IconGroup_SetPosition, IconGrid_ClearCursorBits, Cursor_MarkIcon, Motion_AccelToward, Motion_EaseToward, Motion_DecayVelocity, CE_DebugSelect_Update, CE_DebugGameFlowInit, CE_EndingViewerDispatch, GameFlow_FinishMatch, CE_DebugScene_LoadStep, Xa_ApplyTrackVolume, Portrait_Upload, CharacterCursor_Init, IconGrid_Initialize, CharacterSelect_LoadUnlocks, SelectMusic_Start, Profile_FormatText, FormatDecimal, IconGrid_DrawCursor, NameLabel_Draw, Profile_Draw, Heading_Draw, CommandModeLabel_Draw, PolyFT4_DrawRect, Tile_Draw, LineG2_Draw, CharacterSelect_Update, ScreenFade_UpdateExit, SelectState_Setup, SelectState_Choosing, SelectState_BeginExit, CharacterSelect_TryCommit, CommandMode_Input, CharacterCursor_Input, SelectCursors_Setup, Challenger_Begin, SelectState_Challenger, IconGrid_Draw, PlayerPanel_Draw, PlayerTag_Draw, PanelBackground_Draw, PlayerPanel_DrawChoosing, PlayerPanel_DrawCommandMode, PlayerPanel_DrawDecided, Sprite_DrawWaveStrips, CharacterSelect_Init, SelectAssets_Load, CE_Select_LoadIconsAndDescriptors, CE_IconGrid_InitWrapper, Options_PopupAnimateOpen, Options_TransitionUpdate, Options_TransitionStart, Options_TransitionAtPeak, Title_MenuUpdate, Selection_ApplyMirrorCostume, SelectState_ExitFade, StagePreview_Upload, FridaCamera_Update, FridaCamera_Angle. Other function bodies are compiled for diagnostics only, not linked into the disc.
+Compiled 10 C tables and 60 MIPS functions; 0 guarded regions. Plan: C:\Bust a Groove 2 CE\.claude\worktrees\readme-execution-905386\BAG2_build\generated\c_source\plan.json
+C tables and MIPS functions synced and exported. Existing Ghidra edits and analysis preserved.
+
+Exported changes in 94 components to patches/ghidra/edits.json.
+
+14:26:23 after the C sync, components differing from the merged edits: []
+14:26:23 C receipt synced: True
+14:26:23 done
