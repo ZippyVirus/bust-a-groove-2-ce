@@ -18,6 +18,7 @@
  */
 #include "match_bss.h"
 #include "combat.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla stock routines (tools/prove_game_flow.py) */
 
 #define g_ScreenMat    ARR(u8, 0x8005E4D0u)          /* world -> screen matrix (tools/hamm_burger.py) */
 
@@ -239,6 +240,7 @@ int Meter_Frame(int side, s16 *dx)
     return full;
 }
 
+#if BAG2CE
 /* The liquid in the circle being filled, linked before the stock sprite so it draws over it. u, v: the
  * frame's texel origin (P1 draws from u + 2); shown: full circles drawn. */
 static void liquid(int side, int u, int v, int dx, int dy, int shown)
@@ -259,6 +261,7 @@ static void liquid(int side, int u, int v, int dx, int dy, int shown)
             u + 2 + c + (side ? 0 : 2), v + bot, g_HudSprites[6].clut, 0x606060, 0);
     }
 }
+#endif
 
 /* Orbs of both sides and the auras, once per frame (after P2's circles). */
 /* NEW CE (Phase 2) cues, half-blended (the HUD's own mode is restored after them):
@@ -739,7 +742,10 @@ void Meter_HintLabel(int side, int word, int button, int alpha, int scale)
 /* ---- The native stock circles (moved from decomp/timing_display/timing_display.c, 2026-11-18) ----
  * Hud_DrawAttackStockP1/P2 (entries 80095004 / 800951F0, j-veneers to Meter_StockP1/P2) and
  * Hud_AnimateAttackStock: packet-identical to retail under Classic rules (test_timing_display.py).
- * NEW CE: the animation is fed the displayed number of full circles and has a gain branch. */
+ * NEW CE: the animation is fed the displayed number of full circles and has a gain branch.
+ * Retail (BAG2CE 0, game_flow_retail Hud_DrawAttackStockP1/P2 80095004/800951F0, Hud_AnimateAttackStock 800953D4): the
+ * animation is fed the side's attack_stock (MatchSide +0x1B); any other count than the shown one plays the losing
+ * steps; no liquid, no orbs or cues after P2's circles. */
 extern u8 CE_StockTables[28];               /* @0x8009EC28 */
 extern AttackStockAnim g_AttackStockAnim[2]; /* @0x8009EE40 */
 extern void hud_shake(int side, s16 *dx, s16 *dy);           /* HUD unit */
@@ -750,7 +756,9 @@ extern void hud_sprite(u32 xy, u32 uvclut, u32 wh, u32 rgb, int slot);   /* HUD 
 static void anim(u8 stock,AttackStockAnim *a)
 {
     int shown=a->shown;
+#if BAG2CE
     if(stock>shown) {a->shown=shown=stock;a->frame=a->idle_timer=a->lose_step=0;}  /* NEW CE: a gain (rebalance) */
+#endif
     if(shown==stock) {
         a->u=CE_StockTables[16+shown];a->palette=CE_StockTables[shown]+CE_StockTables[4+a->frame];
         a->idle_timer+=(u8)g_FrameStep;
@@ -771,9 +779,15 @@ static void anim(u8 stock,AttackStockAnim *a)
 static void attack_stock(int side)
 {
     s16 dx,dy;AttackStockAnim *a=&g_AttackStockAnim[side];u32 *p;int u,v;
+#if BAG2CE
     hud_shake(side,&dx,&dy);anim(Meter_Frame(side,&dx),a);
     u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
     if(active()) liquid(side,u,v,dx,dy,a->shown);   /* linked first: drawn over the circles */
+#else
+    MATCH_BSS;
+    hud_shake(side,&dx,&dy);anim(g_MatchSide[side].attack_stock,a);   /* retail: the real stock */
+    u=g_HudSprites[0].u+a->u;v=g_HudSprites[0].v-84;
+#endif
     if(!side) {
         hud_sprite(XY(24-dx,205-dy),UVC(u+2,v,g_HudSprites[6].clut+a->palette*0x40),XY(23,14),0x808080,0);
         return;
@@ -789,4 +803,8 @@ static void attack_stock(int side)
     OT_LINK((u32*)g_OrderingTableTop,p);
 }
 void Meter_StockP1(void){attack_stock(0);}
+#if BAG2CE
 void Meter_StockP2(void){attack_stock(1);Meter_DrawEffects();}
+#else
+void Meter_StockP2(void){attack_stock(1);}        /* retail: the circles only */
+#endif

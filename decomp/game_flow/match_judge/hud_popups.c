@@ -16,6 +16,7 @@
  * Checked by tools/test_match_judge_decomp.py (HudPopupsDifferential). Rebuilt for space.
  */
 #include "match_bss.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 #include "combat.h"
 
 extern const HudSprite g_HudSprites[3];      /* @0x80055FCC */
@@ -99,7 +100,11 @@ void Hud_ResetMatchState(void)
         fx->cur_right.r = fx->cur_right.g = 0; fx->cur_right.b = 0x7F;
         fx->cur_left.r = fx->cur_left.g = 0; fx->cur_left.b = 0x7F;
         fx->effect = 0; fx->timer = 0;
+#if BAG2CE
         sa->shown = Combat_Classic() ? 2 : CB_START_Q8 / CB_CIRCLE_Q8;   /* NEW CE: the meter's start */
+#else
+        sa->shown = 2;                             /* retail: two stock circles */
+#endif
         sa->frame = 0; sa->lose_step = 0;
         sa->u = 0; sa->palette = 0; sa->idle_timer = 0; sa->lose_timer = 0;
         sc->shown = 0; sc->last_target = 0; sc->step = 0;
@@ -108,7 +113,9 @@ void Hud_ResetMatchState(void)
         g_ButtonPopup[side].active = 0;
     }
     LampMeter_Init();
+#if BAG2CE
     Meter_Reset();                                /* NEW CE: the meter display */
+#endif
 }
 
 static void DrawGlyph(PopupGlyphDef *def, u8 type, PopupGlyph *g, u8 miss, s16 jitter, u8 index)
@@ -267,7 +274,11 @@ static void UpdateSide(u8 side, u8 streak)
                  * past the tables, the letter layout faulted at 800914F8 or wrote glyphs past g_HudPopups into the
                  * stage arena, and Mesh_Draw later ran on that garbage: the mid-song hangs of discs ac/ad,
                  * notes/combat_rebalance_20261117/HANDOFF.md). Longer streaks show FREEZE, the last word. */
+#if BAG2CE
                 p->type = (streak > 8 ? 8 : streak) - 3;
+#else
+                p->type = streak - 3;              /* retail (HudPopup_Spawn 80091538) */
+#endif
                 p->jitter_tick = 0;
                 p->miss = ms->miss;
                 break;
@@ -340,6 +351,7 @@ static void UpdateSide(u8 side, u8 streak)
  * stock, so for this draw it is shown a zero stock while the opponent is knocked down and a launch would be
  * refused. PARRY stays shown against a heavy: a Just R1 (Reflect) beats one, a Good R1 fails (user,
  * 2026-11-19; it was hidden until then). */
+#if BAG2CE
 static void hints(int s)
 {
     MATCH_BSS;
@@ -349,6 +361,9 @@ static void hints(int s)
     Hud_DrawButtonPopup(s);
     *stock = keep;
 }
+#else
+#define hints(s) Hud_DrawButtonPopup(s)          /* retail: the button pop-ups as they are */
+#endif
 
 static void DrawBothSides(void)
 {

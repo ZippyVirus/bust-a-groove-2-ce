@@ -23,24 +23,8 @@ extern int CdControl(unsigned command, const void *parameters, void *result); /*
 extern int CdControlB(unsigned command, const void *parameters, void *result); /* 800441CC */
 extern int CdMix(const void *volume); /* 8004431C */
 
-/* 800359A0..800359F7. Config byte 8005E6B8 selects channel routing.
- * Its role as stereo/mono is Likely, not established by this body alone.
- * The four bytes are in native CdlATV order. Narrow BEFORE halving.
- */
-void Retail_Xa_ApplyCdMixVolume(unsigned volume)
-{
-    u8 routing[4];
-    u8 level = (u8)volume;
-    if (V(u8,0x8005E6B8) == 0) {
-        routing[0] = level; routing[1] = 0;
-        routing[2] = level; routing[3] = 0;
-    } else {
-        level >>= 1;
-        routing[0] = level; routing[1] = level;
-        routing[2] = level; routing[3] = level;
-    }
-    CdMix(routing);
-}
+/* 800359A0 Xa_ApplyCdMixVolume: the C is decomp/main_executable/readable/xa_control.c (proven against the USA, prelink and disc images, batch 10, notes/ce_census_20261126/HANDOFF.md). */
+void Retail_Xa_ApplyCdMixVolume(unsigned volume);
 
 /* 800358C8..8003592F. The initial mute is issued once; only pause retries.
  * The applied volume is read before any playing-state reset.
@@ -84,12 +68,4 @@ void Retail_Xa_QueryPackedReadPosition(void)
         V(u32,0x8008A34C) = ((u32)reply[0] << 16) + ((u32)reply[1] << 8) + reply[2];
 }
 
-/* 80035A80..80035AA7. Byte narrowing and existing flag preservation matter.
- * Zero is accepted here; safety of a later zero-duration fade is not claimed.
- */
-void Retail_Xa_RequestFade(unsigned duration)
-{
-    V(u8,0x8008A330) = (u8)duration;
-    V(u8,0x8008A331) = (u8)duration;
-    V(u16,0x8008A348) = V(u16,0x8008A348) | 2;
-}
+/* 80035A80 Xa_RequestFade: the C is decomp/main_executable/readable/xa_control.c (proven against the USA, prelink and disc images, batch 10, notes/ce_census_20261126/HANDOFF.md). */

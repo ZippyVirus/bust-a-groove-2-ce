@@ -32,9 +32,4 @@ u32 Anim_PeekEndFlags(NativeAnimCtrl *ctrl)
     if (R(u8,R(u32,table+4*clip)+5))flags|=2;
     return flags;
 }
-/* 80027A80, original gate already read in the actor_clip Studio export.
- * This does not declare the rest of Actor_RequestClip as verified. */
-u32 Actor_GetAnimStatus(NativeAnimCtrl *ctrl)
-{
-    return ctrl->request_wait<1?Anim_PeekEndFlags(ctrl):0;
-}
+/* 80027A80 Actor_GetAnimStatus: the C is actor_core.c (proven against the USA, prelink and disc images, batch 10, notes/ce_census_20261126/HANDOFF.md). */

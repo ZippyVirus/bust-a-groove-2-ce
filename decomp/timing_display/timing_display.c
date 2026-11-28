@@ -6,6 +6,7 @@
 #include "../game_flow/readable/game_flow_globals.h"
 #include "../game_flow/readable/bag2_game_flow_externals.h"
 #include "../../tools/options_menus/remap_policy.h"
+#include "../game_flow/match_judge/bag2ce.h"   /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py, 2026-11-27) */
 
 /* The per-function optimization attributes below retain the existing reviewed
  * HUD reservations (10480/10484 bytes). Native packet/state comparisons cover
@@ -132,12 +133,14 @@ ActionHint CE_ActionHints[2]={0};
 #include "song_title_data.h"
 typedef struct { s16 timer; u8 alpha,pad; } SongTitle;
 SongTitle CE_SongTitle={0};
+#if BAG2CE   /* NEW CE: the action hints (used only by Hud_DrawButtonPopup's CE call) */
 static __attribute__((noinline)) u8 *hint_save(void)
 {
     /* Opaque return keeps expanded-save offsets out of the native-field relink,
      * exactly as select_pool.c's established pool_block helper. */
     return (u8 *)g_SaveUnlockFlags-0x17;
 }
+#endif
 /* Shared native SPRT packet construction. Callers supply packed GPU words;
  * texture page and OT semantics are identical to the original score/stock.
  * slot = top-OT entry | g_HudSprites index << 4 for the texture page (score,
@@ -155,6 +158,7 @@ __attribute__((noinline)) void hud_sprite(u32 xy,u32 uvclut,u32 wh,u32 rgb,int s
  * 2026-11-22. */
 enum { FILL_FLASH=0xF8, BEAT_FX_TICKS=8, FILL_STEP=56 };
 static const s16 guidance_scale[BEAT_FX_TICKS]={4608,5120,4864,4352,4096,3968,4032,4096};
+#if BAG2CE   /* NEW CE: action_label, hint_word, fade_step, action_hints */
 static __attribute__((noinline)) __attribute__((optimize("no-tree-ter"))) void action_label(int side,int word,u8 alpha,int bounce)
 {
     u8 *save=hint_save(); unsigned at=side && save[0x91]>=2?0x92:0x3F;
@@ -242,6 +246,7 @@ static __attribute__((noinline)) void action_hints(int side)
     if(h->fade[0])action_label(side,7,h->fade[0],w&16);
     if(h->fade[1])action_label(side,h->word,h->fade[1],w&15);
 }
+#endif
 
 /* Result banners: compact equivalents of the five retail constructors
  * (hud_words_banners_panels.c: Result_DrawLose1P 80092FB8, Win1P 800931E0,
@@ -301,11 +306,14 @@ extern u8 g_TextSetIndex; /* @0x8005E6A6 */
 extern s8 g_JudgeWindowGood; /* @0x8005FBF1 */
 /* Drawn from MISS's left edge (font 2 advances, retail glyph table 800524A0:
  * MISS 38, EARLY 48, LATE 39 pixels). */
+#if BAG2CE
 static const char miss_words[3][8]={"EARLY","LATE","PIERCED"};
+#endif
 extern u8 CE_Pierced[2];   /* combat.c: the defence was pierced (NEW CE 2026-11-25) */
 void HudPopup_DrawMissText(HudPopup *p)
 {
     const char *text=*g_ChallengerTextSets[g_TextSetIndex];
+#if BAG2CE   /* NEW CE 2026-11-17 / 2026-11-25: EARLY, LATE, PIERCED */
     int good=g_JudgeWindowGood,w=0,
         off=g_SideAnim[p>=g_HudPopups[1].popup].timing_offset;
     /* A press after the judge (beat 4 + Good) belongs to the next bar's window and
@@ -314,11 +322,20 @@ void HudPopup_DrawMissText(HudPopup *p)
     else if(off+good<0) w=1;
     if(CE_Pierced[p>=g_HudPopups[1].popup]) w=3;   /* a pierced Guard / Counter / finisher (user, 2026-11-25) */
     if(w) text=miss_words[w-1];
+#else
+    int w;                                         /* retail: the text set's first string (MISS) */
+#endif
     Font_DrawText(0x80,0x80,0x80,p->text_x,p->text_y,13,0,2,text);
+#if BAG2CE
     /* int sum: the s16 timer never nears 32767 (duration 3/4 bar) */
     if((p->text_timer=w=p->text_timer+g_FrameStep),w>=p->text_duration) {
+#else
+    if((p->text_timer=w=(s16)(p->text_timer+g_FrameStep)),w>=p->text_duration) {   /* retail: the s16 sum */
+#endif
         p->text_timer=p->text_duration=0;
+#if BAG2CE
         CE_Pierced[p>=g_HudPopups[1].popup]=0;
+#endif
         if(p->type<0) p->state=0;
     }
 }
@@ -328,7 +345,9 @@ void Hud_DrawButtonPopup(u8 side)
 {
     ButtonPopup *b=&g_ButtonPopup[side]; MatchSide *m=&g_MatchSide[side];
     int angle,scale,s,icon=-1; u16 mask; const u8 *d;
-    action_hints(side);
+#if BAG2CE
+    action_hints(side);                            /* NEW CE: the JAMMER / PARRY / DODGE hints */
+#endif
     if (g_JudgeTick && m->perfect==1 && m->result_kind) {
         mask=m->result_kind==1?g_SideAnim[side].first_mask:m->first_mask;
         for(icon=0;icon<8;icon++) if(mask==button_masks[icon]) break;
@@ -476,6 +495,7 @@ void CE_TimingScale(int centre)
     TimingGauge_ScaleToPixels(centre);
 }
 
+#if BAG2CE   /* NEW CE: gradient, rainbow_hues, marker (the CE timing feedback below) */
 /* Emitted after the command panel in slot 3: reverse OT playback draws this
  * behind that panel and the popups. The native top OT has only four entries.
  * Fixed RGB throughout the effect; disappearance is a geometry/coverage fade. */
@@ -539,6 +559,7 @@ static __attribute__((noinline)) __attribute__((optimize("O2"))) void marker(int
         else rect(n-size,a-size,size*2,size*2,color);
     }
 }
+#endif
 
 static __attribute__((noinline)) void tick(Feedback *f)
 {
@@ -608,6 +629,7 @@ void CE_TimingRead(int side,int command,int judge_time)
     }
 }
 
+#if BAG2CE   /* NEW CE: the timing row replaces retail TimingGauge_Draw 80098000 (Practice only in retail) */
 static const u32 flash_colors[6]={0xA0F0FA,0x88E3D2,0x70D6AA,0x58C982,0x40BC5A,0x28AF32};
 
 void TimingGauge_Draw(s16 x,s16 y,int side,int full)
@@ -630,6 +652,27 @@ void TimingGauge_Draw(s16 x,s16 y,int side,int full)
     rect(x-2,y,188,3,0x007040);
     marker(x+181,y-11,&f->award,1);
 }
+#else
+/* 80098000 TimingGauge_Draw (retail; game_flow_retail TimingGauge_Draw): the Practice gauge. Past beat 0 on a section
+ * turn the time marker (2x3) at the bar tick's x; once commands run the side's input marker, a fresh input tick
+ * (>= 0) converted and cached at +0xA, else the cached x (unsigned < 197); then the judge window from mark 1 to mark 5,
+ * red while flash > 0. All in top-OT entry 3. Retail colours (8009ED10..8009ED1F): rect() writes the same bytes. */
+void TimingGauge_Draw(int x,int y,int side,int flash)
+{
+    int px;
+    if(g_GameType==3 && g_BeatIndex>0 && g_SectionTurn) {
+        px=TimingGauge_TimeToX(g_FramesSinceBar);
+        if(px<0xC5) rect(x+px,y,2,3,0xFF80FF);
+    }
+    if(g_CommandsStarted) {
+        SideAnim *sa=&g_SideAnim[side];
+        if(sa->input_time>=0) sa->input_gauge_x=px=TimingGauge_TimeToX(sa->input_time);
+        else px=sa->input_gauge_x;
+        if((unsigned)px<0xC5) rect(x+px,y,2,3,0xFFFFFF);
+    }
+    rect(x+g_GaugeX[1],y,g_GaugeX[5]-g_GaugeX[1]+1,3,flash>0?0x140AA0:0x14A00A);
+}
+#endif
 
 static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int side)
 {
@@ -641,6 +684,7 @@ static __attribute__((always_inline)) inline void CE_TimingRow(s16 x,s16 y,int s
 
 void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
 {
+#if BAG2CE
     int count=0,i,k,px=x+0xad,shade; const u8 *d;
     while(buttons[count]) count++;
     for(i=0;i<count;i++) {
@@ -660,6 +704,36 @@ void Hud_DrawCommandRow(int x,int y,s16 *buttons,int side)
     command_frame(x,y,!g_MatchSide[side].command_id || g_MatchSide[side].recover_bars>0
         ?-1:g_PlayerCommandMode[side]==1?0:side+1);
     CE_TimingRow(x,y,side);
+#else
+    /* 800981D4 (retail): the buttons right to left from x + 0xAD (30 px after the first, 28 after the others), 21x13 at
+     * y + 2 in top-OT entry 3; shade 0 while the side's progress is negative, 0x40 for entered steps but the first,
+     * else 0x80. An unknown button draws with the previous button's u/v (0, 0 for the first) and sheet 3's CLUT row 0
+     * (retail quirk). Then the command frame and, in Practice, the timing gauge (flash held 60 frames while +0xE is
+     * set and commands run) and its 188x3 base. */
+    int n=0,i,k,px=x+0xad,u=0,v=0,clut,shade; s8 progress; const u8 *d;
+    while(buttons[n]) n++;
+    for(i=0;i<n;i++) {
+        clut=g_HudSprites[3].clut;
+        for(k=0;k<8;k++) if((u16)buttons[i]==button_masks[k]) break;
+        if(k<8) {
+            d=command_icons[k];
+            u=d[0]+((k==2||k==3)?0:g_HudSprites[0].u);
+            v=d[1]+((k==2||k==3)?0:g_HudSprites[0].v);
+            clut=g_HudSprites[d[2]].clut+d[3]*0x40;
+        }
+        progress=g_SideAnim[side].steps_entered;
+        shade=progress<0?0:progress<n-i||i<=0?0x80:0x40;
+        hud_sprite(XY(px,y+2),UVC(u,v,clut),XY(21,13),shade*0x010101u,3);
+        px-=i==0?30:28;
+    }
+    Hud_DrawCommandFrame(x,y);
+    if(g_GameType==3) {
+        SideAnim *sa=&g_SideAnim[side];
+        if(sa->gauge_flash_req && g_CommandsStarted) sa->gauge_flash_timer=0x3C;
+        TimingGauge_Draw(x+2,y+0x13,side,sa->gauge_flash_timer);
+        rect(x,y+0x13,0xBC,3,0x007040);
+    }
+#endif
 }
 
 /* These two HUD routines contain repeated per-colour/per-digit blocks in the
@@ -698,12 +772,27 @@ __attribute__((optimize("no-tree-fre"))) void Hud_DrawScore(s16 x,s16 y,int targ
         }
     }
     c->last_target=target; v=c->shown;
+#if BAG2CE
     do {
         digit=v%10; digit+=digit>0?-1:9;
         hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+digit*16,
             g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5),0x808080,0);
         x-=15; v/=10;
     } while(v>0);
+#else
+    /* retail 80094B44: the last (most significant) digit is the value itself once it is below 10, so a counter
+     * below -9 draws one cell (v + 9) % 10, left of the sheet; the CE loop above draws cell v % 10 + 9 (the same for
+     * every counter >= -9, i.e. every score play makes) */
+    for(;;) {
+        int last=v<10;
+        digit=last?v:v%10;
+        if(!last) v/=10;
+        hud_sprite(XY(x+dx,y+dy),UVC(g_HudSprites[0].u+((digit+9)%10)*16,
+            g_HudSprites[0].v-0x70,g_HudSprites[4].clut),XY(16,5),0x808080,0);
+        x-=15;
+        if(last) break;
+    }
+#endif
 }
 
 /* The two native score-panel constructors differ only in horizontal UV/colour
@@ -772,7 +861,11 @@ void Hud_UpdateScorePanelColors(int side,Rgb4 *left,Rgb4 *right)
     if(g_ScoreFlashRequest[side]) {fx->effect=1;fx->timer=0;g_ScoreFlashRequest[side]=0;}
     /* NEW CE (2026-11-23): request 2 is a slight shake, the same shake begun 64 of its 96 frames in (about 4 px for
      * 32 frames instead of 12 px for 96), for a guard chip, a Counter's cost or a trap penalty; retail only asks 1 */
+#if BAG2CE
     if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=(g_ScoreShakeRequest[side]-1)*64;g_ScoreShakeRequest[side]=0;}
+#else
+    if(g_ScoreShakeRequest[side]) {fx->effect=2;fx->timer=0;g_ScoreShakeRequest[side]=0;}   /* retail: any request */
+#endif
     if(fx->effect==1) {
         s=g_SinTable[(fx->timer*165)&4095];t=s+4096;
         left->g=right->g=(t*16)>>13;
@@ -998,7 +1091,23 @@ static __attribute__((noinline)) void title_box(const SongTitleRec *t,int x,int 
     prim(1)[1]=0xE1000640;                             /* subtractive blending */
 }
 /* Native entry kept; its only retail caller is the block CE_IntroHud replaces. */
+#if BAG2CE
 void Hud_DrawStageNumber(u8 stage){stage_number(stage,128);}
+#else
+/* 80092C44 (retail): "STAGE " in font 1, palette 8 at (0x38, 0x18), then the number through Font_DrawNumber, centred in
+ * the width of "10". Font_DrawText's return value (the drawn width) places the number. */
+extern int Font_DrawTextWidth(u8 r,u8 g,u8 b,s16 x,s16 y,u16 palette,int semi,s16 font,const char *text)
+    __asm__("Font_DrawText");                      /* 8001F970: returns the drawn width */
+void Hud_DrawStageNumber(u8 stage)
+{
+    char num[3]; s16 x;
+    x=Font_DrawTextWidth(0x80,0x80,0x80,0x38,0x18,8,0,1,"STAGE ")+0x38;
+    if(stage<10) {num[0]=stage+'0';num[1]=0;}
+    else {num[2]=0;num[0]=stage/10+'0';num[1]=stage%10+'0';}
+    x=x+(Font_TextWidth("10",1)-Font_TextWidth(num,1))/2;
+    Font_DrawNumber(0x80,0x80,0x80,x,0x18,8,0,1,stage);
+}
+#endif
 
 /* t = frames until the intro section ends (Match_UpdateFrame's s2). */
 void CE_IntroHud(int t)

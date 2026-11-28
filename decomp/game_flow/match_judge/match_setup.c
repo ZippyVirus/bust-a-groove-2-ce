@@ -17,6 +17,7 @@
  */
 #include "../readable/bag2_game_flow_types.h"
 #include "match_bss.h"
+#include "bag2ce.h"                     /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 #include "combat.h"
 
 #define g_ChartDuration      AT(s16, 0x8005FB44u)
@@ -55,6 +56,8 @@ extern int  rand(void);                      /* exe 8004B5DC */
 extern void PadJudge_ResetSides(void);       /* exe 80012084 */
 extern void TimingGauge_BuildTimes(void);    /* Game Flow 80097C40, native */
 extern void CE_TimingScale(int centre_x);    /* timing_display.c: then TimingGauge_ScaleToPixels */
+extern void TimingGauge_ScaleToPixels(int centre_x);   /* Game Flow 80097C98, native (retail Chart_Load's call) */
+extern void Command_SelectNext(void);        /* Game Flow 80099280 (command_select.c; retail Match_ResetState's call) */
 
 /* 80099748 */
 void Match_Reset(void)
@@ -109,13 +112,22 @@ void Match_Reset(void)
         p->cpu_variant = 0;
         for (o = 0; o < 13; o++)                     /* special_used_a/b/c, +0x09..+0x15 */
             ((u8 *)p)[9 + o] = 0;
+#if BAG2CE
         /* CE: the DEBUG CPU LEVEL override (exe 800527FC + side), read through an address the relink
          * does not take for a VsNames reader (as cpu_level.c and combat.c do) */
         __asm__("lui %0, 0x8005\n\tori %0, %0, 0x2840" : "=r"(end));
         o = *(volatile u8 *)(end - 0x44 + s);
         p->cpu_level = o != 0xFF ? o : level;
+#else
+        (void)end; (void)level;
+        p->cpu_level = 0;                            /* retail: cleared (the CPU judge reads g_CpuLevel) */
+#endif
     }
+#if BAG2CE
     Combat_ResetThenSelect();                        /* CE: meter reset, then Command_SelectNext */
+#else
+    Command_SelectNext();                            /* retail 80099958 */
+#endif
     PadJudge_ResetSides();
     g_SideAnim[0].input_gauge_x = -1;
     g_SideAnim[1].input_gauge_x = -1;
@@ -126,6 +138,7 @@ void Match_Reset(void)
  * arcade song's own chart copied into ChartBuf. On the candidate the final link rewrote retail Chart_Load's table
  * read to call it; here Chart_Load is this C, so the call is made here and the link only checks it. ChartFor
  * reads the CD and calls Song_Pick: every caller-saved register is clobbered. */
+#if BAG2CE
 extern char ChartFor[];                             /* @0x80048F50 */
 static const s16 *chart_for(int chart, const s16 *h)
 {
@@ -136,12 +149,17 @@ static const s16 *chart_for(int chart, const s16 *h)
                         "$24", "$25", "$31", "hi", "lo", "memory");
     return v0;
 }
+#endif
 
 /* 8009999C: the chart's header and its beat-time table */
 void Chart_Read(int chart)
 {
     MATCH_BSS;
+#if BAG2CE
     const s16 *h = chart_for(chart, g_ChartTable[chart]);
+#else
+    const s16 *h = g_ChartTable[chart];               /* retail: the table's chart */
+#endif
     s16 start = h[0], dur = h[1], beats = h[2], intro = h[3];
     int i, acc = beats / 2;
     g_ChartCursor = (s16 *)h + 4;
@@ -175,7 +193,11 @@ void Chart_Read(int chart)
     g_BarFrames = g_BeatTimes[4] - g_BeatTimes[0];
     g_BarJudgeOffset = g_BeatTimes[3] - g_BeatTimes[0];
     TimingGauge_BuildTimes();
+#if BAG2CE
     CE_TimingScale(0xB6);                            /* CE: retail TimingGauge_ScaleToPixels(0xB6) */
+#else
+    TimingGauge_ScaleToPixels(0xB6);                 /* retail 80099B20 */
+#endif
     g_BeatTick = 0;
     g_BeatAheadTick = 0;
     g_JudgeTick = 0;
@@ -196,7 +218,11 @@ void Cpu_StepInput(MatchSide *cmd, SideAnim *ctl)
     if (cmd->cpu_variant == 0 && cmd->command_len >= 2)
         cmd->cpu_variant = rand() % CpuTiming_VariantCount[cmd->command_len - 2] + 1;
     for (i = 0; i < g_FrameStep; i++) {
+#if BAG2CE
         if (rand() % ((cmd->cpu_level + 50) * 8) <= 0)   /* CE: the side's own level */
+#else
+        if (rand() % ((g_CpuLevel + 50) * 8) <= 0)       /* retail 80099E70: the global CPU level */
+#endif
             ctl->steps_entered = -1;
         /* NEW CE (plan 6.4): Gravity's CPU slip moved to Pander's effect module (its row hook) in the P4 space
          * round, 2026-11-22 */

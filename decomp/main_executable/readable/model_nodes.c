@@ -79,29 +79,10 @@ u8 *Model_LoadNode(Node *node, u8 *file, void *texture)
     return Model_LoadNode(node->child, file, texture);
 }
 
-/* 80029DBC: a stage node and everything under it. `work` arrives in v0, a compiler-private convention.
- * The list holds one visibility byte per node, then the per-node vertex counts read below. */
-void Stage_DrawNode(Node *node, u8 *work)
-{
-    struct { u8 pad[4]; s16 *counts; u8 *visible; } *list;
-
-    if (node == 0)
-        return;
-    /* index = ++work[0x15040]; the OT entry from node->ot[g_DisplayBuffer] goes to work[0x15044] */
-    list = *(void **)(work + 0x15048);
-    if (*list->visible++ != 0 && node->type == 1) {     /* 80029E34..80029E3C: type 1 only */
-        SetLightMatrix(node->light);
-        SetRotMatrix(node->screen);
-        SetTransMatrix(node->screen);
-        /* Mesh_Draw(node->mesh, ...), advancing the vertex cursor 8006EE88 by counts[index] * 4 */
-    }
-    Stage_DrawNode(node->sibling, work);
-    Stage_DrawNode(node->child, work);
-}
-
-/* 80029F04: entry for one stage object, with its work area on the stack (0x15068 bytes); called by
- * Exe_FrameUpdateB 8002F4A0 once per object. Returns the number of nodes walked. */
-int Stage_DrawNodeList(Node *node, s16 *counts, u8 *visible);
+/* 80029DBC Stage_DrawNode and 80029F04 Stage_DrawNodeList: decompiled in full, compiled and proven (retail, CE
+ * prelink, disc) in mesh_draw.c (2026-11-27, tools/proof_units/exe_x2.py). Stage nodes draw only when type 1
+ * (80029E34..80029E3C), so BAG2's stage draw skips type-2 nodes; the list holds one visibility byte per node and
+ * the per-node ordering-table bias. */
 
 /* 8002A00C (entry 8002A2AC): the other tree walker, which does take type 2 (8002A1D4..8002A1FC):
  *     if (node->type - 1 < 2) mesh = node->type == 2 ? ((Node *)node->mesh)->mesh : node->mesh;

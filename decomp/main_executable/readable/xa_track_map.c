@@ -1,117 +1,267 @@
-/* MANUALLY MAINTAINED readable C. XA track -> disc position (Xa_Play 80035760) and the NEW CE track map
- * (tools/xa_track_map.py, 2026-11-12). Decompiled 2026-11-12 from the USA candidate's executable bytes
- * (BAG2_build/candidate/files/SLUS_011.59, 17bbea98); every statement below was checked against the disassembly,
- * line by line. Addresses are linked addresses (Studio addresses are the same below the BSS: the globals at
- * 8008xxxx are Studio + 0x14A0).
+/*
+ * xa_track_map.c -- the resident XA streaming routines (Main Executable): Xa_Init 8003564C, Xa_Play 80035760,
+ * Xa_SeekFile 80035930, Xa_Update 80035AA8. Compilable C, PROVEN 2026-11-27 by tools/prove_exe.py (units in
+ * tools/proof_units/exe_x1.py) against three references: the USA executable (-DBAG2CE=0), the CE prelink executable
+ * (-DBAG2CE=1) and the CE disc's executable (-DBAG2CE=1 -DBAG2CE_LINKED=1).
  *
- * Retail unless marked NEW CE.
+ * First decompiled 2026-11-12 (xa_track_map) and 2026-11-18 (SOUNDTRACK, the former xa_play.c), rewritten 2026-11-27 as
+ * the vanilla routines with the CE changes marked:
+ *   #if BAG2CE         the prelink (Studio) changes: 224-track limit, the 28-file position / name / length tables in
+ *                      reclaimed space, and the hand-assembled route chain Xa_Play's third word jumps into;
+ *   #if BAG2CE_LINKED  what tools/relayout.py apply() adds at the final link (tools/final_link_census.py):
+ *                      xa_track_map.install (the logical -> physical track table 8004BBC8 read by three stubs, the
+ *                      file-name builder 80010E00 Xa_Init calls), bag1_fever.install (the Fever head of the chain),
+ *                      soundtrack_pick.install (Song_XaHook at 8002ECF0, replacing the retired TWEAKS swap).
+ * Globals are given at their Studio (= retail) addresses; the final mode translates them (BSS +0x14A0). Addresses the
+ * CE's hand-written code reads are literal (`CE_*` macros): that code was not relinked, so they must not move.
+ *
+ * The CD calls are stubs in the proof (their command and parameter bytes are recorded).
  */
-typedef unsigned char u8; typedef unsigned short u16; typedef unsigned int u32; typedef signed short s16;
+#include "../../game_flow/match_judge/bag2ce.h"   /* BAG2CE 0: vanilla */
+typedef unsigned char u8;
+typedef unsigned short u16;
+typedef unsigned int u32;
+typedef short s16;
+typedef int s32;
 
-extern s16 g_XaTrack;          /* 8008B7F0 (Studio 8008A350): playing track, -1 none                              */
-extern s16 g_XaLoop;           /* 8008B7E8: loop flag, = loop & 1                                                  */
-extern u32 g_XaStartPos;       /* 8008B7F8 / 8008B7EC: read position words, set below                              */
-extern u8  g_XaChannel;        /* 8008B7FD: channel of the playing track                                           */
-extern u8  g_XaFilePos[28][4]; /* 80038988: CdlLOC of each XA file (min, sec, frame, 0), index = track >> 3. 28
-                                  entries = 112 bytes. Retail 32 tracks / 8 = 4 entries; the CE grew it to the 24
-                                  ending files + 4 BUST2_0x files. Filled at boot (80035640 area: CdSearchFile of
-                                  the name list at 8004F950, copying each result's 4-byte position).               */
-extern u16 g_XaLength[224];    /* 80048CB0: seconds a track may play (CE table, retail 80056B88 x 32)              */
-extern u8  g_XaVolume[224];    /* 80048E70: per-track level (CE table, retail 80056BC8 x 32)                       */
+typedef struct { u8 minute, second, sector, track; } CdlLOC;
+typedef struct { CdlLOC pos; u32 size; char name[16]; } CdlFILE;
 
-int  CdControl (int cmd, void *param, void *result);   /* 80043F5C: issue a command                                 */
-int  CdControlB(int cmd, void *param, void *result);   /* 800441CC: issue; returns 0 until the drive accepts it     */
-enum { CdlSetloc = 2, CdlPause = 9, CdlDemute = 0x0C, CdlMute = 0x0B, CdlSetfilter = 0x0D, CdlSetmode = 0x0E,
-       CdlSeekL = 0x15, CdlReadS = 0x1B };
+int  CdInit(void);                                      /* 80040DFC PsyQ LIBCD: 1 when the drive answered */
+CdlFILE *CdSearchFile(CdlFILE *fp, const char *name);   /* 80040FCC PsyQ LIBCD: 0 not found, -1 busy */
+int  CdControl(int com, const u8 *param, u8 *result);   /* 80043F5C PsyQ LIBCD */
+int  CdControlB(int com, const u8 *param, u8 *result);  /* 800441CC PsyQ LIBCD: 0 until the drive takes it */
+void Xa_Stop(void);                                     /* 800356F8 Likely: Xa_StopNow, then idle state */
+void Xa_StopNow(void);                                  /* 800358C8 Confirmed: mute, CdlPause, g_XaTrack = -1 */
+void Xa_ResumeTrack(void);                              /* 800359F8 Speculative: Xa_Update(1) calls it first */
+void Xa_ApplyCdMixVolume(int volume);                   /* 800359A0 Confirmed */
+void Xa_ApplyTrackVolume(int track);                    /* 80035BE0 Confirmed (xa_volume_native.c) */
+int  Song_Pick(int track);                              /* 8004BEB4 NEW CE (final link only; soundtrack_lib.c) */
+int  Xa_Play(int track, int flag);
 
-/* NEW CE (tools/xa_track_map.py): 80056B88 XaMap_Lookup, scanning the pair list at 8004F518
- * ({logical, physical} byte pairs, logical 0 ends it; up to 17 pairs). Identity for every track not listed.
- * Called by the two stubs below with the track in t0; returns the physical track (file * 8 + channel) in t0.     */
-extern u8 g_XaMapPairs[36];                            /* NEW CE 8004F518                                         */
-static u32 XaMap_Lookup(u32 track)                     /* NEW CE 80056B88 (hand-assembled, 11 words)              */
+extern s16 g_XaLoop;            /* 8008A348: & 1 restart at the end, & 2 fading out */
+extern s32 g_XaStartSector;     /* 8008A34C: BCD min:sec:sector of the playing file, as one word */
+extern s16 g_XaTrack;           /* 8008A350: playing track, -1 none */
+extern s32 g_XaClock;           /* 8008A354: 60 ticks a second since the start */
+extern s32 g_XaSector;          /* 8008A358 */
+extern u8  g_XaFadeTotal;       /* 8008A330: fade length in frames */
+extern u8  g_XaFadeLeft;        /* 8008A331 */
+extern u8  g_XaMasterVolume;    /* 8008A332: the SOUND menu's music level */
+extern u8  g_XaVolume;          /* 8008A35C: applied level (master x track level / 127) */
+extern u8  g_XaChannel;         /* 8008A35D */
+
+/* Retail tables: 4 XA files, 32 tracks */
+extern CdlLOC g_XaFilePosRetail[4];            /* 8008A338 */
+extern const char *g_XaFileNamesRetail[4];     /* 80056B78 */
+extern u16 g_XaLengthRetail[32];               /* 80056B88: seconds a track may play */
+#if BAG2CE
+/* NEW CE (tools/xa_track_map.py): 28 XA files (BUST2_01..04, BUST2E01..24), 224 tracks */
+extern CdlLOC g_XaFilePosCE[28];               /* 80038988 */
+extern const char *g_XaFileNamesCE[28];        /* 80048F50 (prelink; the final link builds the names instead) */
+extern u16 g_XaLengthCE[224];                  /* 80048CB0 */
+#define XA_TRACKS    224
+#define XA_FILES     28
+#define g_XaFilePos  g_XaFilePosCE
+#define g_XaLength   g_XaLengthCE
+#else
+#define XA_TRACKS    32
+#define XA_FILES     4
+#define g_XaFilePos  g_XaFilePosRetail
+#define g_XaLength   g_XaLengthRetail
+#endif
+
+enum { CdlMute = 0x0B, CdlDemute = 0x0C, CdlSetfilter = 0x0D, CdlSetmode = 0x0E, CdlSeekL = 0x15, CdlReadS = 0x1B };
+
+#if BAG2CE_LINKED
+/* NEW CE (xa_track_map.install): physical track (file * 8 + channel) of every logical track; the stubs 80056B78,
+ * 80056B8C (Xa_Play) and 80056BA0 (Xa_SeekFile) read it. */
+#define CE_XA_PHYS     ((const u8 *)0x8004BBC8)
+/* NEW CE (xa_track_map.install, 80010E00 XaName): one name buffer "\XA\BUST2_0n.XA;1" / "\XA\BUST2Enn.XA;1" */
+#define CE_XA_NAME     ((char *)0x80056BB4)
+static char *XaName(u32 file)
 {
-    const u8 *p = g_XaMapPairs;
-    for (;;) {
-        u32 logical = p[0];
-        p += 2;
-        if (logical == 0)
-            return track;                              /* end of list: the track plays where its number says     */
-        if (logical == track)
-            return p[-1];
+    char *t = CE_XA_NAME;
+    u32 kind = 'E', n = file - 3;
+    u32 tens = '0';
+    if (file < 4) {
+        kind = '_';
+        n = file + 1;
     }
+    t[9] = kind;
+    while (n >= 10) {
+        n -= 10;
+        tens++;
+    }
+    t[10] = tens;
+    t[11] = n + '0';
+    return t;
 }
+#define XA_PHYSICAL(track) CE_XA_PHYS[track]
+#else
+#define XA_PHYSICAL(track) (track)
+#endif
 
-/* 80035760 Xa_Play(track, loop) -> 0, or -1 when refused. Confirmed (this pass: every instruction 80035770..800358C4).
- * The first three words are the CE hook chain: 80035768 `j 8005F6D0` (bag1_fever stub) -> 80038E80 (added-stage /
- * Hamm route) -> 8004AA44 -> 8002ECF0 (soundtrack swap), which returns to 80035770 with a0 possibly rewritten. */
-int Xa_Play(int track, int loop)
+/* 8003564C Xa_Init, Confirmed: wait for libcd, find every XA file and keep its position, stop, full volume. */
+int Xa_Init(void)
 {
-    u8 filter[2], mode;
-    int ok, file;
-    u8 *loc;
-
-    if (track >= 224 || g_XaTrack != -1)               /* CE limit (retail 32); one track at a time                */
-        return -1;
-    CdControl(CdlMute, 0, 0);
-    filter[0] = 1;                                     /* file number 1: every BAG2 XA file is written as file 1   */
-    /* CE 2026-11-27 (tools/xa_regroup.py): XaMap_Channel then overwrites it with (XaMap[track] & 8) | 1, i.e. 1 for an
-     * even physical file index and 9 for an odd one, the number the regroup writes into that file's sectors. */
-    /* retail: filter[1] = track & 7; */
-    filter[1] = XaMap_Lookup(track) & 7;               /* NEW CE hook 800357D0 `j stubA` replaces `andi v1,s1,7`   */
-    g_XaChannel = filter[1];                           /* 8008B7FD                                                 */
-    CdControlB(CdlSetfilter, filter, 0);
-    mode = 0xC8;                                       /* XA ADPCM on, filter on, 2x speed, send sectors           */
-    CdControlB(CdlSetmode, &mode, 0);
-    do {
-        /* retail: file = track >> 3; */
-        file = XaMap_Lookup(track) >> 3;               /* NEW CE hook 80035810 `j stubB`; v0 = physical track      */
-        loc  = g_XaFilePos[file];
-        ok   = CdControlB(CdlReadS, loc, 0);           /* retried until the drive takes it                         */
-    } while (!ok);
-    CdControl(CdlDemute, 0, 0);
-    g_XaTrack = track;                                 /* LOGICAL track: Xa_Update, the length and level tables    */
-    g_XaLoop  = loop & 1;                              /*   and the ending music state all keep using it          */
-    g_XaStartPos = ((u32)loc[0] << 16) + ((u32)loc[1] << 8) + loc[2];   /* BCD min/sec/frame as one word, read back
-                                                                           from the table entry (not a sector no.) */
-    /* 8008B7F4 = 0: elapsed counter restarts (word at -0x480C) */
+    CdlFILE fp;
+    CdlLOC *pos = g_XaFilePos;
+#if BAG2CE_LINKED
+    u32 file;
+    while (!CdInit())
+        ;
+    for (file = 0; file < XA_FILES; file++, pos++) {
+        while ((u32)((int)CdSearchFile(&fp, XaName(file)) + 1) < 2)   /* retry on 0 and -1 */
+            ;
+        *pos = fp.pos;
+    }
+#else
+#if BAG2CE
+    const char **name = g_XaFileNamesCE;
+#else
+    const char **name = g_XaFileNamesRetail;
+#endif
+    int left;
+    while (!CdInit())
+        ;
+    for (left = XA_FILES - 1; left >= 0; left--, name++, pos++) {
+        while ((u32)((int)CdSearchFile(&fp, *name) + 1) < 2)
+            ;
+        *pos = fp.pos;
+    }
+#endif
+    Xa_Stop();
+    g_XaMasterVolume = 0x7F;
+    Xa_ApplyCdMixVolume(0x7F);
     return 0;
 }
 
-/* 80035930 Xa_SeekFile(track): when no track plays, CdlSeekL to the file of `track` (file = track >> 3, entry
- * g_XaFilePos[file]) until the drive accepts it. It primes the drive for the select screens' music. NOT remapped
- * by the CE map (no room for a third stub): a moved track primes its logical file, and Xa_Play's ReadS seeks again.
- * Confirmed 2026-11-12 (disassembly 80035930..8003599F). */
-void Xa_SeekFile(int track)
+#if BAG2CE
+/* NEW CE: the route chain 80035768 jumps into (hand assembly; each link may change the track, then continues).
+ * Returns the track Xa_Play then plays. Literal addresses: none of it was relinked. */
+#define CE_STAGE_HANDLER  (*(u32 *)0x80052F44)   /* Likely: the loaded stage overlay's handler (Hamm 801DB6B8,
+                                                     Frida 801DB214) */
+#define CE_BASE_CHAR0     (*(u8 *)0x80052684)    /* g_BaseCharacter[0] at its Studio address */
+static int Xa_RouteTrack(int t)
 {
-    if (g_XaTrack == -1)
-        while (!CdControlB(CdlSeekL, g_XaFilePos[track >> 3], 0))
-            ;
+#if BAG2CE_LINKED
+    /* 8005F6D0 bag1_fever.install: track 28 (the Fever loop) gets BAG1 Fever timing unless the code word 80013E18 is
+     * the retail jal (an alternative build), and plays as track 22. */
+    if (t == 0x1C && *(u32 *)0x80013E18 != 0x0C005E94) {
+        ((s16 *)0x8004F274)[0] = 0x71;
+        ((s16 *)0x8004F274)[1] = 0x37F;
+        Xa_ApplyTrackVolume(0x16);
+        t = 0x16;
+    } else {
+        ((s16 *)0x8004F274)[0] = 0x62;
+        ((s16 *)0x8004F274)[1] = 0x30A;
+    }
+#endif
+    /* 80038E80 (Hamm / added-stage route): stage song 0 or 16 on the Hamm stage plays the base character's song,
+     * on Frida's it becomes 0 */
+    if (((u32)t & 0xFFEF) == 0) {
+        if (CE_STAGE_HANDLER == 0x801DB6B8)
+            t = CE_BASE_CHAR0;
+        else if (CE_STAGE_HANDLER == 0x801DB214)
+            t = 0;
+    }
+    /* 8004AA44 (Frida): track 0 on Frida's stage is her song 29 */
+    if (t == 0 && CE_STAGE_HANDLER == 0x801DB214)
+        t = 0x1D;
+#if BAG2CE_LINKED
+    /* 8002ECF0 Song_XaHook (soundtrack_pick.install, NEW CE 2026-11-18): bit 8 asks for the exact track (the
+     * SOUNDTRACK preview); otherwise the registry picks the scene's variant, whose own level is applied. */
+    if (t & 0x100)
+        return t & 0xFF;
+    {
+        int pick = Song_Pick(t);
+        if (pick != (t & 0xFF))
+            Xa_ApplyTrackVolume(pick);
+        return pick;
+    }
+#else
+    /* 8002ECF0 (prelink; retired TWEAKS soundtrack swap): tracks 7 / 4 / 5 / 2 play their +16 variant when the
+     * matching bit of save byte 8004F687 is set */
+    {
+        u8 flags = *(u8 *)0x8004F687;
+        if ((t == 7 && (flags & 1)) || (t == 4 && (flags & 2)) || (t == 5 && (flags & 4)) || (t == 2 && (flags & 8)))
+            return t + 0x10;
+        return t;
+    }
+#endif
+}
+#endif
+
+/* 80035760 Xa_Play(track, flag), Confirmed: start XA track `track` (file track / 8, channel track % 8); refused (-1)
+ * when the track is out of range or another track plays. flag & 1: Xa_Update restarts it at its end. */
+int Xa_Play(int track, int flag)
+{
+    u8 filter[2], mode[1];
+    const CdlLOC *loc;
+#if BAG2CE
+    track = Xa_RouteTrack(track);     /* 80035768 `move s1, a0` -> `j` the chain (see above) */
+#endif
+    if (track >= XA_TRACKS || g_XaTrack != -1)
+        return -1;
+    CdControl(CdlMute, 0, 0);
+    filter[0] = 1;                    /* every BAG2 XA file is written as file 1 */
+    /* CE 2026-11-27 (tools/xa_regroup.py, disc-size branch): XaMap_Channel then overwrites it with (XaMap[track] & 8) | 1,
+     * i.e. 1 for an even physical file index and 9 for an odd one, the number the regroup writes into that file's
+     * sectors. Merged 2026-11-28 after the proofs of 2026-11-27: re-run the XA units against a current disc. */
+    filter[1] = XA_PHYSICAL(track) & 7;
+    g_XaChannel = filter[1];
+    CdControlB(CdlSetfilter, filter, 0);
+    mode[0] = 0xC8;                   /* double speed, XA-ADPCM, filter */
+    CdControlB(CdlSetmode, mode, 0);
+    do {
+        loc = &g_XaFilePos[XA_PHYSICAL(track) / 8];
+    } while (!CdControlB(CdlReadS, (const u8 *)loc, 0));
+    CdControl(CdlDemute, 0, 0);
+    g_XaTrack = track;                /* the logical track: Xa_Update, the length and level tables keep using it */
+    g_XaLoop = flag & 1;
+    g_XaSector = (loc->second << 8) + loc->sector;
+    g_XaClock = 0;
+    g_XaSector += loc->minute << 16;
+    g_XaStartSector = g_XaSector;
+    return 0;
 }
 
-/* 8003564C Xa_Init (Confirmed, every instruction 8003564C..800356F4 read against the candidate listing on
- * 2026-11-18): waits for libcd, then finds each of the 28 XA files by name and keeps its position.
- *
- *     int Xa_Init(void)
- *     {
- *         CdlFILE fp;                                    // sp + 0x10
- *         const char **name = g_XaFileNames;            // 80048F50 (CE; retail 80056B78 held 4 of them)
- *         CdlLOC *pos = g_XaFilePos;                    // 80038988
- *         int left;
- *         while (!CdInit_Ready())                       // 80040DFC polled until non-zero
- *             ;
- *         for (left = 27; left >= 0; left--, name++, pos++) {
- *             while ((unsigned)(CdSearchFile(&fp, *name) + 1) < 2)   // 80040FCC: retry on 0 and -1
- *                 ;
- *             *pos = fp.pos;                            // lwl/lwr + swl/swr: the 4-byte CdlLOC
- *         }
- *         Xa_Reset();                                   // 800356F8: stop, g_XaTrack = -1, CdlPause (0x0B)
- *         g_XaVolumeByte = 0x7F;                        // 8008B7D2
- *         Xa_SetVolume(0x7F);                           // 800359A0
- *         return 0;
- *     }
- *
- * NEW CE (2026-11-18, decomp/main_executable/c_build/xa_map.c XaInit_Loop + XaName): the loop counts the file
- * index up from 0 and builds each name in one 18-byte template (\XA\BUST2_0n.XA;1 for 0..3, \XA\BUST2Enn.XA;1 for
- * 4..27) instead of reading the pointer table and its 28 strings, which are free RAM since (tools/xa_track_map.py).
- * The search order, the retry rule and the stored positions are unchanged (tools/test_xa_track_map.py runs it).
- */
+/* 80035930 Xa_SeekFile(track), Confirmed: when no track plays, CdlSeekL to the track's file until the drive takes it
+ * (primes the drive for the select screens' music). The final link remaps it too (stub 80056BA0). */
+void Xa_SeekFile(int track)
+{
+    if (g_XaTrack != -1)
+        return;
+    while (!CdControlB(CdlSeekL, (const u8 *)&g_XaFilePos[XA_PHYSICAL(track) / 8], 0))
+        ;
+}
+
+/* 80035AA8 Xa_Update(resume), Confirmed: once a frame. At the track's length (seconds) a looping track restarts and
+ * any other stops; while fading (g_XaLoop & 2) the level steps down to 0 and the track stops. */
+void Xa_Update(int resume)
+{
+    int track;
+    if (resume == 1)
+        Xa_ResumeTrack();
+    track = g_XaTrack;
+    if (track == -1)
+        return;
+    if (g_XaClock / 60 >= g_XaLength[track]) {
+        if (g_XaLoop & 1) {
+            g_XaTrack = -1;
+            Xa_Play(track, 1);
+        } else {
+            Xa_StopNow();
+        }
+    }
+    if (!(g_XaLoop & 2))
+        return;
+    if (g_XaFadeLeft == 0) {
+        g_XaFadeTotal = 0;
+        g_XaFadeLeft = 0;
+        Xa_StopNow();
+        return;
+    }
+    g_XaFadeLeft--;
+    Xa_ApplyCdMixVolume((((int)g_XaFadeLeft << 12) * g_XaVolume / (int)g_XaFadeTotal >> 12) & 0xFF);
+}

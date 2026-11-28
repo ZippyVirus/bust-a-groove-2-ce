@@ -22,6 +22,7 @@
  */
 #include "../readable/bag2_game_flow_types.h"
 #include "match_bss.h"
+#include "bag2ce.h"                          /* BAG2CE 0: the vanilla routines (tools/prove_game_flow.py) */
 
 #define g_UnknownE6CC       AT(s32, 0x8005E6CCu)
 #define g_XaWaitStart       AT(s32, 0x8005F7C4u)
@@ -67,6 +68,9 @@ extern void Chart_Load_N(int chart);         /* Game Flow 8009999C (match_setup.
 extern void Match_ResetState_N(void);        /* Game Flow 80099748 (match_setup.c) */
 extern void Sound_SetMixLevel(int a, int b); /* exe 8002D574 */
 extern void LoopSfx_StartPair_N(void);       /* Game Flow 800976E4 (match_flow.c) */
+/* retail only (BAG2CE 0) */
+extern void Match_LoadSharedArchive(void *dst, void *work);   /* exe 8001DFAC */
+extern const s8 Retail_SecretOf[];           /* @0x8009EC74 (Game Flow) [character] its secret rival (retail 1P) */
 
 enum { VS, PRACTICE, ONE_P };
 
@@ -75,7 +79,12 @@ enum { VS, PRACTICE, ONE_P };
  * (tools/relayout.py Program.return_sites: "Game Flow lui 8009D62C: unexplained use"). */
 static __attribute__((noinline, optimize("no-optimize-sibling-calls"))) int load_step(int mode, int poll)
 {
+#if BAG2CE
     return mode == ONE_P ? CE_DebugScene_LoadStep(poll) : Scene_LoadStep(poll);
+#else
+    (void)mode;
+    return Scene_LoadStep(poll);                   /* retail: every mode */
+#endif
 }
 
 static __attribute__((noinline)) void load_scene(int mode)
@@ -98,23 +107,36 @@ static __attribute__((noinline)) void load_scene(int mode)
         /* fall through */
     case 1:
         Frame_ResetGraphics();
+#if BAG2CE
         CE_SongTitle_Load((void *)0x800DDF88, (void *)0x800DDF98);
         for (s = 0; s < 2; s++)                    /* Practice: the active side only (g_ActiveSide != 0 is P2) */
             g_PackedPlayer[s] = mode != PRACTICE || s == (g_ActiveSide != 0)
                 ? g_PlayerCharacter[s] + (g_PlayerCostume[s] << 5) : 0xFF;
+#else
+        Match_LoadSharedArchive((void *)0x800DDF88, (void *)0x800DDF98);
+        for (s = 0; s < 2; s++)                    /* retail: costume 1 adds 0x20, any other costume nothing */
+            g_PackedPlayer[s] = mode != PRACTICE || s == (g_ActiveSide != 0)
+                ? g_PlayerCharacter[s] + (g_PlayerCostume[s] == 1 ? 0x20 : 0) : 0xFF;
+#endif
+#if BAG2CE
         if (mode == ONE_P) {
             /* CE (exe 8002D944 CE_SelectedStage, called at 80096564): the stage marker's id when its bit 7 is set
              * (ids 13 and up count as 0), else the route's stage */
             int m = g_StageMarker;
             g_SceneStage = m & 0x80 ? ((m & 0x7F) < 13 ? m & 0x7F : 0) : (u8)g_StageId;
         } else
+#endif
             g_SceneStage = (u8)g_StageId;
         /* Retail remapped every id >= 12 (the secret characters' stages); CE remaps exactly 12..18, so the
          * roster's own stages 19+ keep their id (tools/native_tables.py range fix, now made here). */
         if (mode == PRACTICE) {
             int k = g_SceneStage - 12;
             __asm__("" : "+r"(k));                 /* keep the -12 out of the table address */
+#if BAG2CE
             if ((u32)k < 7)
+#else
+            if (k >= 0)                            /* retail: every id from 12 */
+#endif
                 g_SceneStage = g_SecretStageAlias[k];
         }
         g_SceneParam314 = (void *)0x80155234;
@@ -178,6 +200,7 @@ static __attribute__((noinline)) void load_scene(int mode)
  * roster CPU goes back to its bound slot id and loaded costume (Roster_RetryCpu, Main 800449EC; t3..t7 free).
  * Until 2026-11-20 this C wrote the 0 itself and skipped Roster_RetryCpu (found reviewing the merge's 1P
  * differential); now it calls the helper with the registers it expects. */
+#if BAG2CE
 extern char CE_CpuCostumeHelper[];                 /* @0x800187E8 */
 static void cpu_costume(int other)
 {
@@ -190,9 +213,30 @@ static void cpu_costume(int other)
                         "$24", "$25", "$31", "hi", "lo", "memory");
 }
 
+#endif
+
 static __attribute__((noinline)) void pick_opponent(void)
 {
     MATCH_BSS;
+#if !BAG2CE
+    /* retail 800962F4..80096447: the node's byte (signed) is the stage and the rival; the secret rival is the
+     * stage character's; the mirror rule compares character ids (12 counts as 5); otherwise costume 0 */
+    int me = (s8)g_ActiveSide, other = (me + 1) & 1, c;
+    int stage = (s8)g_RouteTable[g_RouteIndex * 17 + g_RouteNode];
+    g_StageId = stage;
+    g_PlayerCharacter[other] = stage;
+    g_PlayerCommandMode[other] = g_PlayerCommandMode[me];
+    if (g_RouteNodeState[g_RouteNode] >= 2)
+        g_PlayerCharacter[other] = Retail_SecretOf[stage];
+    c = g_PlayerCharacter[me];
+    if (c == 12)
+        c = 5;
+    if (c == g_PlayerCharacter[other])
+        g_PlayerCostume[other] = (g_PlayerCostume[me] + 1) & 1;
+    else
+        g_PlayerCostume[other] = 0;
+    g_FlowSubStep = 1;
+#else /* NEW CE: random rivals / roster ids, per-route secret, Heat's costume identities, the roster Retry rule */
     int me = (s8)g_ActiveSide, other = (me + 1) & 1;
     int raw = g_RouteTable[g_RouteIndex * 17 + g_RouteNode], v = raw, mine, c;
 
@@ -220,6 +264,7 @@ static __attribute__((noinline)) void pick_opponent(void)
     else
         cpu_costume(other);                        /* costume 0, and the roster Retry rule (Main 800187E8) */
     g_FlowSubStep = 1;
+#endif
 }
 
 void OnePlayer_Load(void)                          /* 800962F4 */

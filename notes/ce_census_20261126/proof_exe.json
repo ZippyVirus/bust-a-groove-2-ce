@@ -1,0 +1,5349 @@
+{
+ "module_id": "main",
+ "module": "Main Executable",
+ "image": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-af",
+ "states": 1000,
+ "retail": {
+  "8002D050": {
+   "unit": "Sfx_PlayInSlot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8002D230": {
+   "unit": "Sfx_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8001F970": {
+   "unit": "Font_DrawText",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8001FD40": {
+   "unit": "Font_TextWidth",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8002FF80": {
+   "unit": "TimTable_LoadCore",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "800302CC": {
+   "unit": "TimTable_DecompressUpload",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "8003227C": {
+   "unit": "SharedArchive_LoadEntry8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "80031E70": {
+   "unit": "Match_ReplayReset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/replay_reset.c",
+   "detail": null
+  },
+  "80027B10": {
+   "unit": "Actor_RequestClip",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/animation_request.c",
+   "detail": null
+  },
+  "8001A640": {
+   "unit": "Effect_StartHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001A8AC": {
+   "unit": "Effect_UpdateHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "80019E0C": {
+   "unit": "Effect_UpdateHitB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001B320": {
+   "unit": "Effect_StartBurst",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D028": {
+   "unit": "Effect_DrawBurstFan",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D408": {
+   "unit": "Effect_DrawBurstRing",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001525C": {
+   "unit": "Camera_StartResultShot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "800163DC": {
+   "unit": "Camera_UpdateAttackTarget",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "Hud_DrawNameLabel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/final_link/hud_draw_name_label.c",
+   "detail": null
+  },
+  "80096A94": {
+   "unit": "GameFlow_FinishMatch",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "800972BC": {
+   "unit": "GameFlow_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "8002A858": {
+   "unit": "Actor_ClampRootTravel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_root_clamp.c",
+   "detail": null
+  },
+  "8002A6C0": {
+   "unit": "ModeOverlay_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/overlay_loader.c",
+   "detail": null
+  },
+  "8001F454": {
+   "unit": "Archive_OpenToc",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "8001F5E8": {
+   "unit": "Archive_StartRead",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "80030600": {
+   "unit": "Actor_SendEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "800306B4": {
+   "unit": "Actor_SendClipEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "8002F1EC": {
+   "unit": "Exe_FrameUpdateB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_visibility.c",
+   "detail": null
+  },
+  "800313EC": {
+   "unit": "Fever_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/fever_load_step.c",
+   "detail": null
+  },
+  "80029088": {
+   "unit": "Actor_BindData",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_bind.c",
+   "detail": null
+  },
+  "80031740": {
+   "unit": "Stage_BuildModel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_build_model.c",
+   "detail": null
+  },
+  "80030704": {
+   "unit": "Actor_LoadCompanion",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80030A4C": {
+   "unit": "Actor_LoadModelPackage",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "8002BEB4": {
+   "unit": "Actor_PoseAndDraw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80033324": {
+   "unit": "Scene_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/scene_load_step.c",
+   "detail": null
+  },
+  "8003564C": {
+   "unit": "Xa_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035760": {
+   "unit": "Xa_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035930": {
+   "unit": "Xa_SeekFile",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035AA8": {
+   "unit": "Xa_Update",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035BE0": {
+   "unit": "Xa_ApplyTrackVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_volume_native.c",
+   "detail": null
+  },
+  "80022940": {
+   "unit": "Pad_Read",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800229FC": {
+   "unit": "Pad_RecordSample",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "80035554": {
+   "unit": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800239CC": {
+   "unit": "MemCard_Save",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "80023C90": {
+   "unit": "MemCard_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "8002414C": {
+   "unit": "AutoSave_Enable",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "80024EA0": {
+   "unit": "AutoSave_Run",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "8001FE24": {
+   "unit": "Campaign_InitNewRun",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8003235C": {
+   "unit": "CampaignMap_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8002EFFC": {
+   "unit": "Effect_DancerPoint",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/effect_dancer_point.c",
+   "detail": null
+  },
+  "8004BEB4": {
+   "unit": "_patch_pad",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "8004BF2C": {
+   "unit": "_remove_ChgclrPAD",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "80035C48": {
+   "unit": "Gte_Dot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/gte_dot.c",
+   "detail": null
+  },
+  "80035F60": {
+   "unit": "Mesh_TransformVertices",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8003602C": {
+   "unit": "Mesh_LightNormals",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036E44": {
+   "unit": "MeshPrim_Type11",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80012140": {
+   "unit": "Pose_BlendMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "800128CC": {
+   "unit": "Clip_RootOffset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "8001F278": {
+   "unit": "PointList_Project",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/point_list.c",
+   "detail": null
+  },
+  "80017A50": {
+   "unit": "Camera_BuildView",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/camera_view.c",
+   "detail": null
+  },
+  "8002DB48": {
+   "unit": "Sprite3D_DrawFT4Cam",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002DDE4": {
+   "unit": "Sprite3D_DrawFT4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E064": {
+   "unit": "Sprite3D_DrawFT4Mirror",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E2E4": {
+   "unit": "Sprite3D_DrawFT4Base",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E580": {
+   "unit": "Sprite3D_DrawFT4Rotated",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "80029588": {
+   "unit": "Mesh_Draw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029DBC": {
+   "unit": "Stage_DrawNode",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029F04": {
+   "unit": "Stage_DrawNodeList",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8004BD18": {
+   "unit": "Exe_8004BD18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hamm_stage_cull.c",
+   "detail": null
+  },
+  "8001E840": {
+   "unit": "Game_Main",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_display.c",
+   "detail": null
+  },
+  "80037D1C": {
+   "unit": "MeshPrim_Type27",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036230": {
+   "unit": "MeshPrim_Type0",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036310": {
+   "unit": "MeshPrim_Type6",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036424": {
+   "unit": "MeshPrim_Type2",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036508": {
+   "unit": "MeshPrim_Type4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036618": {
+   "unit": "MeshPrim_Type8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036778": {
+   "unit": "MeshPrim_Type1",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036874": {
+   "unit": "MeshPrim_Type7",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "800369B0": {
+   "unit": "MeshPrim_Type3",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036AAC": {
+   "unit": "MeshPrim_Type5",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036BE8": {
+   "unit": "MeshPrim_Type9",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036D90": {
+   "unit": "MeshPrim_Type10",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036F20": {
+   "unit": "MeshPrim_Type12",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003703C": {
+   "unit": "MeshPrim_Type13",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037188": {
+   "unit": "MeshPrim_Type14",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003728C": {
+   "unit": "MeshPrim_Type15",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "800373B0": {
+   "unit": "MeshPrim_Type16",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037464": {
+   "unit": "MeshPrim_Type17",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037534": {
+   "unit": "MeshPrim_Type18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037614": {
+   "unit": "MeshPrim_Type19",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037710": {
+   "unit": "MeshPrim_Type20",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037824": {
+   "unit": "MeshPrim_Type21",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037960": {
+   "unit": "MeshPrim_Type22",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037A14": {
+   "unit": "MeshPrim_Type23",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037AE4": {
+   "unit": "MeshPrim_Type24",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037B98": {
+   "unit": "MeshPrim_Type25",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037C68": {
+   "unit": "MeshPrim_Type26",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037DF8": {
+   "unit": "MeshPrim_Type28",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037EB8": {
+   "unit": "MeshPrim_Type29",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037F98": {
+   "unit": "MeshPrim_Type30",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003804C": {
+   "unit": "MeshPrim_Type31",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8002CDF4": {
+   "unit": "Sound_OpenBankGroup",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CE88": {
+   "unit": "Sound_CloseBanksFrom",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CF88": {
+   "unit": "Sfx_StopAll",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CFCC": {
+   "unit": "Sound_UpdateVoiceSlots",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D2DC": {
+   "unit": "Sfx_StopVoice",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D3C0": {
+   "unit": "Sfx_SetSlotVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D494": {
+   "unit": "Sound_SetReverb",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D574": {
+   "unit": "Sound_SetMixLevel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "800356F8": {
+   "unit": "Xa_Stop",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "800359A0": {
+   "unit": "Xa_ApplyCdMixVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "80035A80": {
+   "unit": "Xa_RequestFade",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "8002C7F0": {
+   "unit": "Frame_Begin",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8002C9CC": {
+   "unit": "Frame_EndCleanup",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8002CA20": {
+   "unit": "Frame_ResetGraphics",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8001361C": {
+   "unit": "Exe_FrameUpdateA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8001FC48": {
+   "unit": "Font_DrawNumber",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "8002E96C": {
+   "unit": "Tile_AddRect",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "8002D68C": {
+   "unit": "PolyFT4_DrawScaledCentered_Exe",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "80011700": {
+   "unit": "PadJudge_OpenWindow",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80011C3C": {
+   "unit": "PadJudge_ReadBar",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80011F00": {
+   "unit": "PadJudge_FinishBar",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80012084": {
+   "unit": "PadJudge_ResetSides",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80013E50": {
+   "unit": "Camera_InitMatch",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80019AE0": {
+   "unit": "Actor_StartEffect",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80027A80": {
+   "unit": "Actor_GetAnimStatus",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "800126B8": {
+   "unit": "Clip_SeekFrame",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80013430": {
+   "unit": "ModelNode_ComposeTree",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80029D84": {
+   "unit": "ModelNode_DrawIfInFront",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8001EEF8": {
+   "unit": "RotMatrixZYX",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8002B63C": {
+   "unit": "Side_SetBaseMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80035CFC": {
+   "unit": "Vec_ScaleToShort",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8001DFAC": {
+   "unit": "Match_LoadSharedArchive",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F6C0": {
+   "unit": "Archive_LoadEntry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F89C": {
+   "unit": "IsBpeMagic",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F8CC": {
+   "unit": "Archive_GetChild",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F0C8": {
+   "unit": "Copy32Bytes",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80035DC4": {
+   "unit": "Bpe_Decompress",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80030310": {
+   "unit": "TimTable_Resolve",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80023D90": {
+   "unit": "MemCard_ProbeRetry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_retry.c",
+   "detail": null
+  },
+  "80023E3C": {
+   "unit": "MemCard_SaveRetry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_retry.c",
+   "detail": null
+  }
+ },
+ "ce": {
+  "8002D050": {
+   "unit": "Sfx_PlayInSlot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8002D230": {
+   "unit": "Sfx_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8001F970": {
+   "unit": "Font_DrawText",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8001FD40": {
+   "unit": "Font_TextWidth",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8002FF80": {
+   "unit": "TimTable_LoadCore",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "800302CC": {
+   "unit": "TimTable_DecompressUpload",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "8003227C": {
+   "unit": "SharedArchive_LoadEntry8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "80031E70": {
+   "unit": "Match_ReplayReset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/replay_reset.c",
+   "detail": null
+  },
+  "80027B10": {
+   "unit": "Actor_RequestClip",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/animation_request.c",
+   "detail": null
+  },
+  "8001A640": {
+   "unit": "Effect_StartHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001A8AC": {
+   "unit": "Effect_UpdateHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "80019E0C": {
+   "unit": "Effect_UpdateHitB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001B320": {
+   "unit": "Effect_StartBurst",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D028": {
+   "unit": "Effect_DrawBurstFan",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D408": {
+   "unit": "Effect_DrawBurstRing",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001525C": {
+   "unit": "Camera_StartResultShot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "800163DC": {
+   "unit": "Camera_UpdateAttackTarget",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "Hud_DrawNameLabel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/final_link/hud_draw_name_label.c",
+   "detail": null
+  },
+  "80096A94": {
+   "unit": "GameFlow_FinishMatch",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "800972BC": {
+   "unit": "GameFlow_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "8002A858": {
+   "unit": "Actor_ClampRootTravel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_root_clamp.c",
+   "detail": null
+  },
+  "8002A6C0": {
+   "unit": "ModeOverlay_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/overlay_loader.c",
+   "detail": null
+  },
+  "8001F454": {
+   "unit": "Archive_OpenToc",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "8001F5E8": {
+   "unit": "Archive_StartRead",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "80030600": {
+   "unit": "Actor_SendEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "800306B4": {
+   "unit": "Actor_SendClipEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "8002F1EC": {
+   "unit": "Exe_FrameUpdateB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_visibility.c",
+   "detail": null
+  },
+  "800313EC": {
+   "unit": "Fever_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/fever_load_step.c",
+   "detail": null
+  },
+  "80029088": {
+   "unit": "Actor_BindData",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_bind.c",
+   "detail": null
+  },
+  "80031740": {
+   "unit": "Stage_BuildModel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_build_model.c",
+   "detail": null
+  },
+  "80030704": {
+   "unit": "Actor_LoadCompanion",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80030A4C": {
+   "unit": "Actor_LoadModelPackage",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "8002BEB4": {
+   "unit": "Actor_PoseAndDraw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80033324": {
+   "unit": "Scene_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/scene_load_step.c",
+   "detail": null
+  },
+  "8003564C": {
+   "unit": "Xa_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035760": {
+   "unit": "Xa_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035930": {
+   "unit": "Xa_SeekFile",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035AA8": {
+   "unit": "Xa_Update",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035BE0": {
+   "unit": "Xa_ApplyTrackVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_volume_native.c",
+   "detail": null
+  },
+  "80022940": {
+   "unit": "Pad_Read",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800229FC": {
+   "unit": "Pad_RecordSample",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "80035554": {
+   "unit": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800239CC": {
+   "unit": "MemCard_Save",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "80023C90": {
+   "unit": "MemCard_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "8002414C": {
+   "unit": "AutoSave_Enable",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "80024EA0": {
+   "unit": "AutoSave_Run",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "8001FE24": {
+   "unit": "Campaign_InitNewRun",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8003235C": {
+   "unit": "CampaignMap_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8002EFFC": {
+   "unit": "Effect_DancerPoint",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/effect_dancer_point.c",
+   "detail": null
+  },
+  "8004BEB4": {
+   "unit": "_patch_pad",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "8004BF2C": {
+   "unit": "_remove_ChgclrPAD",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "80035C48": {
+   "unit": "Gte_Dot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/gte_dot.c",
+   "detail": null
+  },
+  "80035F60": {
+   "unit": "Mesh_TransformVertices",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8003602C": {
+   "unit": "Mesh_LightNormals",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036E44": {
+   "unit": "MeshPrim_Type11",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80012140": {
+   "unit": "Pose_BlendMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "800128CC": {
+   "unit": "Clip_RootOffset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "8001F278": {
+   "unit": "PointList_Project",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/point_list.c",
+   "detail": null
+  },
+  "80017A50": {
+   "unit": "Camera_BuildView",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/camera_view.c",
+   "detail": null
+  },
+  "8002DB48": {
+   "unit": "Sprite3D_DrawFT4Cam",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002DDE4": {
+   "unit": "Sprite3D_DrawFT4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E064": {
+   "unit": "Sprite3D_DrawFT4Mirror",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E2E4": {
+   "unit": "Sprite3D_DrawFT4Base",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E580": {
+   "unit": "Sprite3D_DrawFT4Rotated",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "80029588": {
+   "unit": "Mesh_Draw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029DBC": {
+   "unit": "Stage_DrawNode",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029F04": {
+   "unit": "Stage_DrawNodeList",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8004BD18": {
+   "unit": "Exe_8004BD18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hamm_stage_cull.c",
+   "detail": null
+  },
+  "8001E840": {
+   "unit": "Game_Main",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_display.c",
+   "detail": null
+  },
+  "80037D1C": {
+   "unit": "MeshPrim_Type27",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036230": {
+   "unit": "MeshPrim_Type0",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036310": {
+   "unit": "MeshPrim_Type6",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036424": {
+   "unit": "MeshPrim_Type2",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036508": {
+   "unit": "MeshPrim_Type4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036618": {
+   "unit": "MeshPrim_Type8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036778": {
+   "unit": "MeshPrim_Type1",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036874": {
+   "unit": "MeshPrim_Type7",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "800369B0": {
+   "unit": "MeshPrim_Type3",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036AAC": {
+   "unit": "MeshPrim_Type5",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036BE8": {
+   "unit": "MeshPrim_Type9",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036D90": {
+   "unit": "MeshPrim_Type10",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036F20": {
+   "unit": "MeshPrim_Type12",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003703C": {
+   "unit": "MeshPrim_Type13",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037188": {
+   "unit": "MeshPrim_Type14",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003728C": {
+   "unit": "MeshPrim_Type15",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "800373B0": {
+   "unit": "MeshPrim_Type16",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037464": {
+   "unit": "MeshPrim_Type17",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037534": {
+   "unit": "MeshPrim_Type18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037614": {
+   "unit": "MeshPrim_Type19",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037710": {
+   "unit": "MeshPrim_Type20",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037824": {
+   "unit": "MeshPrim_Type21",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037960": {
+   "unit": "MeshPrim_Type22",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037A14": {
+   "unit": "MeshPrim_Type23",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037AE4": {
+   "unit": "MeshPrim_Type24",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037B98": {
+   "unit": "MeshPrim_Type25",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037C68": {
+   "unit": "MeshPrim_Type26",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037DF8": {
+   "unit": "MeshPrim_Type28",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037EB8": {
+   "unit": "MeshPrim_Type29",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037F98": {
+   "unit": "MeshPrim_Type30",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003804C": {
+   "unit": "MeshPrim_Type31",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8002CDF4": {
+   "unit": "Sound_OpenBankGroup",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CE88": {
+   "unit": "Sound_CloseBanksFrom",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CF88": {
+   "unit": "Sfx_StopAll",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CFCC": {
+   "unit": "Sound_UpdateVoiceSlots",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D2DC": {
+   "unit": "Sfx_StopVoice",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D3C0": {
+   "unit": "Sfx_SetSlotVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D494": {
+   "unit": "Sound_SetReverb",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D574": {
+   "unit": "Sound_SetMixLevel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "800356F8": {
+   "unit": "Xa_Stop",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "800359A0": {
+   "unit": "Xa_ApplyCdMixVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "80035A80": {
+   "unit": "Xa_RequestFade",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "8002C7F0": {
+   "unit": "Frame_Begin",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8002C9CC": {
+   "unit": "Frame_EndCleanup",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8002CA20": {
+   "unit": "Frame_ResetGraphics",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8001361C": {
+   "unit": "Exe_FrameUpdateA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8001FC48": {
+   "unit": "Font_DrawNumber",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "8002E96C": {
+   "unit": "Tile_AddRect",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "8002D68C": {
+   "unit": "PolyFT4_DrawScaledCentered_Exe",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "80011700": {
+   "unit": "PadJudge_OpenWindow",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80011C3C": {
+   "unit": "PadJudge_ReadBar",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80011F00": {
+   "unit": "PadJudge_FinishBar",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80012084": {
+   "unit": "PadJudge_ResetSides",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80013E50": {
+   "unit": "Camera_InitMatch",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80019AE0": {
+   "unit": "Actor_StartEffect",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80027A80": {
+   "unit": "Actor_GetAnimStatus",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "800126B8": {
+   "unit": "Clip_SeekFrame",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80013430": {
+   "unit": "ModelNode_ComposeTree",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80029D84": {
+   "unit": "ModelNode_DrawIfInFront",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8001EEF8": {
+   "unit": "RotMatrixZYX",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8002B63C": {
+   "unit": "Side_SetBaseMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80035CFC": {
+   "unit": "Vec_ScaleToShort",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8001DFAC": {
+   "unit": "Match_LoadSharedArchive",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F6C0": {
+   "unit": "Archive_LoadEntry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F89C": {
+   "unit": "IsBpeMagic",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F8CC": {
+   "unit": "Archive_GetChild",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F0C8": {
+   "unit": "Copy32Bytes",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80035DC4": {
+   "unit": "Bpe_Decompress",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80030310": {
+   "unit": "TimTable_Resolve",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80023D90": {
+   "unit": "MemCard_ProbeRetry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_retry.c",
+   "detail": null
+  },
+  "80023E3C": {
+   "unit": "MemCard_SaveRetry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_retry.c",
+   "detail": null
+  }
+ },
+ "final": {
+  "8002D050": {
+   "unit": "Sfx_PlayInSlot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8002D230": {
+   "unit": "Sfx_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sfx_lookup.c",
+   "detail": null
+  },
+  "8001F970": {
+   "unit": "Font_DrawText",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "8001FD40": {
+   "unit": "Font_TextWidth",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/font_text.c",
+   "detail": null
+  },
+  "80027B10": {
+   "unit": "Actor_RequestClip",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/animation_request.c",
+   "detail": null
+  },
+  "8002FF80": {
+   "unit": "TimTable_LoadCore",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "800302CC": {
+   "unit": "TimTable_DecompressUpload",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "8003227C": {
+   "unit": "SharedArchive_LoadEntry8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/tim_table_load.c",
+   "detail": null
+  },
+  "80031E70": {
+   "unit": "Match_ReplayReset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/replay_reset.c",
+   "detail": null
+  },
+  "8001A640": {
+   "unit": "Effect_StartHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001A8AC": {
+   "unit": "Effect_UpdateHitA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "80019E0C": {
+   "unit": "Effect_UpdateHitB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001B320": {
+   "unit": "Effect_StartBurst",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D028": {
+   "unit": "Effect_DrawBurstFan",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001D408": {
+   "unit": "Effect_DrawBurstRing",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hit_effects.c",
+   "detail": null
+  },
+  "8001525C": {
+   "unit": "Camera_StartResultShot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "800163DC": {
+   "unit": "Camera_UpdateAttackTarget",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/battle_camera.c",
+   "detail": null
+  },
+  "80093D88": {
+   "unit": "Hud_DrawNameLabel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/final_link/hud_draw_name_label.c",
+   "detail": null
+  },
+  "80096A94": {
+   "unit": "GameFlow_FinishMatch",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "800972BC": {
+   "unit": "GameFlow_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/game_flow/flow/game_flow_finish.c",
+   "detail": null
+  },
+  "8002A858": {
+   "unit": "Actor_ClampRootTravel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_root_clamp.c",
+   "detail": null
+  },
+  "8002A6C0": {
+   "unit": "ModeOverlay_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/overlay_loader.c",
+   "detail": null
+  },
+  "8001F454": {
+   "unit": "Archive_OpenToc",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "8001F5E8": {
+   "unit": "Archive_StartRead",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_load.c",
+   "detail": null
+  },
+  "80030600": {
+   "unit": "Actor_SendEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "800306B4": {
+   "unit": "Actor_SendClipEvent",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_dispatch.c",
+   "detail": null
+  },
+  "8002F1EC": {
+   "unit": "Exe_FrameUpdateB",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_visibility.c",
+   "detail": null
+  },
+  "800313EC": {
+   "unit": "Fever_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/fever_load_step.c",
+   "detail": null
+  },
+  "80029088": {
+   "unit": "Actor_BindData",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_bind.c",
+   "detail": null
+  },
+  "80031740": {
+   "unit": "Stage_BuildModel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/stage_build_model.c",
+   "detail": null
+  },
+  "80030704": {
+   "unit": "Actor_LoadCompanion",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80030A4C": {
+   "unit": "Actor_LoadModelPackage",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "8002BEB4": {
+   "unit": "Actor_PoseAndDraw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_package.c",
+   "detail": null
+  },
+  "80033324": {
+   "unit": "Scene_LoadStep",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/scene_load_step.c",
+   "detail": null
+  },
+  "8003564C": {
+   "unit": "Xa_Init",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035760": {
+   "unit": "Xa_Play",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035930": {
+   "unit": "Xa_SeekFile",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035AA8": {
+   "unit": "Xa_Update",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_track_map.c",
+   "detail": null
+  },
+  "80035BE0": {
+   "unit": "Xa_ApplyTrackVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_volume_native.c",
+   "detail": null
+  },
+  "80022940": {
+   "unit": "Pad_Read",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800229FC": {
+   "unit": "Pad_RecordSample",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "80035554": {
+   "unit": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_read.c",
+   "detail": null
+  },
+  "800239CC": {
+   "unit": "MemCard_Save",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "80023C90": {
+   "unit": "MemCard_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_save.c",
+   "detail": null
+  },
+  "8002414C": {
+   "unit": "AutoSave_Enable",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "80024EA0": {
+   "unit": "AutoSave_Run",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_menu.c",
+   "detail": null
+  },
+  "8001FE24": {
+   "unit": "Campaign_InitNewRun",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8003235C": {
+   "unit": "CampaignMap_Load",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/campaign_new_run.c",
+   "detail": null
+  },
+  "8002EFFC": {
+   "unit": "Effect_DancerPoint",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/effect_dancer_point.c",
+   "detail": null
+  },
+  "8004BEB4": {
+   "unit": "_patch_pad",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "8004BF2C": {
+   "unit": "_remove_ChgclrPAD",
+   "result": "n/a",
+   "states": 0,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": "no routine entry on the disc: the words are the tail of Song_Pick (unit _patch_pad, final) and Song_StageClear 8004BF60 (FINAL_ONLY unit, final)"
+  },
+  "80035C48": {
+   "unit": "Gte_Dot",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/gte_dot.c",
+   "detail": null
+  },
+  "8004BF60": {
+   "unit": "Song_StageClear",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/libapi_pad_patch.c",
+   "detail": null
+  },
+  "80035F60": {
+   "unit": "Mesh_TransformVertices",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8003602C": {
+   "unit": "Mesh_LightNormals",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036E44": {
+   "unit": "MeshPrim_Type11",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80012140": {
+   "unit": "Pose_BlendMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "800128CC": {
+   "unit": "Clip_RootOffset",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pose_blend.c",
+   "detail": null
+  },
+  "8001F278": {
+   "unit": "PointList_Project",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/point_list.c",
+   "detail": null
+  },
+  "80017A50": {
+   "unit": "Camera_BuildView",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/camera_view.c",
+   "detail": null
+  },
+  "8002DB48": {
+   "unit": "Sprite3D_DrawFT4Cam",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002DDE4": {
+   "unit": "Sprite3D_DrawFT4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E064": {
+   "unit": "Sprite3D_DrawFT4Mirror",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E2E4": {
+   "unit": "Sprite3D_DrawFT4Base",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "8002E580": {
+   "unit": "Sprite3D_DrawFT4Rotated",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sprite3d.c",
+   "detail": null
+  },
+  "80029588": {
+   "unit": "Mesh_Draw",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029DBC": {
+   "unit": "Stage_DrawNode",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80029F04": {
+   "unit": "Stage_DrawNodeList",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "8004BD18": {
+   "unit": "Exe_8004BD18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/hamm_stage_cull.c",
+   "detail": null
+  },
+  "8001E840": {
+   "unit": "Game_Main",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_display.c",
+   "detail": null
+  },
+  "80037D1C": {
+   "unit": "MeshPrim_Type27",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_draw.c",
+   "detail": null
+  },
+  "80036230": {
+   "unit": "MeshPrim_Type0",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036310": {
+   "unit": "MeshPrim_Type6",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036424": {
+   "unit": "MeshPrim_Type2",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036508": {
+   "unit": "MeshPrim_Type4",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036618": {
+   "unit": "MeshPrim_Type8",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036778": {
+   "unit": "MeshPrim_Type1",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036874": {
+   "unit": "MeshPrim_Type7",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "800369B0": {
+   "unit": "MeshPrim_Type3",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036AAC": {
+   "unit": "MeshPrim_Type5",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036BE8": {
+   "unit": "MeshPrim_Type9",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036D90": {
+   "unit": "MeshPrim_Type10",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80036F20": {
+   "unit": "MeshPrim_Type12",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003703C": {
+   "unit": "MeshPrim_Type13",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037188": {
+   "unit": "MeshPrim_Type14",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003728C": {
+   "unit": "MeshPrim_Type15",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "800373B0": {
+   "unit": "MeshPrim_Type16",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037464": {
+   "unit": "MeshPrim_Type17",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037534": {
+   "unit": "MeshPrim_Type18",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037614": {
+   "unit": "MeshPrim_Type19",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037710": {
+   "unit": "MeshPrim_Type20",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037824": {
+   "unit": "MeshPrim_Type21",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037960": {
+   "unit": "MeshPrim_Type22",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037A14": {
+   "unit": "MeshPrim_Type23",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037AE4": {
+   "unit": "MeshPrim_Type24",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037B98": {
+   "unit": "MeshPrim_Type25",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037C68": {
+   "unit": "MeshPrim_Type26",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037DF8": {
+   "unit": "MeshPrim_Type28",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037EB8": {
+   "unit": "MeshPrim_Type29",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "80037F98": {
+   "unit": "MeshPrim_Type30",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8003804C": {
+   "unit": "MeshPrim_Type31",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/mesh_prims.c",
+   "detail": null
+  },
+  "8002CDF4": {
+   "unit": "Sound_OpenBankGroup",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CE88": {
+   "unit": "Sound_CloseBanksFrom",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CF88": {
+   "unit": "Sfx_StopAll",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002CFCC": {
+   "unit": "Sound_UpdateVoiceSlots",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D2DC": {
+   "unit": "Sfx_StopVoice",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D3C0": {
+   "unit": "Sfx_SetSlotVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D494": {
+   "unit": "Sound_SetReverb",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "8002D574": {
+   "unit": "Sound_SetMixLevel",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/sound_core.c",
+   "detail": null
+  },
+  "800356F8": {
+   "unit": "Xa_Stop",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "800359A0": {
+   "unit": "Xa_ApplyCdMixVolume",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "80035A80": {
+   "unit": "Xa_RequestFade",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/xa_control.c",
+   "detail": null
+  },
+  "8002C7F0": {
+   "unit": "Frame_Begin",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8002C9CC": {
+   "unit": "Frame_EndCleanup",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8002CA20": {
+   "unit": "Frame_ResetGraphics",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8001361C": {
+   "unit": "Exe_FrameUpdateA",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/frame_core.c",
+   "detail": null
+  },
+  "8001FC48": {
+   "unit": "Font_DrawNumber",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "8002E96C": {
+   "unit": "Tile_AddRect",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "8002D68C": {
+   "unit": "PolyFT4_DrawScaledCentered_Exe",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/draw_helpers.c",
+   "detail": null
+  },
+  "80011700": {
+   "unit": "PadJudge_OpenWindow",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80011C3C": {
+   "unit": "PadJudge_ReadBar",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80011F00": {
+   "unit": "PadJudge_FinishBar",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80012084": {
+   "unit": "PadJudge_ResetSides",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/pad_judge_core.c",
+   "detail": null
+  },
+  "80013E50": {
+   "unit": "Camera_InitMatch",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80019AE0": {
+   "unit": "Actor_StartEffect",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80027A80": {
+   "unit": "Actor_GetAnimStatus",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "800126B8": {
+   "unit": "Clip_SeekFrame",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80013430": {
+   "unit": "ModelNode_ComposeTree",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80029D84": {
+   "unit": "ModelNode_DrawIfInFront",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8001EEF8": {
+   "unit": "RotMatrixZYX",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8002B63C": {
+   "unit": "Side_SetBaseMatrix",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "80035CFC": {
+   "unit": "Vec_ScaleToShort",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/actor_core.c",
+   "detail": null
+  },
+  "8001DFAC": {
+   "unit": "Match_LoadSharedArchive",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F6C0": {
+   "unit": "Archive_LoadEntry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F89C": {
+   "unit": "IsBpeMagic",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F8CC": {
+   "unit": "Archive_GetChild",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "8001F0C8": {
+   "unit": "Copy32Bytes",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80035DC4": {
+   "unit": "Bpe_Decompress",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80030310": {
+   "unit": "TimTable_Resolve",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/archive_core.c",
+   "detail": null
+  },
+  "80023D90": {
+   "unit": "MemCard_ProbeRetry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_retry.c",
+   "detail": null
+  },
+  "80023E3C": {
+   "unit": "MemCard_SaveRetry",
+   "result": "pass",
+   "states": 1000,
+   "source": "decomp/main_executable/readable/memcard_retry.c",
+   "detail": null
+  }
+ },
+ "overlay_routines": {
+  "Columbo - Costume 1 - P1|801CDC58": {
+   "module": "Columbo - Costume 1 - P1",
+   "entry": "801CDC58",
+   "unit": "Columbo_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/columbo_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Columbo - Costume 1 - P2|801D52AC": {
+   "module": "Columbo - Costume 1 - P2",
+   "entry": "801D52AC",
+   "unit": "Columbo_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/columbo_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P1|801D0190": {
+   "module": "Heat - Costume 1 - P1",
+   "entry": "801D0190",
+   "unit": "Heat_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/heat_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P2|801D77E4": {
+   "module": "Heat - Costume 1 - P2",
+   "entry": "801D77E4",
+   "unit": "Heat_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/heat_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P1|801D0190": {
+   "module": "Heat - Costume 2 - P1",
+   "entry": "801D0190",
+   "unit": "Heat_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/heat_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P2|801D77E4": {
+   "module": "Heat - Costume 2 - P2",
+   "entry": "801D77E4",
+   "unit": "Heat_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/heat_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P1|801CEE68": {
+   "module": "Strike - Costume 1 - P1",
+   "entry": "801CEE68",
+   "unit": "Strike_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/strike_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P2|801D64BC": {
+   "module": "Strike - Costume 1 - P2",
+   "entry": "801D64BC",
+   "unit": "Strike_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/strike_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P1|801CEE68": {
+   "module": "Strike - Costume 2 - P1",
+   "entry": "801CEE68",
+   "unit": "Strike_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/strike_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P2|801D64BC": {
+   "module": "Strike - Costume 2 - P2",
+   "entry": "801D64BC",
+   "unit": "Strike_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/strike_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P1|801CF7CC": {
+   "module": "Tsutomu - Costume 1 - P1",
+   "entry": "801CF7CC",
+   "unit": "Tsutomu_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/tsutomu_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P2|801D6A18": {
+   "module": "Tsutomu - Costume 1 - P2",
+   "entry": "801D6A18",
+   "unit": "Tsutomu_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/tsutomu_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P1|801CF7CC": {
+   "module": "Tsutomu - Costume 2 - P1",
+   "entry": "801CF7CC",
+   "unit": "Tsutomu_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/tsutomu_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P2|801D6A18": {
+   "module": "Tsutomu - Costume 2 - P2",
+   "entry": "801D6A18",
+   "unit": "Tsutomu_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/tsutomu_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 1 - P1|801D0A94": {
+   "module": "Shorty - Costume 1 - P1",
+   "entry": "801D0A94",
+   "unit": "Shorty_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/shorty_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 1 - P2|801D80E8": {
+   "module": "Shorty - Costume 1 - P2",
+   "entry": "801D80E8",
+   "unit": "Shorty_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/shorty_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 2 - P1|801D0A94": {
+   "module": "Shorty - Costume 2 - P1",
+   "entry": "801D0A94",
+   "unit": "Shorty_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/shorty_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 2 - P2|801D80E8": {
+   "module": "Shorty - Costume 2 - P2",
+   "entry": "801D80E8",
+   "unit": "Shorty_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/shorty_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P1|801CFB14": {
+   "module": "Pander - Costume 1 - P1",
+   "entry": "801CFB14",
+   "unit": "Pander_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/pander_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P2|801D7168": {
+   "module": "Pander - Costume 1 - P2",
+   "entry": "801D7168",
+   "unit": "Pander_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/pander_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P1|801CFB14": {
+   "module": "Pander - Costume 2 - P1",
+   "entry": "801CFB14",
+   "unit": "Pander_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/pander_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P2|801D7168": {
+   "module": "Pander - Costume 2 - P2",
+   "entry": "801D7168",
+   "unit": "Pander_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/pander_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 1 - P1|801D1078": {
+   "module": "Comet - Costume 1 - P1",
+   "entry": "801D1078",
+   "unit": "Comet_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/comet_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 1 - P2|801D86CC": {
+   "module": "Comet - Costume 1 - P2",
+   "entry": "801D86CC",
+   "unit": "Comet_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/comet_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 2 - P1|801D1078": {
+   "module": "Comet - Costume 2 - P1",
+   "entry": "801D1078",
+   "unit": "Comet_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/comet_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 2 - P2|801D86CC": {
+   "module": "Comet - Costume 2 - P2",
+   "entry": "801D86CC",
+   "unit": "Comet_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/comet_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 1 - P1|801CFE94": {
+   "module": "Kitty-N - Costume 1 - P1",
+   "entry": "801CFE94",
+   "unit": "KittyN_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/kitty_n_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 2 - P1|801CFE94": {
+   "module": "Kitty-N - Costume 2 - P1",
+   "entry": "801CFE94",
+   "unit": "KittyN_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/kitty_n_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 1 - P2|801D6CB0": {
+   "module": "Kitty-N - Costume 1 - P2",
+   "entry": "801D6CB0",
+   "unit": "KittyN_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/kitty_n_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 2 - P2|801D6CB0": {
+   "module": "Kitty-N - Costume 2 - P2",
+   "entry": "801D6CB0",
+   "unit": "KittyN_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/kitty_n_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P1|801D05D0": {
+   "module": "Hiro - Costume 1 - P1",
+   "entry": "801D05D0",
+   "unit": "Hiro_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/hiro_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P2|801D7C24": {
+   "module": "Hiro - Costume 1 - P2",
+   "entry": "801D7C24",
+   "unit": "Hiro_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/hiro_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P1|801D05D0": {
+   "module": "Hiro - Costume 2 - P1",
+   "entry": "801D05D0",
+   "unit": "Hiro_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/hiro_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P2|801D7C24": {
+   "module": "Hiro - Costume 2 - P2",
+   "entry": "801D7C24",
+   "unit": "Hiro_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/hiro_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 1 - P1|801CF73C": {
+   "module": "Chichi and Sally - Costume 1 - P1",
+   "entry": "801CF73C",
+   "unit": "ChichiSally_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/chichi_sally_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 1 - P2|801D6D90": {
+   "module": "Chichi and Sally - Costume 1 - P2",
+   "entry": "801D6D90",
+   "unit": "ChichiSally_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/chichi_sally_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 2 - P1|801CF73C": {
+   "module": "Chichi and Sally - Costume 2 - P1",
+   "entry": "801CF73C",
+   "unit": "ChichiSally_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/chichi_sally_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 2 - P2|801D6D90": {
+   "module": "Chichi and Sally - Costume 2 - P2",
+   "entry": "801D6D90",
+   "unit": "ChichiSally_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/chichi_sally_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 1 - P1|801CF2D8": {
+   "module": "McLoad - Costume 1 - P1",
+   "entry": "801CF2D8",
+   "unit": "McLoad_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/mcload_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 1 - P2|801D692C": {
+   "module": "McLoad - Costume 1 - P2",
+   "entry": "801D692C",
+   "unit": "McLoad_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/mcload_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 2 - P1|801CF2D8": {
+   "module": "McLoad - Costume 2 - P1",
+   "entry": "801CF2D8",
+   "unit": "McLoad_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/mcload_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 2 - P2|801D692C": {
+   "module": "McLoad - Costume 2 - P2",
+   "entry": "801D692C",
+   "unit": "McLoad_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/mcload_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 1 - P1|801D132C": {
+   "module": "Kelly - Costume 1 - P1",
+   "entry": "801D132C",
+   "unit": "Kelly_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/kelly_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 1 - P2|801D8980": {
+   "module": "Kelly - Costume 1 - P2",
+   "entry": "801D8980",
+   "unit": "Kelly_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/kelly_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 2 - P1|801D132C": {
+   "module": "Kelly - Costume 2 - P1",
+   "entry": "801D132C",
+   "unit": "Kelly_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/kelly_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 2 - P2|801D8980": {
+   "module": "Kelly - Costume 2 - P2",
+   "entry": "801D8980",
+   "unit": "Kelly_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/kelly_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Bi-O - Costume 1 - P1|801CF5C4": {
+   "module": "Bi-O - Costume 1 - P1",
+   "entry": "801CF5C4",
+   "unit": "BiO_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/bio_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Bi-O - Costume 1 - P2|801D6090": {
+   "module": "Bi-O - Costume 1 - P2",
+   "entry": "801D6090",
+   "unit": "BiO_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/bio_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Bi-O - Costume 2 - P1|801CF5C4": {
+   "module": "Bi-O - Costume 2 - P1",
+   "entry": "801CF5C4",
+   "unit": "BiO_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/bio_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Bi-O - Costume 2 - P2|801D6090": {
+   "module": "Bi-O - Costume 2 - P2",
+   "entry": "801D6090",
+   "unit": "BiO_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/bio_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira - Costume 1 - P1|801CF0CC": {
+   "module": "Capoeira - Costume 1 - P1",
+   "entry": "801CF0CC",
+   "unit": "Capoeira_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/capoeira_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira - Costume 1 - P2|801D6720": {
+   "module": "Capoeira - Costume 1 - P2",
+   "entry": "801D6720",
+   "unit": "Capoeira_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/capoeira_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P1|801D0A3C": {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "entry": "801D0A3C",
+   "unit": "SushiBoy_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/sushi_boy_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P2|801D8090": {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "entry": "801D8090",
+   "unit": "SushiBoy_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/sushi_boy_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P1|801D0A3C": {
+   "module": "Sushi Boy - Costume 2 - P1",
+   "entry": "801D0A3C",
+   "unit": "SushiBoy_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/sushi_boy_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P2|801D8090": {
+   "module": "Sushi Boy - Costume 2 - P2",
+   "entry": "801D8090",
+   "unit": "SushiBoy_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/sushi_boy_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 1 - P1|801CE664": {
+   "module": "Michael Doi - Costume 1 - P1",
+   "entry": "801CE664",
+   "unit": "MichaelDoi_Setup_C1_P1",
+   "source": "decomp/character_overlays/setup/michael_doi_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 1 - P2|801D5CB8": {
+   "module": "Michael Doi - Costume 1 - P2",
+   "entry": "801D5CB8",
+   "unit": "MichaelDoi_Setup_C1_P2",
+   "source": "decomp/character_overlays/setup/michael_doi_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 2 - P1|801CE664": {
+   "module": "Michael Doi - Costume 2 - P1",
+   "entry": "801CE664",
+   "unit": "MichaelDoi_Setup_C2_P1",
+   "source": "decomp/character_overlays/setup/michael_doi_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 2 - P2|801D5CB8": {
+   "module": "Michael Doi - Costume 2 - P2",
+   "entry": "801D5CB8",
+   "unit": "MichaelDoi_Setup_C2_P2",
+   "source": "decomp/character_overlays/setup/michael_doi_setup.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P1|801CC92C": {
+   "module": "Tsutomu - Costume 1 - P1",
+   "entry": "801CC92C",
+   "unit": "FL_Tsutomu_GetActors_C1_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_041C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P2|801D3B78": {
+   "module": "Tsutomu - Costume 1 - P2",
+   "entry": "801D3B78",
+   "unit": "FL_Tsutomu_GetActors_C1_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_041C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P1|801CC92C": {
+   "module": "Tsutomu - Costume 2 - P1",
+   "entry": "801CC92C",
+   "unit": "FL_Tsutomu_GetActors_C2_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_041C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P2|801D3B78": {
+   "module": "Tsutomu - Costume 2 - P2",
+   "entry": "801D3B78",
+   "unit": "FL_Tsutomu_GetActors_C2_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_041C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P1|801CCA74": {
+   "module": "Tsutomu - Costume 1 - P1",
+   "entry": "801CCA74",
+   "unit": "FL_Tsutomu_AttackStart_C1_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_0564.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P2|801D3CC0": {
+   "module": "Tsutomu - Costume 1 - P2",
+   "entry": "801D3CC0",
+   "unit": "FL_Tsutomu_AttackStart_C1_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_0564.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P1|801CCA74": {
+   "module": "Tsutomu - Costume 2 - P1",
+   "entry": "801CCA74",
+   "unit": "FL_Tsutomu_AttackStart_C2_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_0564.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P2|801D3CC0": {
+   "module": "Tsutomu - Costume 2 - P2",
+   "entry": "801D3CC0",
+   "unit": "FL_Tsutomu_AttackStart_C2_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_0564.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P1|801CCF44": {
+   "module": "Tsutomu - Costume 1 - P1",
+   "entry": "801CCF44",
+   "unit": "FL_Tsutomu_AttackReframe_C1_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_0A34.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P2|801D4190": {
+   "module": "Tsutomu - Costume 1 - P2",
+   "entry": "801D4190",
+   "unit": "FL_Tsutomu_AttackReframe_C1_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_0A34.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P1|801CCF44": {
+   "module": "Tsutomu - Costume 2 - P1",
+   "entry": "801CCF44",
+   "unit": "FL_Tsutomu_AttackReframe_C2_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_0A34.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P2|801D4190": {
+   "module": "Tsutomu - Costume 2 - P2",
+   "entry": "801D4190",
+   "unit": "FL_Tsutomu_AttackReframe_C2_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_0A34.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P1|801CF054": {
+   "module": "Tsutomu - Costume 1 - P1",
+   "entry": "801CF054",
+   "unit": "FL_Tsutomu_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_2B44.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 1 - P2|801D62A0": {
+   "module": "Tsutomu - Costume 1 - P2",
+   "entry": "801D62A0",
+   "unit": "FL_Tsutomu_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_2B44.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P1|801CF054": {
+   "module": "Tsutomu - Costume 2 - P1",
+   "entry": "801CF054",
+   "unit": "FL_Tsutomu_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/tsutomu_2B44.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu - Costume 2 - P2|801D62A0": {
+   "module": "Tsutomu - Costume 2 - P2",
+   "entry": "801D62A0",
+   "unit": "FL_Tsutomu_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/tsutomu_2B44.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Robo-Z Gold - Costume 1 - P1|801CF754": {
+   "module": "Robo-Z Gold - Costume 1 - P1",
+   "entry": "801CF754",
+   "unit": "FL_RoboZGold_DrawSparks_C1_P1",
+   "source": "decomp/character_overlays/final_link/robo_z_gold_3244.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Robo-Z Gold - Costume 1 - P2|801D6DA8": {
+   "module": "Robo-Z Gold - Costume 1 - P2",
+   "entry": "801D6DA8",
+   "unit": "FL_RoboZGold_DrawSparks_C1_P2",
+   "source": "decomp/character_overlays/final_link/robo_z_gold_3244.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Robo-Z Gold - Costume 2 - P1|801CF754": {
+   "module": "Robo-Z Gold - Costume 2 - P1",
+   "entry": "801CF754",
+   "unit": "FL_RoboZGold_DrawSparks_C2_P1",
+   "source": "decomp/character_overlays/final_link/robo_z_gold_3244.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Robo-Z Gold - Costume 2 - P2|801D6DA8": {
+   "module": "Robo-Z Gold - Costume 2 - P2",
+   "entry": "801D6DA8",
+   "unit": "FL_RoboZGold_DrawSparks_C2_P2",
+   "source": "decomp/character_overlays/final_link/robo_z_gold_3244.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira - Costume 1 - P1|801CEAE8": {
+   "module": "Capoeira - Costume 1 - P1",
+   "entry": "801CEAE8",
+   "unit": "FL_Capoeira_PaletteEvent_C1_P1",
+   "source": "decomp/character_overlays/final_link/capoeira_25D8.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira - Costume 1 - P2|801D613C": {
+   "module": "Capoeira - Costume 1 - P2",
+   "entry": "801D613C",
+   "unit": "FL_Capoeira_PaletteEvent_C1_P2",
+   "source": "decomp/character_overlays/final_link/capoeira_25D8.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira - Costume 1 - P1|801CEC18": {
+   "module": "Capoeira - Costume 1 - P1",
+   "entry": "801CEC18",
+   "unit": "FL_Capoeira_PaletteCycle_C1_P1",
+   "source": "decomp/character_overlays/final_link/capoeira_2708.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira - Costume 1 - P2|801D626C": {
+   "module": "Capoeira - Costume 1 - P2",
+   "entry": "801D626C",
+   "unit": "FL_Capoeira_PaletteCycle_C1_P2",
+   "source": "decomp/character_overlays/final_link/capoeira_2708.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Columbo - Costume 1 - P1|801CD700": {
+   "module": "Columbo - Costume 1 - P1",
+   "entry": "801CD700",
+   "unit": "FL_Columbo_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/columbo_11F0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Columbo - Costume 1 - P2|801D4D54": {
+   "module": "Columbo - Costume 1 - P2",
+   "entry": "801D4D54",
+   "unit": "FL_Columbo_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/columbo_11F0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Columbo - Costume 2 - P1|801CD700": {
+   "module": "Columbo - Costume 2 - P1",
+   "entry": "801CD700",
+   "unit": "FL_Columbo_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/columbo_11F0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Columbo - Costume 2 - P2|801D4D54": {
+   "module": "Columbo - Costume 2 - P2",
+   "entry": "801D4D54",
+   "unit": "FL_Columbo_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/columbo_11F0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P1|801CC634": {
+   "module": "Hiro - Costume 1 - P1",
+   "entry": "801CC634",
+   "unit": "Hiro_PropEvent_C1_P1",
+   "source": "decomp/character_overlays/final_link/hiro_0124.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P2|801D3C88": {
+   "module": "Hiro - Costume 1 - P2",
+   "entry": "801D3C88",
+   "unit": "Hiro_PropEvent_C1_P2",
+   "source": "decomp/character_overlays/final_link/hiro_0124.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P1|801CC634": {
+   "module": "Hiro - Costume 2 - P1",
+   "entry": "801CC634",
+   "unit": "Hiro_PropEvent_C2_P1",
+   "source": "decomp/character_overlays/final_link/hiro_0124.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P2|801D3C88": {
+   "module": "Hiro - Costume 2 - P2",
+   "entry": "801D3C88",
+   "unit": "Hiro_PropEvent_C2_P2",
+   "source": "decomp/character_overlays/final_link/hiro_0124.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P1|801CCE30": {
+   "module": "Hiro - Costume 1 - P1",
+   "entry": "801CCE30",
+   "unit": "Hiro_SmokeAnimate_C1_P1",
+   "source": "decomp/character_overlays/final_link/hiro_0920.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P2|801D4484": {
+   "module": "Hiro - Costume 1 - P2",
+   "entry": "801D4484",
+   "unit": "Hiro_SmokeAnimate_C1_P2",
+   "source": "decomp/character_overlays/final_link/hiro_0920.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P1|801CCE30": {
+   "module": "Hiro - Costume 2 - P1",
+   "entry": "801CCE30",
+   "unit": "Hiro_SmokeAnimate_C2_P1",
+   "source": "decomp/character_overlays/final_link/hiro_0920.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P2|801D4484": {
+   "module": "Hiro - Costume 2 - P2",
+   "entry": "801D4484",
+   "unit": "Hiro_SmokeAnimate_C2_P2",
+   "source": "decomp/character_overlays/final_link/hiro_0920.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P1|801CD440": {
+   "module": "Hiro - Costume 1 - P1",
+   "entry": "801CD440",
+   "unit": "Hiro_SmokeFrame_C1_P1",
+   "source": "decomp/character_overlays/final_link/hiro_0F30.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P2|801D4A94": {
+   "module": "Hiro - Costume 1 - P2",
+   "entry": "801D4A94",
+   "unit": "Hiro_SmokeFrame_C1_P2",
+   "source": "decomp/character_overlays/final_link/hiro_0F30.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P1|801CD440": {
+   "module": "Hiro - Costume 2 - P1",
+   "entry": "801CD440",
+   "unit": "Hiro_SmokeFrame_C2_P1",
+   "source": "decomp/character_overlays/final_link/hiro_0F30.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P2|801D4A94": {
+   "module": "Hiro - Costume 2 - P2",
+   "entry": "801D4A94",
+   "unit": "Hiro_SmokeFrame_C2_P2",
+   "source": "decomp/character_overlays/final_link/hiro_0F30.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P1|801CFB64": {
+   "module": "Hiro - Costume 1 - P1",
+   "entry": "801CFB64",
+   "unit": "Hiro_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/hiro_3654.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 1 - P2|801D71B8": {
+   "module": "Hiro - Costume 1 - P2",
+   "entry": "801D71B8",
+   "unit": "Hiro_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/hiro_3654.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P1|801CFB64": {
+   "module": "Hiro - Costume 2 - P1",
+   "entry": "801CFB64",
+   "unit": "Hiro_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/hiro_3654.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro - Costume 2 - P2|801D71B8": {
+   "module": "Hiro - Costume 2 - P2",
+   "entry": "801D71B8",
+   "unit": "Hiro_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/hiro_3654.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 1 - P1|801CF3E4": {
+   "module": "Kitty-N - Costume 1 - P1",
+   "entry": "801CF3E4",
+   "unit": "KittyN_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/kitty_n_2ED4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 1 - P2|801D6200": {
+   "module": "Kitty-N - Costume 1 - P2",
+   "entry": "801D6200",
+   "unit": "KittyN_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/kitty_n_2ED4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 2 - P1|801CF3E4": {
+   "module": "Kitty-N - Costume 2 - P1",
+   "entry": "801CF3E4",
+   "unit": "KittyN_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/kitty_n_2ED4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N - Costume 2 - P2|801D6200": {
+   "module": "Kitty-N - Costume 2 - P2",
+   "entry": "801D6200",
+   "unit": "KittyN_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/kitty_n_2ED4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P1|801CC69C": {
+   "module": "Heat - Costume 1 - P1",
+   "entry": "801CC69C",
+   "unit": "Heat_Ovl018C_C1_P1",
+   "source": "decomp/character_overlays/final_link/heat_018C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P2|801D3CF0": {
+   "module": "Heat - Costume 1 - P2",
+   "entry": "801D3CF0",
+   "unit": "Heat_Ovl018C_C1_P2",
+   "source": "decomp/character_overlays/final_link/heat_018C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P1|801CC69C": {
+   "module": "Heat - Costume 2 - P1",
+   "entry": "801CC69C",
+   "unit": "Heat_Ovl018C_C2_P1",
+   "source": "decomp/character_overlays/final_link/heat_018C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P2|801D3CF0": {
+   "module": "Heat - Costume 2 - P2",
+   "entry": "801D3CF0",
+   "unit": "Heat_Ovl018C_C2_P2",
+   "source": "decomp/character_overlays/final_link/heat_018C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P1|801CED28": {
+   "module": "Heat - Costume 1 - P1",
+   "entry": "801CED28",
+   "unit": "Heat_Ovl2818_C1_P1",
+   "source": "decomp/character_overlays/final_link/heat_2818.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P2|801D637C": {
+   "module": "Heat - Costume 1 - P2",
+   "entry": "801D637C",
+   "unit": "Heat_Ovl2818_C1_P2",
+   "source": "decomp/character_overlays/final_link/heat_2818.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P1|801CED28": {
+   "module": "Heat - Costume 2 - P1",
+   "entry": "801CED28",
+   "unit": "Heat_Ovl2818_C2_P1",
+   "source": "decomp/character_overlays/final_link/heat_2818.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P2|801D637C": {
+   "module": "Heat - Costume 2 - P2",
+   "entry": "801D637C",
+   "unit": "Heat_Ovl2818_C2_P2",
+   "source": "decomp/character_overlays/final_link/heat_2818.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P1|801CF4EC": {
+   "module": "Heat - Costume 1 - P1",
+   "entry": "801CF4EC",
+   "unit": "Heat_Ovl2FDC_C1_P1",
+   "source": "decomp/character_overlays/final_link/heat_2FDC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 1 - P2|801D6B40": {
+   "module": "Heat - Costume 1 - P2",
+   "entry": "801D6B40",
+   "unit": "Heat_Ovl2FDC_C1_P2",
+   "source": "decomp/character_overlays/final_link/heat_2FDC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P1|801CF4EC": {
+   "module": "Heat - Costume 2 - P1",
+   "entry": "801CF4EC",
+   "unit": "Heat_Ovl2FDC_C2_P1",
+   "source": "decomp/character_overlays/final_link/heat_2FDC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat - Costume 2 - P2|801D6B40": {
+   "module": "Heat - Costume 2 - P2",
+   "entry": "801D6B40",
+   "unit": "Heat_Ovl2FDC_C2_P2",
+   "source": "decomp/character_overlays/final_link/heat_2FDC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 1 - P1|801CDC50": {
+   "module": "Shorty - Costume 1 - P1",
+   "entry": "801CDC50",
+   "unit": "Shorty_Ovl1740_C1_P1",
+   "source": "decomp/character_overlays/final_link/shorty_1740.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 1 - P2|801D52A4": {
+   "module": "Shorty - Costume 1 - P2",
+   "entry": "801D52A4",
+   "unit": "Shorty_Ovl1740_C1_P2",
+   "source": "decomp/character_overlays/final_link/shorty_1740.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 2 - P1|801CDC50": {
+   "module": "Shorty - Costume 2 - P1",
+   "entry": "801CDC50",
+   "unit": "Shorty_Ovl1740_C2_P1",
+   "source": "decomp/character_overlays/final_link/shorty_1740.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 2 - P2|801D52A4": {
+   "module": "Shorty - Costume 2 - P2",
+   "entry": "801D52A4",
+   "unit": "Shorty_Ovl1740_C2_P2",
+   "source": "decomp/character_overlays/final_link/shorty_1740.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 1 - P1|801CEDF0": {
+   "module": "Shorty - Costume 1 - P1",
+   "entry": "801CEDF0",
+   "unit": "Shorty_Ovl28E0_C1_P1",
+   "source": "decomp/character_overlays/final_link/shorty_28E0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 1 - P2|801D6444": {
+   "module": "Shorty - Costume 1 - P2",
+   "entry": "801D6444",
+   "unit": "Shorty_Ovl28E0_C1_P2",
+   "source": "decomp/character_overlays/final_link/shorty_28E0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 2 - P1|801CEDF0": {
+   "module": "Shorty - Costume 2 - P1",
+   "entry": "801CEDF0",
+   "unit": "Shorty_Ovl28E0_C2_P1",
+   "source": "decomp/character_overlays/final_link/shorty_28E0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty - Costume 2 - P2|801D6444": {
+   "module": "Shorty - Costume 2 - P2",
+   "entry": "801D6444",
+   "unit": "Shorty_Ovl28E0_C2_P2",
+   "source": "decomp/character_overlays/final_link/shorty_28E0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hustle Kong - Costume 1 - P1|801CEB48": {
+   "module": "Hustle Kong - Costume 1 - P1",
+   "entry": "801CEB48",
+   "unit": "HustleKong_Ovl2638_C1_P1",
+   "source": "decomp/character_overlays/final_link/hustle_kong_2638.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hustle Kong - Costume 1 - P2|801D619C": {
+   "module": "Hustle Kong - Costume 1 - P2",
+   "entry": "801D619C",
+   "unit": "HustleKong_Ovl2638_C1_P2",
+   "source": "decomp/character_overlays/final_link/hustle_kong_2638.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hustle Kong - Costume 2 - P1|801CEB48": {
+   "module": "Hustle Kong - Costume 2 - P1",
+   "entry": "801CEB48",
+   "unit": "HustleKong_Ovl2638_C2_P1",
+   "source": "decomp/character_overlays/final_link/hustle_kong_2638.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hustle Kong - Costume 2 - P2|801D619C": {
+   "module": "Hustle Kong - Costume 2 - P2",
+   "entry": "801D619C",
+   "unit": "HustleKong_Ovl2638_C2_P2",
+   "source": "decomp/character_overlays/final_link/hustle_kong_2638.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 1 - P1|801CEE0C": {
+   "module": "McLoad - Costume 1 - P1",
+   "entry": "801CEE0C",
+   "unit": "McLoad_Ovl28FC_C1_P1",
+   "source": "decomp/character_overlays/final_link/mcload_28FC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 1 - P2|801D6460": {
+   "module": "McLoad - Costume 1 - P2",
+   "entry": "801D6460",
+   "unit": "McLoad_Ovl28FC_C1_P2",
+   "source": "decomp/character_overlays/final_link/mcload_28FC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 2 - P1|801CEE0C": {
+   "module": "McLoad - Costume 2 - P1",
+   "entry": "801CEE0C",
+   "unit": "McLoad_Ovl28FC_C2_P1",
+   "source": "decomp/character_overlays/final_link/mcload_28FC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "McLoad - Costume 2 - P2|801D6460": {
+   "module": "McLoad - Costume 2 - P2",
+   "entry": "801D6460",
+   "unit": "McLoad_Ovl28FC_C2_P2",
+   "source": "decomp/character_overlays/final_link/mcload_28FC.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P1|801CE250": {
+   "module": "Strike - Costume 1 - P1",
+   "entry": "801CE250",
+   "unit": "FL_Strike_PaletteRowA_C1_P1",
+   "source": "decomp/character_overlays/final_link/strike_1D40.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P2|801D58A4": {
+   "module": "Strike - Costume 1 - P2",
+   "entry": "801D58A4",
+   "unit": "FL_Strike_PaletteRowA_C1_P2",
+   "source": "decomp/character_overlays/final_link/strike_1D40.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P1|801CE250": {
+   "module": "Strike - Costume 2 - P1",
+   "entry": "801CE250",
+   "unit": "FL_Strike_PaletteRowA_C2_P1",
+   "source": "decomp/character_overlays/final_link/strike_1D40.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P2|801D58A4": {
+   "module": "Strike - Costume 2 - P2",
+   "entry": "801D58A4",
+   "unit": "FL_Strike_PaletteRowA_C2_P2",
+   "source": "decomp/character_overlays/final_link/strike_1D40.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P1|801CE300": {
+   "module": "Strike - Costume 1 - P1",
+   "entry": "801CE300",
+   "unit": "FL_Strike_PaletteRowB_C1_P1",
+   "source": "decomp/character_overlays/final_link/strike_1DF0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P2|801D5954": {
+   "module": "Strike - Costume 1 - P2",
+   "entry": "801D5954",
+   "unit": "FL_Strike_PaletteRowB_C1_P2",
+   "source": "decomp/character_overlays/final_link/strike_1DF0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P1|801CE300": {
+   "module": "Strike - Costume 2 - P1",
+   "entry": "801CE300",
+   "unit": "FL_Strike_PaletteRowB_C2_P1",
+   "source": "decomp/character_overlays/final_link/strike_1DF0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P2|801D5954": {
+   "module": "Strike - Costume 2 - P2",
+   "entry": "801D5954",
+   "unit": "FL_Strike_PaletteRowB_C2_P2",
+   "source": "decomp/character_overlays/final_link/strike_1DF0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P1|801CE3B0": {
+   "module": "Strike - Costume 1 - P1",
+   "entry": "801CE3B0",
+   "unit": "FL_Strike_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/strike_1EA0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 1 - P2|801D5A04": {
+   "module": "Strike - Costume 1 - P2",
+   "entry": "801D5A04",
+   "unit": "FL_Strike_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/strike_1EA0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P1|801CE3B0": {
+   "module": "Strike - Costume 2 - P1",
+   "entry": "801CE3B0",
+   "unit": "FL_Strike_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/strike_1EA0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike - Costume 2 - P2|801D5A04": {
+   "module": "Strike - Costume 2 - P2",
+   "entry": "801D5A04",
+   "unit": "FL_Strike_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/strike_1EA0.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 1 - P1|801D04F4": {
+   "module": "Kelly - Costume 1 - P1",
+   "entry": "801D04F4",
+   "unit": "FL_Kelly_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/kelly_3FE4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 1 - P2|801D7B48": {
+   "module": "Kelly - Costume 1 - P2",
+   "entry": "801D7B48",
+   "unit": "FL_Kelly_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/kelly_3FE4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 2 - P1|801D04F4": {
+   "module": "Kelly - Costume 2 - P1",
+   "entry": "801D04F4",
+   "unit": "FL_Kelly_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/kelly_3FE4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly - Costume 2 - P2|801D7B48": {
+   "module": "Kelly - Costume 2 - P2",
+   "entry": "801D7B48",
+   "unit": "FL_Kelly_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/kelly_3FE4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 1 - P1|801D0260": {
+   "module": "Comet - Costume 1 - P1",
+   "entry": "801D0260",
+   "unit": "FL_Comet_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/comet_3D50.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 1 - P2|801D78B4": {
+   "module": "Comet - Costume 1 - P2",
+   "entry": "801D78B4",
+   "unit": "FL_Comet_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/comet_3D50.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 2 - P1|801D0260": {
+   "module": "Comet - Costume 2 - P1",
+   "entry": "801D0260",
+   "unit": "FL_Comet_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/comet_3D50.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet - Costume 2 - P2|801D78B4": {
+   "module": "Comet - Costume 2 - P2",
+   "entry": "801D78B4",
+   "unit": "FL_Comet_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/comet_3D50.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P1|801CE74C": {
+   "module": "Pander - Costume 1 - P1",
+   "entry": "801CE74C",
+   "unit": "FL_Pander_DrawGlow_C1_P1",
+   "source": "decomp/character_overlays/final_link/pander_223C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P2|801D5DA0": {
+   "module": "Pander - Costume 1 - P2",
+   "entry": "801D5DA0",
+   "unit": "FL_Pander_DrawGlow_C1_P2",
+   "source": "decomp/character_overlays/final_link/pander_223C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P1|801CE74C": {
+   "module": "Pander - Costume 2 - P1",
+   "entry": "801CE74C",
+   "unit": "FL_Pander_DrawGlow_C2_P1",
+   "source": "decomp/character_overlays/final_link/pander_223C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P2|801D5DA0": {
+   "module": "Pander - Costume 2 - P2",
+   "entry": "801D5DA0",
+   "unit": "FL_Pander_DrawGlow_C2_P2",
+   "source": "decomp/character_overlays/final_link/pander_223C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P1|801CEB80": {
+   "module": "Pander - Costume 1 - P1",
+   "entry": "801CEB80",
+   "unit": "FL_Pander_RingStep_C1_P1",
+   "source": "decomp/character_overlays/final_link/pander_2670.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P2|801D61D4": {
+   "module": "Pander - Costume 1 - P2",
+   "entry": "801D61D4",
+   "unit": "FL_Pander_RingStep_C1_P2",
+   "source": "decomp/character_overlays/final_link/pander_2670.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P1|801CEB80": {
+   "module": "Pander - Costume 2 - P1",
+   "entry": "801CEB80",
+   "unit": "FL_Pander_RingStep_C2_P1",
+   "source": "decomp/character_overlays/final_link/pander_2670.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P2|801D61D4": {
+   "module": "Pander - Costume 2 - P2",
+   "entry": "801D61D4",
+   "unit": "FL_Pander_RingStep_C2_P2",
+   "source": "decomp/character_overlays/final_link/pander_2670.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P1|801CECC4": {
+   "module": "Pander - Costume 1 - P1",
+   "entry": "801CECC4",
+   "unit": "FL_Pander_DrawRing_C1_P1",
+   "source": "decomp/character_overlays/final_link/pander_27B4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 1 - P2|801D6318": {
+   "module": "Pander - Costume 1 - P2",
+   "entry": "801D6318",
+   "unit": "FL_Pander_DrawRing_C1_P2",
+   "source": "decomp/character_overlays/final_link/pander_27B4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P1|801CECC4": {
+   "module": "Pander - Costume 2 - P1",
+   "entry": "801CECC4",
+   "unit": "FL_Pander_DrawRing_C2_P1",
+   "source": "decomp/character_overlays/final_link/pander_27B4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Pander - Costume 2 - P2|801D6318": {
+   "module": "Pander - Costume 2 - P2",
+   "entry": "801D6318",
+   "unit": "FL_Pander_DrawRing_C2_P2",
+   "source": "decomp/character_overlays/final_link/pander_27B4.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P1|801CC654": {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "entry": "801CC654",
+   "unit": "FL_SushiBoy_DrawTrail_C1_P1",
+   "source": "decomp/character_overlays/final_link/sushi_boy_0144.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P2|801D3CA8": {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "entry": "801D3CA8",
+   "unit": "FL_SushiBoy_DrawTrail_C1_P2",
+   "source": "decomp/character_overlays/final_link/sushi_boy_0144.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P1|801CC654": {
+   "module": "Sushi Boy - Costume 2 - P1",
+   "entry": "801CC654",
+   "unit": "FL_SushiBoy_DrawTrail_C2_P1",
+   "source": "decomp/character_overlays/final_link/sushi_boy_0144.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P2|801D3CA8": {
+   "module": "Sushi Boy - Costume 2 - P2",
+   "entry": "801D3CA8",
+   "unit": "FL_SushiBoy_DrawTrail_C2_P2",
+   "source": "decomp/character_overlays/final_link/sushi_boy_0144.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P1|801D02C8": {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "entry": "801D02C8",
+   "unit": "FL_SushiBoy_SetRow_C1_P1",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3DB8.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P2|801D791C": {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "entry": "801D791C",
+   "unit": "FL_SushiBoy_SetRow_C1_P2",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3DB8.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P1|801D02C8": {
+   "module": "Sushi Boy - Costume 2 - P1",
+   "entry": "801D02C8",
+   "unit": "FL_SushiBoy_SetRow_C2_P1",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3DB8.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P2|801D791C": {
+   "module": "Sushi Boy - Costume 2 - P2",
+   "entry": "801D791C",
+   "unit": "FL_SushiBoy_SetRow_C2_P2",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3DB8.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P1|801D0374": {
+   "module": "Sushi Boy - Costume 1 - P1",
+   "entry": "801D0374",
+   "unit": "FL_SushiBoy_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3E64.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 1 - P2|801D79C8": {
+   "module": "Sushi Boy - Costume 1 - P2",
+   "entry": "801D79C8",
+   "unit": "FL_SushiBoy_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3E64.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P1|801D0374": {
+   "module": "Sushi Boy - Costume 2 - P1",
+   "entry": "801D0374",
+   "unit": "FL_SushiBoy_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3E64.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Sushi Boy - Costume 2 - P2|801D79C8": {
+   "module": "Sushi Boy - Costume 2 - P2",
+   "entry": "801D79C8",
+   "unit": "FL_SushiBoy_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/sushi_boy_3E64.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 1 - P1|801CDF9C": {
+   "module": "Michael Doi - Costume 1 - P1",
+   "entry": "801CDF9C",
+   "unit": "FL_MichaelDoi_Event_C1_P1",
+   "source": "decomp/character_overlays/final_link/michael_doi_1A8C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 1 - P2|801D55F0": {
+   "module": "Michael Doi - Costume 1 - P2",
+   "entry": "801D55F0",
+   "unit": "FL_MichaelDoi_Event_C1_P2",
+   "source": "decomp/character_overlays/final_link/michael_doi_1A8C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 2 - P1|801CDF9C": {
+   "module": "Michael Doi - Costume 2 - P1",
+   "entry": "801CDF9C",
+   "unit": "FL_MichaelDoi_Event_C2_P1",
+   "source": "decomp/character_overlays/final_link/michael_doi_1A8C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Michael Doi - Costume 2 - P2|801D55F0": {
+   "module": "Michael Doi - Costume 2 - P2",
+   "entry": "801D55F0",
+   "unit": "FL_MichaelDoi_Event_C2_P2",
+   "source": "decomp/character_overlays/final_link/michael_doi_1A8C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 1 - P1|801CEF68": {
+   "module": "Chichi and Sally - Costume 1 - P1",
+   "entry": "801CEF68",
+   "unit": "FL_ChichiSally_DrawLight_C1_P1",
+   "source": "decomp/character_overlays/final_link/chichi_sally_2A58.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 1 - P2|801D65BC": {
+   "module": "Chichi and Sally - Costume 1 - P2",
+   "entry": "801D65BC",
+   "unit": "FL_ChichiSally_DrawLight_C1_P2",
+   "source": "decomp/character_overlays/final_link/chichi_sally_2A58.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 2 - P1|801CEF68": {
+   "module": "Chichi and Sally - Costume 2 - P1",
+   "entry": "801CEF68",
+   "unit": "FL_ChichiSally_DrawLight_C2_P1",
+   "source": "decomp/character_overlays/final_link/chichi_sally_2A58.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Chichi and Sally - Costume 2 - P2|801D65BC": {
+   "module": "Chichi and Sally - Costume 2 - P2",
+   "entry": "801D65BC",
+   "unit": "FL_ChichiSally_DrawLight_C2_P2",
+   "source": "decomp/character_overlays/final_link/chichi_sally_2A58.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Bi-O Ending Host|801D5370": {
+   "module": "Bi-O Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_BiO",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Capoeira Ending Host|801D5370": {
+   "module": "Capoeira Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Capoeira",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Comet Ending Host|801D5370": {
+   "module": "Comet Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Comet",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Heat Ending Host|801D5370": {
+   "module": "Heat Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Heat",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Hiro Ending Host|801D5370": {
+   "module": "Hiro Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Hiro",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kelly Ending Host|801D5370": {
+   "module": "Kelly Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Kelly",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Kitty-N Ending Host|801D5370": {
+   "module": "Kitty-N Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_KittyN",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Robo-Z Gold Ending Host|801D5370": {
+   "module": "Robo-Z Gold Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_RoboZGold",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Shorty Ending Host|801D5370": {
+   "module": "Shorty Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Shorty",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Strike Ending Host|801D5370": {
+   "module": "Strike Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Strike",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  },
+  "Tsutomu Ending Host|801D5370": {
+   "module": "Tsutomu Ending Host",
+   "entry": "801D5370",
+   "unit": "FL_EndingHost_Event_Tsutomu",
+   "source": "decomp/character_overlays/final_link/ending_host_180C.c",
+   "retail": "pass",
+   "retail_states": 1000,
+   "ce": "pass",
+   "ce_states": 1000,
+   "final": "pass",
+   "final_states": 1000
+  }
+ }
+}

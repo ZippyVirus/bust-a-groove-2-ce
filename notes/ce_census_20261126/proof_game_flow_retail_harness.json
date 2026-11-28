@@ -1,0 +1,687 @@
+{
+ "module_id": "dbi_4",
+ "module": "Game Flow",
+ "kind": "retail harness evidence",
+ "source": "claude/gameflow-decomp-20261125 tools/game_flow_diff.py + tools/game_flow_directed.py (retail C in src/game_flow_retail against the USA bytes; captured and synthetic states, fuzz), merged into candidate-20261110 (f5a6225b); evidence file decomp/game_flow/retail_evidence.json at 107e49bc0b4af1f5916caa02036cc5907c591eaa",
+ "retail_harness": {
+  "800968CC": {
+   "name": "Campaign_RecordClearUnlocks",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "8009999C": {
+   "name": "Chart_Load",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "80099280": {
+   "name": "Command_SelectNext",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "80092D88": {
+   "name": "Continue_DrawCountdown",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80092E78": {
+   "name": "Continue_DrawGameOver",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80099DC0": {
+   "name": "Cpu_AdvanceCommandInput",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "800976AC": {
+   "name": "Dancer_StartVibration",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "8009901C": {
+   "name": "FeverTime_Begin",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": "pass"
+  },
+  "80099190": {
+   "name": "FeverTime_Update",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": "pass"
+  },
+  "80096A94": {
+   "name": "GameFlow_FinishMatch",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800972BC": {
+   "name": "GameFlow_Init",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80096E04": {
+   "name": "GameFlow_Update",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097B14": {
+   "name": "Hiro_PlayVoice",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800918D4": {
+   "name": "HudPopup_DrawGlyph",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800917B0": {
+   "name": "HudPopup_DrawGlyphs",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800916F8": {
+   "name": "HudPopup_DrawMissText",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80092524": {
+   "name": "HudPopup_DrawSpinningGlyph",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80091F40": {
+   "name": "HudPopup_InitGlyphs",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80091C00": {
+   "name": "HudPopup_JitterGlyph",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80091F38": {
+   "name": "HudPopup_JitterNone",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "800915DC": {
+   "name": "HudPopup_LayoutGlyphs",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80091128": {
+   "name": "HudPopup_ResetSide",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80091538": {
+   "name": "HudPopup_Spawn",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800915A8": {
+   "name": "HudPopup_StartMissText",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80092098": {
+   "name": "HudPopup_UpdateGlyphs",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800911EC": {
+   "name": "HudPopup_UpdateSide",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80098610": {
+   "name": "Hud_AddResetDrawMode",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800953D4": {
+   "name": "Hud_AnimateAttackStock",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80095004": {
+   "name": "Hud_DrawAttackStockP1",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800951F0": {
+   "name": "Hud_DrawAttackStockP2",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80093CA0": {
+   "name": "Hud_DrawBothSides",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800958F4": {
+   "name": "Hud_DrawButtonPopup",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097DA0": {
+   "name": "Hud_DrawCommandFrame",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800981D4": {
+   "name": "Hud_DrawCommandRow",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80092818": {
+   "name": "Hud_DrawJitterWord",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "80093AD4": {
+   "name": "Hud_DrawMatchOverlay",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80093D88": {
+   "name": "Hud_DrawNameLabel",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80094B44": {
+   "name": "Hud_DrawScore",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80093FA4": {
+   "name": "Hud_DrawScorePanelP1",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800940FC": {
+   "name": "Hud_DrawScorePanelP2",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80092C44": {
+   "name": "Hud_DrawStageNumber",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80093954": {
+   "name": "Hud_ResetMatchState",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800946D8": {
+   "name": "Hud_ScoreColorForScore",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009424C": {
+   "name": "Hud_UpdateScorePanelColors",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8008F864": {
+   "name": "LampMeter_Init",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8008FA3C": {
+   "name": "LampMeter_Update",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800905B8": {
+   "name": "LampMeter_UpdateMatchFinale",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "800977F4": {
+   "name": "LoopSfx_FadeDown",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097778": {
+   "name": "LoopSfx_FadeSwell",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "800977B4": {
+   "name": "LoopSfx_FadeUp",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800976E4": {
+   "name": "LoopSfx_StartPair",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097834": {
+   "name": "LoopSfx_UpdateFade",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800988CC": {
+   "name": "MatchEnd_DecideWinner",
+   "result": "pass",
+   "cases": 26,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "80098F04": {
+   "name": "MatchEnd_WaitIdleAndBranch",
+   "result": "pass",
+   "cases": 26,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "800962F4": {
+   "name": "Match_Prepare",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "80099748": {
+   "name": "Match_ResetState",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "80099270": {
+   "name": "Match_SetExitPhase",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "80098740": {
+   "name": "Match_StartMusic",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80096A58": {
+   "name": "Match_StopAudio",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800966A4": {
+   "name": "Match_Update",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "8009A058": {
+   "name": "Match_UpdateFrame",
+   "result": "FAIL",
+   "cases": 264,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80098864": {
+   "name": "Match_WaitBeatIndex",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80098894": {
+   "name": "Match_WaitBeatPassed",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80098834": {
+   "name": "Match_WaitIntroTime",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097384": {
+   "name": "Pad_ReadPressedCheckConnected",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009747C": {
+   "name": "Pause_CheckOpen",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009752C": {
+   "name": "Pause_UpdateMenu",
+   "result": "pass",
+   "cases": 26,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80090EA8": {
+   "name": "PolyFT4_DrawRotScaledCentered",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800919F8": {
+   "name": "PolyFT4_DrawScaledCenteredY85",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80095520": {
+   "name": "PolyGT4_DrawGradientRect",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80095704": {
+   "name": "PolyGT4_DrawGradientRectMirrored",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009DDE0": {
+   "name": "PracticeResult_DrawAndInput",
+   "result": "pass",
+   "cases": 39,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "8009DDD4": {
+   "name": "PracticeResult_ResetChoice",
+   "result": "pass",
+   "cases": 13,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009DD08": {
+   "name": "PracticeResult_StartReplayMusic",
+   "result": "pass",
+   "cases": 13,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009E2F0": {
+   "name": "PracticeResult_Update",
+   "result": "pass",
+   "cases": 39,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "8009DDA8": {
+   "name": "PracticeResult_WaitReplayEnd",
+   "result": "pass",
+   "cases": 39,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009DB04": {
+   "name": "Practice_DrawHud",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "8009E568": {
+   "name": "Practice_ExitToMenu",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "8009E8AC": {
+   "name": "Practice_Init",
+   "result": "pass",
+   "cases": 13,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009D824": {
+   "name": "Practice_LoadScene",
+   "result": "pass",
+   "cases": 26,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "8009E5D0": {
+   "name": "Practice_Update",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "80093840": {
+   "name": "Result_DrawDraw",
+   "result": "pass",
+   "cases": 13,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80092FB8": {
+   "name": "Result_DrawLose1P",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80093404": {
+   "name": "Result_DrawP1Wins",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "80093620": {
+   "name": "Result_DrawP2Wins",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "800931E0": {
+   "name": "Result_DrawWin1P",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": null
+  },
+  "80095F90": {
+   "name": "RetryMenu_Draw",
+   "result": "pass",
+   "cases": 26,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "800986A8": {
+   "name": "Score_UpdateTier",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097AAC": {
+   "name": "Sfx_PlayQueuedOnBeat",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097C40": {
+   "name": "TimingGauge_BuildTimes",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80098000": {
+   "name": "TimingGauge_Draw",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097C98": {
+   "name": "TimingGauge_ScaleToPixels",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80097D08": {
+   "name": "TimingGauge_TimeToX",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009D594": {
+   "name": "VsMatch_Exit",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "8009D7B8": {
+   "name": "VsMatch_Init",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": null
+  },
+  "80099B5C": {
+   "name": "VsMatch_LoadScene",
+   "result": "pass",
+   "cases": 52,
+   "states": "captured",
+   "path_forcing": "pass"
+  },
+  "8009D65C": {
+   "name": "VsMatch_Update",
+   "result": "pass",
+   "cases": 26,
+   "states": "synthetic",
+   "path_forcing": "pass"
+  }
+ }
+}
