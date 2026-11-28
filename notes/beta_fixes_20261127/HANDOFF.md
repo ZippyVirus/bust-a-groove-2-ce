@@ -134,3 +134,17 @@ Canonical Studio still has the old bytes. Under the Studio lock (`python tools/m
 then export, compare with this branch's `patches/ghidra/edits.json`, merge into candidate-20261110 and rebuild the
 shared candidate. Restore the CRLF mirror (`notes/combat_rebalance_20261117/tools/crlf_mirror.py restore`) and the
 generator-rewritten tracked files before committing.
+## Integrated (2026-11-28)
+
+- Canonical Studio: subtitles (`apply_ending_studio_edits.py --from studio_edits_before.json`), `robo1_studio.py
+  --apply`, `ending_height.py --apply`, `port_clip_reset.py --apply`, all under `multi_llm.py run --resource ghidra`
+  (`studio_integrate.py`, log `studio_integrate.log`); every patched program saved; the fresh export equals this
+  branch's `patches/ghidra/edits.json` in all 94 components.
+- Commit 26ed78b5 on `claude/beta-fixes-20261127` (not pushed, not merged into candidate-20261110).
+- Candidate: `ce_build.py build --experiment community` in this worktree (`build_candidate.log`, gate OK, OneDrive copy
+  SHA256-verified), copied into the shared `BAG2_build/candidate`: BAG2CE_USA.bin sha256 a5ecf1cc..., 80MIN
+  2faaf594..., byte-identical to test image beta3 (cold-booted, stage-25 Jammers). Pitfall: a junction for
+  `BAG2_build/candidate` is refused ("Ghidra edits may only write inside BAG2_build"); build into the worktree's own
+  folder and copy.
+- Not in this candidate: `claude/robo-end-camera-20261128` (Robo-Z result camera) and
+  `claude/credit-signature-20261128` (ZippyVirus credit), both from side sessions, unmerged.
