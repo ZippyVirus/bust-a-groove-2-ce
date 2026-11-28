@@ -54,6 +54,8 @@ int Xa_Play(int track, int loop)
         return -1;
     CdControl(CdlMute, 0, 0);
     filter[0] = 1;                                     /* file number 1: every BAG2 XA file is written as file 1   */
+    /* CE 2026-11-27 (tools/xa_regroup.py): XaMap_Channel then overwrites it with (XaMap[track] & 8) | 1, i.e. 1 for an
+     * even physical file index and 9 for an odd one, the number the regroup writes into that file's sectors. */
     /* retail: filter[1] = track & 7; */
     filter[1] = XaMap_Lookup(track) & 7;               /* NEW CE hook 800357D0 `j stubA` replaces `andi v1,s1,7`   */
     g_XaChannel = filter[1];                           /* 8008B7FD                                                 */

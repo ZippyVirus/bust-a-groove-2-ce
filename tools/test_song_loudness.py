@@ -33,12 +33,17 @@ class SongLoudness(unittest.TestCase):
  def test_built_track_uses_reviewed_groups_and_preserves_native_metadata(self):
   import xml.etree.ElementTree as ET
   # The wrapper's generated XA replacement is exactly what its XML mounts.
+  # Since 2026-11-27 the XA regroup (tools/xa_regroup.py) moves the song (input slot BUST2_04 channel 3 = 27) to the
+  # slot its plan records, under that file's number; only the subheader file/channel bytes may change.
+  import json,xa_regroup as R
+  slot=json.loads(R.PLAN.read_text())['R']['27'];name=R.FILES[slot>>3];ch=slot&7;fnum=R.file_number(slot>>3)
   xml=ET.parse(ce_paths.CANDIDATE/'BAG2CE_USA.xml')
-  path=Path(next(x.get('source') for x in xml.iter('file') if x.get('name')=='BUST2_04.XA'))
+  path=Path(next(x.get('source') for x in xml.iter('file') if x.get('name')==name))
   if not path.exists():self.skipTest('build not generated')
-  raw=path.read_bytes();sectors=[raw[i:i+2336] for i in range(0,len(raw),2336) if raw[i+1]==3 and raw[i+2]&4]
+  raw=path.read_bytes();sectors=[raw[i:i+2336] for i in range(0,len(raw),2336) if raw[i+1]==ch and raw[i+2]&4]
   self.assertEqual(len(sectors),2185)
   self.assertEqual(S.sha(b''.join(s[8:2312] for s in sectors)),self.recipe['authored_payload_sha256'])
   for old,new in zip(self.native,sectors):
-   self.assertEqual(old[:8],new[:8]);self.assertEqual(old[2312:2332],new[2312:2332])
+   self.assertEqual((new[0],new[1],new[4],new[5]),(fnum,ch,fnum,ch))
+   self.assertEqual(old[2:4]+old[6:8],new[2:4]+new[6:8]);self.assertEqual(old[2312:2332],new[2312:2332])
 if __name__=='__main__':unittest.main()

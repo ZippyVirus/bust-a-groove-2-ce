@@ -1,0 +1,18 @@
+archive compacted: 21539 unreferenced sectors removed, 30769 left
+relinked: 20067 words changed; image 0x51000 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+Traceback (most recent call last):
+  File "C:\workspace\candidate-build-20261112\tools\check_port_compatibility.py", line 171, in <module>
+    report=validate(ce_paths.CANDIDATE)
+  File "C:\workspace\candidate-build-20261112\tools\check_port_compatibility.py", line 164, in validate
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_stage_bonus_bridge','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_shorty1_port','test_shorty1_overlay','test_shorty1_stage','test_hiro1_port','test_hiro1_overlay','test_hiro1_stage','test_kittyn1_port','test_kittyn1_overlay','test_kittyn1_stage','test_robo1_port','test_robo1_overlay','test_robo1_stage','test_robo1_studio','test_stage11_view','test_stage11_two_giants','test_capoeira1_port','test_capoeira1_overlay','test_capoeira1_stage','test_columbo1_port','test_columbo1_overlay','test_soundtrack_songs','test_sound_soundtrack','test_xa_extend','test_xa_track_map','test_archive_lzb','test_song_charts','test_xa_encode','test_song_title','test_roster_template_branches','test_victim_framing','test_port_registry','test_ending_subtitles','test_ported_ending','test_port_floor_contact','test_port_reflect','test_frida_hamm_ids','test_vs_first_groove','test_stage_overlay_limit','test_port_voices','test_end_pose_count','test_vs_portraits'])
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 207, in loadTestsFromNames
+    suites = [self.loadTestsFromName(name, module) for name in names]
+              ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\unittest\loader.py", line 137, in loadTestsFromName
+    module = __import__(module_name)
+  File "C:\workspace\candidate-build-20261112\tools\test_rival_pool.py", line 26, in <module>
+    offset,length=G.span(data,loc);body=data[offset:offset+length]
+                  ~~~~~~^^^^^^^^^^
+  File "C:\workspace\candidate-build-20261112\tools\ce_ghidra.py", line 49, in span
+    raise ValueError('Archive entry outside its container')
+ValueError: Archive entry outside its container

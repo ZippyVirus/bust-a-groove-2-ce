@@ -43,6 +43,67 @@ and screenshots in this project's `notes/`. Original discs and `extracted/` are
 inputs and must remain untouched. Older research directories already inside the
 build root are not current disc releases.
 
+## Disc size limit (real hardware, user rules 2026-11-27)
+
+CE must burn and run on real consoles, including early PS2s (SCPH-10000..39004) in PS1 mode.
+**80-minute CD-Rs are the primary burn target** (the most available media). `tools/disc_layout.py`
+lays out the USA image and enforces these rules; the build fails when they break. Record:
+`notes/disc_71min_20261127/HANDOFF.md`.
+
+- **Game data ends by 71:00** (image sector 319,350, `DATA_LIMIT_SECTORS`). Check the
+  headroom in `BAG2_build/candidate/DISC_LAYOUT.json` (`data_headroom_sectors`) before adding a
+  port, song, movie or anything else that grows the disc. 2026-11-27 after the XA regroup and the
+  BUST2.BIN compression: data ends at 268,437 (59:41), headroom 50,913 sectors (about 11 minutes). Why 71:00 on an 80-minute disc: early PS2 drives seek with a table for
+  standard density and overshoot on 80-minute media by up to about 80/71 (estimate), so a seek aimed
+  at 71:00 lands near 80:00. Data past 71:00 can overshoot off the burned area.
+- **Burned padding after the last file is mandatory.** `BAG2CE_USA_80MIN.bin` (burn this one to
+  80-minute CD-Rs) is padded to 79:30 (`END_80_SECTORS`, never less than 27,000 sectors, psx80mp's
+  6 minutes). `BAG2CE_USA.bin` (emulators, 74-minute CD-Rs) ends with retail's 13,500. A seek that
+  lands past the burned area hangs the drive. Never shrink or drop the padding, never put files
+  after it, and never raise `DATA_LIMIT_SECTORS` to make room.
+- **Seek-sensitive data stays inward.** Physical order: SYSTEM.CNF, SLUS, BUST2.BIN, the opening
+  movie, then the XA files normal play reads (every soundtrack song and retail tracks 0..31 through
+  the CE track map: BUST2_01..04, E01, E02, E06, E19, E21, E22; `disc_layout.play_files()`), then the
+  ending-only XA files. Normal play ends at sector 228,536 (50:49). New streamed content goes into
+  the play group automatically when it is registered as a soundtrack song; anything else that normal
+  play reads must be added to `xa_regroup.play_tracks()`. Disc files are found by name
+  (`CdSearchFile` into the position table), so never hard-code a sector number.
+- **XA regroup (`tools/xa_regroup.py`, every build).** Every reachable XA channel is repacked by
+  length into as few files as possible (play group first), identical channels are stored once,
+  unused file names share one extent, and `xa_track_map.final_table()` links the composed map.
+  Even file indexes are written as XA file 1, odd ones as file 9, and the CE `XaMap_Channel` stub
+  sets the CdlSetfilter file number by the same parity, so a track's read-ahead never plays the next
+  file. The regroup verifies every track's audio before/after; also check a burn image with
+  `python tools/xa_audio_hashes.py compare OLD.bin NEW.bin`. Lossless: no audio is re-encoded.
+  Port tools still lay songs into the 28 input files (`tools/xa_extend.py`); the regroup runs after.
+- **BUST2.BIN compression (disc copies only, every build).** `tools/archive_dir.py package_disc` writes
+  `BAG2_build/candidate/disc/BUST2.BIN` (rows LZB-compressed when that saves a sector; format
+  `decomp/main_executable/c_build/lzb.h`, encoder `tools/lzb.py`) and `disc/SLUS_011.59` (its baked
+  RAM directory, roster record entries remapped). `files/` stays uncompressed: tools, tests and Studio
+  read it as before; the image uses `disc/`. The PS1 decodes a row in place in its own read buffer
+  (`archive_dir.c` Archive_PollRead, hand-written MIPS: keep `stage_speed.load_delay_hazards` clean,
+  unicorn tests cannot see load delays) and reads the same sector span as before. The RAM directory is
+  baked into the executable (Archive_OpenToc only finds BUST2.BIN). Gate: `tools/test_archive_lzb.py`
+  (every row through the real loader code). New reads of BUST2.BIN must go through Archive_StartRead +
+  Archive_PollRead/Archive_LoadEntry; a disc-side tool reading `disc/BUST2.BIN` uses
+  `archive_dir.row_bytes()` or `archive_dir.expanded()`.
+- **Identical files share one extent** (the regroup's unused XA names); duplicates must be the
+  last files on the disc (`disc_layout.finish` checks).
+- **When content does not fit**, free space losslessly first (no re-encoding, user rule
+  2026-11-12) or ask the user; do not trim the padding. A second disc is not an option (user,
+  2026-11-27). Built: the XA regroup (36,808 sectors) and BUST2.BIN compression (14,276 sectors).
+  Left: a stronger codec (zlib bound about 19,000 vs LZB's 14,276; the decoder must stay in the 404
+  bytes of `.open` or find other resident room), duplicate BUST2.BIN sub-rows (about 7,900, loader
+  change). Re-measure the planned scope against the headroom before porting.
+- **Check images meant for burning** with `python tools/disc_audit.py IMAGE.bin`: sync, MSF,
+  subheaders, EDC/ECC on every sector (exit 1 on any error). DuckStation ignores EDC/ECC and
+  does not model seeks, so an emulator pass does not prove a burn works.
+- **Burning advice for testers:** `BAG2CE_USA_80MIN.cue` on 80-minute CD-Rs (quality brands:
+  Verbatim AZO, Taiyo Yuden/CMC Pro TY; avoid unbranded, black or coloured discs);
+  `BAG2CE_USA.cue` on 74-minute CD-Rs. Disc-at-once from the cue, about 8x-16x, verify after
+  burning. PS2 browser PS1 options: Disc Speed and Texture Mapping both Standard. POPStarter
+  (USB/HDD .VCD) emulates the PS1 in software and does not test the disc layout.
+
 ## Main editing workflow
 
 Use `BAG2_ghidra/BAG2CE_Studio.gpr` as the CE editing workspace. Open it with

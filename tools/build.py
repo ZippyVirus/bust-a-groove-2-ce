@@ -114,12 +114,10 @@ def apply_patches(patches, region, src_dir, build_dir, replace=None):
     return copies
 
 
-# NEW CE (2026-11-12): the retail disc ends with DUMMY.BIN, 13,500 sectors of zeros that no game file names
-# (purpose unverified; the usual reason is to keep real data off the outer edge and give the drive something to
-# run into after the last streamed file). CE needs the room, so the file is left out and the image ends with
-# END_GUARD_SECTORS of dummy sectors instead (6 s at double speed; retail has 150 after DUMMY.BIN).
-DROPPED_FILES = ('DUMMY.BIN',)
-END_GUARD_SECTORS = 900
+# NEW CE: the USA image layout for real hardware (opening movie inward, DUMMY.BIN replaced by burned padding
+# written after mkpsxiso, identical files sharing one extent, 71:00 data limit) lives in tools/disc_layout.py.
+# History: 2026-11-12 dropped DUMMY.BIN for a 900-sector guard; 2026-11-27 replaced that guard (a PS2 could
+# not start the movie from an 80-minute CD-R, notes/disc_71min_20261127/HANDOFF.md).
 
 
 def write_xml(src_xml, region, src_dir, copies, out_xml, slim=False):
@@ -140,14 +138,9 @@ def write_xml(src_xml, region, src_dir, copies, out_xml, slim=False):
                 walk(child, os.path.join(rel, child.get('name')) if rel else child.get('name'))
     for dt in root.iter('directory_tree'):
         walk(dt, '')
-        if not slim:
-            continue
-        for child in [c for c in dt if c.tag == 'file' and c.get('name') in DROPPED_FILES]:
-            dt.remove(child)
-        guards = [c for c in dt if c.tag == 'dummy']
-        if len(guards) != 1 or guards[0] is not dt[-1]:
-            raise ValueError('expected one <dummy> element, at the end of the disc')
-        guards[0].set('sectors', str(END_GUARD_SECTORS))
+        if slim:
+            import disc_layout
+            disc_layout.arrange(dt)
     tree.write(out_xml)
 
 
@@ -344,6 +337,14 @@ def main():
         os.makedirs(prelink, exist_ok=True)
         for name in ('SLUS_011.59', 'BUST2.BIN'):
             shutil.copyfile(copies[name], os.path.join(prelink, name))
+        # NEW CE (2026-11-27): repack every XA channel by length (tools/xa_regroup.py, lossless, verified per track);
+        # the final link below installs the composed track map from its plan.
+        import xa_regroup
+        regrouped, regroup_plan = xa_regroup.regroup(xa_regroup.inputs_from(replace, src_dir))
+        for name, path in regrouped.items():
+            replace['XA/' + name] = str(path)
+        print(f"  XA regroup: {regroup_plan['sectors_before']:,} -> {regroup_plan['sectors_after']:,} sectors, "
+              f"{regroup_plan['used_files']} files, every track verified")
         relayout.apply(dict(copies), dict(copies))
         relinked = True
         # Whole-program decomp (opt-in, docs/DECOMP_PROJECT.md): BAG2CE_DECOMP=select installs the select
@@ -355,8 +356,27 @@ def main():
         # ... and the check that the relinked extension equals the same code linked at final addresses.
         if gf_extension:
             game_flow_extension.install_extension(dict(copies), prelink, a.out)
+    disc = {}
+    if relinked:
+        # NEW CE (2026-11-27): the disc gets LZB-compressed BUST2.BIN rows and an executable whose baked RAM directory
+        # matches them (tools/archive_dir.py package_disc); files/ stays the uncompressed pair every tool reads.
+        import archive_dir
+        with open(copies['SLUS_011.59'], 'rb') as stream:
+            exe_bytes = stream.read()
+        with open(copies['BUST2.BIN'], 'rb') as stream:
+            bin_bytes = stream.read()
+        disc_exe, disc_bin, disc_report = archive_dir.package_disc(exe_bytes, bin_bytes)
+        os.makedirs(os.path.join(a.out, 'disc'), exist_ok=True)
+        for name, body in (('SLUS_011.59', disc_exe), ('BUST2.BIN', disc_bin)):
+            disc[name] = os.path.join(a.out, 'disc', name)
+            with open(disc[name], 'wb') as stream:
+                stream.write(body)
+        with open(os.path.join(a.out, 'disc', 'PACKAGE.json'), 'w') as stream:
+            json.dump(disc_report, stream, indent=2)
+        print(f"  BUST2.BIN compressed for the disc: {disc_report['sectors_before']:,} -> "
+              f"{disc_report['sectors_after']:,} sectors, {disc_report['compressed_rows']} rows")
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
-    write_xml(src_xml, region, src_dir, {**replace, **copies}, out_xml, slim=region == 'USA' and not a.no_patches)
+    write_xml(src_xml, region, src_dir, {**replace, **copies, **disc}, out_xml, slim=region == 'USA' and not a.no_patches)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
     out_cue = os.path.join(a.out, f'BAG2CE_{region}.cue')
     if not os.path.exists(a.mkpsxiso):
@@ -364,6 +384,9 @@ def main():
     r = subprocess.run([a.mkpsxiso, '-y', '-q', '-o', out_bin, '-c', out_cue, out_xml])
     if r.returncode != 0:
         sys.exit("mkpsxiso failed")
+    if region == 'USA' and not a.no_patches:
+        import disc_layout
+        disc_layout.finish(out_bin, out_cue, a.out)
 
     with open(os.path.join(a.out, 'MANIFEST.txt'), 'w', encoding='utf-8') as m:
         m.write(f"Bust a Groove 2 CE build ({region})\n\n")

@@ -35,6 +35,10 @@ try {
     }
     $names = @('BAG2CE_USA.bin', 'BAG2CE_USA.cue')
     $receipt = Get-Content -LiteralPath (Join-Path $candidate 'BUILD.json') -Raw | ConvertFrom-Json
+    # The 80-minute CD-R image (tools/disc_layout.py) is copied too when the build made one.
+    if ($null -ne $receipt.PSObject.Properties['BAG2CE_USA_80MIN.bin']) {
+        $names += @('BAG2CE_USA_80MIN.bin', 'BAG2CE_USA_80MIN.cue')
+    }
     $hashes = @{}
     # Validate both files before creating the destination or replacing anything.
     foreach ($name in $names) {

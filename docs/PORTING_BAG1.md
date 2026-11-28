@@ -105,6 +105,13 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
 
 ## 0. Ground rules
 
+- **Disc size limit (user rule, 2026-11-27).** A port's songs, stage and assets must fit
+  within the 71:00 data limit; check `data_headroom_sectors` in
+  `BAG2_build/candidate/DISC_LAYOUT.json` before planning the port, and stop and ask the
+  user when it does not fit. Never trim the burned end padding to make room
+  (`docs/BUILD_WORKFLOW.md` "Disc size limit"). Register every port song as a
+  soundtrack song (track map entry) so `disc_layout.play_files()` keeps its XA
+  file in the inner, normal-play group; 80-minute CD-Rs are the primary target.
 - **No BAG1 2D artwork (user rule, 2026-10-28).** Never take 2D artwork from
   the BAG1 discs for a port: no character-select or VS name text/labels and no
   portraits (BAG1 `P_*A1` children 0-2: the 162x80 portrait, the 120x18 name
@@ -1659,6 +1666,29 @@ Record: `notes/robo1_stage_fixes_20261119/HANDOFF.md`.
   wrapper must reset the same state.
 - **Small-vs-small camera on stage 25** sits near rooftop height in the director's shots; the eye is lifted by a
   quarter of its horizontal distance to the target while no giant dances (song started, not Fever/results).
+
+### Beta report fixes (2026-11-27): shared findings
+
+Record: `notes/beta_fixes_20261127/HANDOFF.md`.
+- **Rider-view picks must not set stage-11 event flags (Jammer crash on stage 25).** BAG2 Heat, Tsutomu, Columbo,
+  Shorty and Michael Doi answer a hit on the stage-11 rider by setting a private flag in their own overlay; a per-frame
+  routine turns it into `801E3C78(4, 0, 0, 8)` (BAG2 stage 11's helicopter / claw event) gated by the flag ALONE, not
+  by a kind test. Moving their kind test to the rider view (+3) made the call run on Robo-Z (1G)'s stage, where
+  801E3C78 is BAG1 ST_ROBO crowd code: the game faulted at the hit (EPC 801E3D50 / garbage). `stage11_view.select()`
+  now skips any kind test whose 11 arm stores a flag that `stage_call_flags()` finds gating a call into the stage
+  window without a real kind test (10 tests, 20 words with costume 2). A new port or a new rider-view site must keep
+  this rule; `notes/beta_fixes_20261127/scan_rider_flags.py` lists the paths.
+- **Ending height table (black credits).** The ending actor-script step adds `g_EndingHeight[id]` (Stage Play
+  8009A17C, 18 entries: hidden characters' ending models are lifted) to the winner's record Y. Ported ids (>= 18) read
+  past it (Frida -32759, Hamm +32008, Gas-O +5508, roster slots 0x801D): the winner stood far off the studio floor and
+  the camera followed him into empty space. `tools/ending_height.py` adds nothing for ids >= 18 (ports dance in their
+  match models, which stand on the floor). Any new per-character ending table must be checked the same way
+  (`decomp/endings/readable/ending_identity.c`).
+- **Clip-start prop reset.** BAG2 and BAG1 both send a dancer's overlay its prop resets when a clip starts (events
+  1, 4, then per character through a jump table: Strike 0x44D/0x44F/0x457/0x459; BAG1 Hamm and Burger Dog
+  0x514/0x516). Ported ids fall outside BAG2's 17-entry table, so a port whose clips draw a prop and rely on that reset
+  keeps it forever (Strike (1G)'s guns). `tools/port_clip_reset.py` routes id 24 to Strike's case; check a new port's
+  clip events (`notes/strike1_port/research/clip_events.py`) for props that are only ever put away by the reset.
 
 ## 7a. Adding a character (2026-11-02, read this first)
 

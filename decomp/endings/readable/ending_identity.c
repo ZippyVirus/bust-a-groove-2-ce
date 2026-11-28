@@ -64,3 +64,31 @@ int CE_EndingModelGameType(u8 packed /* a2 */)
  * NEW CE (2026-11-06): both index with CE_EndingActorIndex(actor). Without it ids >= 18 jumped to whatever
  * followed the table (runtime: AdEL at 000E08FF). Frida and Hamm now get the no-op handler as well (they
  * already had id 12's scripts and effects; before, they ran Heat's handler). */
+
+/* ---- Ending actor-script step (Stage Play 8009316C..80093318), decompiled 2026-11-27 from the Studio bytes ----
+ * Per frame, every slot-5 actor record whose time (+0, s32) has come (<= g_EndingTimer 801C9EA0) is queued for its
+ * actor slot (+4: 0 = the winner, 1 = its partner, 2 = the host, 3 = the host's partner) in a 16-entry ring of 20-byte
+ * entries per slot (g_EndingActorRing 801C99A8 + slot * 0x140, write index 801C9D78[slot], read index 801C9D68[slot];
+ * the reader at 80093B10 places the actor at x/y/z and starts the clip). Record layout read here: +5..+7 bytes,
+ * +8 u16, +0xA..+0x11 x/y/z (s16) copied to entry +6..+0xB, +0x14 s32; the record stride is 0x18.
+ *
+ *     for (r = g_EndingRecord; r->time >= 0 && r->time <= g_EndingTimer; r++) {
+ *         slot = r->slot;  w = (g_RingWrite[slot] + 1) & 15;
+ *         if (w == g_RingRead[slot]) break;                       // ring full
+ *         e = &g_EndingActorRing[slot][g_RingWrite[slot]];
+ *         e->b0 = r->b5; e->b1 = r->b6; e->b2 = r->b7; e->u4 = r->u8; e->x = r->x; e->y = r->y; e->z = r->z;
+ *         e->word = r->w14;
+ *         id = g_PlayerCharacter[g_ActiveSide];                     // 8005FB90[8005FBB8]
+ *         if (slot == 0 || slot == 2)
+ *             e->y += g_EndingHeight[id];                           // 8009A17C, u16[18]
+ *         g_RingWrite[slot] = w;
+ *     }
+ *
+ * g_EndingHeight = { 0 x 12, -80, -90, -150, -30, -240, -140 }: the hidden characters' ending-only models (rows 471..)
+ * stand that much lower than the match models. NEW CE (tools/ending_height.py, 2026-11-27, beta report: black credits
+ * for Frida / Columbo (1G), Gas-O far below the camera): ids >= 18 add nothing. Ported winners dance in their own
+ * match models (CE_EndingModelGameType), which stand on the floor like ids 0..11; before, the index read the pointer
+ * table after g_EndingHeight (Frida 19: -32759, Hamm 20: +32008, Gas-O 22: +5508, roster slots: -32739 = 0x801D).
+ * Rewritten words 800932A8..800932D0; the retail slot test (beqz s0 / li v0, 2 / bne s0, v0) became
+ * `andi v0, s0, 0xFFFD; bnez v0` to make room for `sltiu v0, v1, 18; beqz v0`. Gate:
+ * test_ported_ending.test_ported_winner_height (runs the shipped words in unicorn). */

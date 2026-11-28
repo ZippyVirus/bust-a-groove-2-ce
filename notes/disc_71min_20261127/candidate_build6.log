@@ -1,0 +1,216 @@
+...
+----------------------------------------------------------------------
+Ran 3 tests in 3.326s
+
+OK
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 0.036s
+
+OK
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.297s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 1.962s
+
+OK
+..............
+----------------------------------------------------------------------
+Ran 14 tests in 6.773s
+
+OK
+....
+----------------------------------------------------------------------
+Ran 4 tests in 32.207s
+
+OK
+Timing code/data plus entry veneers: 58816 bytes, capacity 58924
+.............
+----------------------------------------------------------------------
+Ran 13 tests in 5.035s
+
+OK
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 12.161s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 2.991s
+
+OK
+.....................
+----------------------------------------------------------------------
+Ran 21 tests in 26.009s
+
+OK
+..........
+----------------------------------------------------------------------
+Ran 10 tests in 5.803s
+
+OK
+C:\workspace\candidate-build-20261112\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\workspace\\candidate-build-20261112\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\workspace\candidate-build-20261112\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\workspace\\candidate-build-20261112\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+..................C:\workspace\candidate-build-20261112\tools\bag2gltf.py:45: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\workspace\\candidate-build-20261112\\tools\\bag2_handtable.json' mode='r' encoding='cp932'>
+  HT = json.load(open(_ht)) if os.path.exists(_ht) else {}     # hand swaps per dancer entry (derive/genhands.py)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+C:\workspace\candidate-build-20261112\tools\bag2gltf.py:46: ResourceWarning: unclosed file <_io.TextIOWrapper name='C:\\workspace\\candidate-build-20261112\\tools\\bag2_primtable.json' mode='r' encoding='cp932'>
+  PT = {int(k): v for k, v in json.load(open(os.path.join(HERE, 'bag2_primtable.json'))).items()}
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+......................
+----------------------------------------------------------------------
+Ran 40 tests in 24.807s
+
+OK
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.546s
+
+OK
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.004s
+
+OK
+Unpacked 2053 bytes; loader+packed 1691 / 1789 bytes; generated two guarded patches.
+Random rivals: stub 516 / 528 bytes; generated two guarded patches.
+Debug Stage Select: 108 bytes; Frida helpers end 80018818, stub 80018920
+24 patch file(s) found
+  consolidated 24 sources into 2 guarded file patches; provenance: C:\workspace\candidate-build-20261112\BAG2_build\candidate\patches\index.json
+  applied USA_SLUS_011.59.patch: CE consolidated SLUS_011.59 (439 change(s))
+  applied USA_BUST2.BIN.patch: CE consolidated BUST2.BIN (332 change(s))
+  added Community Edition title artwork (original logo colors preserved)
+  added CE submenu code and supplied TIM headings
+  reconciled generated Frida name-label pixels, sprite palette, sprite pixels; Ghidra code baseline preserved
+  applied exported Ghidra workspace edits (baseline and bytes verified)
+  added Hamm campaign icon; existing map icons and connectors preserved
+  added action hints in native HUD name lettering
+  added SHOW STEALER! lettering to the combo-word sheet
+  added the SHOW STEALER! crowd cheer (SFX 0x19) to the common sound bank
+  added song title lettering and the arcade music note to the HUD pack
+  added matching CSS colon and slash in blank resident font texels
+  added Options-font parentheses in blank resident font texels
+  hiro_jp: entry 131: 305376 -> 305916 bytes, in place
+  hiro_jp: entry 203: 315164 -> 317332 bytes, in place
+  hiro_jp: entry 360: 184336 -> 184876 bytes, in place
+  hiro_jp: entry 361: 191016 -> 193184 bytes, appended
+  hiro_jp: 8 texture pages, 63 icon sheets, 4 model entries, 4 overlays with smoke, select icon art offset (-1, 0), 1 select package icon sheet
+  restored Hiro JPN model, textures, attack and select icons, and cigarette smoke
+  stage_overlay_limit: Hamm stage (row 49) cut at 801E95F0: 10924 dead bytes dropped, no references into them
+  stage_overlay_limit: 27 stage overlays end at or below 801EA000 (retail stage-11 layout kept)
+  fx_modules: hiro (id 8) P1: module 1892 bytes at +0x52c8, window 7208 bytes left, rows [95, 167]
+  fx_modules: hiro (id 8) P2: module 1896 bytes at +0x52c8, window 7204 bytes left, rows [96, 168]
+  fx_modules: hiro (id 35) P1: module 1892 bytes at +0x5270, window 7296 bytes left, rows [600, 603]
+  fx_modules: hiro (id 35) P2: module 1896 bytes at +0x5270, window 7292 bytes left, rows [601, 604]
+  fx_modules: pinky (id 21) P1: module 1928 bytes at +0x68e4, window 1512 bytes left, rows [124, 140]
+  fx_modules: pinky (id 21) P2: module 1924 bytes at +0x68e4, window 1516 bytes left, rows [126, 142]
+  fx_modules: pander (id 6) P1: module 1276 bytes at +0x4680, window 10968 bytes left, rows [101, 173]
+  fx_modules: pander (id 6) P2: module 1276 bytes at +0x4680, window 10968 bytes left, rows [102, 174]
+  fx_modules: gaso (id 22) P1: module 448 bytes at +0x67e8, window 3244 bytes left, rows [196, 202]
+  fx_modules: gaso (id 22) P2: module 448 bytes at +0x3ed8, window 13756 bytes left, rows [198, 204]
+  fx_modules: heat (id 0) P1: module 448 bytes at +0x6474, window 4128 bytes left, rows [93, 165]
+  fx_modules: heat (id 0) P2: module 448 bytes at +0x6474, window 4128 bytes left, rows [94, 166]
+  fx_modules: columbo (id 12) P1: module 1684 bytes at +0x252c, window 19092 bytes left, rows [113, 185]
+  fx_modules: columbo (id 12) P2: module 1684 bytes at +0x252c, window 19092 bytes left, rows [114, 186]
+  fx_modules: strike (id 1) P1: module 2736 bytes at +0x4aa0, window 8452 bytes left, rows [107, 179]
+  fx_modules: strike (id 1) P2: module 2736 bytes at +0x4aa0, window 8452 bytes left, rows [108, 180]
+  fx_modules: strike (id 24) P1: module 2736 bytes at +0x4aa0, window 8452 bytes left, rows [161, 154]
+  fx_modules: strike (id 24) P2: module 2736 bytes at +0x4aa0, window 8452 bytes left, rows [162, 158]
+  fx_modules: tsutomu (id 3) P1: module 3100 bytes at +0x6180, window 2232 bytes left, rows [109, 181]
+  fx_modules: tsutomu (id 3) P2: module 3100 bytes at +0x44a8, window 9616 bytes left, rows [110, 182]
+  fx_modules: shorty (id 5) P1: module 2740 bytes at +0x55a0, window 5632 bytes left, rows [105, 177]
+  fx_modules: shorty (id 5) P2: module 2740 bytes at +0x55a0, window 5632 bytes left, rows [106, 178]
+  fx_modules: bdog (id 32) P1: module 2780 bytes at +0x6474, window 1796 bytes left, rows [568, 571]
+  fx_modules: bdog (id 32) P2: module 2780 bytes at +0x6474, window 1796 bytes left, rows [569, 572]
+  fx_modules: frida (id 19) P1: module 2568 bytes at +0x6474, window 2008 bytes left, rows [34, 44]
+  fx_modules: frida (id 19) P2: module 2568 bytes at +0x6474, window 2008 bytes left, rows [36, 45]
+  fx_modules: comet (id 2) P1: module 2560 bytes at +0x6a1c, window 568 bytes left, rows [91, 163]
+  fx_modules: comet (id 2) P2: module 2560 bytes at +0x6a1c, window 568 bytes left, rows [92, 164]
+  fx_modules: comet (id 13) P1: module 2560 bytes at +0x5dc8, window 3724 bytes left, rows [121, 193]
+  fx_modules: comet (id 13) P2: module 2560 bytes at +0x5dc8, window 3724 bytes left, rows [122, 194]
+  fx_modules: capoeira (id 10) P1: module 2568 bytes at +0x3ee0, window 11628 bytes left, rows [89]
+  fx_modules: capoeira (id 10) P1: module 2568 bytes at +0x4aa0, window 8620 bytes left, rows [161]
+  fx_modules: capoeira (id 10) P2: module 2568 bytes at +0x3ee0, window 11628 bytes left, rows [90]
+  fx_modules: capoeira (id 10) P2: module 2568 bytes at +0x4aa0, window 8620 bytes left, rows [162]
+  fx_modules: capoeira (id 14) P1: module 2568 bytes at +0x47dc, window 9328 bytes left, rows [111, 183]
+  fx_modules: capoeira (id 14) P2: module 2568 bytes at +0x47dc, window 9328 bytes left, rows [112, 184]
+  fx_modules: kitty (id 7) P1: module 2188 bytes at +0x67d4, window 1524 bytes left, rows [99, 171]
+  fx_modules: kitty (id 7) P2: module 2188 bytes at +0x43d4, window 10740 bytes left, rows [100, 172]
+  fx_modules: kitty (id 15) P1: module 2188 bytes at +0x32fc, window 15052 bytes left, rows [119, 191]
+  fx_modules: kitty (id 15) P2: module 2188 bytes at +0x32fc, window 15052 bytes left, rows [120, 192]
+  fx_modules: kelly (id 4) P1: module 2196 bytes at +0x68e4, window 1244 bytes left, rows [97, 169]
+  fx_modules: kelly (id 4) P2: module 2196 bytes at +0x68e4, window 1244 bytes left, rows [98, 170]
+  fx_modules: kelly (id 16) P1: module 2196 bytes at +0x40e0, window 11488 bytes left, rows [117, 189]
+  fx_modules: kelly (id 16) P2: module 2196 bytes at +0x40e0, window 11488 bytes left, rows [118, 190]
+  fx_modules: kelly (id 33) P1: module 2196 bytes at +0x68e4, window 1244 bytes left, rows [584, 587]
+  fx_modules: kelly (id 33) P2: module 2196 bytes at +0x68e4, window 1244 bytes left, rows [585, 588]
+  fx_modules: bio (id 9) P1: module 2196 bytes at +0x61f8, window 3016 bytes left, rows [87, 159]
+  fx_modules: bio (id 9) P2: module 2196 bytes at +0x38ec, window 13524 bytes left, rows [88, 160]
+  fx_modules: heat1 (id 23) P1: module 448 bytes at +0x6474, window 4128 bytes left, rows [214, 222]
+  fx_modules: heat1 (id 23) P2: module 448 bytes at +0x6474, window 4128 bytes left, rows [216, 224]
+  fx_modules: shorty1 (id 34) P1: module 2740 bytes at +0x55a0, window 5632 bytes left, rows [592, 595]
+  fx_modules: shorty1 (id 34) P2: module 2740 bytes at +0x55a0, window 5632 bytes left, rows [593, 596]
+  fx_modules: kitty1 (id 36) P1: module 2188 bytes at +0x67d4, window 1524 bytes left, rows [608, 611]
+  fx_modules: kitty1 (id 36) P2: module 2188 bytes at +0x43d4, window 10740 bytes left, rows [609, 612]
+  fx_modules: capoeira1 (id 37) P1: module 2568 bytes at +0x3ee0, window 11628 bytes left, rows [616, 619]
+  fx_modules: capoeira1 (id 37) P2: module 2568 bytes at +0x3ee0, window 11628 bytes left, rows [617, 620]
+  fx_modules: 106 overlay copies with effect modules, tags checked
+  added the character effect modules (combat rebalance Phase D)
+Timing code/data plus entry veneers: 58816 bytes, capacity 58924
+  gf-extension: pool variant installed (meter_hud.c moved out, loader 336 bytes at 8008FA44, 8 calls redirected, 5536 pool bytes freed)
+  gf-extension: Studio component carried in Game Flow (10500 of 16384 bytes, entry 31 -> 40 sectors before the relink)
+  XA regroup: 264,936 -> 228,128 sectors, 20 files, every track verified
+archive compacted: 21539 unreferenced sectors removed, 45036 left
+relinked: 20067 words changed; image 0x51000 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+  gf-extension: 10500 of 16384 bytes at 801FA000 (5884 free); Game Flow entry 31 -> 40 sectors (limit 50); relinked as a Studio component, equal to the direct link (25 words translated); lit reach 801F843C < guard 801F9000
+  gf-extension WARNING (pre-existing, not the extension): stage overlay /241/0 ends 801EA098, 152 bytes past 801EA000: inside the draw-frame safety margin
+  BUST2.BIN compressed for the disc: 45,036 -> 30,760 sectors, 552 rows
+disc layout: data ends at 268,437 sectors (50,913 below the 71:00 limit); 74-min image 281,937, 80-min image 357,600
+built C:\workspace\candidate-build-20261112\BAG2_build\candidate\BAG2CE_USA.bin
+manifest: C:\workspace\candidate-build-20261112\BAG2_build\candidate\MANIFEST.txt
+.........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................F.............s..............................................................................................................
+======================================================================
+FAIL: test_every_row_reads_back_exactly (test_archive_lzb.CompressedRows.test_every_row_reads_back_exactly)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\workspace\candidate-build-20261112\tools\test_archive_lzb.py", line 146, in test_every_row_reads_back_exactly
+    self.assertEqual(data[:plain], self.expected(row), f'row {row}: bytes after the read')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b';M\x05\xf1\xeem\x1b\x017\x007\x00\xe0\x96[4468 chars]\x00' != b'\xdbq\x05q\xeem\x1b\x017\x007\x00\xe0\x96[4453 chars]\x00' : row 501: bytes after the read
+
+----------------------------------------------------------------------
+Ran 1014 tests in 328.339s
+
+FAILED (failures=1, skipped=1)
+archive compacted: 21539 unreferenced sectors removed, 45036 left
+relinked: 20067 words changed; image 0x51000 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+Timing code/data plus entry veneers: 58816 bytes, capacity 58924
+Timing code/data plus entry veneers: 58816 bytes, capacity 58924
+Traceback (most recent call last):
+  File "C:\workspace\candidate-build-20261112\tools\check_port_compatibility.py", line 171, in <module>
+    report=validate(ce_paths.CANDIDATE)
+  File "C:\workspace\candidate-build-20261112\tools\check_port_compatibility.py", line 166, in validate
+    if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
+                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: BAG1 candidate compatibility tests failed
+Traceback (most recent call last):
+  File "C:\workspace\candidate-build-20261112\tools\ce_build.py", line 324, in <module>
+    main()
+    ~~~~^^
+  File "C:\workspace\candidate-build-20261112\tools\ce_build.py", line 219, in main
+    subprocess.run([sys.executable, str(PROJECT / 'tools/check_port_compatibility.py')], check=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\NinSe\AppData\Local\Python\pythoncore-3.14-64\Lib\subprocess.py", line 578, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['C:\\Users\\NinSe\\AppData\\Local\\Python\\pythoncore-3.14-64\\python.exe', 'C:\\workspace\\candidate-build-20261112\\tools\\check_port_compatibility.py']' returned non-zero exit status 1.
+exit=1

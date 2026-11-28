@@ -53,6 +53,35 @@ class Strike1PortTests(unittest.TestCase):
         cls.retail = f.kids(f.BAG2_BIN.read_bytes())
         cls.exe = linked_exe()
 
+    def test_clip_start_puts_his_guns_away(self):
+        """Beta report 2026-11-27 (guns stay in his hands for the whole stage): the clip start's per-character prop
+        reset (jump table 80010CE0, ids 0..16) sends Strike (1G) (id 24) to Strike's case 8002B090 (0x44D, 0x44F,
+        0x457, 0x459, as BAG1 USA 80031DF4 does for its Strike) through the stub 8002DA08; every other id >= 17
+        still skips (tools/port_clip_reset.py). Runs the shipped branch and stub in unicorn."""
+        import port_clip_reset as P
+        from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
+        from unicorn import mips_const as M
+        self.assertEqual(word(self.exe, P.RANGE_BRANCH), P.NEW_BRANCH)
+        self.assertEqual(self.exe[at(P.STUB):at(P.STUB) + 4 * len(P.STUB_WORDS)], P.words(P.STUB_WORDS))
+        table = struct.unpack_from('<17I', self.exe, at(0x80010CE0))
+        self.assertEqual(table[1], P.STRIKE_CASE)
+        hits = {}
+
+        def hook(uc, address, size, data):
+            if address in (P.SKIP, P.STRIKE_CASE) or address in table:
+                hits['to'] = address
+                uc.emu_stop()
+        for cid in list(range(17)) + [18, 19, 20, 21, 22, 23, 24, 25, 26]:
+            mu = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
+            mu.mem_map(0, 0x200000)
+            mu.mem_write(0x10000, self.exe[0x800:])
+            mu.mem_write(0x100000, bytes((0, 0, 0, 0, cid)))
+            mu.reg_write(M.UC_MIPS_REG_S0, 0x80100000)
+            hits.clear()
+            mu.hook_add(1 << 2, hook)                      # UC_HOOK_CODE
+            mu.emu_start(0x8002B060, 0x80030000, count=40)
+            want = table[cid] if cid < 17 else (P.STRIKE_CASE if cid == STRIKE1 else P.SKIP)
+            self.assertEqual(hits.get('to'), want, cid)
     def test_rows_are_his_and_their_old_readers_use_the_twin(self):
         for key, row in N.STRIKE1_ROWS.items():
             twin = N.ROW_ALIASES[row]

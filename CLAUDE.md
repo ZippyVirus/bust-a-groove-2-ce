@@ -43,6 +43,16 @@ The pre-commit hook in `tools/git-hooks` refuses commits on generated names; see
 Use a single commit author. Disable automatic co-author credit and omit
 `Co-authored-by` trailers from every commit.
 
+Disc size limit (user rules, 2026-11-27): CE must run from a burned disc on real PS1/PS2
+hardware; 80-minute CD-Rs are the primary target (burn `BAG2CE_USA_80MIN.cue`). All game data
+ends by 71:00 (sector 319,350); burned padding follows (80-minute image to 79:30, main image
+13,500 sectors). Normal-play XA stays inward, ending-only XA outermost; every build regroups the
+XA losslessly (`tools/xa_regroup.py`, XA file numbers 1/9 by file parity) and LZB-compresses the
+disc copy of BUST2.BIN (`archive_dir.package_disc`; `files/` stays uncompressed). `tools/disc_layout.py`
+enforces this and fails the build; never shrink the padding, raise the limit or hard-code disc
+sectors. Check `BAG2_build/candidate/DISC_LAYOUT.json` headroom before adding content. Rules,
+levers and burning advice: `docs/BUILD_WORKFLOW.md` "Disc size limit".
+
 # Primary CE editing and release workflow
 
 Use `BAG2_ghidra/BAG2CE_Studio.gpr`, opened with `Open BAG2 CE.cmd`.

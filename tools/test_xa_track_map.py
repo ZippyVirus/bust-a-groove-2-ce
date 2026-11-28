@@ -20,6 +20,7 @@ from pathlib import Path
 import ce_paths
 import xa_extend as X
 import xa_track_map as M
+import xa_regroup
 
 ROOT = Path(__file__).resolve().parents[1]
 EXE = ce_paths.CANDIDATE / 'files/SLUS_011.59'
@@ -41,7 +42,7 @@ class ExecutableImage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.exe = EXE.read_bytes()
-        cls.map = M.map_bytes()
+        cls.map = M.final_table()                 # the linked map: map_bytes() through the XA regroup (2026-11-27)
         cls.code, cls.syms = M.compile_code(cls.map)
 
     def test_code_and_hooks(self):
@@ -102,7 +103,8 @@ class ExecutableImage(unittest.TestCase):
             filt = [c for c in calls if c[0] == CD_CONTROL_B and c[1] == 0x0D]
             reads = [c for c in calls if c[0] == CD_CONTROL_B and c[1] == 0x1B]
             self.assertTrue(filt and reads, f'track {track}: no filter/read call')
-            self.assertEqual(filt[-1][3][:2], bytes((1, phys & 7)), f'track {track} channel')
+            # file number by physical file parity (tools/xa_regroup.py, XaMap_Channel), then the channel
+            self.assertEqual(filt[-1][3][:2], bytes((xa_regroup.file_number(phys >> 3), phys & 7)), f'track {track} channel')
             self.assertEqual(reads[-1][2], FILE_POS + 4 * (phys >> 3), f'track {track} file position')
             self.assertEqual(struct.unpack('<h', bytes(u.mem_read(PLAYING - 0x80000000, 2)))[0], track)
 

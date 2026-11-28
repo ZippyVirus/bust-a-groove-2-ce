@@ -94,7 +94,11 @@ __asm__(".section .data.XaNameTemplate,\"aw\",@progbits\n"
         "    .asciz \"\\\\XA\\\\BUST2E01.XA;1\"\n"
         ".previous\n");
 
-/* 800357D0: v1 = physical channel. 800357D8 continues (lui v0; sb v1, 0x11(sp) ...). */
+/* 800357D0: v1 = physical channel. 800357D8 continues (lui v0; sb v1, 0x11(sp) ...).
+ * 2026-11-27 (tools/xa_regroup.py): the CdlSetfilter file number follows the physical file's parity, 1 for an even file
+ * index and 9 for an odd one ((map & 8) | 1; map bit 3 = file index bit 0), so the drive's read-ahead past a track's end
+ * never passes the next file's audio. The replaced word's delay slot (800357D4 sb v0, 0x10(sp)) has already stored
+ * retail's file number 1; this overwrites it. v0 is free (800357D8 reloads it). The nop is the lbu's load delay. */
 __asm__(".section .text.XaMap_Channel,\"ax\",@progbits\n"
         ".globl XaMap_Channel\n"
         ".set noreorder\n"
@@ -102,6 +106,10 @@ __asm__(".section .text.XaMap_Channel,\"ax\",@progbits\n"
         "    lui   $v1, %hi(XaMap)\n"
         "    addu  $v1, $v1, $s1\n"
         "    lbu   $v1, %lo(XaMap)($v1)\n"
+        "    nop\n"
+        "    andi  $v0, $v1, 8\n"
+        "    ori   $v0, $v0, 1\n"
+        "    sb    $v0, 0x10($sp)\n"
         "    j     0x800357D8\n"
         "    andi  $v1, $v1, 7\n"
         ".set reorder\n"

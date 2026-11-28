@@ -226,6 +226,14 @@ def main():
             from song_loudness import ASSET as level_asset, RECIPE as level_recipe, verify as verify_song_level
             verify_song_level()
             receipt['song_loudness'] = {'asset_sha256': digest(level_asset), 'recipe_sha256': digest(level_recipe)}
+        # Disc copies with LZB-compressed BUST2.BIN rows (tools/archive_dir.py package_disc, 2026-11-27).
+        if (out_dir / 'disc' / 'PACKAGE.json').exists():
+            receipt['disc_package'] = {n: digest(out_dir / 'disc' / n) for n in ('SLUS_011.59', 'BUST2.BIN', 'PACKAGE.json')}
+        # Real-hardware disc layout (tools/disc_layout.py): the 80-minute variant and the layout receipt.
+        if (out_dir / 'DISC_LAYOUT.json').exists():
+            receipt['disc_layout'] = digest(out_dir / 'DISC_LAYOUT.json')
+            for name in ('BAG2CE_USA_80MIN.bin', 'BAG2CE_USA_80MIN.cue'):
+                receipt[name] = digest(out_dir / name)
         if (out_dir / 'HUD_HINTS.json').exists():
             receipt['hud_hints'] = digest(out_dir / 'HUD_HINTS.json')
         if (out_dir / 'SONG_TITLE.json').exists():

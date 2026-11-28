@@ -89,6 +89,34 @@ class PortedEnding(unittest.TestCase):
         table = struct.unpack_from('<18I', ovl, 0x80099900 - 0x8008F6C0)
         self.assertEqual(set(table[12:18]), {table[12]})          # hidden characters share one handler
 
+    def test_ported_winner_height(self):
+        """Stage Play 800932A8..800932D0 (tools/ending_height.py, beta report 2026-11-27): the ending actor-script
+        step adds g_EndingHeight[id] (18 entries, 8009A17C) to a slot-0/2 record's Y only for ids < 18; ported ids
+        (Frida 19 .. roster slots 25/26) used to read the pointer table after it (Y -32739 for B-Dog: black)."""
+        import ending_height as EH
+        from bag2font import children
+        from unicorn import Uc, UC_ARCH_MIPS, UC_MODE_MIPS32, UC_MODE_LITTLE_ENDIAN
+        from unicorn import mips_const as M
+        ovl = children((CANDIDATE / 'files/BUST2.BIN').read_bytes())[3][12:]
+        base = 0x8008F6C0
+        at = EH.SITE - base
+        self.assertEqual(ovl[at:at + 4 * len(EH.NEW)], EH.words(EH.NEW))
+        table = struct.unpack_from('<18h', ovl, EH.HEIGHT_TABLE - base)
+        self.assertEqual(table[:12], (0,) * 12)
+        rec = 0x80100000
+        for cid in list(range(18)) + [19, 20, 21, 22, 23, 24, 25, 26]:
+            for slot in range(4):
+                mu = Uc(UC_ARCH_MIPS, UC_MODE_MIPS32 + UC_MODE_LITTLE_ENDIAN)
+                mu.mem_map(0, 0x200000)
+                mu.mem_write(base & 0x1FFFFF, ovl)
+                mu.mem_write(rec & 0x1FFFFF, struct.pack('<5h', 0, 0, 0, 0, 7))
+                for r, v in (('v1', cid), ('s0', slot), ('a3', rec), ('t4', EH.HEIGHT_TABLE)):
+                    mu.reg_write(getattr(M, 'UC_MIPS_REG_' + r.upper()), v)
+                mu.emu_start(EH.SITE, 0x800932D4, count=20)
+                y = struct.unpack('<h', bytes(mu.mem_read((rec + 8) & 0x1FFFFF, 2)))[0]
+                want = 7 + (table[cid] if cid < 18 and slot in (0, 2) else 0)
+                self.assertEqual(y, want, (cid, slot))
+
 
 if __name__ == '__main__':
     unittest.main()

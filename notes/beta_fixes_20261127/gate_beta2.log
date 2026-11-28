@@ -1,0 +1,36 @@
+﻿archive compacted: 21539 unreferenced sectors removed, 45036 left
+relinked: 20088 words changed; image 0x51000 bytes; new data 8005E2E0..8005F780 (5272 bytes of character tables); directory cache 8 slots
+Timing code/data plus entry veneers: 58820 bytes, capacity 58924
+Timing code/data plus entry veneers: 58820 bytes, capacity 58924
+
+Heat (1G) low eye: BAG1 94 tiles, 192 cells, bottom row 0/64; CE 94 tiles + 4 fans, 960 cells, bottom row 64/64; instructions 22865 -> 49253
+
+Shorty (1G) low eye: BAG1 112 tiles, 448 cells, bottom row 0/64; CE 110 tiles + 4 fans, 960 cells, bottom row 64/64; instructions 23384 -> 49271
+
+Kitty-N (1G) low eye: BAG1 86 tiles, 448 cells, bottom row 0/64; CE 84 tiles + 4 fans, 960 cells, bottom row 64/64; instructions 18626 -> 40436
+
+Heat (1G) ordinary eye: BAG1 130 tiles, 1152 cells; CE 130 tiles + 0 fans, 1152 cells; instructions 24497 -> 49761
+
+Shorty (1G) ordinary eye: BAG1 164 tiles, 1152 cells; CE 164 tiles + 0 fans, 1152 cells; instructions 25096 -> 50200
+
+Kitty-N (1G) ordinary eye: BAG1 132 tiles, 1088 cells; CE 132 tiles + 0 fans, 1088 cells; instructions 20613 -> 29847
+python : ..............................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.......................................................................................................................
+.................................................................................s.....................................
+.............................................................................
+At line:1 char:473
++ ... sts\beta2"; python -u tools\check_port_compatibility.py *> notes\beta ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (.................................:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+----------------------------------------------------------------------
+Ran 1020 tests in 364.087s
+
+OK (skipped=1)
+BAG1 compatibility checks passed: Frida, Hamm, Gas-O, Heat (BAG1), Strike (BAG1), Burger Dog, Kelly (BAG1), Shorty (BAG1), Hiro (BAG1), Kitty-N (BAG1), Capoeira (BAG1), Robo-Z (BAG1), Columbo (BAG1)
