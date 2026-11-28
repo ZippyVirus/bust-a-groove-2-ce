@@ -21,6 +21,10 @@
  *   - the mirrored intro (BAG1 800197B4) when the boss is side 0;
  *   - ST_ROBO's INIT light preset and flash side (a trampoline returning "the boss is side 0");
  *   - ST_ROBO's crowd (Robo1_GiantQuery replaces its giant search 801E3030..801E3137).
+ * Results (NEW CE 2026-11-28, Discord beta 2026-11-27): a landed giant stays down until the match restarts, BAG1's
+ * result pose is held after its path ends (Robo1_HoldResultPose), a tiny dancer's result shot is BAG1's shot at 1/4
+ * of its offsets, at least MIN_VIEW away, and a giant's is a BAG1 boss shot (Robo1_FrameTinyResult; BAG1 80018CB4
+ * and BAG2 8001525C decompiled there).
  */
 typedef unsigned char u8;
 typedef unsigned short u16;
@@ -166,6 +170,16 @@ static int Robo1_RiseTick(void)
     return 2 * BEAT_TIME(0) - BEAT_TIME(1) - 0x1DB;
 }
 
+/* NEW CE 2026-11-28 (Discord beta 2026-11-27, the results after a song against Robo-Z): the XA clock restarts when the
+ * song ends (flow step 4, before the result poses) and with the result / Fever music, so the rise read "before the
+ * rise tick" again: the giant went back to +0x1000 (above the city) for the whole result, the crowd saw him hidden
+ * and his landing replayed. Now a landed giant stays down (ROBO_LANDED) until the match restarts: g_MatchTimer
+ * 8006EE78 goes back (Match_ReplayReset and Match_Prepare zero it, Frame_Begin only adds to it, Fever included; the
+ * same test camera.c makes with its last-frame copy EXTRA+0xF8, read here before FridaCamera_Update updates it). A
+ * new stage load starts from the package's zero. (The result-poses flag 8005FBCA alone came too late, runtime fix2.) */
+#define MATCH_TIMER   R(s32,0x8006EE78)
+#define CAMERA_LAST_TIMER R(s32,BAG1_CAMERA_EXTRA+0xF8)
+
 /* Stage INIT (before BAG1's INIT): the cache for INIT's light preset. Actors may not exist yet. */
 void Robo1Stage_InitState(void)
 {
@@ -269,23 +283,22 @@ static void Robo1_Land(int side)
 
 /* The giant hidden above the street until the rise tick (his current Y = anchor + 0x1000; Y is up in these
  * coordinates, so the stand-in for the rise clip is a descent), then down over the rise clip's 4 beats, landing at
- * its end (Robo1_Land, once per descent: a Retry restarts the XA clock, so the descent and the landing replay).
- * BAG1 hides him at +0x1000 and the clip itself carries the motion (an approximation: the clip is not played here,
- * see STAGE.md). Absolute writes. */
+ * its end (Robo1_Land, once per match: landed, he stays down until the match restarts, see MATCH_TIMER above; a
+ * Retry replays the descent and the landing). BAG1 hides him at +0x1000 and the clip itself carries the motion (an
+ * approximation: the clip is not played here, see STAGE.md). Absolute writes. */
 static void Robo1_Rise(u32 giant, int side)
 {
     int t = XA_CLOCK - Robo1_RiseTick(), length = 4 * (BEAT_TIME(1) - BEAT_TIME(0)), off, bit = 1 << side;
+    if (R(u8,ROBO_LANDED) & bit)
+        return;                             /* landed: the engine owns his Y */
     if (length <= 0)
         length = 1;
-    if (t < length)
-        R(u8,ROBO_LANDED) &= ~bit;
-    else if (!(R(u8,ROBO_LANDED) & bit)) {
+    if (t >= length) {
         R(u8,ROBO_LANDED) |= bit;
         Robo1_Land(side);
-    }
-    if (t >= length + 2)
-        return;                             /* risen: the engine owns his Y again */
-    off = t < 0 ? HIDDEN_Y : t >= length ? 0 : HIDDEN_Y - HIDDEN_Y * t / length;
+        off = 0;
+    } else
+        off = t < 0 ? HIDDEN_Y : HIDDEN_Y - HIDDEN_Y * t / length;
     R(s32,giant+A_CUR+4) = R(s32,giant+A_ANCHOR+4) + off;
 }
 
@@ -335,6 +348,96 @@ static int Robo1_LiftSmallCamera(int mask, int replaced)
     return 1;
 }
 
+/* Win / lose shots on a tiny dancer (NEW CE 2026-11-28; Discord beta 2026-11-27: "weird camera angle after beating
+ * robo z gold", the shots looking at building walls).
+ *
+ * BAG1, decompiled (USA 80018CB4..800190DC, the director's flag-0x100 handler that camera.c's Bag1Camera_Event runs for
+ * the result): side = the per-side record with bit 0x200 (CE: the winner); if that dancer is the CPU giant and the
+ * other is not (here the 'cpu' trampolines 80018D64 / 80018D84: "is the boss actor"), the focus is the OTHER dancer
+ * and the shot is common-bank entry 3 + rand%3, else the focus is the winner and the shot common entry rand%3 on
+ * stage 11 (other stages pick per character from the attack-clip offsets 80015E24). Focus = 80016B80 (the dancer's
+ * spawn; CE: anchor +0x1524), flags 1 / 2 = add the focus to eye and target (8001728C..800173A8), and stage 11 skips
+ * the +0x43DC height override; the path plays at speed -0x800 (half a path frame per tick, 8001705C). So BAG1 itself
+ * frames a 1/8 dancer with the full-size common shots (eye 2,400..3,500 from the dancer) moved to his rooftop: in
+ * this city the eye ends behind and below the neighbouring roofs, looking at walls (runtime 2026-11-27, Burger Dog v
+ * Robo-Z Gold: eye 2,600 units from the dancer, 224 below his roof).
+ * BAG2, decompiled (Camera_StartResultShot 8001525C, kind 11 at 80015328 / 80015424 / 800154F0): the rider winner
+ * gets stage-11 result paths 7 + rand%3 (a CPU giant's win: the rider loser, paths 4 + rand%3), absolute in the
+ * rider's frame (Camera_BuildView 80017B74..), quarter speed; only a giant winner is framed by the generic offset
+ * (80014068, flags | 0x7E). Neither engine frames a tiny dancer with the full-size common shots.
+ * CE rule (after the stage's tiny-dancer rule, BAG1 800307AC / 80015EC4: a tiny dancer's offsets shrink): while the
+ * result handler's pose is on screen and its focus is not a giant's anchor, eye and target keep BAG1's shot but at
+ * RESULT_DIV of its offsets from the focus, and the eye stays at least a quarter of its horizontal distance above
+ * the dancer's feet (the small-dancer lift's 14 degrees), so the low ends of the common shots do not go under his
+ * roof. Giants (full size) keep BAG1's shot. RESULT_DIV is 4, not the dancer's 8 (runtime 2026-11-28, Burger Dog v
+ * Robo-Z Gold, notes/robo_end_camera_20261128): at 1/8 the eye came within ~300 units of him and he was not drawn
+ * at all (only the roof); at 1/4 (eye 600..900 away) he fills the shot as a full-size winner does on other stages. */
+#define BAG1_FOCUS (BAG1_CAMERA_STATE + 0x80061360u - 0x800612B0u)   /* BAG1 80061360: focus x, y, z, flags */
+#define BAG1_PLAYING R(s32,BAG1_CAMERA_STATE + 0x80061408u - 0x800612B0u)   /* BAG1 80061408: a path is playing */
+#define BAG1_PATH (BAG1_CAMERA_STATE + 0x80061390u - 0x800612B0u)    /* BAG1 80061390: the playing path */
+#define BAG1_EVENT R(s32,BAG1_CAMERA_EXTRA)                           /* BAG1 80068704: 0x100 result, 0x200 Fever */
+#define NEAR_GIANT 0x100
+#define RESULT_DIV 4
+/* The eye stays MIN_VIEW from the focus (runtime 2026-11-28, robocam3, Heat v Comet: BAG1's held last pose at 1/4,
+ * floored, was 370 units from Heat and he was not drawn either). The projection distance H (GTE, 0x180 = 384 in
+ * matches) is the depth under which these dancers vanish (1/8: ~300 away, gone; 1/4 shots 600..900 away, drawn);
+ * 256 more keeps the whole tiny dancer (about 100 units deep) beyond it. */
+#define MIN_VIEW (0x180 + 0x100)
+
+/* BAG1 holds its camera on the last frame of a finished path (its view matrix is rebuilt from 80061418 every frame,
+ * 80016C1C / 80016CD4); the ported director only copies its pose to BAG2 while a path plays (frida_camera.py: the
+ * director's 80016C1C call), so when BAG1's result path ends (common paths: 110..120 frames at half speed, ~3.8 s)
+ * BAG2's own result pose showed for the rest of the result poses (runtime 2026-11-28: from 8.2 s, eye 2,800 units
+ * away and the target 230 under the winner's roof). NEW CE 2026-11-28, this stage: during the result event with no
+ * path playing, BAG1's last pose stays on screen. (Every BAG1-camera stage has the same gap; on stages with
+ * full-size dancers BAG2's native result shot frames them, so only this stage changes here.) */
+static void Robo1_HoldResultPose(void)
+{
+    if ((BAG1_EVENT & 0x300) == 0x100 && !BAG1_PLAYING) {
+        FridaCamera_Angle();
+        Camera_BuildMatrix();
+    }
+}
+static int Robo1_FrameTinyResult(int mask, int replaced)
+{
+    int f[3], i, side, d, h;
+    if (!replaced || (BAG1_EVENT & 0x300) != 0x100)
+        return 0;
+    for (i = 0; i < 3; ++i)
+        f[i] = R(s32,BAG1_FOCUS+4*i);
+    for (side = 0; side < 2; ++side) {
+        u32 a = ACTOR(side * 2);
+        if (mask >> side & 1 && a && (d = f[0] - R(s32,a+A_ANCHOR)) < NEAR_GIANT && d > -NEAR_GIANT
+            && (d = f[2] - R(s32,a+A_ANCHOR+8)) < NEAR_GIANT && d > -NEAR_GIANT) {
+            /* A giant: BAG1 never frames him here (its giant is the CPU, so the human loser is the focus); with two
+             * giants CE's handler does, and the common shots, aimed at a dancer's chest, showed his shins (runtime
+             * 2026-11-28, robocam4). A common result path (bank entry k-1 = list path k, 1..6) becomes BAG1's boss
+             * shot 2 + (k-1) % 5 (stage+0x68 [+0x08..], what the director plays when he solos; same focus rule). */
+            const u32 *list = R(const u32 *,STAGE_OBJECT+0xA4);
+            for (i = 1; i <= 6; ++i)
+                if (R(u32,BAG1_PATH) == list[i])
+                    R(u32,BAG1_PATH) = R(u32,ROBO_PATH_TABLE+4*(2+(i-1)%5));
+            return 0;
+        }
+    }
+    for (i = 0; i < 3; ++i) {
+        R(s32,EYE_AT+4*i) = f[i] + (R(s32,EYE_AT+4*i) - f[i]) / RESULT_DIV;
+        R(s32,TARGET_AT+4*i) = f[i] + (R(s32,TARGET_AT+4*i) - f[i]) / RESULT_DIV;
+    }
+    h = Math_SquareRoot((R(s32,EYE_AT) - f[0]) * (R(s32,EYE_AT) - f[0])
+        + (R(s32,EYE_AT+8) - f[2]) * (R(s32,EYE_AT+8) - f[2])) / LIFT_DEN;
+    if (R(s32,EYE_AT+4) < f[1] + h)
+        R(s32,EYE_AT+4) = f[1] + h;
+    /* Never nearer than MIN_VIEW: the eye moves out along its own ray from the focus. */
+    for (d = 0, i = 0; i < 3; ++i)
+        d += (R(s32,EYE_AT+4*i) - f[i]) * (R(s32,EYE_AT+4*i) - f[i]);
+    d = Math_SquareRoot(d);
+    if (d > 0 && d < MIN_VIEW)
+        for (i = 0; i < 3; ++i)
+            R(s32,EYE_AT+4*i) = f[i] + (R(s32,EYE_AT+4*i) - f[i]) * MIN_VIEW / d;
+    return 1;
+}
+
 /* Per-frame entry (Main 80013E18 calls it in place of Camera_BuildMatrix on this stage). */
 void Robo1Stage_Frame(void)
 {
@@ -358,7 +461,10 @@ void Robo1Stage_Frame(void)
     R(u8,ROBO_GIANTS) = (u8)mask;
     R(u32,ROBO_GIANT) = giant;
     R(u32,ROBO_GIANT2) = giant2;
-    R(s32,ROBO_GIANT_Y) = giant ? (XA_CLOCK < Robo1_RiseTick() ? HIDDEN_Y : 0) : 0x7FFFFFFF;
+    if (MATCH_TIMER < CAMERA_LAST_TIMER)    /* a restarted match (Retry): the giants rise again */
+        R(u8,ROBO_LANDED) = 0;
+    R(s32,ROBO_GIANT_Y) = giant ? (XA_CLOCK < Robo1_RiseTick() && !(R(u8,ROBO_LANDED) >> boss & 1) ? HIDDEN_Y : 0)
+        : 0x7FFFFFFF;
     /* Indexed by the actor's own +5 byte (0/1 dancers, 2/3 companions, side = bit 0), the index the executable's
      * Clip_RootOffset edit reads (tools/robo1_studio.py root_motion_edits). */
     for (i = 0; i < 4; ++i)
@@ -398,6 +504,7 @@ void Robo1Stage_Frame(void)
     for (i = 12; i < 17; ++i)
         R(u32,ROBO_PATH_TABLE+4*i) = R(u32,ROBO_DBI_PATHS+4*(i-12));
     FridaCamera_Update();
+    Robo1_HoldResultPose();                 /* NEW CE 2026-11-28 */
     /* The director's pose is on screen when BAG2's target is the BAG1 state's (Bag1Camera_CopyPose copies it
      * exactly; the native Fever/result paths keep BAG2's own pose, which carries the native shake). */
     replaced = R(s32,TARGET_AT) == R(s32,ROBO_TARGET) && R(s32,TARGET_AT+4) == R(s32,ROBO_TARGET+4)
@@ -413,8 +520,13 @@ void Robo1Stage_Frame(void)
         FridaCamera_Angle();
         Camera_BuildMatrix();
     }
-    /* NEW CE 2026-11-19: the small-dancer lift and BAG2's camera shake on the final pose, then the matrix again. */
-    if (Robo1_LiftSmallCamera(mask, replaced) | Robo1_ReapplyShake(replaced)) {
+    /* NEW CE 2026-11-19: the small-dancer lift and BAG2's camera shake on the final pose, then the matrix again;
+     * 2026-11-28: the tiny-dancer result framing first (the shake goes on top of it). Separate statements: the order
+     * of the operands of | is unspecified. */
+    i = Robo1_FrameTinyResult(mask, replaced);
+    i |= Robo1_LiftSmallCamera(mask, replaced);
+    i |= Robo1_ReapplyShake(replaced);
+    if (i) {
         Camera_LookAt((const void *)TARGET_AT);
         Camera_BuildMatrix();
     }

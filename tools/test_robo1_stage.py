@@ -34,6 +34,9 @@ NATIVE_SCALE = 0x80052C7C
 STAGE_OBJ, NODES, MESH, PATH_LIST = 0x80100000, 0x80101000, 0x80102000, 0x80103000
 ACTOR_AT = (0x80110000, 0x80114000, 0x80118000, 0x8011C000)     # side0, side0 companion, side1, side1 companion
 CAMERA_SHAKE, FRAME_STEP, EYE, TARGET, FEVER = 0x8005E4C8, 0x8006EE8C, 0x8005E538, 0x8005E4A8, 0x8005FC81   # NEW 2026-11-19
+RESULT_POSES = 0x8005FBCA               # g_ResultPosesStarted (NEW 2026-11-28)
+MATCH_TIMER = 0x8006EE78                # g_MatchTimer (NEW 2026-11-28)
+LAST_TIMER = None                       # camera.c's last g_MatchTimer, set from the build report
 
 
 def word(b, at):
@@ -92,6 +95,8 @@ class Robo1StageTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.package, cls.slots, cls.report = S.build()
+        global LAST_TIMER                                                   # camera.c EXTRA+0xF8 (NEW 2026-11-28)
+        LAST_TIMER = int(cls.report['camera']['extras'], 16) + 0xF8
         cls.kids = f.kids(cls.package)
         cls.full = cls.kids[0][12:]
         cls.orig, cls.size, cls.bss = S.dbi_body()
@@ -610,6 +615,8 @@ class Robo1StageTests(unittest.TestCase):
             e, _ = self.place(**kw)
             for attempt in range(2):
                 e.sounds.clear(); e.put(CAMERA_SHAKE, 0)
+                e.put(MATCH_TIMER, 0); e.put(LAST_TIMER, 1000); e.put(XA_CLOCK, rise - 3)   # (re)start: timer back
+                e.call(self.sym['Robo1Stage_Frame']); e.put(LAST_TIMER, 0)
                 for clock in (rise - 3, rise + length // 2, rise + length - 1):
                     e.put(XA_CLOCK, clock)
                     e.call(self.sym['Robo1Stage_Frame'])
@@ -624,6 +631,99 @@ class Robo1StageTests(unittest.TestCase):
         e.put(XA_CLOCK, rise - 3); e.call(self.sym['Robo1Stage_Frame'])
         e.put(XA_CLOCK, rise + length); e.call(self.sym['Robo1Stage_Frame'])
         self.assertEqual(e.sounds, [0x2D04, 0x2D04])
+
+    def test_landed_giant_stays_down(self):
+        """NEW 2026-11-28 (Discord beta 2026-11-27): the XA clock restarts when the song ends (flow step 4) and with
+        the result / Fever music; a landed giant stays where the engine has him (he went back above the city for the
+        whole result), the crowd sees him risen and the landing does not replay, until g_MatchTimer goes back (a Retry):
+        then he is hidden and descends again."""
+        rise, length = 2*818-844-0x1DB, 4*(844-818)
+        e, _ = self.place()
+        g = ACTOR_AT[2]
+        e.put(XA_CLOCK, rise + length + 5); e.call(self.sym['Robo1Stage_Frame'])
+        e.sounds.clear(); e.put(CAMERA_SHAKE, 0); e.put(g+0x14BC, 77)
+        e.put(MATCH_TIMER, 5000); e.put(LAST_TIMER, 4990)
+        for clock in (0, rise - 1, rise + length // 2, rise + length, rise + length + 1):
+            e.put(XA_CLOCK, clock)
+            e.call(self.sym['Robo1Stage_Frame'])
+            self.assertEqual(e.get(g+0x14BC), 77, clock)
+            self.assertEqual(e.get(S.STATE+8), 0, clock)
+        self.assertEqual((e.sounds, e.get(CAMERA_SHAKE)), ([], 0))
+        e.put(MATCH_TIMER, 0); e.put(XA_CLOCK, rise - 1)                       # Retry: g_MatchTimer restarted
+        e.call(self.sym['Robo1Stage_Frame'])
+        self.assertEqual(e.get(g+0x14BC) - e.get(g+0x1528), 0x1000)
+        self.assertEqual(e.get(S.STATE+8), 0x1000)
+
+    def test_giant_result_uses_the_boss_shots(self):
+        """NEW 2026-11-28: a common result path (list paths 1..6, BAG1 bank entries 0..5) on a giant's focus (two
+        giants: BAG1's handler frames the winner) becomes BAG1's boss shot 2 + (k-1) % 5; a tiny focus keeps it."""
+        common = lambda k: 0x80180000 + k * 0x100 + 4                          # the test's list path k
+        boss = lambda n: 0x80180000 + (27 + n) * 0x100 + 8                      # ST_ROBO path n after the 28 entries
+        full = ((800, 2400, 1600), (0, 320, 80))
+        for k in (1, 3, 6):
+            eye, _, _ = self.result_shot(0, *full, roster=(38, 38), path=common(k))
+            self.assertEqual((eye, hex(self.path)), ([800, 2400, 1600], hex(boss(2 + (k - 1) % 5))), k)
+        self.result_shot(1, *full, roster=(38, 38), path=common(2))
+        self.assertEqual(self.path, boss(3))                                    # side 1's giant at the origin
+        self.result_shot(0, *full, path=common(2))
+        self.assertEqual(self.path, common(2))                                  # a tiny focus: BAG1's shot, scaled
+        self.result_shot(0, *full, roster=(38, 38), path=0x80123450)
+        self.assertEqual(self.path, 0x80123450)                                 # not a common path: left alone
+
+    def result_shot(self, focus_side, eye_off, target_off, event=0x100, replaced=True, playing=1, path=0, **kw):
+        """The pose BAG1's result handler left (focus = a dancer's anchor, eye/target = focus + offsets) after one
+        Robo1Stage_Frame in the result poses; returns (focus, eye, target) as offsets from the focus."""
+        e = self.match(game_type=2, **kw)
+        e.put(XA_CLOCK, 0); self.frame(e)
+        e.put(XA_CLOCK, 40); e.put(RESULT_POSES, 1, 1)
+        e.put(int(self.report['camera']['extras'], 16), event)
+        a = ACTOR_AT[2 * focus_side]
+        f = [e.get(a + 0x1524 + 4*k) for k in range(3)]
+        state = int(self.report['camera']['state'], 16)
+        for k in range(3):
+            e.put(state + 0x80061360 - 0x800612B0 + 4*k, f[k])
+        e.put(state + 0x80061408 - 0x800612B0, playing)
+        e.put(state + 0x80061390 - 0x800612B0, path)
+        target = [f[k] + target_off[k] for k in range(3)]
+        self.pose(e, [f[k] + eye_off[k] for k in range(3)], target, None if replaced else (9, 9, 9))
+        e.calls.clear()
+        e.call(self.sym['Robo1Stage_Frame'])
+        moved = 0x80017998 in e.calls
+        self.held = self.sym['FridaCamera_Angle'] in e.calls
+        self.path = e.get(state + 0x80061390 - 0x800612B0, 4, False)
+        return ([e.get(EYE + 4*k) - f[k] for k in range(3)], [e.get(TARGET + 4*k) - f[k] for k in range(3)], moved)
+
+    def test_tiny_result_framing(self):
+        """NEW 2026-11-28 (Discord beta 2026-11-27, walls in the result shots): BAG1's result shot on a tiny dancer
+        keeps its shape at 1/4 of its offsets from the focus (1/8 came too close: he was not drawn), the eye at least 640
+        from him, the eye at least a quarter of its horizontal distance
+        above his feet; a giant focus, the Fever event, two giants and a native pose are left alone."""
+        full = ((800, 2400, 1600), (0, 320, 80))
+        scaled = ([200, 600, 400], [0, 80, 20], True)
+        self.assertEqual(self.result_shot(0, *full), scaled)                       # tiny winner, P2 giant
+        self.assertFalse(self.held)
+        # the low end of BAG1's common shot 0 (eye -223 under the dancer's feet, 2,425 away): kept above his roof
+        eye, target, _ = self.result_shot(0, (3, -223, 2425), (0, 141, 0))
+        d = int((151 ** 2 + 606 ** 2) ** .5)                                      # 624 < 640: moved out on its ray
+        self.assertEqual(eye, [0, 151 * 640 // d, 606 * 640 // d]); self.assertEqual(target, [0, 35, 0])
+        # never nearer than 640 (BAG2's projection distance H 384 + 256: nearer, the tiny dancer is not drawn)
+        eye, _, _ = self.result_shot(0, (0, 800, 1200), (0, 100, 0))
+        self.assertEqual(eye, [0, 200 * 640 // 360, 300 * 640 // 360])
+        self.assertEqual(self.result_shot(1, *full, roster=(0, 0)), scaled)        # no giant
+        self.assertEqual(self.result_shot(1, *full, roster=(38, 0)), scaled)       # P1 giant
+        unchanged = ([800, 2400, 1600], [0, 320, 80], False)
+        self.assertEqual(self.result_shot(1, *full), unchanged)                     # the giant (full size)
+        self.assertEqual(self.result_shot(0, *full, roster=(38, 0)), unchanged)     # P1's giant
+        self.assertEqual(self.result_shot(0, *full, roster=(38, 38)), unchanged)    # two giants (full size)
+        self.assertEqual(self.result_shot(0, *full, event=0x200), unchanged)        # Fever
+        self.assertEqual(self.result_shot(0, *full, event=4), unchanged)            # the dance (a solo)
+        eye, target, moved = self.result_shot(0, *full, replaced=False)            # BAG2's own pose on screen
+        self.assertEqual((eye, moved), ([800, 2400, 1600], False))
+        # BAG1's result path ended: its last pose is copied again (FridaCamera_Angle) and framed; not in Fever
+        self.assertEqual(self.result_shot(0, *full, playing=0), scaled)
+        self.assertTrue(self.held)
+        self.result_shot(0, *full, event=0x200, playing=0)
+        self.assertFalse(self.held)
 
     def pose(self, e, eye, target, shadow_target=None):
         state = int(self.report['camera']['state'], 16)

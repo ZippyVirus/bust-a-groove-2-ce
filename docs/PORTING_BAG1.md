@@ -981,6 +981,19 @@ HAMBURGERS, 200/203 SHORTY AND THE EZ MOUSE / WARATTE PON, 16/19 TRANSFORM, 25 C
   selects 24..26 and plays them at quarter speed. Filling these with BAG1's
   final 240-frame dance path caused a 16-second wait after the result. The
   native result paths are 60 frames, giving the usual four-second shot.
+- Result shots after BAG1's path ends (2026-11-28, notes/robo_end_camera_20261128/HANDOFF.md): the win/lose handler
+  (BAG1 80018CB4, `camera.c` Bag1Camera_Event 0x100) plays a common path of 110..120 frames at half speed (~3.8 s);
+  the ported director copies its pose to BAG2 only while a path plays, so for the rest of the result poses BAG2's
+  native result pose (slots 22..27, quarter speed) is on screen. BAG1 holds its last frame. Every BAG1-camera stage
+  has this gap; only Robo-Z (1G)'s stage holds BAG1's pose (robo1_stage.c Robo1_HoldResultPose), because there the
+  native shot frames a 1/8 dancer from 2,800 units under his roof. Fix it in the shared `camera.c` (and Frida's /
+  Hamm's Studio copies) if a stage with full-size dancers shows the same problem.
+- Tiny dancers in result shots (stage 25): BAG1 and BAG2 never frame a small dancer with the full-size common shots
+  in their own games (BAG2 stage 11 uses stage paths in the rider's frame, Camera_StartResultShot kind-11 branches);
+  BAG1's handler does on its stage 11, and in a city that ends behind walls. Robo-Z (1G)'s stage scales BAG1's shot
+  to 1/4 about a tiny focus and keeps the eye at least 640 from him: a dancer nearer than the GTE projection
+  distance H (384 in matches) is not drawn (1/8 put the eye ~300 away). A giant focus (two giants) gets BAG1's boss
+  shots (ST_ROBO 2..6) instead of the common shots, which aim at a normal dancer's chest (his shins).
 - Stage-zero sound loading (800326F8) opens effects bank 0, then one random
   announcer bank from 1 onward. Hamm's original bank 0 is a BAG1 announcer,
   not effects. `stage_sound_bank` selects effects by ID and supplies Heat's

@@ -1,0 +1,7 @@
+Traceback (most recent call last):
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\interesting-allen-fa8843\notes\robo_end_camera_20261128\runtime\end_rec.py", line 83, in <module>
+    rsel.choose(OBJ1, 0); d.tap('Cross', 1.0)
+    ~~~~~~~~~~~^^^^^^^^^
+  File "C:\Bust a Groove 2 CE\.claude\worktrees\interesting-allen-fa8843\notes\robo_end_camera_20261128\runtime\rsel.py", line 35, in choose
+    raise RuntimeError(('no path', cur, index))
+RuntimeError: ('no path', 0, 12)
