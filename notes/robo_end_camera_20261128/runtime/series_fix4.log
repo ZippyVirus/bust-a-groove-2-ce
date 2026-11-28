@@ -1,0 +1,20 @@
+=== s25_tiny_wins 22 11 25 30000 10000
+exit 0
+13:08:11 cursors 22 11
+13:08:34 match started {'kind': 0, 'view_kind': 11, 'view_scale': 690}
+13:09:11 flow step 4 winner 0 scores (30450, 10480) fever 0
+=== s25_giant_wins 22 11 25 10000 30000
+exit 0
+13:10:12 cursors 22 11
+13:10:35 match started {'kind': 0, 'view_kind': 11, 'view_scale': 690}
+13:11:13 flow step 4 winner 0 scores (10000, 30480) fever 0
+=== s25_two_giants 11 11 25 30000 10000
+exit 0
+13:12:15 cursors 11 11
+13:12:40 match started {'kind': 0, 'view_kind': 0, 'view_scale': 690}
+13:13:17 flow step 4 winner 0 scores (30450, 10450) fever 0
+=== s25_no_giant 0 2 25 30000 10000
+exit 0
+13:14:25 cursors 0 2
+13:14:49 match started {'kind': 0, 'view_kind': 11, 'view_scale': 690}
+13:21:39 flow step 3 winner 0 scores (30000, 10000) fever 0

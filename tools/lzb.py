@@ -84,9 +84,9 @@ def encode_many(bodies):
             lines = []
             for k, b in todo.items():
                 (Path(tmp) / (k + '.in')).write_bytes(b)
-                lines.append(f'{Path(tmp) / (k + ".in")} {Path(tmp) / (k + ".out")}')
+                lines.append(f'{k}.in {k}.out')      # bare names, run in tmp: the batch list splits on spaces
             (Path(tmp) / 'list.txt').write_text('\n'.join(lines) + '\n')
-            res = subprocess.run([str(tool), 'batch', str(Path(tmp) / 'list.txt')], check=True,
+            res = subprocess.run([str(tool), 'batch', 'list.txt'], check=True, cwd=tmp,
                                  capture_output=True, text=True).stdout.split('\n')
             for k, line in zip(todo, res):
                 rc = int(line.split()[0])

@@ -1,0 +1,30 @@
+=== s25_tiny_wins 22 11 25 30000 10000
+exit 0
+12:22:40 cursors 22 11
+12:23:04 match started {'kind': 0, 'view_kind': 11, 'view_scale': 690}
+12:23:41 flow step 4 winner 0 scores (30420, 10480) fever 0
+=== s25_giant_wins 22 11 25 10000 30000
+exit 0
+12:24:46 cursors 22 11
+12:25:08 match started {'kind': 0, 'view_kind': 11, 'view_scale': 690}
+12:25:46 flow step 4 winner 0 scores (9700, 30750) fever 0
+=== s25_two_giants 11 11 25 30000 10000
+exit 0
+12:26:53 cursors 11 11
+12:27:18 match started {'kind': 0, 'view_kind': 0, 'view_scale': 690}
+12:27:56 flow step 4 winner 0 scores (30450, 10420) fever 0
+=== s25_no_giant 0 2 25 30000 10000
+exit 0
+12:29:04 cursors 0 2
+12:29:28 match started {'kind': 0, 'view_kind': 11, 'view_scale': 690}
+12:36:18 flow step 3 winner 0 scores (30000, 10000) fever 0
+=== s11_columbo 12 11 11 38130 6870
+exit 0
+12:37:24 cursors 12 11
+12:37:51 match started {'kind': 11, 'view_kind': 11, 'view_scale': 820}
+12:38:35 flow step 4 winner 0 scores (38130, 7320) fever 0
+=== s11_two_giants 11 11 11 30000 10000
+exit 0
+12:39:37 cursors 11 11
+12:40:02 match started {'kind': 11, 'view_kind': 0, 'view_scale': 820}
+12:40:46 flow step 4 winner 0 scores (30510, 10480) fever 0
