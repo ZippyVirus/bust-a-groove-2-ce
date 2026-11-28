@@ -1,0 +1,389 @@
+{
+ "build": "C:\\workspace\\combat-ending-check-20261125\\BAG2_build\\tests\\combat-tip",
+ "cue": "C:\\workspace\\combat-ending-check-20261125\\BAG2_build\\tests\\combat-tip\\BAG2CE_USA.cue",
+ "events": [
+  {
+   "kind": "state33",
+   "t": 5.6,
+   "frame": 69,
+   "next_mode": 4,
+   "next_state": 2,
+   "slot_magic": "00000000",
+   "sp": "0x801FFFC8"
+  },
+  {
+   "kind": "installed",
+   "t": 6.2,
+   "frame": 69,
+   "mode": 4,
+   "slot_magic": "146000BF",
+   "sp": "0x801FFFB0"
+  },
+  {
+   "kind": "title",
+   "t": 10.0,
+   "frame": 431
+  },
+  {
+   "kind": "options_row",
+   "t": 15.5,
+   "row": 4
+  },
+  {
+   "kind": "state33",
+   "t": 18.3,
+   "frame": 1758,
+   "next_mode": 2,
+   "next_state": 12,
+   "slot_magic": "146000BF",
+   "sp": "0x801FFFC8"
+  },
+  {
+   "kind": "installed",
+   "t": 18.9,
+   "frame": 1758,
+   "mode": 2,
+   "slot_magic": "146000BF",
+   "sp": "0x801FFFB0"
+  },
+  {
+   "kind": "select",
+   "t": 23.3,
+   "frame": 2128
+  },
+  {
+   "kind": "state33",
+   "t": 23.7,
+   "frame": 2158,
+   "next_mode": 0,
+   "next_state": 14,
+   "slot_magic": "146000BF",
+   "sp": "0x801FFFC8"
+  },
+  {
+   "kind": "installed",
+   "t": 24.1,
+   "frame": 2158,
+   "mode": 0,
+   "slot_magic": "00000000",
+   "sp": "0x801FFFB0"
+  },
+  {
+   "kind": "state33",
+   "t": 24.3,
+   "frame": 2160,
+   "next_mode": 3,
+   "next_state": 26,
+   "slot_magic": "00000000",
+   "sp": "0x801FFFC8"
+  },
+  {
+   "kind": "installed",
+   "t": 24.8,
+   "frame": 2160,
+   "mode": 3,
+   "slot_magic": "00000000",
+   "sp": "0x801FFFB0"
+  },
+  {
+   "kind": "state33",
+   "t": 144.4,
+   "frame": 11854,
+   "next_mode": 4,
+   "next_state": 6,
+   "slot_magic": "00000000",
+   "sp": "0x801FFFC8"
+  },
+  {
+   "kind": "installed",
+   "t": 144.8,
+   "frame": 11854,
+   "mode": 4,
+   "slot_magic": "146000BF",
+   "sp": "0x801FFFB0"
+  },
+  {
+   "kind": "verdict",
+   "t": 144.8,
+   "verdict": "returned to title",
+   "frame": 11854
+  }
+ ],
+ "loads": [
+  {
+   "frame": 1,
+   "entry": 0,
+   "dest": "0x8009D7B0",
+   "ra": "0x8001F93C",
+   "mode": null,
+   "t": 3.8
+  },
+  {
+   "frame": 2,
+   "entry": 1,
+   "dest": "0x8009D7B0",
+   "ra": "0x8001EC98",
+   "mode": null,
+   "t": 4.0
+  },
+  {
+   "frame": 69,
+   "entry": 2,
+   "dest": "0x801E6F58",
+   "ra": "0x8002A708",
+   "mode": null,
+   "t": 5.6
+  },
+  {
+   "frame": 70,
+   "entry": 9,
+   "dest": "0x800B0000",
+   "ra": "0x8008F8A0",
+   "mode": 4,
+   "t": 6.4
+  },
+  {
+   "frame": 120,
+   "entry": 14,
+   "dest": "0x800B0000",
+   "ra": "0x80098878",
+   "mode": 4,
+   "t": 7.7
+  },
+  {
+   "frame": 621,
+   "entry": 11,
+   "dest": "0x800B0000",
+   "ra": "0x800925C8",
+   "mode": 4,
+   "t": 11.3
+  },
+  {
+   "frame": 1758,
+   "entry": 5,
+   "dest": "0x801E6F58",
+   "ra": "0x8002A708",
+   "mode": 4,
+   "t": 18.5
+  },
+  {
+   "frame": 1759,
+   "entry": 13,
+   "dest": "0x80096FCC",
+   "ra": "0x80092840",
+   "mode": 2,
+   "t": 19.1
+  },
+  {
+   "frame": 1759,
+   "entry": 40,
+   "dest": "0x80098000",
+   "ra": "0x80096E54",
+   "mode": 2,
+   "t": 19.9
+  },
+  {
+   "frame": 1759,
+   "entry": 43,
+   "dest": "0x800A8000",
+   "ra": "0x8002D9D0",
+   "mode": 2,
+   "t": 20.3
+  },
+  {
+   "frame": 1759,
+   "entry": 212,
+   "dest": "0x800C7800",
+   "ra": "0x800A827C",
+   "mode": 2,
+   "t": 20.6
+  },
+  {
+   "frame": 1759,
+   "entry": 156,
+   "dest": "0x800C4800",
+   "ra": "0x800A8A88",
+   "mode": 2,
+   "t": 21.0
+  },
+  {
+   "frame": 2158,
+   "entry": 4,
+   "dest": "0x801E6F58",
+   "ra": "0x8002A708",
+   "mode": 2,
+   "t": 23.7
+  },
+  {
+   "frame": 2160,
+   "entry": 3,
+   "dest": "0x801E6F58",
+   "ra": "0x8002A708",
+   "mode": 0,
+   "t": 24.3
+  },
+  {
+   "frame": 2161,
+   "entry": 8,
+   "dest": "0x8009C7A8",
+   "ra": "0x800322B4",
+   "mode": 3,
+   "t": 25.0
+  },
+  {
+   "frame": 2311,
+   "entry": 246,
+   "dest": "0x801EAEB8",
+   "ra": "0x800927B4",
+   "mode": 3,
+   "t": 27.1
+  },
+  {
+   "frame": 2311,
+   "entry": 314,
+   "dest": "0x801EAEA0",
+   "ra": "0x80091FBC",
+   "mode": 3,
+   "t": 27.3
+  },
+  {
+   "frame": 2311,
+   "entry": 316,
+   "dest": "0x801EAE80",
+   "ra": "0x80091FBC",
+   "mode": 3,
+   "t": 27.5
+  },
+  {
+   "frame": 3486,
+   "entry": 315,
+   "dest": "0x801EAE80",
+   "ra": "0x80091FBC",
+   "mode": 3,
+   "t": 40.9
+  },
+  {
+   "frame": 3486,
+   "entry": 322,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 41.3
+  },
+  {
+   "frame": 3486,
+   "entry": 323,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 41.5
+  },
+  {
+   "frame": 4015,
+   "entry": 326,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 48.3
+  },
+  {
+   "frame": 4015,
+   "entry": 328,
+   "dest": "0x800EF5A4",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 49.2
+  },
+  {
+   "frame": 4015,
+   "entry": 329,
+   "dest": "0x800FF7C4",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 49.5
+  },
+  {
+   "frame": 4360,
+   "entry": 331,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 54.1
+  },
+  {
+   "frame": 5019,
+   "entry": 317,
+   "dest": "0x801EAE80",
+   "ra": "0x80091FBC",
+   "mode": 3,
+   "t": 61.8
+  },
+  {
+   "frame": 5019,
+   "entry": 332,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 62.2
+  },
+  {
+   "frame": 5521,
+   "entry": 334,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 68.3
+  },
+  {
+   "frame": 5521,
+   "entry": 335,
+   "dest": "0x801EAE80",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 68.7
+  },
+  {
+   "frame": 5521,
+   "entry": 336,
+   "dest": "0x800EF5A4",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 68.9
+  },
+  {
+   "frame": 5521,
+   "entry": 337,
+   "dest": "0x800FF7C4",
+   "ra": "0x80091ED8",
+   "mode": 3,
+   "t": 69.1
+  },
+  {
+   "frame": 6072,
+   "entry": 318,
+   "dest": "0x801EAE80",
+   "ra": "0x80091FBC",
+   "mode": 3,
+   "t": 75.6
+  },
+  {
+   "frame": 11456,
+   "entry": 319,
+   "dest": "0x801EAE80",
+   "ra": "0x80091FBC",
+   "mode": 3,
+   "t": 138.4
+  },
+  {
+   "frame": 11854,
+   "entry": 2,
+   "dest": "0x801E6F58",
+   "ra": "0x8002A708",
+   "mode": 3,
+   "t": 144.4
+  }
+ ],
+ "tcb_hits": [],
+ "verdict": "returned to title",
+ "elapsed": 144.8
+}
