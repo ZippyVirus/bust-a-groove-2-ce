@@ -86,7 +86,12 @@ EXT_GLOBALS = dict(g_DisplayBuffer=0x8006EE90, g_ArenaEnd=0x8008A2CC,
                    # 2026-11-27: the BAG1 ports' floor clipper (decomp/ports/bag1_floor.c): view matrix, primitive
                    # cursor, the two primitive buffers, the buffer parity and the ordering table base
                    Floor_View=0x8005E4D0, Floor_PrimNext=0x80052E10, Floor_PrimBuffer=0x80080BA8,
-                   Floor_Parity=0x8005E7C8, Floor_OT=0x8006EE88)
+                   Floor_Parity=0x8005E7C8, Floor_OT=0x8006EE88,
+                   # 2026-11-27: FIRST GROOVE's campaign start (gfx_ext.c FirstGroove_Begin)
+                   FirstGroove_RouteIndex=0x8005FB50, FirstGroove_RouteNode=0x8005FC7C,
+                   FirstGroove_PlayerId=0x8005FB90, FirstGroove_Costume=0x8005FB58,
+                   FirstGroove_ActiveSide=0x8005FBB8, FirstGroove_GameType=0x8005E6A4,
+                   FirstGroove_StageId=0x8005FB56)
 FLOOR_SRC = ROOT / 'decomp/ports/bag1_floor.c'
 FLOOR_GLUE = ROOT / 'decomp/ports/bag1_floor_glue.S'
 # Measured 2026-11-23 (notes/code_space_20261123/litbase_*.json, timtable_bases.json): highest lit-colour table

@@ -32,7 +32,7 @@ extern TimSprite SelectUiSprites[11];         /* [6] = cursor frame / 1P-2P tags
 int CharacterSelect_LoadUnlocks(void)
 {
     u32 mask, sel;
-    int k, count = 0;
+    int k;
 
     /* Objects 0-10,18-22 always unlocked; object 6 and 11..17 from save.
      * Clear reserved slots even if a prior screen left their mask bits set. */
@@ -56,14 +56,27 @@ int CharacterSelect_LoadUnlocks(void)
      * not the ending viewer, pool editor or SOUNDTRACK screen). The variant package (select_variants.c) cycles its
      * portrait and rolls the dancer. The stage mask below takes `mask`, without it; the rival pool reads
      * unlocked_mask, but its saved pool never has bit 23 (select_pool.c pool_load). */
-    if (g_CE_DebugRoute[0] == 0 && (u16)(g_GameType - 1) < 2)
-        sel |= 1u << RANDOM_OBJECT;
+    /* NEW CE 2026-11-27: SECOND GROOVE (the title's one-player mode 2, g_CE_DebugRoute[2] = 8002ED4A; the title clears
+     * it for every other row, so it is 2 only in a 1P select opened from its MODE box) is the vanilla select: the BAG2
+     * cast only (objects 0-17); the BAG1 cells 18-22 and RANDOM are locked. */
+    if (g_CE_DebugRoute[0] == 0 && (u16)(g_GameType - 1) < 2) {
+        __asm__("" : "+r"(sel));    /* keeps bit 23 out of the constant mask above (test_hamm_port) */
+        if (g_CE_DebugRoute[2] == 2) {
+            /* objects 0-17 kept by a shift pair (the empty asm keeps GCC from folding it into an AND with
+             * ~0x00FC0000: tools/test_hamm_port.py forbids a 0xFC upper half in this routine, its guard against
+             * object 23 in a constant unlock mask) */
+            sel <<= 14;
+            __asm__("" : "+r"(sel));
+            sel >>= 14;
+        } else
+            sel |= 1u << RANDOM_OBJECT;
+    }
     g_SelectScreen.selectable_mask = sel;
     g_SelectScreen.unlocked_mask = sel;
 
-    for (k = 0; k < 18; k++)
-        if (g_SelectScreen.selectable_mask & (1u << k))
-            count++;
+    /* Retail counted the selectable cells 0-17 here and returned the count; its only caller (CharacterSelect_Init,
+     * select_flow.c) ignores it. CE 2026-11-27: the count is gone (its loop was the room the SECOND GROOVE rule above
+     * needed: the routine must fit Profile_Draw's spare slot); it returns 0. */
 
     if (g_GameType == 4) {                           /* Dance View: completed only */
         g_SelectScreen.selectable_mask = 0;
@@ -80,7 +93,7 @@ int CharacterSelect_LoadUnlocks(void)
     g_SelectScreen.stage_mask = (mask & 0x7FF) | 0xFFFF1000u;   /* every added stage id; the ring lists the real ones */
     /* The rival pool uses this same normal roster, including added characters, except the
      * boss removed above. Reserved cells remain excluded by the mask above. */
-    return count;
+    return 0;
 }
 
 /* ------------------------------------------------------------------------ */

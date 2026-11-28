@@ -127,6 +127,7 @@
 #define NAME_IMAGE_W     164
 #define NAME_IMAGE_H     28
 #define NAME_IMAGE_V     136
+#define ONE_PLAYER_MODE  (*(volatile u8 *)0x8002ED4A)   /* NEW CE 2026-11-27: the title MODE box (title_menu.c) */
 #define PAD_L1           0x0004
 #define PAD_R1           0x0008
 #define PAD_POOL_KEEP    (~(0x0040 | 0x0020 | 0x0100 | 0x0800))   /* not Cross, Circle, Select, Start */
@@ -241,7 +242,8 @@ static EXT5 const SelectVariant *current(int side, int object)   /* ext5 since 2
  * frame, label() after side 0's name prepares side 1, label() after side 1's restores. The table is reloaded with the
  * select extension at every CharacterSelect_Init, as this package is. */
 extern const unsigned char variant_name_crop[][2];    /* registry.c: {rows, width}, 0 = the family's own */
-static SelectNameLabel crop_saved;
+/* 2026-11-27: in .ext1 (zero on the disc, row 212 is reloaded at every select), not .bss: the package's room. */
+static SelectNameLabel crop_saved __attribute__((section(".text.ext1.crop_saved")));
 static u8 crop_object = 0xFF;
 
 static void name_crop(int side)
@@ -616,7 +618,7 @@ static EXT4 u32 robo_bits(void)      /* ext4 since 2026-11-25 (room for pool_ico
 #define VS_REPEAT         15      /* CommandMode_Input repeats a held Up/Down after 15 frames */
 int  Portrait_Upload(SelectCursor *c);                               /* 80092100, Character Select */
 
-static struct { u8 v, grow, open, t, rep; } vsp;                     /* zero at every select (row 212 is reloaded) */
+static struct { u8 v, grow, open, t, rep; } vsp __attribute__((section(".text.ext1.vsp")));                     /* zero at every select (row 212 is reloaded) */
 /* GCC 12 threads this branchy code into copies of its paths at -Os (versus_p2 was 1108 bytes): kept from that. */
 #define VS_COMPACT __attribute__((noinline, optimize("Os", "no-thread-jumps", "no-tree-dominator-opts", "no-tree-vrp", \
                                                        "no-shrink-wrap")))
@@ -797,6 +799,13 @@ static void pool_frame(u32 (*load)(void), void (*store)(u32))
     s->selectable_mask = bit ? lit | 1u << object : lit & ~(1u << object);
 }
 
+/* NEW CE 2026-11-27: SECOND GROOVE (title one-player mode 2): L1/R1 then skips the variants with their own identity, as in
+ * Dance View. In .ext2: the main section is full. */
+static EXT2 int second_groove(void)
+{
+    return ONE_PLAYER_MODE == 2;
+}
+
 static SV_COMPACT void frame_body(void)
 {
     SelectScreenState *s = &SCREEN;
@@ -890,12 +899,15 @@ static SV_COMPACT void frame_body(void)
             u16 pressed = PAD_PRESSED(debug ? 0 : side) & (PAD_L1 | PAD_R1);
             if (pressed == PAD_L1 || pressed == PAD_R1) {
                 int n = f->count, k, step = pressed == PAD_R1 ? 1 : n - 1, i = st.variant[side];
+                int any = GAME_TYPE != 4 && !second_groove();
                 /* Dance View (game type 4) has no route for added character ids (Pinky and Gas-O
-                 * are not offered there either): skip variants with their own identity. */
+                 * are not offered there either): skip variants with their own identity. NEW CE 2026-11-27: so does
+                 * SECOND GROOVE (the title's one-player mode 2, 8002ED4A; user: "the ability to change variants only
+                 * to alternate skins rather than 1st groove counterparts"). The title clears the byte for every other
+                 * row, so 2 means a 1P select opened from its MODE box. */
                 for (k = 0; k < n; k++) {
                     i = (i + step) % n;
-                    if (in_pool ? entry_ok(f, object, i)
-                                : GAME_TYPE != 4 || variant_table[f->first + i].identity < 0)
+                    if (in_pool ? entry_ok(f, object, i) : any || variant_table[f->first + i].identity < 0)
                         break;
                 }
                 st.variant[side] = (u8)i;
