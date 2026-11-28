@@ -1659,3 +1659,43 @@ SHOW STEALER! (the hold and the flying letters) moved from top ordering-table sl
 words draw) to FX_SLOT 3, as the orbs: linked after the command row, so they draw first, behind the row, the score
 bar, the name and every other HUD item. Disc `BAG2_build/tests/combat-rebalance-aj` (BAG1 compatibility passed):
 FORCED steal, letters seen behind the command icons and the score bar (`runtime/aj/zoom.png`); packet peak 14,948.
+
+## Streaks past 8, and SHOW STEALER! under CLASSIC (2026-11-27)
+
+User: "why does freeze stay on screen until you mess up?"; "ensure that show stealer appears even if combat is set to
+vanilla. as well, why do streaks go higher? what commands appear on higher streaks than 8?"; then "Start a fresh
+chain, but how is it possible for a level up to occur in the middle of a combo?"
+
+- Cause (traced, `runtime/streak_trace.py`, and the 2026-11-25 hang record): retail command routes are at most 8
+  commands per level (levels 0/1: 6, 2..4: 8, computed from g_CmdByLevel 8004ED8C and the pair table 8009EC98) and
+  end in a rest bar (command 0) that resets the streak. A REBALANCE level-up (Tier_Update every judged bar on the
+  groove points; the groove-draw prize) sets CE_LevelUp, and since 2026-11-25 Command_SelectNext then offers the new
+  level's first command at once: no rest bar, the streak carried on (two routes, streak 11+). Every new value past 8
+  spawned another pop-up word (FREEZE, the 2026-11-25 clamp) and the specials' Actor_StartEffect(streak + 0x0F)
+  asked for ids from 0x18. Defences, attacks and rests restart at 1 on the next success (last result not a normal
+  move), so the level-up path was the only bridge.
+- Fix (command_select.c): a level-up restart sets the streak to 0, a fresh chain as every retail route. The pop-up and
+  effect clamps were tried first and dropped (the HUD unit's slots overflowed, 43,040 bytes; not needed once streaks
+  stay <= 8). Pool 58,820 / 58,924. Test `CommandSelectDifferential.test_level_up_starts_a_fresh_chain` (the
+  differential compares with retail, which has no CE_LevelUp: the random states keep it 0).
+- SHOW STEALER! under CLASSIC (meter_hud.c Meter_DrawEffects): stealer() runs before the REBALANCE-only `active()`
+  return (the steal is the retail turn logic); not in Practice.
+- Disc `BAG2_build/tests/combat-rebalance-ak` (BAG1 compatibility passed; Phase4Groove 16 OK, CommandSelect 3 OK).
+  `runtime/ak/levelup.log` (FORCED CE_LevelUp + level 1 at streak 3): route start 5 offered with streak 0, chain rebuilt
+  from 1. `runtime/ak/classic_steal_*` (rule byte 800527FF = 1, FORCED steal): SHOW STEALER! holds and its letters
+  fly off under the retail HUD. A full CPU 100 song on disc aj peaked at streak 7 (no mid-route level-up).
+
+## Ported stages: the song's tail before Fever / the result (2026-11-27)
+
+User: "First groove stages hang for too long when waiting for a fever time". Cause (research + runtime): the result flow
+(MatchEnd_WaitIdleAndBranch) waits for the stage song to stop; retail stops its songs 3.7..11.4 s after the chart's
+last beat, while the ported songs' duration entries are the whole recordings (docs/PORTING_BAG1.md s6), 13..23 s on
+Capoeira, Heat, Hiro, Strike and Kitty-N (1G). Fix (Game Flow Extension, meter_hud.c Meter_SongTail, called once per
+displayed frame from Gfx_Frame; the pool's HUD unit could not take it: 43,124 bytes needed): on a ported stage
+(g_StagePreDraw[0] == 801DB6B8, the ports' shared draw wrapper; the stage byte reads 0 there) outside Practice, a song
+still playing 4 s after flow step 4 fades out over a second (Xa_RequestFade(0x3C); Xa_Update calls Xa_StopNow at the
+fade's end). Native stages keep their timing. g_StagePreDraw added to game_flow_extension.EXT_GLOBALS.
+Disc `BAG2_build/tests/combat-rebalance-am` (BAG1 compatibility passed), `runtime/fever_wait_probe.py`:
+Capoeira (1G) (stage 24, JP track 182) song stop 6.1 s after the chart (17.6 s on disc ak), flow on at 9.8 s (21.7);
+Heat's native stage (0): stop 4.9 s, no fade. The probe's score write did not reach Fever (VERSUS, address unverified):
+the Fever entry is the same flow step, not observed.

@@ -26,7 +26,8 @@ extern void Bag1Camera_Direct(void);
 #define FEVER_SHADOW(old) (BAG1_CAMERA_STATE + (old) - 0x800612B0u)
 #define FEVER_WORD(off)   (*(volatile int *)(BAG1_CAMERA_EXTRA + (off)))
 
-void Bag1Camera_DirectCE(void)
+/* static since 2026-11-27: camera.c includes this header, and tools/ce_c.py only links file-local helpers */
+static void Bag1Camera_DirectCE(void)
 {
     unsigned char *actor;
     int counter, closeup, dx, dz;

@@ -1,4 +1,7 @@
-"""Hamm's stage: every stage object whose origin is in the depth window is drawn (NEW CE CODE, 2026-11-19).
+"""RETIRED 2026-11-27: tools/bag1_shared_camera.py restored the retail origin test (8002F314, FUN_8004BD18); do
+not re-apply. Original description:
+
+Hamm's stage: every stage object whose origin is in the depth window is drawn (NEW CE CODE, 2026-11-19).
 
 Guarded Main Executable edits (Studio addresses), written into this checkout's patches/ghidra/edits.json
 (`--offline`) or applied to live Studio (`--apply`). Evidence: notes/hamm_despawn_20261119/HANDOFF.md.

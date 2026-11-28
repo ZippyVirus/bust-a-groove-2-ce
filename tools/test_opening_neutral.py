@@ -10,7 +10,7 @@ cpu=importlib.util.module_from_spec(spec);spec.loader.exec_module(cpu)
 class OpeningNeutral(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.code,cls.symbols=P.hamm_camera()
+        cls.code,cls.symbols,cls.fever=P.hamm_camera()
 
     def machine(self):
         c=cpu.CPU();c.blob(P.HAMM_CAMERA_C,self.code)

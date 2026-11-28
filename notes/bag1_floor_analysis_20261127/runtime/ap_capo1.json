@@ -1,0 +1,248 @@
+{
+ "disc": "C:\\Bust a Groove 2 CE\\.claude\\worktrees\\readme-execution-905386\\BAG2_build\\tests\\combat-rebalance-ap\\BAG2CE_USA.cue",
+ "hits": [
+  {
+   "frame": 6681,
+   "actor": "0x801260e8",
+   "id": 25,
+   "branch": 10,
+   "side_byte": 0,
+   "companion": "0x80138a04",
+   "main": [
+    -999,
+    713,
+    -29
+   ],
+   "companion_pos": [
+    -1523,
+    713,
+    -29
+   ],
+   "spawn": [
+    -784,
+    0,
+    0
+   ],
+   "got": [
+    -1046,
+    0,
+    0
+   ],
+   "midpoint_spawn": [
+    -1046,
+    0,
+    0
+   ],
+   "midpoint_live": [
+    -1261,
+    713,
+    -29
+   ],
+   "equals": "spawn"
+  },
+  {
+   "frame": 7203,
+   "actor": "0x801a89a4",
+   "id": 7,
+   "branch": 7,
+   "side_byte": 1,
+   "companion": "0x0",
+   "main": [
+    661,
+    981,
+    416
+   ],
+   "companion_pos": null,
+   "spawn": [
+    784,
+    0,
+    0
+   ],
+   "got": [
+    784,
+    0,
+    0
+   ],
+   "midpoint_spawn": null,
+   "midpoint_live": null,
+   "equals": "source"
+  },
+  {
+   "frame": 8769,
+   "actor": "0x801a89a4",
+   "id": 7,
+   "branch": 7,
+   "side_byte": 1,
+   "companion": "0x0",
+   "main": [
+    656,
+    982,
+    414
+   ],
+   "companion_pos": null,
+   "spawn": [
+    784,
+    0,
+    0
+   ],
+   "got": [
+    784,
+    0,
+    0
+   ],
+   "midpoint_spawn": null,
+   "midpoint_live": null,
+   "equals": "source"
+  },
+  {
+   "frame": 9291,
+   "actor": "0x801260e8",
+   "id": 25,
+   "branch": 10,
+   "side_byte": 0,
+   "companion": "0x80138a04",
+   "main": [
+    -1016,
+    713,
+    3
+   ],
+   "companion_pos": [
+    -1540,
+    713,
+    3
+   ],
+   "spawn": [
+    -784,
+    0,
+    0
+   ],
+   "got": [
+    -1046,
+    0,
+    0
+   ],
+   "midpoint_spawn": [
+    -1046,
+    0,
+    0
+   ],
+   "midpoint_live": [
+    -1278,
+    713,
+    3
+   ],
+   "equals": "spawn"
+  },
+  {
+   "frame": 9813,
+   "actor": "0x801a89a4",
+   "id": 7,
+   "branch": 7,
+   "side_byte": 1,
+   "companion": "0x0",
+   "main": [
+    662,
+    981,
+    406
+   ],
+   "companion_pos": null,
+   "spawn": [
+    784,
+    0,
+    0
+   ],
+   "got": [
+    784,
+    0,
+    0
+   ],
+   "midpoint_spawn": null,
+   "midpoint_live": null,
+   "equals": "source"
+  },
+  {
+   "frame": 10075,
+   "actor": "0x801260e8",
+   "id": 25,
+   "branch": 10,
+   "side_byte": 0,
+   "companion": "0x80138a04",
+   "main": [
+    -1012,
+    713,
+    13
+   ],
+   "companion_pos": [
+    -1536,
+    713,
+    13
+   ],
+   "spawn": [
+    -784,
+    0,
+    0
+   ],
+   "got": [
+    -1046,
+    0,
+    0
+   ],
+   "midpoint_spawn": [
+    -1046,
+    0,
+    0
+   ],
+   "midpoint_live": [
+    -1274,
+    713,
+    13
+   ],
+   "equals": "spawn"
+  }
+ ],
+ "shots": [],
+ "store": "0x801dccb8",
+ "stops": [
+  [
+   6681,
+   "0x801260e8",
+   25,
+   0
+  ],
+  [
+   7203,
+   "0x801a89a4",
+   7,
+   1
+  ],
+  [
+   8769,
+   "0x801a89a4",
+   7,
+   1
+  ],
+  [
+   9291,
+   "0x801260e8",
+   25,
+   0
+  ],
+  [
+   9813,
+   "0x801a89a4",
+   7,
+   1
+  ],
+  [
+   10075,
+   "0x801260e8",
+   25,
+   0
+  ]
+ ],
+ "stops_seen": 6,
+ "summary": {
+  "source": 3,
+  "spawn": 3
+ }
+}

@@ -340,18 +340,18 @@ class Heat1StageTests(unittest.TestCase):
 
     # --- camera -----------------------------------------------------------------------------
     def test_camera_uses_shared_presentation(self):
-        from bag1_camera_policy import score_limit_patches
+        from bag1_camera_policy import capped_words   # 2026-11-27: BAG1's score range, no cap
         cam, c = int(self.report['camera_base'], 16), self.report['camera_c']
         update, angle = int(c['FridaCamera_Update'], 16), int(c['FridaCamera_Angle'], 16)
         self.assertEqual(self.slots[0x80013E18], 0x0C000000 | (update >> 2) & 0x3FFFFFF)
-        for a, old, new in score_limit_patches('Heat (BAG1) - Stage', cam):
-            self.assertEqual(self.at(a), new, hex(a))
+        for a, old, new in capped_words('Heat (BAG1) - Stage', cam):
+            self.assertEqual(self.at(a), old, hex(a))       # BAG1's own word
         old_angle = int(self.report['camera']['angle'], 16)
         self.assertEqual(struct.unpack('<II', self.at(old_angle, 8)), (0x08000000 | (angle >> 2) & 0x3FFFFFF, 0))
         code = self.at(update, int(c['bytes']))
         consts = {w & 0xFFFF for w in struct.unpack(f'<{len(code)//4}I', code) if w >> 26 in (9, 10, 11)}
         self.assertFalse(consts & {149, 150}, 'intro hold must come from the path header, not a fixed 150')
-        from test_stage_actor_scale import execute       # solo floor: rendered eye Y >= 128
+        from test_stage_actor_scale import execute       # 2026-11-27: BAG1's eye Y, no clamp
         state = int(self.report['camera']['state'], 16)
         shadow = lambda old: state+old-0x800612B0
         for y in (-2548, 0, 127, 128, 900):
@@ -364,7 +364,7 @@ class Heat1StageTests(unittest.TestCase):
                 put(a, v)
             calls = []
             execute(self.at(angle, 0x100), m, angle, calls, angle)
-            self.assertEqual([get(0x8005E538+i*4) for i in range(3)], [-811, max(128, y), 2100])
+            self.assertEqual([get(0x8005E538+i*4) for i in range(3)], [-811, y, 2100])
             self.assertEqual(calls, [0x80017998])
 
     def test_intro_path_and_28_camera_paths(self):
@@ -421,12 +421,26 @@ class Heat1StageTests(unittest.TestCase):
 
     def test_attacks_stay_with_the_bag1_director(self):
         extras = int(self.report['camera']['extras'], 16)
-        for owner in (0, 1, 2, 3):
+        # 2026-11-27 (BAG1_CAMERA.md item 4): BAG1's per-side records from BAG2's per-side states, not the shared
+        # owner byte 8005E525: attack_state +0x2C -> 0x08; last_attacker +0x2F != 0xFF with recover_bars +0x22 > 0 -> 0x80.
+        MS = 0x8005FC18
+        cases = [(side, kind) for side in (0, 1) for kind in ('idle', 'attack', 'down')]
+        for side, kind in cases:
             def setup(c):
-                c.put(XA_CLOCK, 1000); c.put(0x8005E525, owner, 1); c.put(extras+0x90, 0, 2)
+                c.put(XA_CLOCK, 1000); c.put(extras+0x90, 0, 2)
+                for s in (0, 1):
+                    c.put(MS + 0x32 * s + 0x2F, 0xFF, 1)
+                m = MS + 0x32 * side
+                if kind == 'attack':
+                    c.put(m + 0x2C, 1, 1)
+                elif kind == 'down':
+                    c.put(m + 0x2F, side ^ 1, 1); c.put(m + 0x22, 2, 2)
             c = self.camera_run(setup)
-            self.assertEqual(c.get(extras+0x46, 2), 8 if owner else 0, owner)
-            self.assertNotEqual(c.get(extras+0x90, 2), 0, f'owner {owner}: director bypassed')
+            want = {'idle': 0, 'attack': 8, 'down': 0x80}[kind]
+            self.assertEqual(c.get(extras+0x46+0x14*side, 2), want, (side, kind))
+            self.assertEqual(c.get(extras+0x46+0x14*(side ^ 1), 2), 0, (side, kind))
+            self.assertNotEqual(c.get(extras+0x90, 2), 0, f'{side} {kind}: director bypassed')
+
 
     def test_director_exit_reaches_bag1s_event_handlers(self):
         # BAG1's win, lose and Fever handlers start at 80018CB4, in place (user requests 2026-11-02).

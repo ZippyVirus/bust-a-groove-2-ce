@@ -29,6 +29,10 @@ extern void Hud_DrawBanner_80092A10(void);
 extern void Hud_DrawBanner_80092B28(void);
 _Static_assert(sizeof(void *) == 4, "PS1 pointers");
 #include "bag1_camera_pose.h"
+/* 2026-11-27: the Fever-centre director wrapper (decomp/ports/bag1_fever_centre.h) for EVERY BAG1-camera stage,
+ * Frida's and Hamm's Studio copies included (until now only the generated stages took it, by -include): one shared
+ * camera behaviour on all ports (user: "Ensure that Frida and Hamm uses this shared behavior"). */
+#include "../../ports/bag1_fever_centre.h"
 
 void FridaCamera_Angle(void)
 {
@@ -52,8 +56,10 @@ static __attribute__((noinline)) void Bag1Stage_IntroPose(const void *path, int 
 {
     int frames = *(const unsigned short *)path, i, pos, frac, k;
     s32 from[7];
-    if (ticks < BAG1_INTRO_TICKS) {
-        pos = ticks * (frames - 1);
+    /* 2026-11-27: BAG1's player (8001705C) advances frames * ticks / 300 and holds the last frame once it is reached
+     * (at 300 * (frames - 1) / frames ticks); CE used (frames - 1) * ticks / 300, ~2 ticks late (BAG1_CAMERA.md item 9) */
+    if (ticks < BAG1_INTRO_TICKS && ticks * frames / BAG1_INTRO_TICKS < frames - 1) {
+        pos = ticks * frames;
         frac = pos % BAG1_INTRO_TICKS;
         Bag1Camera_Decode(path, pos / BAG1_INTRO_TICKS);
         if (frac) {                         /* BAG1 interpolates between path frames */
@@ -72,6 +78,8 @@ static __attribute__((noinline)) void Bag1Stage_IntroPose(const void *path, int 
         return;
     }
     Bag1Camera_Decode(path, frames - 1);
+    if (ticks < BAG1_INTRO_TICKS)
+        return;                             /* the last path frame, held until the 300 ticks are over */
     k = ticks - BAG1_INTRO_TICKS;
     if (k > BAG1_BLEND_TICKS) k = BAG1_BLEND_TICKS;
     for (i = 0; i < 3; ++i) {
@@ -105,6 +113,34 @@ static __attribute__((noinline)) void Bag1Camera_Restart(void)
         R(u32,EXTRA+i) = 0;
 }
 
+/* 2026-11-27 (BAG1_CAMERA.md item 3): BAG1 stretches a solo path over the section's own span (80068478 - 80068458,
+ * song-clock ticks); CE used a fixed BAG1_SOLO_TICKS from the port's BAG1 chart. A BAG2 section starts with its beat
+ * countdown 8005FB48 at its length - 1, and the director reads this span on the frame the solo starts: (left + 1)
+ * beats of g_BarFrames (8005FC04, a 4-beat bar) / 4 ticks each. Other sections keep the old value (unused there).
+ * Separate (Frida's FridaCamera_Update has no room; Hamm's copy sits in his overflow block). */
+static __attribute__((noinline)) int Bag1Camera_SoloSpan(int type)
+{
+    if (type != 1 && type != 2)
+        return BAG1_SOLO_TICKS;
+    return (R(s16,0x8005FB48) + 1) * R(s16,0x8005FC04) / 4;
+}
+
+/* BAG1's per-side record bits (80068758 +6 / +0x1A, here EXTRA+0x46 / +0x5A; BAG1_CAMERA.md item 4, RECIPES.md), 2026-11-27:
+ * 0x08 while this side's attack is launched (BAG1 80022130 sets it, 80021648 clears it at the next bar: one bar), 0x80
+ * while this side is knocked down (BAG1 80021C6C / 800207BC: two bars). BAG2 g_MatchSide (8005FC18 + 0x32 * side):
+ * attack_state +0x2C (launch to the target's response bar; reflected: one more), last_attacker +0x2F != 0xFF from the
+ * hit until recover_bars +0x22 < 2 (Classic: two bars). The recover_bars test keeps zero-filled harness RAM idle.
+ * Separate (Frida's FridaCamera_Update slot; Hamm's overflow block). */
+static __attribute__((noinline)) void Bag1Camera_SideRecords(void)
+{
+    int s;
+    for (s = 0; s < 2; ++s) {
+        u32 side = 0x8005FC18u + 0x32u * s;
+        R(unsigned short, EXTRA + 0x46 + 0x14 * s) =
+            (R(u8, side + 0x2C) ? 0x08 : 0) | (R(s16, side + 0x22) > 0 && R(u8, side + 0x2F) != 0xFF ? 0x80 : 0);
+    }
+}
+
 /* Win, lose and Fever Time (user requests 2026-11-02): BAG1's own cameras, the director's event
  * handlers kept in the camera block (BAG1 80018CB4 and 800190E0, called through flags 80068704,
  * here EXTRA).
@@ -133,7 +169,7 @@ static __attribute__((noinline)) void Bag1Camera_Event(const void **paths, int f
 
 void FridaCamera_Update(void)
 {
-    int i, type, ticks, attack, started;
+    int i, type, ticks, started;
     const void **paths = *(const void ***)((u8 *)R(void *,0x8008A2C8)+0xA4);
     Bag1Stage_ApplyFraming();
     /* NEW CE 2026-11-25: no READY/GO under the pause menu (g_PauseActive 8005FC07, set by Pause_CheckOpen). This
@@ -161,16 +197,8 @@ void FridaCamera_Update(void)
             return;
         }
     }
-    /* New CE: the section clock is four ticks early (Match_UpdateFrame D2).
-     * It clears the last solo before the actual beat index passes the chart,
-     * while phase is still3. Freeze on that ahead-beat boundary, before the
-     * ordinary director caches home. Explicit result/Fever events above still
-     * take over normally. No actor/audio waits are changed. */
-    if (R(s16,0x8005FBDA) > R(s16,0x8005FCA2)) {
-        FridaCamera_Angle();
-        Camera_BuildMatrix();
-        return;
-    }
+    /* 2026-11-27: no freeze at the song's end (BAG1_CAMERA.md item 9): BAG1's director keeps its lead framing until the
+     * result flag, as below; CE had frozen the pose on the ahead-beat boundary (8005FBDA > 8005FCA2). */
     /* Practice, Dance View and game type 5: the native frame update skips its camera director
      * for game types 3..5 (Exe_FrameUpdateA 8001372C), so native stages keep the shot their
      * fly-in ends on. These stay on the fly-in path, which holds BAG1's home two-shot once
@@ -187,13 +215,15 @@ void FridaCamera_Update(void)
     /* Attacks stay with the BAG1 director (user request 2026-10-29): BAG1's mode-2
      * camera eases 1/8 per frame to the same home two-shot while either side's
      * record (BAG1 80068758 +6 / +0x1A, here EXTRA+0x46 / +0x5A) has bit 0x08
-     * (attack) or 0x80 (knocked down), then eases back. BAG2's attack owner byte
-     * 8005E525 (set while an attack and its hit run) stands in for both bits. The
+     * (attack) or 0x80 (knocked down), then eases back. Since 2026-11-27 both bits come per side from BAG2's own
+     * states (Bag1Camera_SideRecords); BAG2's shared attack owner byte 8005E525 stood in for both until then. The
      * native attack pose BAG2 computes first is overwritten by the director. */
-    attack = R(u8,0x8005E525) ? 0x08 : 0;
-    R(unsigned short,EXTRA+0x46) = attack;
-    R(unsigned short,EXTRA+0x5A) = 0;
+    Bag1Camera_SideRecords();
+    /* Before the first beat, and from the moment BAG2 decides the result (Fever mode, result shots) until BAG1's own
+     * result / Fever handler takes over above: keep BAG1's last pose (2026-11-27; BAG1's director never shows another
+     * camera; with the song-end freeze gone, BAG2's native pose would have shown in that gap). */
     if (R(s16,0x8005FBDA)<0 || R(u8,0x8005FBB0) || R(u8,0x8005FBCA) || R(u8,0x8005FC81)) {
+        FridaCamera_Angle();
         Camera_BuildMatrix();
         return;
     }
@@ -215,7 +245,7 @@ void FridaCamera_Update(void)
     R(u32,EXTRA+4) = EXTRA+0x18;
     R(const void **,EXTRA+0x1C) = paths+1;
     R(s16,EXTRA+0x70) = 0;
-    R(s16,EXTRA+0x90) = BAG1_SOLO_TICKS;
+    R(s16,EXTRA+0x90) = Bag1Camera_SoloSpan(type);
     /* The director's first frame starts from the shot the fly-in left in the BAG1 state. Do not
      * seed it from the rendered pose then: BAG2's own director (Exe_FrameUpdateA, game types
      * 0..2) has already eased that pose toward its native shot this frame, and the BAG1 shot
