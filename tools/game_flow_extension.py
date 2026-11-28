@@ -413,7 +413,8 @@ def install_extension(copies, prelink, out_dir, log=print):
     pool = json.loads((WORK / 'pool_variant.json').read_text())
     pre = json.loads((WORK / 'prelink_install.json').read_text())
     image, syms, provide = compile_extension(pool['symbols'], linked=True)
-    bust2 = Path(copies['BUST2.BIN']).read_bytes()
+    import archive_dir
+    bust2 = archive_dir.expanded(Path(copies['BUST2.BIN']).read_bytes())   # rows decoded (LZB, 2026-11-27)
     off, size = g.span(bust2, LOCATOR)
     relinked, want = bust2[off:off + size], padded(image)
     if relinked != want:

@@ -105,6 +105,13 @@ well as regenerated ports. Evidence: notes/opening_neutral_20261105/HANDOFF.md.
 
 ## 0. Ground rules
 
+- **Disc size limit (user rule, 2026-11-27).** A port's songs, stage and assets must fit
+  within the 71:00 data limit; check `data_headroom_sectors` in
+  `BAG2_build/candidate/DISC_LAYOUT.json` before planning the port, and stop and ask the
+  user when it does not fit. Never trim the burned end padding to make room
+  (`docs/BUILD_WORKFLOW.md` "Disc size limit"). Register every port song as a
+  soundtrack song (track map entry) so `disc_layout.play_files()` keeps its XA
+  file in the inner, normal-play group; 80-minute CD-Rs are the primary target.
 - **No BAG1 2D artwork (user rule, 2026-10-28).** Never take 2D artwork from
   the BAG1 discs for a port: no character-select or VS name text/labels and no
   portraits (BAG1 `P_*A1` children 0-2: the 162x80 portrait, the 120x18 name

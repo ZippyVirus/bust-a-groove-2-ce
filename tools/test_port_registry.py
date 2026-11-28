@@ -107,12 +107,21 @@ class Built(unittest.TestCase):
         code = D.compile_code()
         self.assertEqual(self.exe[at(D.OPEN):at(D.OPEN) + len(code['.open'])], code['.open'])
         self.assertEqual(self.exe[at(D.READ):at(D.READ) + len(code['.read'])], code['.read'])
+        self.assertEqual(self.exe[at(D.POLL):at(D.POLL) + len(code['.poll'])], code['.poll'])
 
-    def test_image_covers_the_freed_ram_and_startup_clears_after_it(self):
+    def test_image_covers_the_baked_directory_and_startup_clears_after_it(self):
+        # 2026-11-27: the RAM directory is baked into the image (tools/archive_dir.py bake), so the clear starts after it
         self.assertEqual(struct.unpack_from('<I', self.exe, 0x1C)[0], D.IMAGE_END - 0x80010000)
         hi, lo = struct.unpack_from('<2I', self.exe, at(D.STARTUP))
         start = ((hi & 0xFFFF) << 16) + ((lo & 0xFFFF) ^ 0x8000) - 0x8000
-        self.assertEqual(start & 0xFFFFFFFF, D.FREED_END)
+        self.assertEqual(start & 0xFFFFFFFF, D.DIR_END)
+
+    def test_baked_directory_is_the_files_directory(self):
+        data = (ce_paths.CANDIDATE / 'files/BUST2.BIN').read_bytes()
+        count, rows = D.read_header(data)
+        for i, (offset, size) in enumerate(rows[:D.RAM_ROWS]):
+            want = D.ram_entry(offset, size) if size else bytes(4)
+            self.assertEqual(self.exe[at(D.DIR_START) + 4 * i:at(D.DIR_START) + 4 * i + 4], want, f'row {i}')
 
     def test_scene_load_enters_the_bind_step(self):
         _, entries = roster.compile_code()

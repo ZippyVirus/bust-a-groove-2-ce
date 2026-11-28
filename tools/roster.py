@@ -240,9 +240,9 @@ def character_rows(table, old_bytes, character, slot):
 def directory_entry(file_rows, row):
     """A row's 4-byte RAM directory entry, from the file's 8-byte one."""
     offset, size = file_rows[row]
-    if offset % 2048 or offset >> 11 > 0xFFFF or size > 0xFFFF0 or not size:
-        raise ValueError(f'row {row}: offset {offset:#x} size {size} does not fit the RAM directory')
-    return struct.pack('<HH', offset >> 11, (size + 15) >> 4)
+    if not size:
+        raise ValueError(f'row {row}: empty')
+    return D.ram_entry(offset, size)            # carries the compressed flag (tools/archive_dir.py, 2026-11-27)
 
 
 def record_bytes(character, old_tables, file_rows):

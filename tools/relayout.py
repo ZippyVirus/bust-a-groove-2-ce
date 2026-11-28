@@ -757,6 +757,7 @@ def apply(src, dst):
     soundtrack_pick.install(exe, entries)   # per-scene song choice and the save tail (2026-11-18), after Scene_LoadStep's hook
     song_charts.install(exe, files)         # the chart row (after compact and the roster rows) and ChartFor/ChartRead
     archive_dir.check_limits(files['BUST2.BIN'])
+    archive_dir.bake(exe, files['BUST2.BIN'])   # the RAM directory, loaded with the executable (2026-11-27)
     for n, d in files.items():
         if isinstance(dst, dict):
             Path(dst[n]).write_bytes(d)

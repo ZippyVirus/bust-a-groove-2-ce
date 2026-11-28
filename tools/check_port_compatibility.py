@@ -130,6 +130,7 @@ def check_attacks(registered,linked,archive=None):
         check_reflect(registered,archive)
 
 def validate(candidate):
+    import archive_dir
     check_relink(candidate)
     exe=(candidate/'prelink/SLUS_011.59').read_bytes()[0x800:]
     game=children((candidate/'prelink/BUST2.BIN').read_bytes())
@@ -139,7 +140,8 @@ def validate(candidate):
     # ran past it and VS stages 21/23 crashed). tools/stage_overlay_limit.py; test_stage_overlay_limit below.
     import stage_overlay_limit
     for name in ('prelink','files'):
-        stage_overlay_limit.check((candidate/name/'BUST2.BIN').read_bytes(),name+'/BUST2.BIN')
+        # files/BUST2.BIN stores LZB rows since 2026-11-27: checks read it expanded (tools/archive_dir.py)
+        stage_overlay_limit.check(archive_dir.expanded((candidate/name/'BUST2.BIN').read_bytes()),name+'/BUST2.BIN')
     from build_frida_stage import clip_list
     native=clip_list(children(retail[234])[-1])
     registered=json.loads((ROOT/'tools/bag1_ports.json').read_text())['ports']
@@ -153,13 +155,13 @@ def validate(candidate):
         cutoff=struct.unpack_from('<H',exe,0x80048CB0+port['xa_track']*2-0x80010000)[0]
         if cutoff*60<=start+length:
             raise ValueError(port['name']+': XA stops before chart completion')
-    check_attacks(registered,(candidate/'files/SLUS_011.59').read_bytes(),(candidate/'files/BUST2.BIN').read_bytes())
+    check_attacks(registered,(candidate/'files/SLUS_011.59').read_bytes(),archive_dir.expanded((candidate/'files/BUST2.BIN').read_bytes()))
     if len(set(costumes))!=len(costumes) or any(c<2 or c>7 for c in costumes):
         raise ValueError('Invalid/overlapping registered port costumes')
     # These integration checks cover shared framing/Ready-Go, native announcers,
     # result cameras, matrix/hype relocation, supplied art and campaign map ABI.
     os.environ['BAG2CE_PORT_GATE']='1'
-    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_stage_bonus_bridge','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_shorty1_port','test_shorty1_overlay','test_shorty1_stage','test_hiro1_port','test_hiro1_overlay','test_hiro1_stage','test_kittyn1_port','test_kittyn1_overlay','test_kittyn1_stage','test_robo1_port','test_robo1_overlay','test_robo1_stage','test_robo1_studio','test_stage11_view','test_stage11_two_giants','test_capoeira1_port','test_capoeira1_overlay','test_capoeira1_stage','test_columbo1_port','test_columbo1_overlay','test_soundtrack_songs','test_sound_soundtrack','test_xa_extend','test_xa_track_map','test_song_charts','test_xa_encode','test_song_title','test_roster_template_branches','test_victim_framing','test_port_registry','test_ending_subtitles','test_ported_ending','test_port_floor_contact','test_port_reflect','test_frida_hamm_ids','test_vs_first_groove','test_stage_overlay_limit','test_port_voices','test_end_pose_count','test_vs_portraits'])
+    suite=unittest.defaultTestLoader.loadTestsFromNames(['test_xa_volume','test_song_loudness','test_hud_hints','test_select_portraits','test_kitty_claw_visibility','test_movement_stage_guard','test_ported_end_shots','test_rival_pool','test_hamm_port','test_ported_presentation','test_stage_actor_scale','test_stage_camera_policy','test_burger_select','test_visual_identity','test_bag1_animation_policy','test_port_identity','test_pinky_stage','test_ported_stage_guards','test_stage_bonus_bridge','test_gaso_port','test_gaso_stage','test_heat1_port','test_heat1_stage','test_heat1_overlay','test_strike1_port','test_strike1_stage','test_strike1_overlay','test_bdog_port','test_kelly1_port','test_kelly1_overlay','test_shorty1_port','test_shorty1_overlay','test_shorty1_stage','test_hiro1_port','test_hiro1_overlay','test_hiro1_stage','test_kittyn1_port','test_kittyn1_overlay','test_kittyn1_stage','test_robo1_port','test_robo1_overlay','test_robo1_stage','test_robo1_studio','test_stage11_view','test_stage11_two_giants','test_capoeira1_port','test_capoeira1_overlay','test_capoeira1_stage','test_columbo1_port','test_columbo1_overlay','test_soundtrack_songs','test_sound_soundtrack','test_xa_extend','test_xa_track_map','test_archive_lzb','test_song_charts','test_xa_encode','test_song_title','test_roster_template_branches','test_victim_framing','test_port_registry','test_ending_subtitles','test_ported_ending','test_port_floor_contact','test_port_reflect','test_frida_hamm_ids','test_vs_first_groove','test_stage_overlay_limit','test_port_voices','test_end_pose_count','test_vs_portraits'])
     result=unittest.TextTestRunner(verbosity=1).run(suite)
     if not result.wasSuccessful():raise ValueError('BAG1 candidate compatibility tests failed')
     return {'ports':[p['name'] for p in registered],'tests':result.testsRun,

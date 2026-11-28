@@ -61,7 +61,7 @@ BLOCKS = dict(
 # (The 2026-11-12 map used the tail of widescreen's .ws_poly slot, 8004F518..8004F53C; widescreen's code fills it now.)
 MAP_AT = BLOCKS['A'][0]
 MAP_END = MAP_AT + TRACKS                       # 8004BCA8: ChartRead follows
-STUBS_SIZE = 60                                 # three 5-word stubs
+STUBS_SIZE = 76                                 # XaMap_Channel 9 words (file-number parity, 2026-11-27) + two 5-word stubs
 TEMPLATE_AT, TEMPLATE_SIZE = BLOCKS['D'][0] + STUBS_SIZE, 18
 NAME_TABLE = BLOCKS['C'][0]
 # Where file k's name string sits (the name table's word k): BUST2_01..04 at 80010E3C, E28, E14, E00 (reverse order),
@@ -150,6 +150,19 @@ def map_bytes(pairs=None):
             raise ValueError(f'slot {phys} is reached by tracks {reached[phys]} and {logical}')
         reached.setdefault(phys, logical)
     return bytes(m)
+
+
+def final_table():
+    """The 224 XaMap bytes the build links: map_bytes() composed with the XA regroup (tools/xa_regroup.py), which
+    repacks every channel and alternates the XA file number by file parity. The build regroups before the final link;
+    a missing or stale plan is an error, because XaMap_Channel's parity rule only holds for regrouped files."""
+    import xa_regroup
+    table = map_bytes()
+    plan = xa_regroup.plan_for(table)
+    if plan is None:
+        raise ValueError('XA regroup plan missing or made for another track map: run tools/xa_regroup.py '
+                         '(tools/build.py does before the final link)')
+    return bytes(plan['final'])
 
 
 def lookup(track, pairs=None):
@@ -241,7 +254,7 @@ def install(exe):
     for site, (old, _) in SITES.items():
         if struct.unpack_from('<I', exe, off(site))[0] != old:
             raise ValueError(f'{site:08X}: expected {old:08X}, found {struct.unpack_from("<I", exe, off(site))[0]:08X}')
-    code, syms = compile_code()
+    code, syms = compile_code(final_table())
     for n, lo, hi, _ in REGIONS:
         if n in ('loop', 'map'):
             exe[off(lo):off(lo) + len(code[n])] = code[n]

@@ -2,6 +2,10 @@
  * archive_load.c -- synchronous BUST2.BIN entry loads, the libetc vblank counter and the
  * sound-effect slot allocator (Main Executable).
  *
+ * CE 2026-11-27: Archive_PollRead (8001F69C) now jumps to CE code that, after CdReadSync reports the read complete,
+ * decodes an LZB-compressed row in place (../c_build/archive_dir.c, ../c_build/lzb.h); Archive_OpenToc no longer reads
+ * the file directory (the RAM directory is baked into the executable). Archive_LoadEntry is unchanged and still the
+ * retail loop below. Audit 2026-11-27: every archive reader polls through Archive_PollRead or Archive_LoadEntry.
  * CE 2026-11-02: the disc no longer runs Archive_OpenToc or Archive_StartRead as written here. The final link replaces both with
  * ../c_build/archive_dir.c (tools/archive_dir.py), a compact RAM directory. This file stays the record of the retail logic,
  * and the Studio program still holds those bytes.

@@ -171,6 +171,26 @@ refresh the relevant context packs. Commit the verified retail baseline
 separately. Then implement the CE change, keep its provenance explicit, and
 check it against the retail baseline and the pinned CE candidate.
 
+## Disc size limit (user rules, 2026-11-27)
+
+CE must run from a burned disc on real hardware, early PS2s (SCPH-10000..39004) included, and
+80-minute CD-Rs are the primary target. Every build keeps all game data within 71:00 (image sector
+319,350) and ends each image with burned padding: `BAG2CE_USA_80MIN.bin` (80-minute CD-R) to 79:30,
+`BAG2CE_USA.bin` (emulators, 74-minute CD-R) with 13,500 sectors. `tools/disc_layout.py` lays the
+disc out (opening movie right after BUST2.BIN, normal-play XA before ending-only XA, identical files
+sharing one extent) and fails the build when the rules break. Every build also regroups the XA
+music losslessly (`tools/xa_regroup.py`: channels repacked by length, composed track map, XA file
+number 1/9 by file parity matched by the `XaMap_Channel` filter stub); new XA content goes through
+the track map, never by fixed file/channel or file number 1. The disc copy of BUST2.BIN is
+LZB-compressed (`archive_dir.package_disc`, `BAG2_build/candidate/disc/`); `files/` stays
+uncompressed for tools and tests. Game code reads archive rows only through Archive_StartRead and
+Archive_PollRead/Archive_LoadEntry (which decode in place); hand-written MIPS must pass
+`stage_speed.load_delay_hazards`. Before adding a port, song, movie or
+other disc content, check `data_headroom_sectors` in `BAG2_build/candidate/DISC_LAYOUT.json`; if it
+does not fit, free space losslessly or ask the user. Never shrink or drop the padding, raise
+`DATA_LIMIT_SECTORS`, or hard-code disc sector numbers. Check burn images with
+`tools/disc_audit.py`. Details: `docs/BUILD_WORKFLOW.md` "Disc size limit".
+
 ## Reusable development tools
 
 Use the existing BAG2 Lettering Studio as the starting point for additional
