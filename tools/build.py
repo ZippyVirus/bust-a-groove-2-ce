@@ -120,7 +120,7 @@ def apply_patches(patches, region, src_dir, build_dir, replace=None):
 # not start the movie from an 80-minute CD-R, notes/disc_71min_20261127/HANDOFF.md).
 
 
-def write_xml(src_xml, region, src_dir, copies, out_xml, slim=False):
+def write_xml(src_xml, region, src_dir, copies, out_xml, slim=False, credit=None):
     tree = ET.parse(src_xml)
     root = tree.getroot()
     for lic in root.iter('license'):
@@ -141,6 +141,10 @@ def write_xml(src_xml, region, src_dir, copies, out_xml, slim=False):
         if slim:
             import disc_layout
             disc_layout.arrange(dt)
+    if credit:
+        # NEW CE 2026-11-28: developer credit in the PVD identifiers and CREDITS.TXT (tools/ce_credits.py).
+        import ce_credits
+        ce_credits.credit_xml(root, credit)
     tree.write(out_xml)
 
 
@@ -317,6 +321,12 @@ def main():
         with open(copies['BUST2.BIN'], 'wb') as stream:
             stream.write(fx_archive)
         print('  added the character effect modules (combat rebalance Phase D)')
+    if region == 'USA' and not a.no_patches and 'SLUS_011.59' in copies:
+        # NEW CE 2026-11-28: developer credit in the never-loaded PS-X EXE header pad (tools/ce_credits.py).
+        # Before the relink, so prelink/, files/ and disc/ all carry it.
+        import ce_credits
+        ce_credits.sign_executable(copies['SLUS_011.59'])
+        print(f'  signed the executable header: developed by {ce_credits.DEVELOPER}')
     relinked = False
     if region == 'USA' and not a.no_patches and {'SLUS_011.59', 'BUST2.BIN'} <= set(copies):
         # Final link step: move the executable's globals to make room for larger tables
@@ -376,7 +386,12 @@ def main():
         print(f"  BUST2.BIN compressed for the disc: {disc_report['sectors_before']:,} -> "
               f"{disc_report['sectors_after']:,} sectors, {disc_report['compressed_rows']} rows")
     out_xml = os.path.join(a.out, f'BAG2CE_{region}.xml')
-    write_xml(src_xml, region, src_dir, {**replace, **copies, **disc}, out_xml, slim=region == 'USA' and not a.no_patches)
+    credit = None
+    if region == 'USA' and not a.no_patches:
+        import ce_credits
+        credit = ce_credits.write_credit_file(os.path.join(a.out, 'disc'))
+    write_xml(src_xml, region, src_dir, {**replace, **copies, **disc}, out_xml, slim=region == 'USA' and not a.no_patches,
+              credit=credit)
     out_bin = os.path.join(a.out, f'BAG2CE_{region}.bin')
     out_cue = os.path.join(a.out, f'BAG2CE_{region}.cue')
     if not os.path.exists(a.mkpsxiso):
@@ -387,6 +402,11 @@ def main():
     if region == 'USA' and not a.no_patches:
         import disc_layout
         disc_layout.finish(out_bin, out_cue, a.out)
+        import ce_credits
+        exe_paths = [p for p in (copies.get('SLUS_011.59'), disc.get('SLUS_011.59')) if p]
+        with open(os.path.join(a.out, 'CREDITS.json'), 'w') as stream:
+            json.dump(ce_credits.verify_image(out_bin, exe_paths), stream, indent=2)
+        print(f'  developer credit verified in the PVD, {ce_credits.CREDIT_FILE} and the executable header')
 
     with open(os.path.join(a.out, 'MANIFEST.txt'), 'w', encoding='utf-8') as m:
         m.write(f"Bust a Groove 2 CE build ({region})\n\n")
@@ -399,6 +419,7 @@ def main():
             m.write('  - Song title lettering and arcade music note in the HUD pack [tools/song_title.py]\n')
         if region == 'USA' and not a.no_patches:
             m.write('  - Community Edition title artwork [tools/build_title_logo.py]\n')
+            m.write('  - developer credit (ZippyVirus): PVD identifiers, CREDITS.TXT, executable header [tools/ce_credits.py]\n')
         if relinked:
             m.write('  - global-data relink: executable BSS moved for native tables [tools/relayout.py]\n')
             m.write('  - CE submenu transitions and headings [tools/build_options_menus.py]\n')

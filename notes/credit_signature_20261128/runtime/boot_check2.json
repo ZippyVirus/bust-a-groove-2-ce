@@ -1,0 +1,99 @@
+{
+  "schema_take_screenshot": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "File path to save screenshot (optional, uses default if not specified)"
+      }
+    }
+  },
+  "schema_read_disc_file": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "description": "File path on the disc (e.g. '/PSX.EXE', '/DATA/INGS.BIN')"
+      }
+    },
+    "required": [
+      "path"
+    ]
+  },
+  "schema_press_button": {
+    "type": "object",
+    "properties": {
+      "slot": {
+        "type": "integer",
+        "default": 0,
+        "description": "Controller slot (0-7)"
+      },
+      "button": {
+        "type": "string",
+        "enum": [
+          "Cross",
+          "Circle",
+          "Square",
+          "Triangle",
+          "Up",
+          "Down",
+          "Left",
+          "Right",
+          "L1",
+          "L2",
+          "R1",
+          "R2",
+          "Start",
+          "Select",
+          "L3",
+          "R3"
+        ],
+        "description": "Button name"
+      },
+      "duration_frames": {
+        "type": "integer",
+        "description": "Auto-release after this many frames (optional)"
+      }
+    },
+    "required": [
+      "button"
+    ]
+  },
+  "schema_list_disc_files": {
+    "type": "object",
+    "properties": {
+      "path": {
+        "type": "string",
+        "default": "/",
+        "description": "Directory path to list (default: root)"
+      },
+      "recursive": {
+        "type": "boolean",
+        "default": false,
+        "description": "Recursively list subdirectories"
+      }
+    }
+  },
+  "schema_get_disc_info": {
+    "type": "object",
+    "properties": {}
+  },
+  "disc_info": "{\"media_path\":\"C:\\\\workspace\\\\credit-signature-20261128\\\\BAG2_build\\\\tests\\\\credits\\\\BAG2CE_USA_80MIN.cue\",\"disc_region\":\"NTSC-U\",\"is_ps1_disc\":true,\"is_audio_cd\":false,\"track_count\":1,\"tracks\":[{\"track_number\":1,\"mode\":\"Mode2Raw\",\"start_lba\":150,\"length\":357750,\"bytes_per_sector\":2352,\"is_data\":true}]}",
+  "status": "{\"state\":\"running\",\"game_serial\":\"SLUS-01159\",\"game_title\":\"Bust A Groove 2\",\"frame_number\":2186,\"internal_frame_number\":880,\"global_tick_counter\":1237140183}",
+  "disc_files": "{\"path\":\"/\",\"entries\":[{\"name\":\"/BUST2.BIN\",\"is_directory\":false,\"size\":62994432,\"lba\":187,\"sectors\":30759},{\"name\":\"/CREDITS.TXT\",\"is_directory\":false,\"size\":470,\"lba\":40307,\"sectors\":1},{\"name\":\"/SLUS_011.59\",\"is_directory\":false,\"size\":333824,\"lba\":24,\"sectors\":163},{\"name\":\"/STR\",\"is_directory\":true,\"size\":2048,\"lba\":30946,\"sectors\":1},{\"name\":\"/SYSTEM.CNF\",\"is_directory\":false,\"size\":68,\"lba\":23,\"sectors\":1},{\"name\":\"/XA\",\"is_directory\":true,\"size\":2048,\"lba\":40308,\"sectors\":1}],\"count\":6}",
+  "read_credits": "{\"disc_path\":\"CREDITS.TXT\",\"size\":470,\"output_path\":\"C:\\\\workspace\\\\ds_credits_20261128\\\\cache\\\\mcp\\\\disc_file_3C4758A90DB.bin\"}",
+  "shots": [
+    [
+      "{\"state\":\"running\",\"game_serial\":\"SLUS-01159\",\"game_title\":\"Bust A Groove 2\",\"frame_number\":2193,\"internal_frame_number\":887,\"global_tick_counter\":1241103613}",
+      "{\"status\":\"screenshot_saved\",\"path\":\"C:\\\\workspace\\\\ds_credits_20261128\\\\cache\\\\mcp\\\\screenshot_3C4759296EF.png\",\"width\":1278,\"height\":1314}"
+    ],
+    [
+      "{\"state\":\"running\",\"game_serial\":\"SLUS-01159\",\"game_title\":\"Bust A Groove 2\",\"frame_number\":3095,\"internal_frame_number\":1279,\"global_tick_counter\":1751819426}",
+      "{\"status\":\"screenshot_saved\",\"path\":\"C:\\\\workspace\\\\ds_credits_20261128\\\\cache\\\\mcp\\\\screenshot_3C47E91F0E1.png\",\"width\":1278,\"height\":1314}"
+    ],
+    [
+      "{\"state\":\"running\",\"game_serial\":\"SLUS-01159\",\"game_title\":\"Bust A Groove 2\",\"frame_number\":4895,\"internal_frame_number\":1731,\"global_tick_counter\":2770986231}",
+      "{\"status\":\"screenshot_saved\",\"path\":\"C:\\\\workspace\\\\ds_credits_20261128\\\\cache\\\\mcp\\\\screenshot_3C4909360CF.png\",\"width\":1278,\"height\":1314}"
+    ]
+  ]
+}
