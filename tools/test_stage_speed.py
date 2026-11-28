@@ -1022,7 +1022,8 @@ class Receipt(unittest.TestCase):
 
 
 # ---- Shorty's sky with WIDESCREEN: the panorama window and sprite (801E1494, 801E17D8; 2026-11-16) ----------------
-WS_SAVE = 0x8004F6E1            # g_Save + 0x91 (Studio address; relinked to 8005495D): bit 7 = WIDESCREEN
+WS_SAVE = 0x8005495D            # g_Save + 0x91 at its final address (after the save-block relink): bit 7 = WIDESCREEN
+WS_ALIAS = 0x8004F6E1           # the Studio alias the relink leaves alone (0 at run time); must not switch anything
 
 
 def run_shorty_sky_ws(names, seed, ws):
@@ -1036,6 +1037,7 @@ def run_shorty_sky_ws(names, seed, ws):
     rng = random.Random(seed)
     shorty_sky_world(m, rng)
     m.w(WS_SAVE, bytes((random.Random(seed + 1000).randrange(0x80) | (0x80 if ws else 0),)))
+    m.w(WS_ALIAS, bytes((random.Random(seed + 2000).randrange(0x80) | (0 if ws else 0x80),)))
     for n in ('S0', 'S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'FP'):
         m.reg(n, 0x5A5A0000 + len(n) * 77 + ord(n[-1]))
     m.reg('SP', 0x801FF000)
@@ -1091,9 +1093,21 @@ class ShortySkyWidescreen(unittest.TestCase):
             self.assertEqual(S.load_delay_hazards(code, lo), [])
         code = bytes.fromhex(data['shorty_sky_sprite']['code'])
         self.assertEqual(0x801E17D8 + 0x154, 0x801E192C)            # CE_ShortySky_Window, called from 801E1494
-        self.assertEqual(struct.unpack_from('<I', code, 0x154)[0], 0x3C018005)    # its lui at, 0x8005
+        self.assertEqual(struct.unpack_from('<4I', code, 0x154), (0x3C014002, 0x3421A4AE, 0x00010840, 0x90220001))
+        # lui at, 0x4002; ori at, at, 0xA4AE; sll at, at, 1; lbu v0, 1(at): the WIDESCREEN byte at 8005495D
         call = struct.unpack_from('<I', bytes.fromhex(data['shorty_sky_window']['code']))[0]
         self.assertEqual(call, 0x0C000000 | (0x801E192C & 0x0FFFFFFF) >> 2)
+
+    def test_widescreen_byte_is_g_save_0x91_after_the_relink(self):
+        import save_block
+        g_save = next(s for s in save_block.INSTANCES if s.name == 'g_Save')
+        self.assertEqual(g_save.new + 0x91, WS_SAVE)
+        self.assertEqual(save_block.VERSION_AT, 0x91)
+        self.assertEqual(0x4002A4AE * 2 + 1, WS_SAVE)
+        code = bytes.fromhex(S.receipt()['routines']['shorty_sky_sprite']['code'])
+        words = struct.unpack(f'<{len(code) // 4}I', code)
+        self.assertEqual(sum(w >> 16 == 0x3C0E and w & 0xFFFF == 0x4002 or w == 0x3C014002 for w in words), 2)
+        self.assertFalse(any(w >> 26 == 0x24 and w & 0xFFFF == 0xF6E1 for w in words))   # no lbu of the old alias
 
     def test_widescreen_off_is_the_same_memory_as_before(self):
         drawn = 0

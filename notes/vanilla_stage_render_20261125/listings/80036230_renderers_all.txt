@@ -1,0 +1,1972 @@
+80036230: 10800035  beqz    a0, 0x80036308 
+80036234: 240B0000  addiu   t3, zero, 0 
+80036238: 8FA80010  lw      t0, 0x10(sp) 
+8003623C: 8FA90014  lw      t1, 0x14(sp) 
+80036240: 8FAA0018  lw      t2, 0x18(sp) 
+80036244: AFB00008  sw      s0, 8(sp) 
+80036248: 3C100003  lui     s0, 3 
+8003624C: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80036250: 3C0200FF  lui     v0, 0xff 
+80036254: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80036258: 8CCC0000  lw      t4, (a2) 
+8003625C: 256B0001  addiu   t3, t3, 1 
+80036260: 000C6982  srl     t5, t4, 6 
+80036264: 31AD03FC  andi    t5, t5, 0x3fc 
+80036268: 01A7C021  addu    t8, t5, a3 
+8003626C: CB0C0000  lwc2    12, (t8) 
+80036270: 000C7382  srl     t6, t4, 0xe 
+80036274: 31CE03FC  andi    t6, t6, 0x3fc 
+80036278: 01C7C021  addu    t8, t6, a3 
+8003627C: CB0D0000  lwc2    13, (t8) 
+80036280: 000C7D82  srl     t7, t4, 0x16 
+80036284: 31EF03FC  andi    t7, t7, 0x3fc 
+80036288: 01E7C021  addu    t8, t7, a3 
+8003628C: CB0E0000  lwc2    14, (t8) 
+80036290: 010DC021  addu    t8, t0, t5 
+80036294: 010EC821  addu    t9, t0, t6 
+80036298: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+8003629C: 8CCC0004  lw      t4, 4(a2) 
+800362A0: 4803C000  mfc2    v1, d24
+800362A4: 24C60008  addiu   a2, a2, 8 
+800362A8: 18600014  blez    v1, 0x800362fc 
+800362AC: 000C6080  sll     t4, t4, 2 
+800362B0: 8F180000  lw      t8, (t8) 
+800362B4: 8F390000  lw      t9, (t9) 
+800362B8: E8AC0008  swc2    12, 8(a1) 
+800362BC: E8AD000C  swc2    13, 0xc(a1) 
+800362C0: 01906024  and     t4, t4, s0 
+800362C4: 01896021  addu    t4, t4, t1 
+800362C8: 8D8C0000  lw      t4, (t4) 
+800362CC: E8AE0010  swc2    14, 0x10(a1) 
+800362D0: 000C6200  sll     t4, t4, 8 
+800362D4: A8AC0006  swl     t4, 6(a1) 
+800362D8: 0319C021  addu    t8, t8, t9 
+800362DC: 0018C0C2  srl     t8, t8, 3 
+800362E0: 0018C080  sll     t8, t8, 2 
+800362E4: 030AC021  addu    t8, t8, t2 
+800362E8: 8F190000  lw      t9, (t8) 
+800362EC: 00A26024  and     t4, a1, v0 
+800362F0: 0019CA00  sll     t9, t9, 8 
+800362F4: A8B90002  swl     t9, 2(a1) 
+800362F8: AF0C0000  sw      t4, (t8) 
+800362FC: 1564FFD6  bne     t3, a0, 0x80036258 
+80036300: 24A50014  addiu   a1, a1, 0x14 
+80036304: 8FB00008  lw      s0, 8(sp) 
+80036308: 03E00008  jr      ra 
+8003630C: 00A01021  move    v0, a1 
+80036310: 10800042  beqz    a0, 0x8003641c 
+80036314: 240B0000  addiu   t3, zero, 0 
+80036318: 8FA80010  lw      t0, 0x10(sp) 
+8003631C: 8FA90014  lw      t1, 0x14(sp) 
+80036320: 8FAA0018  lw      t2, 0x18(sp) 
+80036324: AFB00000  sw      s0, (sp) 
+80036328: AFB10004  sw      s1, 4(sp) 
+8003632C: 3C100003  lui     s0, 3 
+80036330: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80036334: 3C0200FF  lui     v0, 0xff 
+80036338: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+8003633C: 8CCC0000  lw      t4, (a2) 
+80036340: 256B0001  addiu   t3, t3, 1 
+80036344: 000C6982  srl     t5, t4, 6 
+80036348: 31AD03FC  andi    t5, t5, 0x3fc 
+8003634C: 01A7C021  addu    t8, t5, a3 
+80036350: CB0C0000  lwc2    12, (t8) 
+80036354: 000C7382  srl     t6, t4, 0xe 
+80036358: 31CE03FC  andi    t6, t6, 0x3fc 
+8003635C: 01C7C021  addu    t8, t6, a3 
+80036360: CB0D0000  lwc2    13, (t8) 
+80036364: 000C7D82  srl     t7, t4, 0x16 
+80036368: 31EF03FC  andi    t7, t7, 0x3fc 
+8003636C: 01E7C021  addu    t8, t7, a3 
+80036370: CB0E0000  lwc2    14, (t8) 
+80036374: 010D1821  addu    v1, t0, t5 
+80036378: 010E8821  addu    s1, t0, t6 
+8003637C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036380: 8CD80004  lw      t8, 4(a2) 
+80036384: 8CD90008  lw      t9, 8(a2) 
+80036388: 480CC000  mfc2    t4, d24
+8003638C: 24C6000C  addiu   a2, a2, 0xc 
+80036390: 1980001E  blez    t4, 0x8003640c 
+80036394: 00186080  sll     t4, t8, 2 
+80036398: 01906024  and     t4, t4, s0 
+8003639C: 01896021  addu    t4, t4, t1 
+800363A0: 8D8C0000  lw      t4, (t4) 
+800363A4: E8AC0008  swc2    12, 8(a1) 
+800363A8: E8AD0010  swc2    13, 0x10(a1) 
+800363AC: 000C6200  sll     t4, t4, 8 
+800363B0: A8AC0006  swl     t4, 6(a1) 
+800363B4: 0018C382  srl     t8, t8, 0xe 
+800363B8: 0310C024  and     t8, t8, s0 
+800363BC: 0309C021  addu    t8, t8, t1 
+800363C0: 8F180000  lw      t8, (t8) 
+800363C4: 8C630000  lw      v1, (v1) 
+800363C8: 8E310000  lw      s1, (s1) 
+800363CC: 00196080  sll     t4, t9, 2 
+800363D0: 01906024  and     t4, t4, s0 
+800363D4: 01896021  addu    t4, t4, t1 
+800363D8: 8D8C0000  lw      t4, (t4) 
+800363DC: E8AE0018  swc2    14, 0x18(a1) 
+800363E0: ACAC0014  sw      t4, 0x14(a1) 
+800363E4: ACB8000C  sw      t8, 0xc(a1) 
+800363E8: 00711821  addu    v1, v1, s1 
+800363EC: 000318C2  srl     v1, v1, 3 
+800363F0: 00031880  sll     v1, v1, 2 
+800363F4: 006A1821  addu    v1, v1, t2 
+800363F8: 8C790000  lw      t9, (v1) 
+800363FC: 00A26024  and     t4, a1, v0 
+80036400: 0019CA00  sll     t9, t9, 8 
+80036404: A8B90002  swl     t9, 2(a1) 
+80036408: AC6C0000  sw      t4, (v1) 
+8003640C: 1564FFCB  bne     t3, a0, 0x8003633c 
+80036410: 24A5001C  addiu   a1, a1, 0x1c 
+80036414: 8FB00000  lw      s0, (sp) 
+80036418: 8FB10004  lw      s1, 4(sp) 
+8003641C: 03E00008  jr      ra 
+80036420: 00A01021  move    v0, a1 
+80036424: 10800036  beqz    a0, 0x80036500 
+80036428: 240B0000  addiu   t3, zero, 0 
+8003642C: 8FA80010  lw      t0, 0x10(sp) 
+80036430: 8FA90014  lw      t1, 0x14(sp) 
+80036434: 8FAA0018  lw      t2, 0x18(sp) 
+80036438: AFB00000  sw      s0, (sp) 
+8003643C: 3C100003  lui     s0, 3 
+80036440: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80036444: 3C0200FF  lui     v0, 0xff 
+80036448: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+8003644C: 8CCC0000  lw      t4, (a2) 
+80036450: 256B0001  addiu   t3, t3, 1 
+80036454: 000C6982  srl     t5, t4, 6 
+80036458: 31AD03FC  andi    t5, t5, 0x3fc 
+8003645C: 01A7C021  addu    t8, t5, a3 
+80036460: CB0C0000  lwc2    12, (t8) 
+80036464: 000C7382  srl     t6, t4, 0xe 
+80036468: 31CE03FC  andi    t6, t6, 0x3fc 
+8003646C: 01C7C021  addu    t8, t6, a3 
+80036470: CB0D0000  lwc2    13, (t8) 
+80036474: 000C7D82  srl     t7, t4, 0x16 
+80036478: 31EF03FC  andi    t7, t7, 0x3fc 
+8003647C: 01E7C021  addu    t8, t7, a3 
+80036480: CB0E0000  lwc2    14, (t8) 
+80036484: 24C60010  addiu   a2, a2, 0x10 
+80036488: 00000000  nop      
+8003648C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036490: 8CCCFFF4  lw      t4, -0xc(a2) 
+80036494: 4803C000  mfc2    v1, d24
+80036498: 000CC080  sll     t8, t4, 2 
+8003649C: 18600015  blez    v1, 0x800364f4 
+800364A0: 0310C024  and     t8, t8, s0 
+800364A4: E8AC0008  swc2    12, 8(a1) 
+800364A8: 0309C021  addu    t8, t8, t1 
+800364AC: 8F180000  lw      t8, (t8) 
+800364B0: E8AD0010  swc2    13, 0x10(a1) 
+800364B4: 0018C200  sll     t8, t8, 8 
+800364B8: A8B80006  swl     t8, 6(a1) 
+800364BC: 010D6021  addu    t4, t0, t5 
+800364C0: 8D980000  lw      t8, (t4) 
+800364C4: 010E6021  addu    t4, t0, t6 
+800364C8: 8D990000  lw      t9, (t4) 
+800364CC: E8AE0018  swc2    14, 0x18(a1) 
+800364D0: 0319C021  addu    t8, t8, t9 
+800364D4: 0018C0C2  srl     t8, t8, 3 
+800364D8: 0018C080  sll     t8, t8, 2 
+800364DC: 030AC021  addu    t8, t8, t2 
+800364E0: 8F190000  lw      t9, (t8) 
+800364E4: 00A26024  and     t4, a1, v0 
+800364E8: 0019CA00  sll     t9, t9, 8 
+800364EC: A8B90002  swl     t9, 2(a1) 
+800364F0: AF0C0000  sw      t4, (t8) 
+800364F4: 1564FFD5  bne     t3, a0, 0x8003644c 
+800364F8: 24A50020  addiu   a1, a1, 0x20 
+800364FC: 8FB00000  lw      s0, (sp) 
+80036500: 03E00008  jr      ra 
+80036504: 00A01021  move    v0, a1 
+80036508: 10800041  beqz    a0, 0x80036610 
+8003650C: 240B0000  addiu   t3, zero, 0 
+80036510: 8FA80010  lw      t0, 0x10(sp) 
+80036514: 8FA90014  lw      t1, 0x14(sp) 
+80036518: 8FAA0018  lw      t2, 0x18(sp) 
+8003651C: AFB00000  sw      s0, (sp) 
+80036520: 3C100003  lui     s0, 3 
+80036524: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80036528: 3C0200FF  lui     v0, 0xff 
+8003652C: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80036530: 8CCC0000  lw      t4, (a2) 
+80036534: 256B0001  addiu   t3, t3, 1 
+80036538: 000C6982  srl     t5, t4, 6 
+8003653C: 31AD03FC  andi    t5, t5, 0x3fc 
+80036540: 01A7C021  addu    t8, t5, a3 
+80036544: CB0C0000  lwc2    12, (t8) 
+80036548: 000C7382  srl     t6, t4, 0xe 
+8003654C: 31CE03FC  andi    t6, t6, 0x3fc 
+80036550: 01C7C021  addu    t8, t6, a3 
+80036554: CB0D0000  lwc2    13, (t8) 
+80036558: 000C7D82  srl     t7, t4, 0x16 
+8003655C: 31EF03FC  andi    t7, t7, 0x3fc 
+80036560: 01E7C021  addu    t8, t7, a3 
+80036564: CB0E0000  lwc2    14, (t8) 
+80036568: 24C60014  addiu   a2, a2, 0x14 
+8003656C: 00000000  nop      
+80036570: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036574: 8CCCFFF0  lw      t4, -0x10(a2) 
+80036578: 8CD9FFF4  lw      t9, -0xc(a2) 
+8003657C: 4803C000  mfc2    v1, d24
+80036580: 000CC080  sll     t8, t4, 2 
+80036584: 1860001F  blez    v1, 0x80036604 
+80036588: 0310C024  and     t8, t8, s0 
+8003658C: 0309C021  addu    t8, t8, t1 
+80036590: 8F180000  lw      t8, (t8) 
+80036594: E8AC0008  swc2    12, 8(a1) 
+80036598: 0018C200  sll     t8, t8, 8 
+8003659C: A8B80006  swl     t8, 6(a1) 
+800365A0: 000C6382  srl     t4, t4, 0xe 
+800365A4: 01906024  and     t4, t4, s0 
+800365A8: 01896021  addu    t4, t4, t1 
+800365AC: 8D980000  lw      t8, (t4) 
+800365B0: E8AD0014  swc2    13, 0x14(a1) 
+800365B4: ACB80010  sw      t8, 0x10(a1) 
+800365B8: 00196080  sll     t4, t9, 2 
+800365BC: 01906024  and     t4, t4, s0 
+800365C0: 01896021  addu    t4, t4, t1 
+800365C4: 8D980000  lw      t8, (t4) 
+800365C8: 010D6021  addu    t4, t0, t5 
+800365CC: ACB8001C  sw      t8, 0x1c(a1) 
+800365D0: 8D980000  lw      t8, (t4) 
+800365D4: 010E6021  addu    t4, t0, t6 
+800365D8: 8D990000  lw      t9, (t4) 
+800365DC: E8AE0020  swc2    14, 0x20(a1) 
+800365E0: 0319C021  addu    t8, t8, t9 
+800365E4: 0018C0C2  srl     t8, t8, 3 
+800365E8: 0018C080  sll     t8, t8, 2 
+800365EC: 030AC021  addu    t8, t8, t2 
+800365F0: 8F190000  lw      t9, (t8) 
+800365F4: 00A26024  and     t4, a1, v0 
+800365F8: 0019CA00  sll     t9, t9, 8 
+800365FC: A8B90002  swl     t9, 2(a1) 
+80036600: AF0C0000  sw      t4, (t8) 
+80036604: 1564FFCA  bne     t3, a0, 0x80036530 
+80036608: 24A50028  addiu   a1, a1, 0x28 
+8003660C: 8FB00000  lw      s0, (sp) 
+80036610: 03E00008  jr      ra 
+80036614: 00A01021  move    v0, a1 
+80036618: 10800055  beqz    a0, 0x80036770 
+8003661C: 240B0000  addiu   t3, zero, 0 
+80036620: 8FA80010  lw      t0, 0x10(sp) 
+80036624: 8FA90014  lw      t1, 0x14(sp) 
+80036628: 8FAA0018  lw      t2, 0x18(sp) 
+8003662C: AFB00000  sw      s0, (sp) 
+80036630: 3C190003  lui     t9, 3 
+80036634: 3739FFFC  ori     t9, t9, 0xfffc ; =0003FFFC
+80036638: 3C0200FF  lui     v0, 0xff 
+8003663C: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80036640: 8CCC0000  lw      t4, (a2) 
+80036644: 256B0001  addiu   t3, t3, 1 
+80036648: 000C6982  srl     t5, t4, 6 
+8003664C: 31AD03FC  andi    t5, t5, 0x3fc 
+80036650: 01A7C021  addu    t8, t5, a3 
+80036654: CB0C0000  lwc2    12, (t8) 
+80036658: 000C7382  srl     t6, t4, 0xe 
+8003665C: 31CE03FC  andi    t6, t6, 0x3fc 
+80036660: 01C7C021  addu    t8, t6, a3 
+80036664: CB0D0000  lwc2    13, (t8) 
+80036668: 000C7D82  srl     t7, t4, 0x16 
+8003666C: 31EF03FC  andi    t7, t7, 0x3fc 
+80036670: 01E7C021  addu    t8, t7, a3 
+80036674: CB0E0000  lwc2    14, (t8) 
+80036678: 24C60018  addiu   a2, a2, 0x18 
+8003667C: 00000000  nop      
+80036680: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036684: 8CCCFFEC  lw      t4, -0x14(a2) 
+80036688: 8CD0FFF0  lw      s0, -0x10(a2) 
+8003668C: 4803C000  mfc2    v1, d24
+80036690: 000CC080  sll     t8, t4, 2 
+80036694: 18600033  blez    v1, 0x80036764 
+80036698: 0319C024  and     t8, t8, t9 
+8003669C: 0309C021  addu    t8, t8, t1 
+800366A0: 8F180000  lw      t8, (t8) 
+800366A4: E8AC0008  swc2    12, 8(a1) 
+800366A8: 0018C200  sll     t8, t8, 8 
+800366AC: A8B80006  swl     t8, 6(a1) 
+800366B0: 000C6382  srl     t4, t4, 0xe 
+800366B4: 01996024  and     t4, t4, t9 
+800366B8: 01896021  addu    t4, t4, t1 
+800366BC: 8D980000  lw      t8, (t4) 
+800366C0: E8AD0010  swc2    13, 0x10(a1) 
+800366C4: ACB8000C  sw      t8, 0xc(a1) 
+800366C8: 00106080  sll     t4, s0, 2 
+800366CC: 01996024  and     t4, t4, t9 
+800366D0: 01896021  addu    t4, t4, t1 
+800366D4: 8D980000  lw      t8, (t4) 
+800366D8: E8AE0018  swc2    14, 0x18(a1) 
+800366DC: ACB80014  sw      t8, 0x14(a1) 
+800366E0: 00108382  srl     s0, s0, 0xe 
+800366E4: 02198024  and     s0, s0, t9 
+800366E8: 02098021  addu    s0, s0, t1 
+800366EC: 8E180000  lw      t8, (s0) 
+800366F0: 8CCCFFF4  lw      t4, -0xc(a2) 
+800366F4: 0018C200  sll     t8, t8, 8 
+800366F8: A8B8001E  swl     t8, 0x1e(a1) 
+800366FC: 000CC080  sll     t8, t4, 2 
+80036700: 0319C024  and     t8, t8, t9 
+80036704: 0309C021  addu    t8, t8, t1 
+80036708: 8F180000  lw      t8, (t8) 
+8003670C: E8AC0020  swc2    12, 0x20(a1) 
+80036710: ACB80028  sw      t8, 0x28(a1) 
+80036714: 000C6382  srl     t4, t4, 0xe 
+80036718: 01996024  and     t4, t4, t9 
+8003671C: 01896021  addu    t4, t4, t1 
+80036720: 8D980000  lw      t8, (t4) 
+80036724: E8AD002C  swc2    13, 0x2c(a1) 
+80036728: ACB80034  sw      t8, 0x34(a1) 
+8003672C: 010D6021  addu    t4, t0, t5 
+80036730: 8D980000  lw      t8, (t4) 
+80036734: 010E6021  addu    t4, t0, t6 
+80036738: 8D900000  lw      s0, (t4) 
+8003673C: E8AE0038  swc2    14, 0x38(a1) 
+80036740: 0310C021  addu    t8, t8, s0 
+80036744: 0018C0C2  srl     t8, t8, 3 
+80036748: 0018C080  sll     t8, t8, 2 
+8003674C: 030AC021  addu    t8, t8, t2 
+80036750: 8F100000  lw      s0, (t8) 
+80036754: 00A26024  and     t4, a1, v0 
+80036758: 00108200  sll     s0, s0, 8 
+8003675C: A8B00002  swl     s0, 2(a1) 
+80036760: AF0C0000  sw      t4, (t8) 
+80036764: 1564FFB6  bne     t3, a0, 0x80036640 
+80036768: 24A50040  addiu   a1, a1, 0x40 
+8003676C: 8FB00000  lw      s0, (sp) 
+80036770: 03E00008  jr      ra 
+80036774: 00A01021  move    v0, a1 
+80036778: 1080003C  beqz    a0, 0x8003686c 
+8003677C: 240B0000  addiu   t3, zero, 0 
+80036780: 8FA80010  lw      t0, 0x10(sp) 
+80036784: 8FA90014  lw      t1, 0x14(sp) 
+80036788: 8FAA0018  lw      t2, 0x18(sp) 
+8003678C: AFB00000  sw      s0, (sp) 
+80036790: AFB10004  sw      s1, 4(sp) 
+80036794: 3C100003  lui     s0, 3 
+80036798: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+8003679C: 3C1100FF  lui     s1, 0xff 
+800367A0: 3631FFFF  ori     s1, s1, 0xffff ; =00FFFFFF
+800367A4: 8CCC0000  lw      t4, (a2) 
+800367A8: 256B0001  addiu   t3, t3, 1 
+800367AC: 000C6982  srl     t5, t4, 6 
+800367B0: 31AD03FC  andi    t5, t5, 0x3fc 
+800367B4: 01A7C021  addu    t8, t5, a3 
+800367B8: CB0C0000  lwc2    12, (t8) 
+800367BC: 000C7382  srl     t6, t4, 0xe 
+800367C0: 31CE03FC  andi    t6, t6, 0x3fc 
+800367C4: 01C7C021  addu    t8, t6, a3 
+800367C8: CB0D0000  lwc2    13, (t8) 
+800367CC: 000C7D82  srl     t7, t4, 0x16 
+800367D0: 31EF03FC  andi    t7, t7, 0x3fc 
+800367D4: 01E7C021  addu    t8, t7, a3 
+800367D8: CB0E0000  lwc2    14, (t8) 
+800367DC: 24C60008  addiu   a2, a2, 8 
+800367E0: 000C1880  sll     v1, t4, 2 
+800367E4: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800367E8: 8CCCFFFC  lw      t4, -4(a2) 
+800367EC: 306303FC  andi    v1, v1, 0x3fc 
+800367F0: 4802C000  mfc2    v0, d24
+800367F4: 000CC080  sll     t8, t4, 2 
+800367F8: 18400018  blez    v0, 0x8003685c 
+800367FC: 0310C024  and     t8, t8, s0 
+80036800: 00671021  addu    v0, v1, a3 
+80036804: 8C420000  lw      v0, (v0) 
+80036808: E8AC0014  swc2    12, 0x14(a1) 
+8003680C: ACA2000C  sw      v0, 0xc(a1) 
+80036810: 0309C021  addu    t8, t8, t1 
+80036814: 8F180000  lw      t8, (t8) 
+80036818: E8AD0010  swc2    13, 0x10(a1) 
+8003681C: 0018C200  sll     t8, t8, 8 
+80036820: A8B80006  swl     t8, 6(a1) 
+80036824: 010D6021  addu    t4, t0, t5 
+80036828: 8D980000  lw      t8, (t4) 
+8003682C: 010F6021  addu    t4, t0, t7 
+80036830: 8D990000  lw      t9, (t4) 
+80036834: E8AE0008  swc2    14, 8(a1) 
+80036838: 0319C021  addu    t8, t8, t9 
+8003683C: 0018C0C2  srl     t8, t8, 3 
+80036840: 0018C080  sll     t8, t8, 2 
+80036844: 030AC021  addu    t8, t8, t2 
+80036848: 8F190000  lw      t9, (t8) 
+8003684C: 00B16024  and     t4, a1, s1 
+80036850: 0019CA00  sll     t9, t9, 8 
+80036854: A8B90002  swl     t9, 2(a1) 
+80036858: AF0C0000  sw      t4, (t8) 
+8003685C: 1564FFD1  bne     t3, a0, 0x800367a4 
+80036860: 24A50018  addiu   a1, a1, 0x18 
+80036864: 8FB00000  lw      s0, (sp) 
+80036868: 8FB10004  lw      s1, 4(sp) 
+8003686C: 03E00008  jr      ra 
+80036870: 00A01021  move    v0, a1 
+80036874: 1080004C  beqz    a0, 0x800369a8 
+80036878: 240B0000  addiu   t3, zero, 0 
+8003687C: 8FA80010  lw      t0, 0x10(sp) 
+80036880: 8FA90014  lw      t1, 0x14(sp) 
+80036884: 8FAA0018  lw      t2, 0x18(sp) 
+80036888: AFB00000  sw      s0, (sp) 
+8003688C: AFB10004  sw      s1, 4(sp) 
+80036890: 3C100003  lui     s0, 3 
+80036894: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80036898: 3C1100FF  lui     s1, 0xff 
+8003689C: 3631FFFF  ori     s1, s1, 0xffff ; =00FFFFFF
+800368A0: 8CCC0000  lw      t4, (a2) 
+800368A4: 256B0001  addiu   t3, t3, 1 
+800368A8: 000C6982  srl     t5, t4, 6 
+800368AC: 31AD03FC  andi    t5, t5, 0x3fc 
+800368B0: 01A7C021  addu    t8, t5, a3 
+800368B4: CB0C0000  lwc2    12, (t8) 
+800368B8: 000C7382  srl     t6, t4, 0xe 
+800368BC: 31CE03FC  andi    t6, t6, 0x3fc 
+800368C0: 01C7C021  addu    t8, t6, a3 
+800368C4: CB0D0000  lwc2    13, (t8) 
+800368C8: 000C7D82  srl     t7, t4, 0x16 
+800368CC: 31EF03FC  andi    t7, t7, 0x3fc 
+800368D0: 01E7C021  addu    t8, t7, a3 
+800368D4: CB0E0000  lwc2    14, (t8) 
+800368D8: 24C6000C  addiu   a2, a2, 0xc 
+800368DC: 000C1880  sll     v1, t4, 2 
+800368E0: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800368E4: 8CCCFFF8  lw      t4, -8(a2) 
+800368E8: 8CD9FFFC  lw      t9, -4(a2) 
+800368EC: 4802C000  mfc2    v0, d24
+800368F0: 000CC080  sll     t8, t4, 2 
+800368F4: 18400028  blez    v0, 0x80036998 
+800368F8: 0310C024  and     t8, t8, s0 
+800368FC: 0309C021  addu    t8, t8, t1 
+80036900: 8F180000  lw      t8, (t8) 
+80036904: E8AC0020  swc2    12, 0x20(a1) 
+80036908: 0018C200  sll     t8, t8, 8 
+8003690C: A8B80006  swl     t8, 6(a1) 
+80036910: 000C6382  srl     t4, t4, 0xe 
+80036914: 01906024  and     t4, t4, s0 
+80036918: 01896021  addu    t4, t4, t1 
+8003691C: 8D980000  lw      t8, (t4) 
+80036920: E8AD0018  swc2    13, 0x18(a1) 
+80036924: ACB80014  sw      t8, 0x14(a1) 
+80036928: 00196080  sll     t4, t9, 2 
+8003692C: 01906024  and     t4, t4, s0 
+80036930: 01896021  addu    t4, t4, t1 
+80036934: 8D980000  lw      t8, (t4) 
+80036938: 010D6021  addu    t4, t0, t5 
+8003693C: ACB8001C  sw      t8, 0x1c(a1) 
+80036940: 0019CB82  srl     t9, t9, 0xe 
+80036944: 0330C824  and     t9, t9, s0 
+80036948: 0329C821  addu    t9, t9, t1 
+8003694C: 8F380000  lw      t8, (t9) 
+80036950: 306303FC  andi    v1, v1, 0x3fc 
+80036954: ACB8000C  sw      t8, 0xc(a1) 
+80036958: 8D980000  lw      t8, (t4) 
+8003695C: 010F6021  addu    t4, t0, t7 
+80036960: 8D990000  lw      t9, (t4) 
+80036964: E8AE0008  swc2    14, 8(a1) 
+80036968: 0319C021  addu    t8, t8, t9 
+8003696C: 0018C0C2  srl     t8, t8, 3 
+80036970: 0018C080  sll     t8, t8, 2 
+80036974: 00671021  addu    v0, v1, a3 
+80036978: 8C420000  lw      v0, (v0) 
+8003697C: 030AC021  addu    t8, t8, t2 
+80036980: ACA20010  sw      v0, 0x10(a1) 
+80036984: 8F190000  lw      t9, (t8) 
+80036988: 00B16024  and     t4, a1, s1 
+8003698C: 0019CA00  sll     t9, t9, 8 
+80036990: A8B90002  swl     t9, 2(a1) 
+80036994: AF0C0000  sw      t4, (t8) 
+80036998: 1564FFC1  bne     t3, a0, 0x800368a0 
+8003699C: 24A50024  addiu   a1, a1, 0x24 
+800369A0: 8FB00000  lw      s0, (sp) 
+800369A4: 8FB10004  lw      s1, 4(sp) 
+800369A8: 03E00008  jr      ra 
+800369AC: 00A01021  move    v0, a1 
+800369B0: 1080003C  beqz    a0, 0x80036aa4 
+800369B4: 240B0000  addiu   t3, zero, 0 
+800369B8: 8FA80010  lw      t0, 0x10(sp) 
+800369BC: 8FA90014  lw      t1, 0x14(sp) 
+800369C0: 8FAA0018  lw      t2, 0x18(sp) 
+800369C4: AFB00000  sw      s0, (sp) 
+800369C8: AFB10004  sw      s1, 4(sp) 
+800369CC: 3C100003  lui     s0, 3 
+800369D0: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+800369D4: 3C1100FF  lui     s1, 0xff 
+800369D8: 3631FFFF  ori     s1, s1, 0xffff ; =00FFFFFF
+800369DC: 8CCC0000  lw      t4, (a2) 
+800369E0: 256B0001  addiu   t3, t3, 1 
+800369E4: 000C6982  srl     t5, t4, 6 
+800369E8: 31AD03FC  andi    t5, t5, 0x3fc 
+800369EC: 01A7C021  addu    t8, t5, a3 
+800369F0: CB0C0000  lwc2    12, (t8) 
+800369F4: 000C7382  srl     t6, t4, 0xe 
+800369F8: 31CE03FC  andi    t6, t6, 0x3fc 
+800369FC: 01C7C021  addu    t8, t6, a3 
+80036A00: CB0D0000  lwc2    13, (t8) 
+80036A04: 000C7D82  srl     t7, t4, 0x16 
+80036A08: 31EF03FC  andi    t7, t7, 0x3fc 
+80036A0C: 01E7C021  addu    t8, t7, a3 
+80036A10: CB0E0000  lwc2    14, (t8) 
+80036A14: 24C60010  addiu   a2, a2, 0x10 
+80036A18: 000C1880  sll     v1, t4, 2 
+80036A1C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036A20: 8CCCFFF4  lw      t4, -0xc(a2) 
+80036A24: 306303FC  andi    v1, v1, 0x3fc 
+80036A28: 4802C000  mfc2    v0, d24
+80036A2C: 000CC080  sll     t8, t4, 2 
+80036A30: 18400018  blez    v0, 0x80036a94 
+80036A34: 0310C024  and     t8, t8, s0 
+80036A38: E8AC0020  swc2    12, 0x20(a1) 
+80036A3C: 0309C021  addu    t8, t8, t1 
+80036A40: 8F180000  lw      t8, (t8) 
+80036A44: E8AD0018  swc2    13, 0x18(a1) 
+80036A48: 0018C200  sll     t8, t8, 8 
+80036A4C: A8B80006  swl     t8, 6(a1) 
+80036A50: 010D6021  addu    t4, t0, t5 
+80036A54: 8D980000  lw      t8, (t4) 
+80036A58: 010F6021  addu    t4, t0, t7 
+80036A5C: 8D990000  lw      t9, (t4) 
+80036A60: E8AE0008  swc2    14, 8(a1) 
+80036A64: 0319C021  addu    t8, t8, t9 
+80036A68: 0018C0C2  srl     t8, t8, 3 
+80036A6C: 0018C080  sll     t8, t8, 2 
+80036A70: 00671021  addu    v0, v1, a3 
+80036A74: 8C420000  lw      v0, (v0) 
+80036A78: 030AC021  addu    t8, t8, t2 
+80036A7C: ACA20010  sw      v0, 0x10(a1) 
+80036A80: 8F190000  lw      t9, (t8) 
+80036A84: 00B16024  and     t4, a1, s1 
+80036A88: 0019CA00  sll     t9, t9, 8 
+80036A8C: A8B90002  swl     t9, 2(a1) 
+80036A90: AF0C0000  sw      t4, (t8) 
+80036A94: 1564FFD1  bne     t3, a0, 0x800369dc 
+80036A98: 24A50028  addiu   a1, a1, 0x28 
+80036A9C: 8FB00000  lw      s0, (sp) 
+80036AA0: 8FB10004  lw      s1, 4(sp) 
+80036AA4: 03E00008  jr      ra 
+80036AA8: 00A01021  move    v0, a1 
+80036AAC: 1080004C  beqz    a0, 0x80036be0 
+80036AB0: 240B0000  addiu   t3, zero, 0 
+80036AB4: 8FA80010  lw      t0, 0x10(sp) 
+80036AB8: 8FA90014  lw      t1, 0x14(sp) 
+80036ABC: 8FAA0018  lw      t2, 0x18(sp) 
+80036AC0: AFB00000  sw      s0, (sp) 
+80036AC4: AFB10004  sw      s1, 4(sp) 
+80036AC8: 3C100003  lui     s0, 3 
+80036ACC: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80036AD0: 3C1100FF  lui     s1, 0xff 
+80036AD4: 3631FFFF  ori     s1, s1, 0xffff ; =00FFFFFF
+80036AD8: 8CCC0000  lw      t4, (a2) 
+80036ADC: 256B0001  addiu   t3, t3, 1 
+80036AE0: 000C6982  srl     t5, t4, 6 
+80036AE4: 31AD03FC  andi    t5, t5, 0x3fc 
+80036AE8: 01A7C021  addu    t8, t5, a3 
+80036AEC: CB0C0000  lwc2    12, (t8) 
+80036AF0: 000C7382  srl     t6, t4, 0xe 
+80036AF4: 31CE03FC  andi    t6, t6, 0x3fc 
+80036AF8: 01C7C021  addu    t8, t6, a3 
+80036AFC: CB0D0000  lwc2    13, (t8) 
+80036B00: 000C7D82  srl     t7, t4, 0x16 
+80036B04: 31EF03FC  andi    t7, t7, 0x3fc 
+80036B08: 01E7C021  addu    t8, t7, a3 
+80036B0C: CB0E0000  lwc2    14, (t8) 
+80036B10: 24C60018  addiu   a2, a2, 0x18 
+80036B14: 000C1880  sll     v1, t4, 2 
+80036B18: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036B1C: 8CCCFFEC  lw      t4, -0x14(a2) 
+80036B20: 8CD9FFF0  lw      t9, -0x10(a2) 
+80036B24: 4802C000  mfc2    v0, d24
+80036B28: 000CC080  sll     t8, t4, 2 
+80036B2C: 18400028  blez    v0, 0x80036bd0 
+80036B30: 0310C024  and     t8, t8, s0 
+80036B34: 0309C021  addu    t8, t8, t1 
+80036B38: 8F180000  lw      t8, (t8) 
+80036B3C: E8AC002C  swc2    12, 0x2c(a1) 
+80036B40: 0018C200  sll     t8, t8, 8 
+80036B44: A8B80006  swl     t8, 6(a1) 
+80036B48: 000C6382  srl     t4, t4, 0xe 
+80036B4C: 01906024  and     t4, t4, s0 
+80036B50: 01896021  addu    t4, t4, t1 
+80036B54: 8D980000  lw      t8, (t4) 
+80036B58: E8AD0020  swc2    13, 0x20(a1) 
+80036B5C: ACB8001C  sw      t8, 0x1c(a1) 
+80036B60: 00196080  sll     t4, t9, 2 
+80036B64: 01906024  and     t4, t4, s0 
+80036B68: 01896021  addu    t4, t4, t1 
+80036B6C: 8D980000  lw      t8, (t4) 
+80036B70: 010D6021  addu    t4, t0, t5 
+80036B74: ACB80028  sw      t8, 0x28(a1) 
+80036B78: 0019CB82  srl     t9, t9, 0xe 
+80036B7C: 0330C824  and     t9, t9, s0 
+80036B80: 0329C821  addu    t9, t9, t1 
+80036B84: 8F380000  lw      t8, (t9) 
+80036B88: 306303FC  andi    v1, v1, 0x3fc 
+80036B8C: ACB80010  sw      t8, 0x10(a1) 
+80036B90: 8D980000  lw      t8, (t4) 
+80036B94: 010F6021  addu    t4, t0, t7 
+80036B98: 8D990000  lw      t9, (t4) 
+80036B9C: E8AE0008  swc2    14, 8(a1) 
+80036BA0: 0319C021  addu    t8, t8, t9 
+80036BA4: 0018C0C2  srl     t8, t8, 3 
+80036BA8: 0018C080  sll     t8, t8, 2 
+80036BAC: 00671021  addu    v0, v1, a3 
+80036BB0: 8C420000  lw      v0, (v0) 
+80036BB4: 030AC021  addu    t8, t8, t2 
+80036BB8: ACA20014  sw      v0, 0x14(a1) 
+80036BBC: 8F190000  lw      t9, (t8) 
+80036BC0: 00B16024  and     t4, a1, s1 
+80036BC4: 0019CA00  sll     t9, t9, 8 
+80036BC8: A8B90002  swl     t9, 2(a1) 
+80036BCC: AF0C0000  sw      t4, (t8) 
+80036BD0: 1564FFC1  bne     t3, a0, 0x80036ad8 
+80036BD4: 24A50034  addiu   a1, a1, 0x34 
+80036BD8: 8FB00000  lw      s0, (sp) 
+80036BDC: 8FB10004  lw      s1, 4(sp) 
+80036BE0: 03E00008  jr      ra 
+80036BE4: 00A01021  move    v0, a1 
+80036BE8: 10800067  beqz    a0, 0x80036d88 
+80036BEC: 240B0000  addiu   t3, zero, 0 
+80036BF0: 8FA80010  lw      t0, 0x10(sp) 
+80036BF4: 8FA90014  lw      t1, 0x14(sp) 
+80036BF8: 8FAA0018  lw      t2, 0x18(sp) 
+80036BFC: AFB00000  sw      s0, (sp) 
+80036C00: AFB10004  sw      s1, 4(sp) 
+80036C04: 3C190003  lui     t9, 3 
+80036C08: 3739FFFC  ori     t9, t9, 0xfffc ; =0003FFFC
+80036C0C: 3C0200FF  lui     v0, 0xff 
+80036C10: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80036C14: 8CCC0000  lw      t4, (a2) 
+80036C18: 256B0001  addiu   t3, t3, 1 
+80036C1C: 000C6982  srl     t5, t4, 6 
+80036C20: 31AD03FC  andi    t5, t5, 0x3fc 
+80036C24: 01A78021  addu    s0, t5, a3 
+80036C28: CA0C0000  lwc2    12, (s0) 
+80036C2C: 000C7382  srl     t6, t4, 0xe 
+80036C30: 31CE03FC  andi    t6, t6, 0x3fc 
+80036C34: 01C78021  addu    s0, t6, a3 
+80036C38: CA0D0000  lwc2    13, (s0) 
+80036C3C: 000C7D82  srl     t7, t4, 0x16 
+80036C40: 31EF03FC  andi    t7, t7, 0x3fc 
+80036C44: 01E78021  addu    s0, t7, a3 
+80036C48: CA0E0000  lwc2    14, (s0) 
+80036C4C: 24C60020  addiu   a2, a2, 0x20 
+80036C50: 000CC080  sll     t8, t4, 2 
+80036C54: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036C58: 8CCCFFE4  lw      t4, -0x1c(a2) 
+80036C5C: 8CD1FFE8  lw      s1, -0x18(a2) 
+80036C60: 4803C000  mfc2    v1, d24
+80036C64: 000C8080  sll     s0, t4, 2 
+80036C68: 18600043  blez    v1, 0x80036d78 
+80036C6C: 02198024  and     s0, s0, t9 
+80036C70: 02098021  addu    s0, s0, t1 
+80036C74: 8E100000  lw      s0, (s0) 
+80036C78: E8AC0020  swc2    12, 0x20(a1) 
+80036C7C: 00108200  sll     s0, s0, 8 
+80036C80: A8B00006  swl     s0, 6(a1) 
+80036C84: 000C6382  srl     t4, t4, 0xe 
+80036C88: 01996024  and     t4, t4, t9 
+80036C8C: 01896021  addu    t4, t4, t1 
+80036C90: 8D900000  lw      s0, (t4) 
+80036C94: E8AD0018  swc2    13, 0x18(a1) 
+80036C98: ACB00014  sw      s0, 0x14(a1) 
+80036C9C: 00116080  sll     t4, s1, 2 
+80036CA0: 01996024  and     t4, t4, t9 
+80036CA4: 01896021  addu    t4, t4, t1 
+80036CA8: 8D900000  lw      s0, (t4) 
+80036CAC: E8AE0008  swc2    14, 8(a1) 
+80036CB0: ACB0001C  sw      s0, 0x1c(a1) 
+80036CB4: 00118B82  srl     s1, s1, 0xe 
+80036CB8: 02398824  and     s1, s1, t9 
+80036CBC: 02298821  addu    s1, s1, t1 
+80036CC0: 8E300000  lw      s0, (s1) 
+80036CC4: E8AC0050  swc2    12, 0x50(a1) 
+80036CC8: ACB0000C  sw      s0, 0xc(a1) 
+80036CCC: 8CCCFFEC  lw      t4, -0x14(a2) 
+80036CD0: E8AD0044  swc2    13, 0x44(a1) 
+80036CD4: 000C8080  sll     s0, t4, 2 
+80036CD8: 02198024  and     s0, s0, t9 
+80036CDC: 02098021  addu    s0, s0, t1 
+80036CE0: 8E100000  lw      s0, (s0) 
+80036CE4: E8AE002C  swc2    14, 0x2c(a1) 
+80036CE8: 00108200  sll     s0, s0, 8 
+80036CEC: A8B0002A  swl     s0, 0x2a(a1) 
+80036CF0: 000C6382  srl     t4, t4, 0xe 
+80036CF4: 01996024  and     t4, t4, t9 
+80036CF8: 01896021  addu    t4, t4, t1 
+80036CFC: 8D900000  lw      s0, (t4) 
+80036D00: 331803FC  andi    t8, t8, 0x3fc 
+80036D04: ACB00040  sw      s0, 0x40(a1) 
+80036D08: 8CCCFFF0  lw      t4, -0x10(a2) 
+80036D0C: 03071821  addu    v1, t8, a3 
+80036D10: 000C8080  sll     s0, t4, 2 
+80036D14: 02198024  and     s0, s0, t9 
+80036D18: 02098021  addu    s0, s0, t1 
+80036D1C: 8E100000  lw      s0, (s0) 
+80036D20: 8C630000  lw      v1, (v1) 
+80036D24: ACB0004C  sw      s0, 0x4c(a1) 
+80036D28: 000C6382  srl     t4, t4, 0xe 
+80036D2C: 01996024  and     t4, t4, t9 
+80036D30: 01896021  addu    t4, t4, t1 
+80036D34: 8D900000  lw      s0, (t4) 
+80036D38: ACA30010  sw      v1, 0x10(a1) 
+80036D3C: ACB00034  sw      s0, 0x34(a1) 
+80036D40: 010D6021  addu    t4, t0, t5 
+80036D44: 8D900000  lw      s0, (t4) 
+80036D48: 010F6021  addu    t4, t0, t7 
+80036D4C: 8D910000  lw      s1, (t4) 
+80036D50: ACA30038  sw      v1, 0x38(a1) 
+80036D54: 02118021  addu    s0, s0, s1 
+80036D58: 001080C2  srl     s0, s0, 3 
+80036D5C: 00108080  sll     s0, s0, 2 
+80036D60: 020A8021  addu    s0, s0, t2 
+80036D64: 8E110000  lw      s1, (s0) 
+80036D68: 00A26024  and     t4, a1, v0 
+80036D6C: 00118A00  sll     s1, s1, 8 
+80036D70: A8B10026  swl     s1, 0x26(a1) 
+80036D74: AE0C0000  sw      t4, (s0) 
+80036D78: 1564FFA6  bne     t3, a0, 0x80036c14 
+80036D7C: 24A50058  addiu   a1, a1, 0x58 
+80036D80: 8FB00000  lw      s0, (sp) 
+80036D84: 8FB10004  lw      s1, 4(sp) 
+80036D88: 03E00008  jr      ra 
+80036D8C: 00A01021  move    v0, a1 
+80036D90: 1080002A  beqz    a0, 0x80036e3c 
+80036D94: 240B0000  addiu   t3, zero, 0 
+80036D98: 8FA80010  lw      t0, 0x10(sp) 
+80036D9C: 8FA90014  lw      t1, 0x14(sp) 
+80036DA0: 8FAA0018  lw      t2, 0x18(sp) 
+80036DA4: 3C0200FF  lui     v0, 0xff 
+80036DA8: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80036DAC: 8CCC0000  lw      t4, (a2) 
+80036DB0: 256B0001  addiu   t3, t3, 1 
+80036DB4: 000C6982  srl     t5, t4, 6 
+80036DB8: 31AD03FC  andi    t5, t5, 0x3fc 
+80036DBC: 01A7C021  addu    t8, t5, a3 
+80036DC0: CB0C0000  lwc2    12, (t8) 
+80036DC4: 000C7382  srl     t6, t4, 0xe 
+80036DC8: 31CE03FC  andi    t6, t6, 0x3fc 
+80036DCC: 01C7C021  addu    t8, t6, a3 
+80036DD0: CB0D0000  lwc2    13, (t8) 
+80036DD4: 000C7D82  srl     t7, t4, 0x16 
+80036DD8: 31EF03FC  andi    t7, t7, 0x3fc 
+80036DDC: 01E7C021  addu    t8, t7, a3 
+80036DE0: CB0E0000  lwc2    14, (t8) 
+80036DE4: 010DC021  addu    t8, t0, t5 
+80036DE8: 010EC821  addu    t9, t0, t6 
+80036DEC: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036DF0: 8F180000  lw      t8, (t8) 
+80036DF4: 8F390000  lw      t9, (t9) 
+80036DF8: 4803C000  mfc2    v1, d24
+80036DFC: 24C60010  addiu   a2, a2, 0x10 
+80036E00: 1860000C  blez    v1, 0x80036e34 
+80036E04: 0319C021  addu    t8, t8, t9 
+80036E08: 0018C0C2  srl     t8, t8, 3 
+80036E0C: 0018C080  sll     t8, t8, 2 
+80036E10: 030AC021  addu    t8, t8, t2 
+80036E14: E8AC0008  swc2    12, 8(a1) 
+80036E18: E8AD0010  swc2    13, 0x10(a1) 
+80036E1C: E8AE0018  swc2    14, 0x18(a1) 
+80036E20: 8F190000  lw      t9, (t8) 
+80036E24: 00A26024  and     t4, a1, v0 
+80036E28: 0019CA00  sll     t9, t9, 8 
+80036E2C: A8B90002  swl     t9, 2(a1) 
+80036E30: AF0C0000  sw      t4, (t8) 
+80036E34: 1564FFDD  bne     t3, a0, 0x80036dac 
+80036E38: 24A50020  addiu   a1, a1, 0x20 
+80036E3C: 03E00008  jr      ra 
+80036E40: 00A01021  move    v0, a1 
+80036E44: 10800034  beqz    a0, 0x80036f18 
+80036E48: 240B0000  addiu   t3, zero, 0 
+80036E4C: 8FA80010  lw      t0, 0x10(sp) 
+80036E50: 8FA90014  lw      t1, 0x14(sp) 
+80036E54: 8FAA0018  lw      t2, 0x18(sp) 
+80036E58: AFB00000  sw      s0, (sp) 
+80036E5C: 3C1000FF  lui     s0, 0xff 
+80036E60: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+80036E64: 8CCC0000  lw      t4, (a2) 
+80036E68: 256B0001  addiu   t3, t3, 1 
+80036E6C: 000C6982  srl     t5, t4, 6 
+80036E70: 31AD03FC  andi    t5, t5, 0x3fc 
+80036E74: 01A7C021  addu    t8, t5, a3 
+80036E78: CB0C0000  lwc2    12, (t8) 
+80036E7C: 000C7382  srl     t6, t4, 0xe 
+80036E80: 31CE03FC  andi    t6, t6, 0x3fc 
+80036E84: 01C7C021  addu    t8, t6, a3 
+80036E88: CB0D0000  lwc2    13, (t8) 
+80036E8C: 000C7D82  srl     t7, t4, 0x16 
+80036E90: 31EF03FC  andi    t7, t7, 0x3fc 
+80036E94: 01E7C021  addu    t8, t7, a3 
+80036E98: CB0E0000  lwc2    14, (t8) 
+80036E9C: 000C1880  sll     v1, t4, 2 
+80036EA0: 306303FC  andi    v1, v1, 0x3fc 
+80036EA4: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036EA8: 00671021  addu    v0, v1, a3 
+80036EAC: 8C420000  lw      v0, (v0) 
+80036EB0: 24010001  addiu   at, zero, 1 
+80036EB4: 1420FFFF  bnez    at, 0x80036eb4 
+80036EB8: 2421FFFF  addiu   at, at, -1 
+80036EBC: 4818C000  mfc2    t8, d24
+80036EC0: 24C60014  addiu   a2, a2, 0x14 
+80036EC4: 1B000011  blez    t8, 0x80036f0c 
+80036EC8: 010D6021  addu    t4, t0, t5 
+80036ECC: E8AC0020  swc2    12, 0x20(a1) 
+80036ED0: E8AD0018  swc2    13, 0x18(a1) 
+80036ED4: E8AE0008  swc2    14, 8(a1) 
+80036ED8: 8D980000  lw      t8, (t4) 
+80036EDC: 010F6021  addu    t4, t0, t7 
+80036EE0: 8D990000  lw      t9, (t4) 
+80036EE4: ACA20010  sw      v0, 0x10(a1) 
+80036EE8: 0319C021  addu    t8, t8, t9 
+80036EEC: 0018C0C2  srl     t8, t8, 3 
+80036EF0: 0018C080  sll     t8, t8, 2 
+80036EF4: 030AC021  addu    t8, t8, t2 
+80036EF8: 8F190000  lw      t9, (t8) 
+80036EFC: 00B06024  and     t4, a1, s0 
+80036F00: 0019CA00  sll     t9, t9, 8 
+80036F04: A8B90002  swl     t9, 2(a1) 
+80036F08: AF0C0000  sw      t4, (t8) 
+80036F0C: 1564FFD5  bne     t3, a0, 0x80036e64 
+80036F10: 24A50028  addiu   a1, a1, 0x28 
+80036F14: 8FB00000  lw      s0, (sp) 
+80036F18: 03E00008  jr      ra 
+80036F1C: 00A01021  move    v0, a1 
+80036F20: 10800044  beqz    a0, 0x80037034 
+80036F24: 240B0000  addiu   t3, zero, 0 
+80036F28: 8FA80010  lw      t0, 0x10(sp) 
+80036F2C: 8FA90014  lw      t1, 0x14(sp) 
+80036F30: 8FAA0018  lw      t2, 0x18(sp) 
+80036F34: AFB00000  sw      s0, (sp) 
+80036F38: 3C190003  lui     t9, 3 
+80036F3C: 3739FFFC  ori     t9, t9, 0xfffc ; =0003FFFC
+80036F40: 3C0200FF  lui     v0, 0xff 
+80036F44: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80036F48: 8CCC0000  lw      t4, (a2) 
+80036F4C: 256B0001  addiu   t3, t3, 1 
+80036F50: 000C6982  srl     t5, t4, 6 
+80036F54: 31AD03FC  andi    t5, t5, 0x3fc 
+80036F58: 01A7C021  addu    t8, t5, a3 
+80036F5C: CB0C0000  lwc2    12, (t8) 
+80036F60: 000C7382  srl     t6, t4, 0xe 
+80036F64: 31CE03FC  andi    t6, t6, 0x3fc 
+80036F68: 01C7C021  addu    t8, t6, a3 
+80036F6C: CB0D0000  lwc2    13, (t8) 
+80036F70: 000C7D82  srl     t7, t4, 0x16 
+80036F74: 31EF03FC  andi    t7, t7, 0x3fc 
+80036F78: 01E7C021  addu    t8, t7, a3 
+80036F7C: CB0E0000  lwc2    14, (t8) 
+80036F80: 24C60014  addiu   a2, a2, 0x14 
+80036F84: 00000000  nop      
+80036F88: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80036F8C: 8CCCFFF0  lw      t4, -0x10(a2) 
+80036F90: 8CD0FFF4  lw      s0, -0xc(a2) 
+80036F94: 4803C000  mfc2    v1, d24
+80036F98: 000CC080  sll     t8, t4, 2 
+80036F9C: 18600022  blez    v1, 0x80037028 
+80036FA0: 0319C024  and     t8, t8, t9 
+80036FA4: E8AC0008  swc2    12, 8(a1) 
+80036FA8: E8AD0010  swc2    13, 0x10(a1) 
+80036FAC: 0309C021  addu    t8, t8, t1 
+80036FB0: 8F180000  lw      t8, (t8) 
+80036FB4: E8AE0018  swc2    14, 0x18(a1) 
+80036FB8: 0018C200  sll     t8, t8, 8 
+80036FBC: A8B80006  swl     t8, 6(a1) 
+80036FC0: 000C6382  srl     t4, t4, 0xe 
+80036FC4: 01996024  and     t4, t4, t9 
+80036FC8: 01896021  addu    t4, t4, t1 
+80036FCC: 8D980000  lw      t8, (t4) 
+80036FD0: E8AC0024  swc2    12, 0x24(a1) 
+80036FD4: ACB8000C  sw      t8, 0xc(a1) 
+80036FD8: 00106080  sll     t4, s0, 2 
+80036FDC: 01996024  and     t4, t4, t9 
+80036FE0: 01896021  addu    t4, t4, t1 
+80036FE4: 8D980000  lw      t8, (t4) 
+80036FE8: E8AD002C  swc2    13, 0x2c(a1) 
+80036FEC: ACB80014  sw      t8, 0x14(a1) 
+80036FF0: 010D6021  addu    t4, t0, t5 
+80036FF4: 8D980000  lw      t8, (t4) 
+80036FF8: 010E6021  addu    t4, t0, t6 
+80036FFC: 8D900000  lw      s0, (t4) 
+80037000: E8AE0034  swc2    14, 0x34(a1) 
+80037004: 0310C021  addu    t8, t8, s0 
+80037008: 0018C0C2  srl     t8, t8, 3 
+8003700C: 0018C080  sll     t8, t8, 2 
+80037010: 030AC021  addu    t8, t8, t2 
+80037014: 8F100000  lw      s0, (t8) 
+80037018: 00A26024  and     t4, a1, v0 
+8003701C: 00108200  sll     s0, s0, 8 
+80037020: A8B0001E  swl     s0, 0x1e(a1) 
+80037024: AF0C0000  sw      t4, (t8) 
+80037028: 1564FFC7  bne     t3, a0, 0x80036f48 
+8003702C: 24A5003C  addiu   a1, a1, 0x3c 
+80037030: 8FB00000  lw      s0, (sp) 
+80037034: 03E00008  jr      ra 
+80037038: 00A01021  move    v0, a1 
+8003703C: 10800050  beqz    a0, 0x80037180 
+80037040: 240B0000  addiu   t3, zero, 0 
+80037044: 8FA80010  lw      t0, 0x10(sp) 
+80037048: 8FA90014  lw      t1, 0x14(sp) 
+8003704C: 8FAA0018  lw      t2, 0x18(sp) 
+80037050: AFB00000  sw      s0, (sp) 
+80037054: AFB10004  sw      s1, 4(sp) 
+80037058: 3C190003  lui     t9, 3 
+8003705C: 3739FFFC  ori     t9, t9, 0xfffc ; =0003FFFC
+80037060: 3C0200FF  lui     v0, 0xff 
+80037064: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80037068: 8CCC0000  lw      t4, (a2) 
+8003706C: 256B0001  addiu   t3, t3, 1 
+80037070: 000C6982  srl     t5, t4, 6 
+80037074: 31AD03FC  andi    t5, t5, 0x3fc 
+80037078: 01A78021  addu    s0, t5, a3 
+8003707C: CA0C0000  lwc2    12, (s0) 
+80037080: 000C7382  srl     t6, t4, 0xe 
+80037084: 31CE03FC  andi    t6, t6, 0x3fc 
+80037088: 01C78021  addu    s0, t6, a3 
+8003708C: CA0D0000  lwc2    13, (s0) 
+80037090: 000C7D82  srl     t7, t4, 0x16 
+80037094: 31EF03FC  andi    t7, t7, 0x3fc 
+80037098: 01E78021  addu    s0, t7, a3 
+8003709C: CA0E0000  lwc2    14, (s0) 
+800370A0: 24C60018  addiu   a2, a2, 0x18 
+800370A4: 000CC080  sll     t8, t4, 2 
+800370A8: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800370AC: 8CCCFFEC  lw      t4, -0x14(a2) 
+800370B0: 8CD1FFF0  lw      s1, -0x10(a2) 
+800370B4: 4803C000  mfc2    v1, d24
+800370B8: 000C8080  sll     s0, t4, 2 
+800370BC: 1860002C  blez    v1, 0x80037170 
+800370C0: 02198024  and     s0, s0, t9 
+800370C4: 331803FC  andi    t8, t8, 0x3fc 
+800370C8: 03071821  addu    v1, t8, a3 
+800370CC: 8C630000  lw      v1, (v1) 
+800370D0: E8AC0020  swc2    12, 0x20(a1) 
+800370D4: ACA30010  sw      v1, 0x10(a1) 
+800370D8: ACA30034  sw      v1, 0x34(a1) 
+800370DC: 02098021  addu    s0, s0, t1 
+800370E0: 8E100000  lw      s0, (s0) 
+800370E4: E8AD0018  swc2    13, 0x18(a1) 
+800370E8: 00108200  sll     s0, s0, 8 
+800370EC: A8B00006  swl     s0, 6(a1) 
+800370F0: 000C6382  srl     t4, t4, 0xe 
+800370F4: 01996024  and     t4, t4, t9 
+800370F8: 01896021  addu    t4, t4, t1 
+800370FC: 8D900000  lw      s0, (t4) 
+80037100: E8AE0008  swc2    14, 8(a1) 
+80037104: ACB00014  sw      s0, 0x14(a1) 
+80037108: 00116080  sll     t4, s1, 2 
+8003710C: 01996024  and     t4, t4, t9 
+80037110: 01896021  addu    t4, t4, t1 
+80037114: 8D900000  lw      s0, (t4) 
+80037118: E8AC0044  swc2    12, 0x44(a1) 
+8003711C: ACB0001C  sw      s0, 0x1c(a1) 
+80037120: 00118B82  srl     s1, s1, 0xe 
+80037124: 02398824  and     s1, s1, t9 
+80037128: 02298821  addu    s1, s1, t1 
+8003712C: 8E300000  lw      s0, (s1) 
+80037130: E8AD003C  swc2    13, 0x3c(a1) 
+80037134: ACB0000C  sw      s0, 0xc(a1) 
+80037138: 010D6021  addu    t4, t0, t5 
+8003713C: 8D900000  lw      s0, (t4) 
+80037140: 010F6021  addu    t4, t0, t7 
+80037144: 8D910000  lw      s1, (t4) 
+80037148: E8AE002C  swc2    14, 0x2c(a1) 
+8003714C: 02118021  addu    s0, s0, s1 
+80037150: 001080C2  srl     s0, s0, 3 
+80037154: 00108080  sll     s0, s0, 2 
+80037158: 020A8021  addu    s0, s0, t2 
+8003715C: 8E110000  lw      s1, (s0) 
+80037160: 00A26024  and     t4, a1, v0 
+80037164: 00118A00  sll     s1, s1, 8 
+80037168: A8B10026  swl     s1, 0x26(a1) 
+8003716C: AE0C0000  sw      t4, (s0) 
+80037170: 1564FFBD  bne     t3, a0, 0x80037068 
+80037174: 24A5004C  addiu   a1, a1, 0x4c 
+80037178: 8FB00000  lw      s0, (sp) 
+8003717C: 8FB10004  lw      s1, 4(sp) 
+80037180: 03E00008  jr      ra 
+80037184: 00A01021  move    v0, a1 
+80037188: 1080003E  beqz    a0, 0x80037284 
+8003718C: 240B0000  addiu   t3, zero, 0 
+80037190: 8FA80010  lw      t0, 0x10(sp) 
+80037194: 8FA90014  lw      t1, 0x14(sp) 
+80037198: 8FAA0018  lw      t2, 0x18(sp) 
+8003719C: AFB00000  sw      s0, (sp) 
+800371A0: 3C190003  lui     t9, 3 
+800371A4: 3739FFFC  ori     t9, t9, 0xfffc ; =0003FFFC
+800371A8: 3C0200FF  lui     v0, 0xff 
+800371AC: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+800371B0: 8CCC0000  lw      t4, (a2) 
+800371B4: 256B0001  addiu   t3, t3, 1 
+800371B8: 000C6982  srl     t5, t4, 6 
+800371BC: 31AD03FC  andi    t5, t5, 0x3fc 
+800371C0: 01A7C021  addu    t8, t5, a3 
+800371C4: CB0C0000  lwc2    12, (t8) 
+800371C8: 000C7382  srl     t6, t4, 0xe 
+800371CC: 31CE03FC  andi    t6, t6, 0x3fc 
+800371D0: 01C7C021  addu    t8, t6, a3 
+800371D4: CB0D0000  lwc2    13, (t8) 
+800371D8: 000C7D82  srl     t7, t4, 0x16 
+800371DC: 31EF03FC  andi    t7, t7, 0x3fc 
+800371E0: 01E7C021  addu    t8, t7, a3 
+800371E4: CB0E0000  lwc2    14, (t8) 
+800371E8: 010DC021  addu    t8, t0, t5 
+800371EC: 010E8021  addu    s0, t0, t6 
+800371F0: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800371F4: 8F180000  lw      t8, (t8) 
+800371F8: 8E100000  lw      s0, (s0) 
+800371FC: 4803C000  mfc2    v1, d24
+80037200: 24C60010  addiu   a2, a2, 0x10 
+80037204: 1860001C  blez    v1, 0x80037278 
+80037208: 0310C021  addu    t8, t8, s0 
+8003720C: E8AC0008  swc2    12, 8(a1) 
+80037210: E8AD000C  swc2    13, 0xc(a1) 
+80037214: E8AE0010  swc2    14, 0x10(a1) 
+80037218: 8CCCFFF4  lw      t4, -0xc(a2) 
+8003721C: E8AC001C  swc2    12, 0x1c(a1) 
+80037220: 000C1880  sll     v1, t4, 2 
+80037224: 00791824  and     v1, v1, t9 
+80037228: 00691821  addu    v1, v1, t1 
+8003722C: 8C630000  lw      v1, (v1) 
+80037230: E8AD0024  swc2    13, 0x24(a1) 
+80037234: 00031A00  sll     v1, v1, 8 
+80037238: A8A30006  swl     v1, 6(a1) 
+8003723C: 000C6382  srl     t4, t4, 0xe 
+80037240: 01996024  and     t4, t4, t9 
+80037244: 01896021  addu    t4, t4, t1 
+80037248: 8D830000  lw      v1, (t4) 
+8003724C: E8AE002C  swc2    14, 0x2c(a1) 
+80037250: 00031A00  sll     v1, v1, 8 
+80037254: A8A3001A  swl     v1, 0x1a(a1) 
+80037258: 0018C0C2  srl     t8, t8, 3 
+8003725C: 0018C080  sll     t8, t8, 2 
+80037260: 030AC021  addu    t8, t8, t2 
+80037264: 8F100000  lw      s0, (t8) 
+80037268: 00A26024  and     t4, a1, v0 
+8003726C: 00108200  sll     s0, s0, 8 
+80037270: A8B00016  swl     s0, 0x16(a1) 
+80037274: AF0C0000  sw      t4, (t8) 
+80037278: 1564FFCD  bne     t3, a0, 0x800371b0 
+8003727C: 24A50034  addiu   a1, a1, 0x34 
+80037280: 8FB00000  lw      s0, (sp) 
+80037284: 03E00008  jr      ra 
+80037288: 00A01021  move    v0, a1 
+8003728C: 10800046  beqz    a0, 0x800373a8 
+80037290: 240B0000  addiu   t3, zero, 0 
+80037294: 8FA80010  lw      t0, 0x10(sp) 
+80037298: 8FA90014  lw      t1, 0x14(sp) 
+8003729C: 8FAA0018  lw      t2, 0x18(sp) 
+800372A0: AFB00000  sw      s0, (sp) 
+800372A4: AFB10004  sw      s1, 4(sp) 
+800372A8: 3C190003  lui     t9, 3 
+800372AC: 3739FFFC  ori     t9, t9, 0xfffc ; =0003FFFC
+800372B0: 3C0200FF  lui     v0, 0xff 
+800372B4: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+800372B8: 8CCC0000  lw      t4, (a2) 
+800372BC: 256B0001  addiu   t3, t3, 1 
+800372C0: 000C6982  srl     t5, t4, 6 
+800372C4: 31AD03FC  andi    t5, t5, 0x3fc 
+800372C8: 01A7C021  addu    t8, t5, a3 
+800372CC: CB0C0000  lwc2    12, (t8) 
+800372D0: 000C7382  srl     t6, t4, 0xe 
+800372D4: 31CE03FC  andi    t6, t6, 0x3fc 
+800372D8: 01C7C021  addu    t8, t6, a3 
+800372DC: CB0D0000  lwc2    13, (t8) 
+800372E0: 000C7D82  srl     t7, t4, 0x16 
+800372E4: 31EF03FC  andi    t7, t7, 0x3fc 
+800372E8: 01E7C021  addu    t8, t7, a3 
+800372EC: CB0E0000  lwc2    14, (t8) 
+800372F0: 24C60014  addiu   a2, a2, 0x14 
+800372F4: 000C8880  sll     s1, t4, 2 
+800372F8: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800372FC: 8CCCFFF0  lw      t4, -0x10(a2) 
+80037300: 323103FC  andi    s1, s1, 0x3fc 
+80037304: 4803C000  mfc2    v1, d24
+80037308: 000CC080  sll     t8, t4, 2 
+8003730C: 18600022  blez    v1, 0x80037398 
+80037310: 0319C024  and     t8, t8, t9 
+80037314: E8AC0014  swc2    12, 0x14(a1) 
+80037318: E8AD0010  swc2    13, 0x10(a1) 
+8003731C: 02271821  addu    v1, s1, a3 
+80037320: 8C630000  lw      v1, (v1) 
+80037324: E8AE0008  swc2    14, 8(a1) 
+80037328: ACA3000C  sw      v1, 0xc(a1) 
+8003732C: ACA30028  sw      v1, 0x28(a1) 
+80037330: 0309C021  addu    t8, t8, t1 
+80037334: 8F180000  lw      t8, (t8) 
+80037338: E8AC0038  swc2    12, 0x38(a1) 
+8003733C: 0018C200  sll     t8, t8, 8 
+80037340: A8B80006  swl     t8, 6(a1) 
+80037344: 000CC382  srl     t8, t4, 0xe 
+80037348: 0319C024  and     t8, t8, t9 
+8003734C: 0309C021  addu    t8, t8, t1 
+80037350: 8F180000  lw      t8, (t8) 
+80037354: E8AD0030  swc2    13, 0x30(a1) 
+80037358: 0018C200  sll     t8, t8, 8 
+8003735C: A8B8001E  swl     t8, 0x1e(a1) 
+80037360: 010D6021  addu    t4, t0, t5 
+80037364: 8D980000  lw      t8, (t4) 
+80037368: 010F6021  addu    t4, t0, t7 
+8003736C: 8D900000  lw      s0, (t4) 
+80037370: E8AE0020  swc2    14, 0x20(a1) 
+80037374: 0310C021  addu    t8, t8, s0 
+80037378: 0018C0C2  srl     t8, t8, 3 
+8003737C: 0018C080  sll     t8, t8, 2 
+80037380: 030AC021  addu    t8, t8, t2 
+80037384: 8F100000  lw      s0, (t8) 
+80037388: 00A26024  and     t4, a1, v0 
+8003738C: 00108200  sll     s0, s0, 8 
+80037390: A8B0001A  swl     s0, 0x1a(a1) 
+80037394: AF0C0000  sw      t4, (t8) 
+80037398: 1564FFC7  bne     t3, a0, 0x800372b8 
+8003739C: 24A50040  addiu   a1, a1, 0x40 
+800373A0: 8FB00000  lw      s0, (sp) 
+800373A4: 8FB10004  lw      s1, 4(sp) 
+800373A8: 03E00008  jr      ra 
+800373AC: 00A01021  move    v0, a1 
+800373B0: 1080002A  beqz    a0, 0x8003745c 
+800373B4: 240B0000  addiu   t3, zero, 0 
+800373B8: 8FA80010  lw      t0, 0x10(sp) 
+800373BC: 8FA90014  lw      t1, 0x14(sp) 
+800373C0: 8FAA0018  lw      t2, 0x18(sp) 
+800373C4: 3C0200FF  lui     v0, 0xff 
+800373C8: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+800373CC: 8CCC0000  lw      t4, (a2) 
+800373D0: 256B0001  addiu   t3, t3, 1 
+800373D4: 000C6982  srl     t5, t4, 6 
+800373D8: 31AD03FC  andi    t5, t5, 0x3fc 
+800373DC: 01A7C021  addu    t8, t5, a3 
+800373E0: CB0C0000  lwc2    12, (t8) 
+800373E4: 000C7382  srl     t6, t4, 0xe 
+800373E8: 31CE03FC  andi    t6, t6, 0x3fc 
+800373EC: 01C7C021  addu    t8, t6, a3 
+800373F0: CB0D0000  lwc2    13, (t8) 
+800373F4: 000C7D82  srl     t7, t4, 0x16 
+800373F8: 31EF03FC  andi    t7, t7, 0x3fc 
+800373FC: 01E7C021  addu    t8, t7, a3 
+80037400: CB0E0000  lwc2    14, (t8) 
+80037404: 010DC021  addu    t8, t0, t5 
+80037408: 010EC821  addu    t9, t0, t6 
+8003740C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037410: 8F180000  lw      t8, (t8) 
+80037414: 8F390000  lw      t9, (t9) 
+80037418: 4803C000  mfc2    v1, d24
+8003741C: 24C60008  addiu   a2, a2, 8 
+80037420: 1860000C  blez    v1, 0x80037454 
+80037424: 0319C021  addu    t8, t8, t9 
+80037428: E8AC0008  swc2    12, 8(a1) 
+8003742C: E8AD000C  swc2    13, 0xc(a1) 
+80037430: E8AE0010  swc2    14, 0x10(a1) 
+80037434: 0018C0C2  srl     t8, t8, 3 
+80037438: 0018C080  sll     t8, t8, 2 
+8003743C: 030AC021  addu    t8, t8, t2 
+80037440: 8F190000  lw      t9, (t8) 
+80037444: 00A26024  and     t4, a1, v0 
+80037448: 0019CA00  sll     t9, t9, 8 
+8003744C: A8B90002  swl     t9, 2(a1) 
+80037450: AF0C0000  sw      t4, (t8) 
+80037454: 1564FFDD  bne     t3, a0, 0x800373cc 
+80037458: 24A50014  addiu   a1, a1, 0x14 
+8003745C: 03E00008  jr      ra 
+80037460: 00A01021  move    v0, a1 
+80037464: 10800031  beqz    a0, 0x8003752c 
+80037468: 240B0000  addiu   t3, zero, 0 
+8003746C: 8FA80010  lw      t0, 0x10(sp) 
+80037470: 8FA90014  lw      t1, 0x14(sp) 
+80037474: 8FAA0018  lw      t2, 0x18(sp) 
+80037478: AFB00000  sw      s0, (sp) 
+8003747C: 3C1000FF  lui     s0, 0xff 
+80037480: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+80037484: 8CCC0000  lw      t4, (a2) 
+80037488: 256B0001  addiu   t3, t3, 1 
+8003748C: 000C6982  srl     t5, t4, 6 
+80037490: 31AD03FC  andi    t5, t5, 0x3fc 
+80037494: 01A7C021  addu    t8, t5, a3 
+80037498: CB0C0000  lwc2    12, (t8) 
+8003749C: 000C7382  srl     t6, t4, 0xe 
+800374A0: 31CE03FC  andi    t6, t6, 0x3fc 
+800374A4: 01C7C021  addu    t8, t6, a3 
+800374A8: CB0D0000  lwc2    13, (t8) 
+800374AC: 000C7D82  srl     t7, t4, 0x16 
+800374B0: 31EF03FC  andi    t7, t7, 0x3fc 
+800374B4: 01E7C021  addu    t8, t7, a3 
+800374B8: CB0E0000  lwc2    14, (t8) 
+800374BC: 010DC021  addu    t8, t0, t5 
+800374C0: 010FC821  addu    t9, t0, t7 
+800374C4: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800374C8: 8F180000  lw      t8, (t8) 
+800374CC: 8F390000  lw      t9, (t9) 
+800374D0: 4802C000  mfc2    v0, d24
+800374D4: 24C60008  addiu   a2, a2, 8 
+800374D8: 18400011  blez    v0, 0x80037520 
+800374DC: 000C1880  sll     v1, t4, 2 
+800374E0: E8AC0014  swc2    12, 0x14(a1) 
+800374E4: E8AD0010  swc2    13, 0x10(a1) 
+800374E8: 306303FC  andi    v1, v1, 0x3fc 
+800374EC: 00671021  addu    v0, v1, a3 
+800374F0: 8C420000  lw      v0, (v0) 
+800374F4: E8AE0008  swc2    14, 8(a1) 
+800374F8: ACA2000C  sw      v0, 0xc(a1) 
+800374FC: 0319C021  addu    t8, t8, t9 
+80037500: 0018C0C2  srl     t8, t8, 3 
+80037504: 0018C080  sll     t8, t8, 2 
+80037508: 030AC021  addu    t8, t8, t2 
+8003750C: 8F190000  lw      t9, (t8) 
+80037510: 00B06024  and     t4, a1, s0 
+80037514: 0019CA00  sll     t9, t9, 8 
+80037518: A8B90002  swl     t9, 2(a1) 
+8003751C: AF0C0000  sw      t4, (t8) 
+80037520: 1564FFD8  bne     t3, a0, 0x80037484 
+80037524: 24A50018  addiu   a1, a1, 0x18 
+80037528: 8FB00000  lw      s0, (sp) 
+8003752C: 03E00008  jr      ra 
+80037530: 00A01021  move    v0, a1 
+80037534: 10800035  beqz    a0, 0x8003760c 
+80037538: 240B0000  addiu   t3, zero, 0 
+8003753C: 8FA80010  lw      t0, 0x10(sp) 
+80037540: 8FA90014  lw      t1, 0x14(sp) 
+80037544: 8FAA0018  lw      t2, 0x18(sp) 
+80037548: AFB00008  sw      s0, 8(sp) 
+8003754C: 3C100003  lui     s0, 3 
+80037550: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80037554: 3C0200FF  lui     v0, 0xff 
+80037558: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+8003755C: 8CCC0000  lw      t4, (a2) 
+80037560: 256B0001  addiu   t3, t3, 1 
+80037564: 000C6982  srl     t5, t4, 6 
+80037568: 31AD03FC  andi    t5, t5, 0x3fc 
+8003756C: 01A7C021  addu    t8, t5, a3 
+80037570: CB0C0000  lwc2    12, (t8) 
+80037574: 000C7382  srl     t6, t4, 0xe 
+80037578: 31CE03FC  andi    t6, t6, 0x3fc 
+8003757C: 01C7C021  addu    t8, t6, a3 
+80037580: CB0D0000  lwc2    13, (t8) 
+80037584: 000C7D82  srl     t7, t4, 0x16 
+80037588: 31EF03FC  andi    t7, t7, 0x3fc 
+8003758C: 01E7C021  addu    t8, t7, a3 
+80037590: CB0E0000  lwc2    14, (t8) 
+80037594: 010DC021  addu    t8, t0, t5 
+80037598: 010EC821  addu    t9, t0, t6 
+8003759C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800375A0: 8CCC0004  lw      t4, 4(a2) 
+800375A4: 4803C000  mfc2    v1, d24
+800375A8: 24C60008  addiu   a2, a2, 8 
+800375AC: 18600014  blez    v1, 0x80037600 
+800375B0: 000C6080  sll     t4, t4, 2 
+800375B4: 8F180000  lw      t8, (t8) 
+800375B8: 8F390000  lw      t9, (t9) 
+800375BC: E8AC0010  swc2    12, 0x10(a1) 
+800375C0: E8AD0014  swc2    13, 0x14(a1) 
+800375C4: 01906024  and     t4, t4, s0 
+800375C8: 01896021  addu    t4, t4, t1 
+800375CC: 8D8C0000  lw      t4, (t4) 
+800375D0: E8AE0018  swc2    14, 0x18(a1) 
+800375D4: 000C6200  sll     t4, t4, 8 
+800375D8: A8AC000E  swl     t4, 0xe(a1) 
+800375DC: 0319C021  addu    t8, t8, t9 
+800375E0: 0018C0C2  srl     t8, t8, 3 
+800375E4: 0018C080  sll     t8, t8, 2 
+800375E8: 030AC021  addu    t8, t8, t2 
+800375EC: 8F190000  lw      t9, (t8) 
+800375F0: 00A26024  and     t4, a1, v0 
+800375F4: 0019CA00  sll     t9, t9, 8 
+800375F8: A8B9000A  swl     t9, 0xa(a1) 
+800375FC: AF0C0000  sw      t4, (t8) 
+80037600: 1564FFD6  bne     t3, a0, 0x8003755c 
+80037604: 24A5001C  addiu   a1, a1, 0x1c 
+80037608: 8FB00008  lw      s0, 8(sp) 
+8003760C: 03E00008  jr      ra 
+80037610: 00A01021  move    v0, a1 
+80037614: 1080003C  beqz    a0, 0x80037708 
+80037618: 240B0000  addiu   t3, zero, 0 
+8003761C: 8FA80010  lw      t0, 0x10(sp) 
+80037620: 8FA90014  lw      t1, 0x14(sp) 
+80037624: 8FAA0018  lw      t2, 0x18(sp) 
+80037628: AFB00000  sw      s0, (sp) 
+8003762C: AFB10004  sw      s1, 4(sp) 
+80037630: 3C100003  lui     s0, 3 
+80037634: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80037638: 3C1100FF  lui     s1, 0xff 
+8003763C: 3631FFFF  ori     s1, s1, 0xffff ; =00FFFFFF
+80037640: 8CCC0000  lw      t4, (a2) 
+80037644: 256B0001  addiu   t3, t3, 1 
+80037648: 000C6982  srl     t5, t4, 6 
+8003764C: 31AD03FC  andi    t5, t5, 0x3fc 
+80037650: 01A7C021  addu    t8, t5, a3 
+80037654: CB0C0000  lwc2    12, (t8) 
+80037658: 000C7382  srl     t6, t4, 0xe 
+8003765C: 31CE03FC  andi    t6, t6, 0x3fc 
+80037660: 01C7C021  addu    t8, t6, a3 
+80037664: CB0D0000  lwc2    13, (t8) 
+80037668: 000C7D82  srl     t7, t4, 0x16 
+8003766C: 31EF03FC  andi    t7, t7, 0x3fc 
+80037670: 01E7C021  addu    t8, t7, a3 
+80037674: CB0E0000  lwc2    14, (t8) 
+80037678: 24C60008  addiu   a2, a2, 8 
+8003767C: 000C1880  sll     v1, t4, 2 
+80037680: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037684: 8CCCFFFC  lw      t4, -4(a2) 
+80037688: 306303FC  andi    v1, v1, 0x3fc 
+8003768C: 4802C000  mfc2    v0, d24
+80037690: 000CC080  sll     t8, t4, 2 
+80037694: 18400018  blez    v0, 0x800376f8 
+80037698: 0310C024  and     t8, t8, s0 
+8003769C: 00671021  addu    v0, v1, a3 
+800376A0: 8C420000  lw      v0, (v0) 
+800376A4: E8AC001C  swc2    12, 0x1c(a1) 
+800376A8: ACA20014  sw      v0, 0x14(a1) 
+800376AC: 0309C021  addu    t8, t8, t1 
+800376B0: 8F180000  lw      t8, (t8) 
+800376B4: E8AD0018  swc2    13, 0x18(a1) 
+800376B8: 0018C200  sll     t8, t8, 8 
+800376BC: A8B8000E  swl     t8, 0xe(a1) 
+800376C0: 010D6021  addu    t4, t0, t5 
+800376C4: 8D980000  lw      t8, (t4) 
+800376C8: 010F6021  addu    t4, t0, t7 
+800376CC: 8D990000  lw      t9, (t4) 
+800376D0: E8AE0010  swc2    14, 0x10(a1) 
+800376D4: 0319C021  addu    t8, t8, t9 
+800376D8: 0018C0C2  srl     t8, t8, 3 
+800376DC: 0018C080  sll     t8, t8, 2 
+800376E0: 030AC021  addu    t8, t8, t2 
+800376E4: 8F190000  lw      t9, (t8) 
+800376E8: 00B16024  and     t4, a1, s1 
+800376EC: 0019CA00  sll     t9, t9, 8 
+800376F0: A8B9000A  swl     t9, 0xa(a1) 
+800376F4: AF0C0000  sw      t4, (t8) 
+800376F8: 1564FFD1  bne     t3, a0, 0x80037640 
+800376FC: 24A50020  addiu   a1, a1, 0x20 
+80037700: 8FB00000  lw      s0, (sp) 
+80037704: 8FB10004  lw      s1, 4(sp) 
+80037708: 03E00008  jr      ra 
+8003770C: 00A01021  move    v0, a1 
+80037710: 10800042  beqz    a0, 0x8003781c 
+80037714: 240B0000  addiu   t3, zero, 0 
+80037718: 8FA80010  lw      t0, 0x10(sp) 
+8003771C: 8FA90014  lw      t1, 0x14(sp) 
+80037720: 8FAA0018  lw      t2, 0x18(sp) 
+80037724: AFB00000  sw      s0, (sp) 
+80037728: AFB10004  sw      s1, 4(sp) 
+8003772C: 3C100003  lui     s0, 3 
+80037730: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80037734: 3C0200FF  lui     v0, 0xff 
+80037738: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+8003773C: 8CCC0000  lw      t4, (a2) 
+80037740: 256B0001  addiu   t3, t3, 1 
+80037744: 000C6982  srl     t5, t4, 6 
+80037748: 31AD03FC  andi    t5, t5, 0x3fc 
+8003774C: 01A7C021  addu    t8, t5, a3 
+80037750: CB0C0000  lwc2    12, (t8) 
+80037754: 000C7382  srl     t6, t4, 0xe 
+80037758: 31CE03FC  andi    t6, t6, 0x3fc 
+8003775C: 01C7C021  addu    t8, t6, a3 
+80037760: CB0D0000  lwc2    13, (t8) 
+80037764: 000C7D82  srl     t7, t4, 0x16 
+80037768: 31EF03FC  andi    t7, t7, 0x3fc 
+8003776C: 01E7C021  addu    t8, t7, a3 
+80037770: CB0E0000  lwc2    14, (t8) 
+80037774: 010D1821  addu    v1, t0, t5 
+80037778: 010E8821  addu    s1, t0, t6 
+8003777C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037780: 8CD80004  lw      t8, 4(a2) 
+80037784: 8CD90008  lw      t9, 8(a2) 
+80037788: 480CC000  mfc2    t4, d24
+8003778C: 24C6000C  addiu   a2, a2, 0xc 
+80037790: 1980001E  blez    t4, 0x8003780c 
+80037794: 00186080  sll     t4, t8, 2 
+80037798: 01906024  and     t4, t4, s0 
+8003779C: 01896021  addu    t4, t4, t1 
+800377A0: 8D8C0000  lw      t4, (t4) 
+800377A4: E8AC0010  swc2    12, 0x10(a1) 
+800377A8: E8AD0018  swc2    13, 0x18(a1) 
+800377AC: 000C6200  sll     t4, t4, 8 
+800377B0: A8AC000E  swl     t4, 0xe(a1) 
+800377B4: 0018C382  srl     t8, t8, 0xe 
+800377B8: 0310C024  and     t8, t8, s0 
+800377BC: 0309C021  addu    t8, t8, t1 
+800377C0: 8F180000  lw      t8, (t8) 
+800377C4: 8C630000  lw      v1, (v1) 
+800377C8: 8E310000  lw      s1, (s1) 
+800377CC: 00196080  sll     t4, t9, 2 
+800377D0: 01906024  and     t4, t4, s0 
+800377D4: 01896021  addu    t4, t4, t1 
+800377D8: 8D8C0000  lw      t4, (t4) 
+800377DC: E8AE0020  swc2    14, 0x20(a1) 
+800377E0: ACAC001C  sw      t4, 0x1c(a1) 
+800377E4: ACB80014  sw      t8, 0x14(a1) 
+800377E8: 00711821  addu    v1, v1, s1 
+800377EC: 000318C2  srl     v1, v1, 3 
+800377F0: 00031880  sll     v1, v1, 2 
+800377F4: 006A1821  addu    v1, v1, t2 
+800377F8: 8C790000  lw      t9, (v1) 
+800377FC: 00A26024  and     t4, a1, v0 
+80037800: 0019CA00  sll     t9, t9, 8 
+80037804: A8B9000A  swl     t9, 0xa(a1) 
+80037808: AC6C0000  sw      t4, (v1) 
+8003780C: 1564FFCB  bne     t3, a0, 0x8003773c 
+80037810: 24A50024  addiu   a1, a1, 0x24 
+80037814: 8FB00000  lw      s0, (sp) 
+80037818: 8FB10004  lw      s1, 4(sp) 
+8003781C: 03E00008  jr      ra 
+80037820: 00A01021  move    v0, a1 
+80037824: 1080004C  beqz    a0, 0x80037958 
+80037828: 240B0000  addiu   t3, zero, 0 
+8003782C: 8FA80010  lw      t0, 0x10(sp) 
+80037830: 8FA90014  lw      t1, 0x14(sp) 
+80037834: 8FAA0018  lw      t2, 0x18(sp) 
+80037838: AFB00000  sw      s0, (sp) 
+8003783C: AFB10004  sw      s1, 4(sp) 
+80037840: 3C100003  lui     s0, 3 
+80037844: 3610FFFC  ori     s0, s0, 0xfffc ; =0003FFFC
+80037848: 3C1100FF  lui     s1, 0xff 
+8003784C: 3631FFFF  ori     s1, s1, 0xffff ; =00FFFFFF
+80037850: 8CCC0000  lw      t4, (a2) 
+80037854: 256B0001  addiu   t3, t3, 1 
+80037858: 000C6982  srl     t5, t4, 6 
+8003785C: 31AD03FC  andi    t5, t5, 0x3fc 
+80037860: 01A7C021  addu    t8, t5, a3 
+80037864: CB0C0000  lwc2    12, (t8) 
+80037868: 000C7382  srl     t6, t4, 0xe 
+8003786C: 31CE03FC  andi    t6, t6, 0x3fc 
+80037870: 01C7C021  addu    t8, t6, a3 
+80037874: CB0D0000  lwc2    13, (t8) 
+80037878: 000C7D82  srl     t7, t4, 0x16 
+8003787C: 31EF03FC  andi    t7, t7, 0x3fc 
+80037880: 01E7C021  addu    t8, t7, a3 
+80037884: CB0E0000  lwc2    14, (t8) 
+80037888: 24C60010  addiu   a2, a2, 0x10 
+8003788C: 000C1880  sll     v1, t4, 2 
+80037890: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037894: 8CCCFFF4  lw      t4, -0xc(a2) 
+80037898: 8CD9FFF8  lw      t9, -8(a2) 
+8003789C: 4802C000  mfc2    v0, d24
+800378A0: 000CC080  sll     t8, t4, 2 
+800378A4: 18400028  blez    v0, 0x80037948 
+800378A8: 0310C024  and     t8, t8, s0 
+800378AC: 0309C021  addu    t8, t8, t1 
+800378B0: 8F180000  lw      t8, (t8) 
+800378B4: E8AC0028  swc2    12, 0x28(a1) 
+800378B8: 0018C200  sll     t8, t8, 8 
+800378BC: A8B8000E  swl     t8, 0xe(a1) 
+800378C0: 000C6382  srl     t4, t4, 0xe 
+800378C4: 01906024  and     t4, t4, s0 
+800378C8: 01896021  addu    t4, t4, t1 
+800378CC: 8D980000  lw      t8, (t4) 
+800378D0: E8AD0020  swc2    13, 0x20(a1) 
+800378D4: ACB8001C  sw      t8, 0x1c(a1) 
+800378D8: 00196080  sll     t4, t9, 2 
+800378DC: 01906024  and     t4, t4, s0 
+800378E0: 01896021  addu    t4, t4, t1 
+800378E4: 8D980000  lw      t8, (t4) 
+800378E8: 010D6021  addu    t4, t0, t5 
+800378EC: ACB80024  sw      t8, 0x24(a1) 
+800378F0: 0019CB82  srl     t9, t9, 0xe 
+800378F4: 0330C824  and     t9, t9, s0 
+800378F8: 0329C821  addu    t9, t9, t1 
+800378FC: 8F380000  lw      t8, (t9) 
+80037900: 306303FC  andi    v1, v1, 0x3fc 
+80037904: ACB80014  sw      t8, 0x14(a1) 
+80037908: 8D980000  lw      t8, (t4) 
+8003790C: 010F6021  addu    t4, t0, t7 
+80037910: 8D990000  lw      t9, (t4) 
+80037914: E8AE0010  swc2    14, 0x10(a1) 
+80037918: 0319C021  addu    t8, t8, t9 
+8003791C: 0018C0C2  srl     t8, t8, 3 
+80037920: 0018C080  sll     t8, t8, 2 
+80037924: 00671021  addu    v0, v1, a3 
+80037928: 8C420000  lw      v0, (v0) 
+8003792C: 030AC021  addu    t8, t8, t2 
+80037930: ACA20018  sw      v0, 0x18(a1) 
+80037934: 8F190000  lw      t9, (t8) 
+80037938: 00B16024  and     t4, a1, s1 
+8003793C: 0019CA00  sll     t9, t9, 8 
+80037940: A8B9000A  swl     t9, 0xa(a1) 
+80037944: AF0C0000  sw      t4, (t8) 
+80037948: 1564FFC1  bne     t3, a0, 0x80037850 
+8003794C: 24A5002C  addiu   a1, a1, 0x2c 
+80037950: 8FB00000  lw      s0, (sp) 
+80037954: 8FB10004  lw      s1, 4(sp) 
+80037958: 03E00008  jr      ra 
+8003795C: 00A01021  move    v0, a1 
+80037960: 1080002A  beqz    a0, 0x80037a0c 
+80037964: 240B0000  addiu   t3, zero, 0 
+80037968: 8FA80010  lw      t0, 0x10(sp) 
+8003796C: 8FA90014  lw      t1, 0x14(sp) 
+80037970: 8FAA0018  lw      t2, 0x18(sp) 
+80037974: 3C0200FF  lui     v0, 0xff 
+80037978: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+8003797C: 8CCC0000  lw      t4, (a2) 
+80037980: 256B0001  addiu   t3, t3, 1 
+80037984: 000C6982  srl     t5, t4, 6 
+80037988: 31AD03FC  andi    t5, t5, 0x3fc 
+8003798C: 01A7C021  addu    t8, t5, a3 
+80037990: CB0C0000  lwc2    12, (t8) 
+80037994: 000C7382  srl     t6, t4, 0xe 
+80037998: 31CE03FC  andi    t6, t6, 0x3fc 
+8003799C: 01C7C021  addu    t8, t6, a3 
+800379A0: CB0D0000  lwc2    13, (t8) 
+800379A4: 000C7D82  srl     t7, t4, 0x16 
+800379A8: 31EF03FC  andi    t7, t7, 0x3fc 
+800379AC: 01E7C021  addu    t8, t7, a3 
+800379B0: CB0E0000  lwc2    14, (t8) 
+800379B4: 010DC021  addu    t8, t0, t5 
+800379B8: 010EC821  addu    t9, t0, t6 
+800379BC: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800379C0: 8F180000  lw      t8, (t8) 
+800379C4: 8F390000  lw      t9, (t9) 
+800379C8: 4803C000  mfc2    v1, d24
+800379CC: 24C60008  addiu   a2, a2, 8 
+800379D0: 1860000C  blez    v1, 0x80037a04 
+800379D4: 0319C021  addu    t8, t8, t9 
+800379D8: E8AC0010  swc2    12, 0x10(a1) 
+800379DC: E8AD0014  swc2    13, 0x14(a1) 
+800379E0: E8AE0018  swc2    14, 0x18(a1) 
+800379E4: 0018C0C2  srl     t8, t8, 3 
+800379E8: 0018C080  sll     t8, t8, 2 
+800379EC: 030AC021  addu    t8, t8, t2 
+800379F0: 8F190000  lw      t9, (t8) 
+800379F4: 00A26024  and     t4, a1, v0 
+800379F8: 0019CA00  sll     t9, t9, 8 
+800379FC: A8B9000A  swl     t9, 0xa(a1) 
+80037A00: AF0C0000  sw      t4, (t8) 
+80037A04: 1564FFDD  bne     t3, a0, 0x8003797c 
+80037A08: 24A5001C  addiu   a1, a1, 0x1c 
+80037A0C: 03E00008  jr      ra 
+80037A10: 00A01021  move    v0, a1 
+80037A14: 10800031  beqz    a0, 0x80037adc 
+80037A18: 240B0000  addiu   t3, zero, 0 
+80037A1C: 8FA80010  lw      t0, 0x10(sp) 
+80037A20: 8FA90014  lw      t1, 0x14(sp) 
+80037A24: 8FAA0018  lw      t2, 0x18(sp) 
+80037A28: AFB00000  sw      s0, (sp) 
+80037A2C: 3C1000FF  lui     s0, 0xff 
+80037A30: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+80037A34: 8CCC0000  lw      t4, (a2) 
+80037A38: 256B0001  addiu   t3, t3, 1 
+80037A3C: 000C6982  srl     t5, t4, 6 
+80037A40: 31AD03FC  andi    t5, t5, 0x3fc 
+80037A44: 01A7C021  addu    t8, t5, a3 
+80037A48: CB0C0000  lwc2    12, (t8) 
+80037A4C: 000C7382  srl     t6, t4, 0xe 
+80037A50: 31CE03FC  andi    t6, t6, 0x3fc 
+80037A54: 01C7C021  addu    t8, t6, a3 
+80037A58: CB0D0000  lwc2    13, (t8) 
+80037A5C: 000C7D82  srl     t7, t4, 0x16 
+80037A60: 31EF03FC  andi    t7, t7, 0x3fc 
+80037A64: 01E7C021  addu    t8, t7, a3 
+80037A68: CB0E0000  lwc2    14, (t8) 
+80037A6C: 010DC021  addu    t8, t0, t5 
+80037A70: 010FC821  addu    t9, t0, t7 
+80037A74: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037A78: 8F180000  lw      t8, (t8) 
+80037A7C: 8F390000  lw      t9, (t9) 
+80037A80: 4802C000  mfc2    v0, d24
+80037A84: 24C60008  addiu   a2, a2, 8 
+80037A88: 18400011  blez    v0, 0x80037ad0 
+80037A8C: 000C1880  sll     v1, t4, 2 
+80037A90: E8AC001C  swc2    12, 0x1c(a1) 
+80037A94: E8AD0018  swc2    13, 0x18(a1) 
+80037A98: 306303FC  andi    v1, v1, 0x3fc 
+80037A9C: 00671021  addu    v0, v1, a3 
+80037AA0: 8C420000  lw      v0, (v0) 
+80037AA4: E8AE0010  swc2    14, 0x10(a1) 
+80037AA8: ACA20014  sw      v0, 0x14(a1) 
+80037AAC: 0319C021  addu    t8, t8, t9 
+80037AB0: 0018C0C2  srl     t8, t8, 3 
+80037AB4: 0018C080  sll     t8, t8, 2 
+80037AB8: 030AC021  addu    t8, t8, t2 
+80037ABC: 8F190000  lw      t9, (t8) 
+80037AC0: 00B06024  and     t4, a1, s0 
+80037AC4: 0019CA00  sll     t9, t9, 8 
+80037AC8: A8B9000A  swl     t9, 0xa(a1) 
+80037ACC: AF0C0000  sw      t4, (t8) 
+80037AD0: 1564FFD8  bne     t3, a0, 0x80037a34 
+80037AD4: 24A50020  addiu   a1, a1, 0x20 
+80037AD8: 8FB00000  lw      s0, (sp) 
+80037ADC: 03E00008  jr      ra 
+80037AE0: 00A01021  move    v0, a1 
+80037AE4: 1080002A  beqz    a0, 0x80037b90 
+80037AE8: 240B0000  addiu   t3, zero, 0 
+80037AEC: 8FA80010  lw      t0, 0x10(sp) 
+80037AF0: 8FA90014  lw      t1, 0x14(sp) 
+80037AF4: 8FAA0018  lw      t2, 0x18(sp) 
+80037AF8: 3C0200FF  lui     v0, 0xff 
+80037AFC: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80037B00: 8CCC0000  lw      t4, (a2) 
+80037B04: 256B0001  addiu   t3, t3, 1 
+80037B08: 000C6982  srl     t5, t4, 6 
+80037B0C: 31AD03FC  andi    t5, t5, 0x3fc 
+80037B10: 01A7C021  addu    t8, t5, a3 
+80037B14: CB0C0000  lwc2    12, (t8) 
+80037B18: 000C7382  srl     t6, t4, 0xe 
+80037B1C: 31CE03FC  andi    t6, t6, 0x3fc 
+80037B20: 01C7C021  addu    t8, t6, a3 
+80037B24: CB0D0000  lwc2    13, (t8) 
+80037B28: 000C7D82  srl     t7, t4, 0x16 
+80037B2C: 31EF03FC  andi    t7, t7, 0x3fc 
+80037B30: 01E7C021  addu    t8, t7, a3 
+80037B34: CB0E0000  lwc2    14, (t8) 
+80037B38: 010DC021  addu    t8, t0, t5 
+80037B3C: 010EC821  addu    t9, t0, t6 
+80037B40: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037B44: 8F180000  lw      t8, (t8) 
+80037B48: 8F390000  lw      t9, (t9) 
+80037B4C: 4803C000  mfc2    v1, d24
+80037B50: 24C60010  addiu   a2, a2, 0x10 
+80037B54: 1860000C  blez    v1, 0x80037b88 
+80037B58: 0319C021  addu    t8, t8, t9 
+80037B5C: E8AC0008  swc2    12, 8(a1) 
+80037B60: E8AD0010  swc2    13, 0x10(a1) 
+80037B64: E8AE0018  swc2    14, 0x18(a1) 
+80037B68: 0018C0C2  srl     t8, t8, 3 
+80037B6C: 0018C080  sll     t8, t8, 2 
+80037B70: 030AC021  addu    t8, t8, t2 
+80037B74: 8F190000  lw      t9, (t8) 
+80037B78: 00A26024  and     t4, a1, v0 
+80037B7C: 0019CA00  sll     t9, t9, 8 
+80037B80: A8B90002  swl     t9, 2(a1) 
+80037B84: AF0C0000  sw      t4, (t8) 
+80037B88: 1564FFDD  bne     t3, a0, 0x80037b00 
+80037B8C: 24A5001C  addiu   a1, a1, 0x1c 
+80037B90: 03E00008  jr      ra 
+80037B94: 00A01021  move    v0, a1 
+80037B98: 10800031  beqz    a0, 0x80037c60 
+80037B9C: 240B0000  addiu   t3, zero, 0 
+80037BA0: 8FA80010  lw      t0, 0x10(sp) 
+80037BA4: 8FA90014  lw      t1, 0x14(sp) 
+80037BA8: 8FAA0018  lw      t2, 0x18(sp) 
+80037BAC: AFB00000  sw      s0, (sp) 
+80037BB0: 3C1000FF  lui     s0, 0xff 
+80037BB4: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+80037BB8: 8CCC0000  lw      t4, (a2) 
+80037BBC: 256B0001  addiu   t3, t3, 1 
+80037BC0: 000C6982  srl     t5, t4, 6 
+80037BC4: 31AD03FC  andi    t5, t5, 0x3fc 
+80037BC8: 01A7C021  addu    t8, t5, a3 
+80037BCC: CB0C0000  lwc2    12, (t8) 
+80037BD0: 000C7382  srl     t6, t4, 0xe 
+80037BD4: 31CE03FC  andi    t6, t6, 0x3fc 
+80037BD8: 01C7C021  addu    t8, t6, a3 
+80037BDC: CB0D0000  lwc2    13, (t8) 
+80037BE0: 000C7D82  srl     t7, t4, 0x16 
+80037BE4: 31EF03FC  andi    t7, t7, 0x3fc 
+80037BE8: 01E7C021  addu    t8, t7, a3 
+80037BEC: CB0E0000  lwc2    14, (t8) 
+80037BF0: 010DC021  addu    t8, t0, t5 
+80037BF4: 010FC821  addu    t9, t0, t7 
+80037BF8: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037BFC: 8F180000  lw      t8, (t8) 
+80037C00: 8F390000  lw      t9, (t9) 
+80037C04: 4802C000  mfc2    v0, d24
+80037C08: 24C60014  addiu   a2, a2, 0x14 
+80037C0C: 18400011  blez    v0, 0x80037c54 
+80037C10: 000C1880  sll     v1, t4, 2 
+80037C14: E8AC0020  swc2    12, 0x20(a1) 
+80037C18: E8AD0018  swc2    13, 0x18(a1) 
+80037C1C: 306303FC  andi    v1, v1, 0x3fc 
+80037C20: 00671021  addu    v0, v1, a3 
+80037C24: 8C420000  lw      v0, (v0) 
+80037C28: E8AE0008  swc2    14, 8(a1) 
+80037C2C: ACA20010  sw      v0, 0x10(a1) 
+80037C30: 0319C021  addu    t8, t8, t9 
+80037C34: 0018C0C2  srl     t8, t8, 3 
+80037C38: 0018C080  sll     t8, t8, 2 
+80037C3C: 030AC021  addu    t8, t8, t2 
+80037C40: 8F190000  lw      t9, (t8) 
+80037C44: 00B06024  and     t4, a1, s0 
+80037C48: 0019CA00  sll     t9, t9, 8 
+80037C4C: A8B90002  swl     t9, 2(a1) 
+80037C50: AF0C0000  sw      t4, (t8) 
+80037C54: 1564FFD8  bne     t3, a0, 0x80037bb8 
+80037C58: 24A50024  addiu   a1, a1, 0x24 
+80037C5C: 8FB00000  lw      s0, (sp) 
+80037C60: 03E00008  jr      ra 
+80037C64: 00A01021  move    v0, a1 
+80037C68: 1080002A  beqz    a0, 0x80037d14 
+80037C6C: 240B0000  addiu   t3, zero, 0 
+80037C70: 8FA80010  lw      t0, 0x10(sp) 
+80037C74: 8FA90014  lw      t1, 0x14(sp) 
+80037C78: 8FAA0018  lw      t2, 0x18(sp) 
+80037C7C: 3C0200FF  lui     v0, 0xff 
+80037C80: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80037C84: 8CCC0000  lw      t4, (a2) 
+80037C88: 256B0001  addiu   t3, t3, 1 
+80037C8C: 000C6982  srl     t5, t4, 6 
+80037C90: 31AD03FC  andi    t5, t5, 0x3fc 
+80037C94: 01A7C021  addu    t8, t5, a3 
+80037C98: CB0C0000  lwc2    12, (t8) 
+80037C9C: 000C7382  srl     t6, t4, 0xe 
+80037CA0: 31CE03FC  andi    t6, t6, 0x3fc 
+80037CA4: 01C7C021  addu    t8, t6, a3 
+80037CA8: CB0D0000  lwc2    13, (t8) 
+80037CAC: 000C7D82  srl     t7, t4, 0x16 
+80037CB0: 31EF03FC  andi    t7, t7, 0x3fc 
+80037CB4: 01E7C021  addu    t8, t7, a3 
+80037CB8: CB0E0000  lwc2    14, (t8) 
+80037CBC: 010DC021  addu    t8, t0, t5 
+80037CC0: 010EC821  addu    t9, t0, t6 
+80037CC4: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037CC8: 8F180000  lw      t8, (t8) 
+80037CCC: 8F390000  lw      t9, (t9) 
+80037CD0: 4803C000  mfc2    v1, d24
+80037CD4: 24C60018  addiu   a2, a2, 0x18 
+80037CD8: 1860000C  blez    v1, 0x80037d0c 
+80037CDC: 0319C021  addu    t8, t8, t9 
+80037CE0: 0018C0C2  srl     t8, t8, 3 
+80037CE4: 0018C080  sll     t8, t8, 2 
+80037CE8: 030AC021  addu    t8, t8, t2 
+80037CEC: E8AC0008  swc2    12, 8(a1) 
+80037CF0: E8AD0014  swc2    13, 0x14(a1) 
+80037CF4: E8AE0020  swc2    14, 0x20(a1) 
+80037CF8: 8F190000  lw      t9, (t8) 
+80037CFC: 00A26024  and     t4, a1, v0 
+80037D00: 0019CA00  sll     t9, t9, 8 
+80037D04: A8B90002  swl     t9, 2(a1) 
+80037D08: AF0C0000  sw      t4, (t8) 
+80037D0C: 1564FFDD  bne     t3, a0, 0x80037c84 
+80037D10: 24A50028  addiu   a1, a1, 0x28 
+80037D14: 03E00008  jr      ra 
+80037D18: 00A01021  move    v0, a1 
+80037D1C: 10800034  beqz    a0, 0x80037df0 
+80037D20: 240B0000  addiu   t3, zero, 0 
+80037D24: 8FA80010  lw      t0, 0x10(sp) 
+80037D28: 8FA90014  lw      t1, 0x14(sp) 
+80037D2C: 8FAA0018  lw      t2, 0x18(sp) 
+80037D30: AFB00000  sw      s0, (sp) 
+80037D34: 3C1000FF  lui     s0, 0xff 
+80037D38: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+80037D3C: 8CCC0000  lw      t4, (a2) 
+80037D40: 256B0001  addiu   t3, t3, 1 
+80037D44: 000C6982  srl     t5, t4, 6 
+80037D48: 31AD03FC  andi    t5, t5, 0x3fc 
+80037D4C: 01A7C021  addu    t8, t5, a3 
+80037D50: CB0C0000  lwc2    12, (t8) 
+80037D54: 000C7382  srl     t6, t4, 0xe 
+80037D58: 31CE03FC  andi    t6, t6, 0x3fc 
+80037D5C: 01C7C021  addu    t8, t6, a3 
+80037D60: CB0D0000  lwc2    13, (t8) 
+80037D64: 000C7D82  srl     t7, t4, 0x16 
+80037D68: 31EF03FC  andi    t7, t7, 0x3fc 
+80037D6C: 01E7C021  addu    t8, t7, a3 
+80037D70: CB0E0000  lwc2    14, (t8) 
+80037D74: 000C1880  sll     v1, t4, 2 
+80037D78: 306303FC  andi    v1, v1, 0x3fc 
+80037D7C: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037D80: 00671021  addu    v0, v1, a3 
+80037D84: 8C420000  lw      v0, (v0) 
+80037D88: 24010001  addiu   at, zero, 1 
+80037D8C: 1420FFFF  bnez    at, 0x80037d8c 
+80037D90: 2421FFFF  addiu   at, at, -1 
+80037D94: 4818C000  mfc2    t8, d24
+80037D98: 24C60020  addiu   a2, a2, 0x20 
+80037D9C: 1B000011  blez    t8, 0x80037de4 
+80037DA0: 010D6021  addu    t4, t0, t5 
+80037DA4: E8AC002C  swc2    12, 0x2c(a1) 
+80037DA8: E8AD0020  swc2    13, 0x20(a1) 
+80037DAC: E8AE0008  swc2    14, 8(a1) 
+80037DB0: 8D980000  lw      t8, (t4) 
+80037DB4: 010F6021  addu    t4, t0, t7 
+80037DB8: 8D990000  lw      t9, (t4) 
+80037DBC: ACA20014  sw      v0, 0x14(a1) 
+80037DC0: 0319C021  addu    t8, t8, t9 
+80037DC4: 0018C0C2  srl     t8, t8, 3 
+80037DC8: 0018C080  sll     t8, t8, 2 
+80037DCC: 030AC021  addu    t8, t8, t2 
+80037DD0: 8F190000  lw      t9, (t8) 
+80037DD4: 00B06024  and     t4, a1, s0 
+80037DD8: 0019CA00  sll     t9, t9, 8 
+80037DDC: A8B90002  swl     t9, 2(a1) 
+80037DE0: AF0C0000  sw      t4, (t8) 
+80037DE4: 1564FFD5  bne     t3, a0, 0x80037d3c 
+80037DE8: 24A50034  addiu   a1, a1, 0x34 
+80037DEC: 8FB00000  lw      s0, (sp) 
+80037DF0: 03E00008  jr      ra 
+80037DF4: 00A01021  move    v0, a1 
+80037DF8: 1080002D  beqz    a0, 0x80037eb0 
+80037DFC: 240B0000  addiu   t3, zero, 0 
+80037E00: 8FA80010  lw      t0, 0x10(sp) 
+80037E04: 8FA90014  lw      t1, 0x14(sp) 
+80037E08: 8FAA0018  lw      t2, 0x18(sp) 
+80037E0C: 3C0200FF  lui     v0, 0xff 
+80037E10: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80037E14: 8CCC0000  lw      t4, (a2) 
+80037E18: 256B0001  addiu   t3, t3, 1 
+80037E1C: 000C6982  srl     t5, t4, 6 
+80037E20: 31AD03FC  andi    t5, t5, 0x3fc 
+80037E24: 01A7C021  addu    t8, t5, a3 
+80037E28: CB0C0000  lwc2    12, (t8) 
+80037E2C: 000C7382  srl     t6, t4, 0xe 
+80037E30: 31CE03FC  andi    t6, t6, 0x3fc 
+80037E34: 01C7C021  addu    t8, t6, a3 
+80037E38: CB0D0000  lwc2    13, (t8) 
+80037E3C: 000C7D82  srl     t7, t4, 0x16 
+80037E40: 31EF03FC  andi    t7, t7, 0x3fc 
+80037E44: 01E7C021  addu    t8, t7, a3 
+80037E48: CB0E0000  lwc2    14, (t8) 
+80037E4C: 010DC021  addu    t8, t0, t5 
+80037E50: 010EC821  addu    t9, t0, t6 
+80037E54: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037E58: 8F180000  lw      t8, (t8) 
+80037E5C: 8F390000  lw      t9, (t9) 
+80037E60: 4803C000  mfc2    v1, d24
+80037E64: 24C60018  addiu   a2, a2, 0x18 
+80037E68: 1860000F  blez    v1, 0x80037ea8 
+80037E6C: 0319C021  addu    t8, t8, t9 
+80037E70: E8AC0008  swc2    12, 8(a1) 
+80037E74: E8AD0010  swc2    13, 0x10(a1) 
+80037E78: E8AE0018  swc2    14, 0x18(a1) 
+80037E7C: 0018C0C2  srl     t8, t8, 3 
+80037E80: 0018C080  sll     t8, t8, 2 
+80037E84: 030AC021  addu    t8, t8, t2 
+80037E88: E8AC0024  swc2    12, 0x24(a1) 
+80037E8C: E8AD0030  swc2    13, 0x30(a1) 
+80037E90: E8AE003C  swc2    14, 0x3c(a1) 
+80037E94: 8F190000  lw      t9, (t8) 
+80037E98: 00A26024  and     t4, a1, v0 
+80037E9C: 0019CA00  sll     t9, t9, 8 
+80037EA0: A8B9001E  swl     t9, 0x1e(a1) 
+80037EA4: AF0C0000  sw      t4, (t8) 
+80037EA8: 1564FFDA  bne     t3, a0, 0x80037e14 
+80037EAC: 24A50044  addiu   a1, a1, 0x44 
+80037EB0: 03E00008  jr      ra 
+80037EB4: 00A01021  move    v0, a1 
+80037EB8: 10800035  beqz    a0, 0x80037f90 
+80037EBC: 240B0000  addiu   t3, zero, 0 
+80037EC0: 8FA80010  lw      t0, 0x10(sp) 
+80037EC4: 8FA90014  lw      t1, 0x14(sp) 
+80037EC8: 8FAA0018  lw      t2, 0x18(sp) 
+80037ECC: AFB00000  sw      s0, (sp) 
+80037ED0: 3C1000FF  lui     s0, 0xff 
+80037ED4: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+80037ED8: 8CCC0000  lw      t4, (a2) 
+80037EDC: 256B0001  addiu   t3, t3, 1 
+80037EE0: 000C6982  srl     t5, t4, 6 
+80037EE4: 31AD03FC  andi    t5, t5, 0x3fc 
+80037EE8: 01A7C021  addu    t8, t5, a3 
+80037EEC: CB0C0000  lwc2    12, (t8) 
+80037EF0: 000C7382  srl     t6, t4, 0xe 
+80037EF4: 31CE03FC  andi    t6, t6, 0x3fc 
+80037EF8: 01C7C021  addu    t8, t6, a3 
+80037EFC: CB0D0000  lwc2    13, (t8) 
+80037F00: 000C7D82  srl     t7, t4, 0x16 
+80037F04: 31EF03FC  andi    t7, t7, 0x3fc 
+80037F08: 01E7C021  addu    t8, t7, a3 
+80037F0C: CB0E0000  lwc2    14, (t8) 
+80037F10: 010DC021  addu    t8, t0, t5 
+80037F14: 010FC821  addu    t9, t0, t7 
+80037F18: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037F1C: 8F180000  lw      t8, (t8) 
+80037F20: 8F390000  lw      t9, (t9) 
+80037F24: 4802C000  mfc2    v0, d24
+80037F28: 24C60020  addiu   a2, a2, 0x20 
+80037F2C: 18400015  blez    v0, 0x80037f84 
+80037F30: 000C1880  sll     v1, t4, 2 
+80037F34: E8AC0020  swc2    12, 0x20(a1) 
+80037F38: E8AD0018  swc2    13, 0x18(a1) 
+80037F3C: 306303FC  andi    v1, v1, 0x3fc 
+80037F40: 00671021  addu    v0, v1, a3 
+80037F44: 8C420000  lw      v0, (v0) 
+80037F48: E8AE0008  swc2    14, 8(a1) 
+80037F4C: ACA20010  sw      v0, 0x10(a1) 
+80037F50: 0319C021  addu    t8, t8, t9 
+80037F54: 0018C0C2  srl     t8, t8, 3 
+80037F58: 0018C080  sll     t8, t8, 2 
+80037F5C: E8AC0050  swc2    12, 0x50(a1) 
+80037F60: E8AD0044  swc2    13, 0x44(a1) 
+80037F64: E8AE002C  swc2    14, 0x2c(a1) 
+80037F68: ACA20038  sw      v0, 0x38(a1) 
+80037F6C: 030AC021  addu    t8, t8, t2 
+80037F70: 8F190000  lw      t9, (t8) 
+80037F74: 00B06024  and     t4, a1, s0 
+80037F78: 0019CA00  sll     t9, t9, 8 
+80037F7C: A8B90026  swl     t9, 0x26(a1) 
+80037F80: AF0C0000  sw      t4, (t8) 
+80037F84: 1564FFD4  bne     t3, a0, 0x80037ed8 
+80037F88: 24A50058  addiu   a1, a1, 0x58 
+80037F8C: 8FB00000  lw      s0, (sp) 
+80037F90: 03E00008  jr      ra 
+80037F94: 00A01021  move    v0, a1 
+80037F98: 1080002A  beqz    a0, 0x80038044 
+80037F9C: 240B0000  addiu   t3, zero, 0 
+80037FA0: 8FA80010  lw      t0, 0x10(sp) 
+80037FA4: 8FA90014  lw      t1, 0x14(sp) 
+80037FA8: 8FAA0018  lw      t2, 0x18(sp) 
+80037FAC: 3C0200FF  lui     v0, 0xff 
+80037FB0: 3442FFFF  ori     v0, v0, 0xffff ; =00FFFFFF
+80037FB4: 8CCC0000  lw      t4, (a2) 
+80037FB8: 256B0001  addiu   t3, t3, 1 
+80037FBC: 000C6982  srl     t5, t4, 6 
+80037FC0: 31AD03FC  andi    t5, t5, 0x3fc 
+80037FC4: 01A7C021  addu    t8, t5, a3 
+80037FC8: CB0C0000  lwc2    12, (t8) 
+80037FCC: 000C7382  srl     t6, t4, 0xe 
+80037FD0: 31CE03FC  andi    t6, t6, 0x3fc 
+80037FD4: 01C7C021  addu    t8, t6, a3 
+80037FD8: CB0D0000  lwc2    13, (t8) 
+80037FDC: 000C7D82  srl     t7, t4, 0x16 
+80037FE0: 31EF03FC  andi    t7, t7, 0x3fc 
+80037FE4: 01E7C021  addu    t8, t7, a3 
+80037FE8: CB0E0000  lwc2    14, (t8) 
+80037FEC: 010DC021  addu    t8, t0, t5 
+80037FF0: 010EC821  addu    t9, t0, t6 
+80037FF4: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+80037FF8: 8F180000  lw      t8, (t8) 
+80037FFC: 8F390000  lw      t9, (t9) 
+80038000: 4803C000  mfc2    v1, d24
+80038004: 24C60010  addiu   a2, a2, 0x10 
+80038008: 1860000C  blez    v1, 0x8003803c 
+8003800C: 0319C021  addu    t8, t8, t9 
+80038010: E8AC0010  swc2    12, 0x10(a1) 
+80038014: E8AD0018  swc2    13, 0x18(a1) 
+80038018: E8AE0020  swc2    14, 0x20(a1) 
+8003801C: 0018C0C2  srl     t8, t8, 3 
+80038020: 0018C080  sll     t8, t8, 2 
+80038024: 030AC021  addu    t8, t8, t2 
+80038028: 8F190000  lw      t9, (t8) 
+8003802C: 00A26024  and     t4, a1, v0 
+80038030: 0019CA00  sll     t9, t9, 8 
+80038034: A8B9000A  swl     t9, 0xa(a1) 
+80038038: AF0C0000  sw      t4, (t8) 
+8003803C: 1564FFDD  bne     t3, a0, 0x80037fb4 
+80038040: 24A50024  addiu   a1, a1, 0x24 
+80038044: 03E00008  jr      ra 
+80038048: 00A01021  move    v0, a1 
+8003804C: 10800031  beqz    a0, 0x80038114 
+80038050: 240B0000  addiu   t3, zero, 0 
+80038054: 8FA80010  lw      t0, 0x10(sp) 
+80038058: 8FA90014  lw      t1, 0x14(sp) 
+8003805C: 8FAA0018  lw      t2, 0x18(sp) 
+80038060: AFB00000  sw      s0, (sp) 
+80038064: 3C1000FF  lui     s0, 0xff 
+80038068: 3610FFFF  ori     s0, s0, 0xffff ; =00FFFFFF
+8003806C: 8CCC0000  lw      t4, (a2) 
+80038070: 256B0001  addiu   t3, t3, 1 
+80038074: 000C6982  srl     t5, t4, 6 
+80038078: 31AD03FC  andi    t5, t5, 0x3fc 
+8003807C: 01A7C021  addu    t8, t5, a3 
+80038080: CB0C0000  lwc2    12, (t8) 
+80038084: 000C7382  srl     t6, t4, 0xe 
+80038088: 31CE03FC  andi    t6, t6, 0x3fc 
+8003808C: 01C7C021  addu    t8, t6, a3 
+80038090: CB0D0000  lwc2    13, (t8) 
+80038094: 000C7D82  srl     t7, t4, 0x16 
+80038098: 31EF03FC  andi    t7, t7, 0x3fc 
+8003809C: 01E7C021  addu    t8, t7, a3 
+800380A0: CB0E0000  lwc2    14, (t8) 
+800380A4: 010DC021  addu    t8, t0, t5 
+800380A8: 010FC821  addu    t9, t0, t7 
+800380AC: 4B400006  NCLIP   sf=0 lm=0 mx=0 v=0 cv=0
+800380B0: 8F180000  lw      t8, (t8) 
+800380B4: 8F390000  lw      t9, (t9) 
+800380B8: 4802C000  mfc2    v0, d24
+800380BC: 24C60014  addiu   a2, a2, 0x14 
+800380C0: 18400011  blez    v0, 0x80038108 
+800380C4: 000C1880  sll     v1, t4, 2 
+800380C8: E8AC0028  swc2    12, 0x28(a1) 
+800380CC: E8AD0020  swc2    13, 0x20(a1) 
+800380D0: 306303FC  andi    v1, v1, 0x3fc 
+800380D4: 00671021  addu    v0, v1, a3 
+800380D8: 8C420000  lw      v0, (v0) 
+800380DC: E8AE0010  swc2    14, 0x10(a1) 
+800380E0: ACA20018  sw      v0, 0x18(a1) 
+800380E4: 0319C021  addu    t8, t8, t9 
+800380E8: 0018C0C2  srl     t8, t8, 3 
+800380EC: 0018C080  sll     t8, t8, 2 
+800380F0: 030AC021  addu    t8, t8, t2 
+800380F4: 8F190000  lw      t9, (t8) 
+800380F8: 00B06024  and     t4, a1, s0 
+800380FC: 0019CA00  sll     t9, t9, 8 

@@ -1,0 +1,41 @@
+; retail SLUS_011.59 8002CA20..8002CAC0  Frame_ResetGraphics
+8002CA20: 27BDFFE8  addiu   sp, sp, -0x18 
+8002CA24: 00002021  move    a0, zero 
+8002CA28: 3C028007  lui     v0, 0x8007 
+8002CA2C: 3C038007  lui     v1, 0x8007 
+8002CA30: AC40EE70  sw      zero, -0x1190(v0) ; [8006EE70]
+8002CA34: 3C028007  lui     v0, 0x8007 
+8002CA38: AC60EE78  sw      zero, -0x1188(v1) ; [8006EE78]
+8002CA3C: 3C038007  lui     v1, 0x8007 
+8002CA40: AC40EE80  sw      zero, -0x1180(v0) ; [8006EE80]
+8002CA44: 3C028006  lui     v0, 0x8006 
+8002CA48: A060EE7C  sb      zero, -0x1184(v1) ; [8006EE7C]
+8002CA4C: 3C038007  lui     v1, 0x8007 
+8002CA50: A040E7C4  sb      zero, -0x183c(v0) ; [8005E7C4]
+8002CA54: 3C028006  lui     v0, 0x8006 
+8002CA58: 24422E48  addiu   v0, v0, 0x2e48 ; =80062E48
+8002CA5C: AC62EE68  sw      v0, -0x1198(v1) ; [8006EE68]
+8002CA60: 2463EE68  addiu   v1, v1, -0x1198 ; =8006EE68
+8002CA64: 24426000  addiu   v0, v0, 0x6000 ; =80066000
+8002CA68: 3C058007  lui     a1, 0x8007 
+8002CA6C: AFBF0010  sw      ra, 0x10(sp) 
+8002CA70: AC620004  sw      v0, 4(v1) ; [80070004]
+8002CA74: 24020180  addiu   v0, zero, 0x180 
+8002CA78: 0C011FBC  jal     0x80047ef0 
+8002CA7C: ACA2EE84  sw      v0, -0x117c(a1) ; [8006EE84]
+8002CA80: 24040100  addiu   a0, zero, 0x100 
+8002CA84: 0C01181F  jal     0x8004607c 
+8002CA88: 24050078  addiu   a1, zero, 0x78 
+8002CA8C: 8FBF0010  lw      ra, 0x10(sp) 
+8002CA90: 00000000  nop      
+8002CA94: 03E00008  jr      ra 
+8002CA98: 27BD0018  addiu   sp, sp, 0x18 
+8002CA9C: 27BDFFE8  addiu   sp, sp, -0x18 
+8002CAA0: AFBF0010  sw      ra, 0x10(sp) 
+8002CAA4: 0C00E537  jal     0x800394dc 
+8002CAA8: 00000000  nop      
+8002CAAC: 0C00EB4B  jal     0x8003ad2c 
+8002CAB0: 24040001  addiu   a0, zero, 1 
+8002CAB4: 0C00E707  jal     0x80039c1c 
+8002CAB8: 00000000  nop      
+8002CABC: 8FBF0010  lw      ra, 0x10(sp) 

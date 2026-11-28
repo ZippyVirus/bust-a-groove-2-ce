@@ -1,0 +1,29 @@
+; retail SLUS_011.59 80031DE0..80031E50  Stage_RunInit
+80031DE0: 27BDFFE0  addiu   sp, sp, -0x20 
+80031DE4: AFB10014  sw      s1, 0x14(sp) 
+80031DE8: 00808821  move    s1, a0 
+80031DEC: 3C028009  lui     v0, 0x8009 
+80031DF0: AFBF0018  sw      ra, 0x18(sp) 
+80031DF4: AFB00010  sw      s0, 0x10(sp) 
+80031DF8: 0C00C707  jal     0x80031c1c 
+80031DFC: AC51A300  sw      s1, -0x5d00(v0) ; [8008A300]
+80031E00: 3C108009  lui     s0, 0x8009 
+80031E04: 8E04A2C8  lw      a0, -0x5d38(s0) ; [8008A2C8]
+80031E08: 0C00BC3A  jal     0x8002f0e8 
+80031E0C: 00000000  nop      
+80031E10: 8E04A2C8  lw      a0, -0x5d38(s0) ; [8008A2C8]
+80031E14: 3C028005  lui     v0, 0x8005 
+80031E18: 90830000  lbu     v1, (a0) 
+80031E1C: 24425F98  addiu   v0, v0, 0x5f98 ; =80055F98
+80031E20: 00031880  sll     v1, v1, 2 
+80031E24: 00621821  addu    v1, v1, v0 
+80031E28: 8C620000  lw      v0, (v1) 
+80031E2C: 00000000  nop      
+80031E30: 0040F809  jalr    v0 
+80031E34: 02202021  move    a0, s1 
+80031E38: 00511023  subu    v0, v0, s1 
+80031E3C: 8FBF0018  lw      ra, 0x18(sp) 
+80031E40: 8FB10014  lw      s1, 0x14(sp) 
+80031E44: 8FB00010  lw      s0, 0x10(sp) 
+80031E48: 03E00008  jr      ra 
+80031E4C: 27BD0020  addiu   sp, sp, 0x20 

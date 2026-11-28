@@ -8,8 +8,12 @@
 # Retail: SetPolyFT4, SetSemiTrans(p, 1) and tpage |= (semi - 1) << 5 when semi, colour, clut, tpage, the four UVs
 # (u, u + du, v, v + dv as bytes), corners x / x + w by y / y + h, addPrim. This code writes the same bytes in line.
 #
-# WIDESCREEN (Options > TWEAKS, g_Save + 0x91 bit 7; Studio address 8004F6E1, relinked with the save block to 8005495D,
-# the bit the resident WIDESCREEN code reads every frame): the panorama scrolls one pixel per yaw unit, matched to the 4:3 view;
+# WIDESCREEN (Options > TWEAKS, g_Save + 0x91 bit 7, the bit the resident WIDESCREEN code reads every frame) is read at
+# its final address 8005495D, built from lui 0x4002 so the relink does not follow it (as in
+# decomp/stage_overlays/ce/shorty_tunnel_clip.S). Until 2026-11-26 this code read Studio 8004F6E1, which the relink
+# leaves alone (it lies past the old 0x84-byte g_Save) and which is 0 at run time: the squeeze never switched on. A
+# plain lui pair to 8005495D is wrong too: in Studio space that is CharTexSlots' old slot, which the relink retargets.
+# The panorama scrolls one pixel per yaw unit, matched to the 4:3 view;
 # the wide 3D view moves 3/4 as many pixels per turn, so the unchanged panorama ran ahead of the scenery (the trees
 # "followed the camera"). Both x edges are mapped x' = 256 + (x - 342) * 3 / 4, i.e. 256 + (panorama x - yaw) * 3/4,
 # with the window CE_ShortySky_Window widens to +-342 (342 * 3/4 > 256: the squeezed panorama reaches both edges).
@@ -60,8 +64,10 @@ CE_ShortySky_AddSprite:
         sh      $t3, 0x0E($t0)
         lw      $t3, 16($sp)            # y
         lw      $t5, 24($sp)            # h
-        lui     $t6, 0x8005
-        lbu     $t6, -0x091F($t6)       # g_Save + 0x91 (Studio 8004F6E1)
+        lui     $t6, 0x4002
+        ori     $t6, $t6, 0xA4AE
+        sll     $t6, $t6, 1             # 8005495C (WS_HALF * 2, not a lui pair)
+        lbu     $t6, 1($t6)             # g_Save + 0x91 at 8005495D
         addu    $t4, $a3, $t4           # right = x + w
         addu    $t5, $t3, $t5           # bottom = y + h
         andi    $t6, $t6, 0x80          # WIDESCREEN
@@ -104,8 +110,10 @@ CE_ShortySky_AddSprite:
         .org    0x154
         .globl  CE_ShortySky_Window
 CE_ShortySky_Window:
-        lui     $at, 0x8005
-        lbu     $v0, -0x091F($at)       # g_Save + 0x91 (Studio 8004F6E1)
+        lui     $at, 0x4002
+        ori     $at, $at, 0xA4AE
+        sll     $at, $at, 1             # 8005495C (WS_HALF * 2, not a lui pair)
+        lbu     $v0, 1($at)             # g_Save + 0x91 at 8005495D
         nop
         srl     $v0, $v0, 7             # 1 = WIDESCREEN on
         negu    $v0, $v0

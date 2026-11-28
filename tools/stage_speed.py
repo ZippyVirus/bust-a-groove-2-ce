@@ -68,6 +68,11 @@ PARTIAL = {'comet_sky_items', 'shorty_backdrop_once', 'shorty_sky_window'}
 LEAF = {'shorty_stepper', 'comet_stepper'}
 # Assembler symbols per routine (one source, two overlays)
 DEFSYM = {'comet_stepper': ('COMET=1',)}
+# Freed tails reused by later CE code (2026-11-26): edits() pads a routine with zeros only up to its tail, whose bytes
+# belong to the named tool (it requires this routine's code installed before it writes there).
+TAILS = {'shorty_strip': (0x801E37E0, 'tools/shorty_tunnel_clip.py'),
+         'shorty_sprite': (0x801E3158, 'tools/shorty_tunnel_clip.py'),
+         'shorty_panel': (0x801DFBBC, 'tools/shorty_tunnel_clip.py')}
 
 
 def source_digest():
@@ -194,7 +199,37 @@ def edits():
     out = []
     for name, (comp, entry, src, sym, lo, hi, why) in ROUTINES.items():
         code = bytes.fromhex(data['routines'][name]['code'])
-        out.append((comp, lo, None, code + bytes(hi - lo - len(code)), why))
+        end = TAILS.get(name, (hi,))[0]
+        if lo + len(code) > end:
+            raise ValueError(f'{name}: {len(code)} bytes run into the tail at {end:08X} ({TAILS[name][1]})')
+        out.append((comp, lo, None, code + bytes(end - lo - len(code)), why))
+    return out
+
+
+def previous_edits():
+    """{(component, address): {padded bytes}} of every committed receipt version (git history of RECEIPT): the
+    replacements an earlier build may have installed, which a guarded rewrite may replace (2026-11-26: the Shorty sky's
+    WIDESCREEN read moved to the final g_Save address, so Studio holds the earlier sky code)."""
+    out = {}
+    try:
+        revs = subprocess.check_output(['git', 'log', '--format=%H', '--', str(RECEIPT.relative_to(ROOT))],
+                                       cwd=ROOT, text=True).split()
+    except (OSError, subprocess.CalledProcessError):
+        return out
+    for rev in revs:
+        try:
+            data = json.loads(subprocess.check_output(['git', 'show', f'{rev}:{RECEIPT.relative_to(ROOT).as_posix()}'],
+                                                      cwd=ROOT))
+        except (subprocess.CalledProcessError, ValueError):
+            continue
+        for name, r in data.get('routines', {}).items():
+            if name not in ROUTINES:
+                continue
+            comp, lo, hi = ROUTINES[name][0], ROUTINES[name][4], ROUTINES[name][5]
+            end = TAILS.get(name, (hi,))[0]
+            code = bytes.fromhex(r['code'])
+            if lo + len(code) <= end:
+                out.setdefault((comp, lo), set()).add(code + bytes(end - lo - len(code)))
     return out
 
 

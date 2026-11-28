@@ -1,0 +1,27 @@
+; retail SLUS_011.59 800356F8..80035760  Cd/sound stop used before loads
+800356F8: 27BDFFE8  addiu   sp, sp, -0x18 
+800356FC: AFBF0010  sw      ra, 0x10(sp) 
+80035700: 0C00D632  jal     0x800358c8 
+80035704: 00000000  nop      
+80035708: 3C048009  lui     a0, 0x8009 
+8003570C: 2402FFFF  addiu   v0, zero, -1 
+80035710: 3C038009  lui     v1, 0x8009 
+80035714: A482A350  sh      v0, -0x5cb0(a0) ; [8008A350]
+80035718: 3C028009  lui     v0, 0x8009 
+8003571C: A460A348  sh      zero, -0x5cb8(v1) ; [8008A348]
+80035720: 3C038009  lui     v1, 0x8009 
+80035724: 3C048009  lui     a0, 0x8009 
+80035728: A060A35D  sb      zero, -0x5ca3(v1) ; [8008A35D]
+8003572C: 2403FFFF  addiu   v1, zero, -1 
+80035730: AC40A354  sw      zero, -0x5cac(v0) ; [8008A354]
+80035734: 3C028009  lui     v0, 0x8009 
+80035738: AC83A358  sw      v1, -0x5ca8(a0) ; [8008A358]
+8003573C: 2404000B  addiu   a0, zero, 0xb 
+80035740: 00002821  move    a1, zero 
+80035744: 00003021  move    a2, zero 
+80035748: 0C010FD7  jal     0x80043f5c 
+8003574C: AC43A34C  sw      v1, -0x5cb4(v0) ; [8008A34C]
+80035750: 8FBF0010  lw      ra, 0x10(sp) 
+80035754: 00000000  nop      
+80035758: 03E00008  jr      ra 
+8003575C: 27BD0018  addiu   sp, sp, 0x18 

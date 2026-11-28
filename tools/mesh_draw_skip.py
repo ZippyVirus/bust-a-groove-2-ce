@@ -32,6 +32,7 @@ RARE_TABLE = CHAIN + 4 * (90 + 21 + 2 + RARE_CODE)          # their 22 renderers
 BOX_CULL = RARE_TABLE + 4 * 22              # 800299B0 CE_MeshBoxCull
 BOX_CULL_WORDS = 66
 PROLOGUE = 0x800295D8                       # mesh draw: nine slots to 800295FB (depth buffer choice)
+FREE_TAIL = 0x80029B18                      # FREE_TAIL..END after CE_MeshBoxCull: tools/shorty_tunnel_clip.py (2026-11-26)
 NO_RENDER = 0x844                           # free word of the mesh draw's frame: its third argument
 NODE_CALL, NODE_ARG = 0x80029E5C, 0x80029EBC    # Stage_DrawNode: jal SetTransMatrix, the dead a2
 NODE_FLAG = 0x1C                            # free word of Stage_DrawNode's frame
@@ -177,7 +178,7 @@ def build_calls(exe, ot_offset):
     code += [func for _, _, func in chain[10:]]                   # the renderer table
     assert START + 4 * len(code) == BOX_CULL
     code += build_box_cull()
-    assert START + 4 * len(code) <= END, hex(START + 4 * len(code))
+    assert START + 4 * len(code) <= FREE_TAIL, hex(START + 4 * len(code))
     out = bytearray(END - START)
     struct.pack_into(f'<{len(code)}I', out, 0, *code)
     return bytes(out)

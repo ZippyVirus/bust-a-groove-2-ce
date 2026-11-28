@@ -1,0 +1,73 @@
+; retail e5 payload at 8008F6C0, 8008FBA8..8008FCC8  select fade-out + mode request
+8008FBA8: 27BDFFC0  addiu   sp, sp, -0x40 
+8008FBAC: AFB20030  sw      s2, 0x30(sp) 
+8008FBB0: 00809021  move    s2, a0 
+8008FBB4: AFB30034  sw      s3, 0x34(sp) 
+8008FBB8: 00A09821  move    s3, a1 
+8008FBBC: 3C028009  lui     v0, 0x8009 
+8008FBC0: AFB00028  sw      s0, 0x28(sp) 
+8008FBC4: 24506CBC  addiu   s0, v0, 0x6cbc ; =80096CBC
+8008FBC8: AFBF0038  sw      ra, 0x38(sp) 
+8008FBCC: AFB1002C  sw      s1, 0x2c(sp) 
+8008FBD0: 92030025  lbu     v1, 0x25(s0) 
+8008FBD4: 00000000  nop      
+8008FBD8: 1060003A  beqz    v1, 0x8008fcc4 
+8008FBDC: 00C08821  move    s1, a2 
+8008FBE0: 8E020008  lw      v0, 8(s0) 
+8008FBE4: 00000000  nop      
+8008FBE8: 24420001  addiu   v0, v0, 1 ; =80090001
+8008FBEC: AE020008  sw      v0, 8(s0) 
+8008FBF0: 28420010  slti    v0, v0, 0x10 
+8008FBF4: 14400023  bnez    v0, 0x8008fc84 
+8008FBF8: 00003821  move    a3, zero 
+8008FBFC: 240400FF  addiu   a0, zero, 0xff 
+8008FC00: 240500FF  addiu   a1, zero, 0xff 
+8008FC04: 240600FF  addiu   a2, zero, 0xff 
+8008FC08: 24020200  addiu   v0, zero, 0x200 
+8008FC0C: AFA20014  sw      v0, 0x14(sp) 
+8008FC10: 3C028007  lui     v0, 0x8007 
+8008FC14: 8C48EE74  lw      t0, -0x118c(v0) ; [8006EE74]
+8008FC18: 240300F0  addiu   v1, zero, 0xf0 
+8008FC1C: AFA30018  sw      v1, 0x18(sp) 
+8008FC20: 24030003  addiu   v1, zero, 3 
+8008FC24: AFA00010  sw      zero, 0x10(sp) 
+8008FC28: AFA3001C  sw      v1, 0x1c(sp) 
+8008FC2C: 0C02566E  jal     0x800959b8 
+8008FC30: AFA80020  sw      t0, 0x20(sp) 
+8008FC34: 8E030008  lw      v1, 8(s0) 
+8008FC38: 00000000  nop      
+8008FC3C: 28630013  slti    v1, v1, 0x13 
+8008FC40: 14600020  bnez    v1, 0x8008fcc4 
+8008FC44: 00002021  move    a0, zero 
+8008FC48: 00002821  move    a1, zero 
+8008FC4C: 3C028006  lui     v0, 0x8006 
+8008FC50: 3C038006  lui     v1, 0x8006 
+8008FC54: AC52E7B4  sw      s2, -0x184c(v0) ; [8005E7B4]
+8008FC58: 3C028006  lui     v0, 0x8006 
+8008FC5C: A0730CC4  sb      s3, 0xcc4(v1) ; [80060CC4]
+8008FC60: 0C00B55D  jal     0x8002d574 
+8008FC64: AC510CC0  sw      s1, 0xcc0(v0) ; [80060CC0]
+8008FC68: 92040024  lbu     a0, 0x24(s0) 
+8008FC6C: 0C00B3A2  jal     0x8002ce88 
+8008FC70: 00000000  nop      
+8008FC74: 0C00B288  jal     0x8002ca20 
+8008FC78: 00000000  nop      
+8008FC7C: 08023F31  j       0x8008fcc4 
+8008FC80: 00000000  nop      
+8008FC84: 24020200  addiu   v0, zero, 0x200 
+8008FC88: 240300F0  addiu   v1, zero, 0xf0 
+8008FC8C: AFA00010  sw      zero, 0x10(sp) 
+8008FC90: AFA20014  sw      v0, 0x14(sp) 
+8008FC94: AFA30018  sw      v1, 0x18(sp) 
+8008FC98: 92040008  lbu     a0, 8(s0) 
+8008FC9C: 24020003  addiu   v0, zero, 3 
+8008FCA0: AFA2001C  sw      v0, 0x1c(sp) 
+8008FCA4: 3C028007  lui     v0, 0x8007 
+8008FCA8: 8C43EE74  lw      v1, -0x118c(v0) ; [8006EE74]
+8008FCAC: 00042100  sll     a0, a0, 4 
+8008FCB0: 308400FF  andi    a0, a0, 0xff 
+8008FCB4: 00802821  move    a1, a0 
+8008FCB8: 00803021  move    a2, a0 
+8008FCBC: 0C02566E  jal     0x800959b8 
+8008FCC0: AFA30020  sw      v1, 0x20(sp) 
+8008FCC4: 8FBF0038  lw      ra, 0x38(sp) 

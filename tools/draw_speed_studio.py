@@ -48,7 +48,8 @@ def plan():
     # listing for code edits, and refuses to write bytes over instructions (2026-11-16 integration). The bytes are
     # what matters (exported, built); Ghidra shows the 22 addresses as lb instructions until they are retyped.
     p.put(MAIN, M.RARE_TABLE, cut(M.RARE_TABLE, M.BOX_CULL), 'mesh draw: renderers of types 10-31 (22 addresses)', True)
-    p.put(MAIN, M.BOX_CULL, cut(M.BOX_CULL, M.END), 'CE_MeshBoxCull and the cleared rest of the old call chain', True)
+    # M.FREE_TAIL..M.END (cleared by the generator) holds tools/shorty_tunnel_clip.py's fan since 2026-11-26.
+    p.put(MAIN, M.BOX_CULL, cut(M.BOX_CULL, M.FREE_TAIL), 'CE_MeshBoxCull and the cleared rest of the old call chain', True)
     for address, old, new in M.edits(retail):
         if p.get(MAIN, address, len(old)) not in (old, new):
             raise ValueError(f'{MAIN} {address:08X}: neither the retail code nor this edit; reconcile it first')
@@ -64,14 +65,15 @@ def plan():
             if p.get(name, address, 4) not in (old, new):
                 raise ValueError(f'{name} {address:08X}: not the retail wait loop; reconcile it first')
             p.put(name, address, new, 'GTE busy-wait falls through: ' + why, True)
+    previous = SS.previous_edits()
     for name, address, old, new, why in SS.edits_checked():
         live = p.get(name, address, len(old))
         if name == MAIN:                    # a superseded GTE wait edit may already sit inside the retail range
             for a, o, n, why_w in W.edits(W.EXECUTABLE):
                 if address <= a < address + len(old) and live[a - address:a - address + 4] == n:
                     live = live[:a - address] + o + live[a - address + 4:]
-        if live not in (old, new):
-            raise ValueError(f'{name} {address:08X}: neither the retail routine nor its replacement; reconcile it first')
+        if live not in (old, new) and live not in previous.get((name, address), ()):
+            raise ValueError(f'{name} {address:08X}: neither the retail routine nor a replacement; reconcile it first')
         p.put(name, address, new, 'hand-scheduled routine (tools/stage_speed.py): ' + why, True)
     return p
 

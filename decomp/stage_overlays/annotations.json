@@ -13,6 +13,41 @@
       "name": "g_camera_yaw",
       "confidence": "Likely",
       "evidence": "ShortyStrip_Draw picks the lower quads' depth columns by ((v - 0x800) & 0xFFF) - 0x401 < 0x7FF; Comet 801E2360 negates and masks it by 0x3FF for a facing window. Relinked to 8005F9D2."
+    },
+    {
+      "address": "801E67D8",
+      "component": "Stages/Shorty",
+      "name": "g_ShortyTunnelPhase",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: s8; set at 801DB5B8 (step 11), cleared at 801DB638 (step 15) and by the init 801DB2BC; Exe_FrameUpdateB 8002F3D8 forces objects 4..7 while nonzero. Live: objects 4..7 are the tunnel wall meshes (types 26/27)."
+    },
+    {
+      "address": "801E4365",
+      "component": "Stage Overlays",
+      "name": "g_ShortyStep",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Copy of the u8 at 801E4A94+0x10 (waypoint index of the moving object 801E4A94, advanced by 801DE8A8 at +8 * g_FrameStep), +1 when 801E6643 == 1; step 11 sets the tunnel flag 801E67D8 (801DB5B8), step 15 clears it (801DB638). Frame-time driven, not a beat/flow event; the captured cold boots all reached step 11 at beat 90, each meeting a different random shot. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801E71A0",
+      "component": "Stage Overlays",
+      "name": "g_HeatSoloPoolCut",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Heat overlay byte set by script cases 801DF8E0/801DF8F0; with 801E71A1 (801DF8C4/801DF8D4) it shrinks the exe's Heat long-solo pool (800171E0..800172C4). Meaning of the script command Unknown. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801E787C",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_Stage12BeatHeader",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Read by Ending_InitBeatTable (Stage Play 8009204C..800920A0): +0 first beat, +2 period, +4 count, +6 bar value. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801E5A78",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "g_PanderEndingScripts",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: Ten script lists for winner 6 chosen by Ending_Init (801E5A78 music .. 801E5BAC slot 8); decoded in notes/vanilla_ending_20261125/static/scripts_decoded.txt. Live checks: notes/vanilla_ending_20261125/TRACE.md."
     }
   ],
   "externals": [
@@ -22,6 +57,111 @@
       "name": "CompMatrix",
       "confidence": "Likely",
       "evidence": "PsyQ shape: three MVMVA column products of m0 * m1 plus m0's translation added in software; 88 instructions, GTE based (not a software multiply)."
+    },
+    {
+      "address": "801DB430",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_StepDispatcher",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c, live retail trace notes/vanilla_stage_render_20261125/TRACE.md: called by the pre-draw wrapper 801E2DCC; step byte 801E4365 (live 11 at frame 0 of the tunnel, 12 by frame 180); step 11 store 801DB5B8 sets 801E67D8 = 1."
+    },
+    {
+      "address": "801E2DCC",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_PreDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: g_StagePreDraw[5]; jal 801DB430 then exe 80022D48."
+    },
+    {
+      "address": "801E2DAC",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_Update",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: g_StageUpdate[5]; jal 801DB388."
+    },
+    {
+      "address": "801E2DF4",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_PostDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: g_StagePostDraw[5]; jal 801DB8EC, which is a bare jr ra (both earlier readings were right: the call exists, the callee is empty)."
+    },
+    {
+      "address": "801DB8EC",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_PostDrawBody",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: jr ra; nop."
+    },
+    {
+      "address": "801DDF5C",
+      "component": "Stages/Shorty",
+      "name": "ShortyStage_AnimateNodeGroup",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-RENDER: Retail USA bytes 2026-11-25 (SLUS_011.59 sha256 9b30dfd0..22ab), decomp/main_executable/readable/stage_render_retail.c: writes per-node draw flags of nodes 1..5 (0/1) and their OT bias (bias[0] or 0x180), and nodes 2, 4, 24, 28, 30 (static/ovl_nodewrites.py)."
+    },
+    {
+      "address": "801E24C4",
+      "component": "Stage Overlays",
+      "name": "Shorty_StageEventCamera",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Shorty overlay, first call of the pre-draw dispatcher (801DB458): on 8005FB64 fills type 0, slot 15/16/17, 8/8/4 beats by cue 8005FB46 0/1/2; cue 1 sets 8005FC14 = 1; cue 0 enables 8005FBE6 and feeds 8005FBE0 from object 801E4AB4 in rig-local space (801E26F4/801E2770). Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801DC8E0",
+      "component": "Stage Overlays",
+      "name": "Heat_StageEventCamera",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-CAMERA: Heat overlay, from the pre-draw body 801DC2B4 (801DC2BC): cue 0/1 -> type 2 (orbit 0x12C) 4 beats; cue 2 -> type 0 slot 27 4 beats; 8005FBE6 = 0. Live checks: notes/vanilla_camera_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDFF0",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_Init",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StageInit[12] (exe 80055F98+0x30). Light_SetStageLights(801E7938, 801DFF58, 801DFFB8) (801DE018), then per-object setup. First run from Stage_RunInit in the ending sub-step 11. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDDD4",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_Update",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StageUpdate[12] (exe 80052F10+0x30); reached via Exe_FrameUpdateA (Stage Play 80093AE8). Body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDDF4",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_PreDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StagePreDraw[12] (exe 80052F44+0x30). Body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DDDFC",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_PostDraw",
+      "confidence": "Confirmed",
+      "evidence": "RETAIL-2026-11-25-ENDING: g_StagePostDraw[12] (exe 80052F78+0x30). Body not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801DD8E0",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_Command",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Director kind 2 target (Stage Play 80092A1C). 13 cases via 801DB228 setting fields of 801E8EB4 (+0, +8, +0xC) and calling 801DE970/801DEB24/801DEBE8. Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801E0EAC",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_CreditsReset",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Clears 801E9514/801E9518/801E951C; called by director command 4 (Stage Play 80092264). Live checks: notes/vanilla_ending_20261125/TRACE.md."
+    },
+    {
+      "address": "801E0EC8",
+      "component": "Stage 12 overlay (BUST2.BIN 245/0, 801DB1B8)",
+      "name": "Stage12_CreditsUpdate",
+      "confidence": "Likely",
+      "evidence": "RETAIL-2026-11-25-ENDING: Per frame while 801C9E90; state 801E9518: 0 counts 801E9514 by vsyncs to 0x24A0, then 1 (801E0F0C..801E0F38); later states not read. Live checks: notes/vanilla_ending_20261125/TRACE.md."
     }
   ],
   "sections": [

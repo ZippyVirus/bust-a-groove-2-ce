@@ -1,0 +1,22 @@
+== winner != 6 (host overlay, e320 shown)
+slot 5 director   var 801C9E70 list 801D9214: t=0 [00000004]; t=0 [00030002]; t=0 [000C0002]; t=0 [000B0002]; t=0 [00040003]; t=0 [000E0003]; t=0 [000F0003]; t=0 [00160003]; t=444 [00100003]; t=444 [00110003]; t=3582 [000C0003]; t=7200 [000C0003]; t=10320 [00190003]; t=10362 [000B0003]; t=10362 [000D0003]; t=10362 [000C0003]; end
+slot 0 music      var 801C9D88 list 801D915C: t=0 [0000001F]; end
+slot 1 vibration  var 801C9D90 list 801D916C: end
+slot 2 camera     var 801C9D94 list 801D9174: t=0 [00000D01 FFFFF800]; end
+slot 3 display    var 801C9D98 list 801D918C: end
+slot 4 effects    var 801C9E6C list 801D919C: t=60 [00000000 00000000 00000000 00000001 F8000000]; t=60 [00000002 01F40000 00000000 00000001 F8000000]; t=3312 [80010001 012C000E 08FCFF80 00000001 F8000000]; t=6900 [80010001 012C000E 08FCFF80 00000001 F8000000]; end
+slot 9 sound      var 801C9E74 list 801D929C: end
+slot 6 unused     var 801C9E78 list 801D92A4: end
+slot 7 unused     var 801C9E7C list 801D92AC: end
+slot 8 unused     var 801C9E80 list 801D92B4: end
+== winner == 6 Pander (stage-12 overlay e245)
+slot 5 director   var 801C9E70 list 801E5B24: t=0 [00000004]; t=0 [00050002]; t=0 [00090002]; t=780 [00000002]; t=780 [00020004]; t=1080 [00040003]; t=1080 [000E0003]; t=1080 [00030004]; t=1284 [00070002]; t=11400 [00190003]; t=11442 [000B0003]; t=11442 [000D0003]; t=11442 [000C0003]; end
+slot 0 music      var 801C9D88 list 801E5A78: t=1080 [0000001F]; end
+slot 1 vibration  var 801C9D90 list 801E5A88: end
+slot 2 camera     var 801C9D94 list 801E5A90: t=60 [00000101 FFFFF800]; t=402 [00000201 FFFFF800]; t=456 [00000301 FFFFF800]; t=510 [00000501 FFFFF800]; end
+slot 3 display    var 801C9D98 list 801E5ACC: end
+slot 4 effects    var 801C9E6C list 801E5ADC: t=660 [00010000 00000027 ED720050 00000001 F8000000]; t=1074 [00010000 00000027 00000000 00000001 F8000000]; end
+slot 9 sound      var 801C9E74 list 801E5B94: end
+slot 6 unused     var 801C9E78 list 801E5B9C: end
+slot 7 unused     var 801C9E7C list 801E5BA4: end
+slot 8 unused     var 801C9E80 list 801E5BAC: end

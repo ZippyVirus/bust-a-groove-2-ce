@@ -180,6 +180,9 @@ def main():
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_stage_speed.py')], check=True)
             # (Hamm's own floor clipper, tools/hamm_floor.py, was retired on 2026-11-27: his stage runs BAG1's floor
             # routine like every port; test_ported_presentation checks the sites.)
+            # Shorty's tunnel with WIDESCREEN (tools/shorty_tunnel_clip.py, Shorty + Main Executable edits): the
+            # assembly against its C reference and the retail renderers, the hooks, and Studio holding the receipt.
+            subprocess.run([sys.executable, str(PROJECT / 'tools/test_shorty_tunnel_clip.py')], check=True)
         if args.gf_extension:
             # The Game Flow Extension as a Studio component: carry layout, locators, refused Ghidra edits (2026-11-25).
             subprocess.run([sys.executable, str(PROJECT / 'tools/test_game_flow_extension_studio.py')], check=True)

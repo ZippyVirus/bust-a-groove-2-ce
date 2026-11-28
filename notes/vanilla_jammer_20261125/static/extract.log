@@ -1,0 +1,14 @@
+BUST2.BIN sha256 e2d32cf59ea7b911d18ec945000f58378b01852ba89b90745dab34aeb1be0cf5
+SLUS_011.59 sha256 9b30dfd0b3a9c1caf30397d83ea718b2638931004dd12c1518aeaea68a5d22ab
+e4.bin           size=0xF747   sha256=2eef43bbc8144db2db8afac7280aeedf777f872d1e7544eb9ad5d10cbe2f13da 
+e4.ovl           size=0xF73B   sha256=31cc154083a65698beea50d2ac790dcb9aecf9a3f75d3052aa9ea26efdc70650 Game Flow payload @8008F6C0 body=0xF73B
+package table 0x80056778 P1: [93, 107, 91, 109, 97, 105, 101, 99, 95, 87, 89, 103, 113, 121, 111, 119, 117, 115]
+package table 0x8005679C P2: [94, 108, 92, 110, 98, 106, 102, 100, 96, 88, 90, 104, 114, 122, 112, 120, 118, 116]
+char 0 side 0 -> entry 93 kind DFS_ children 7 sha256=9d9791e3f137c5add204604ff78620f7792d68f1b3b1cdc16d21db6af1dfcbbf
+heat_p1_e93_1.ovl size=0x4E40   sha256=675c1daf5d9e3bde27dd3c67f11a46fbe4a49167cdc975a59c447d81766f6f9f DBI child 1 body=0x4E40 zero=0x15FE load 801CC510..801D1350 bss..801D294E
+char 0 side 1 -> entry 94 kind DFS_ children 6 sha256=390d76d9564ab1deb1ffb2e2e1c9fb0877a9c24e60ba3a3beda0fc0657ddc883
+heat_p2_e94_0.ovl size=0x4E40   sha256=2226957d85626c3c3db489912ddf55850c05b901998984425a6af8da56796622 DBI child 0 body=0x4E40 zero=0x15FE load 801D3B64..801D89A4 bss..801D9FA2
+char 7 side 0 -> entry 99 kind DFS_ children 6 sha256=c7879a35ec22e725220c42f7240e3026b09ebda69fab6eee9689d9ea3db605c9
+kitty_p1_e99_1.ovl size=0x63D4   sha256=7b7de944161939158d1f5b38d0e3780a7b403b6323b7054970c8923179048eb6 DBI child 1 body=0x63D4 zero=0x3CC load 801CC510..801D28E4 bss..801D2CB0
+char 7 side 1 -> entry 100 kind DFS_ children 5 sha256=79bb29ac6177a671ac0036fbc348d69a431f6c8eae7162d93e3a58f234e736b0
+kitty_p2_e100_0.ovl size=0x3FD4   sha256=d4b10628d09e1866142500ccf19874e14d4aa88a27b81e54492d0ee486acf45f DBI child 0 body=0x3FD4 zero=0x3CC load 801D3B64..801D7B38 bss..801D7F04

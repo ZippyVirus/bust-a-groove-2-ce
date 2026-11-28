@@ -53,7 +53,7 @@ class DrawSpeed(unittest.TestCase):
         built = M.build(RETAIL, ot)
         cut = lambda lo, hi: built[lo - M.COPY_START:hi - M.COPY_START]
         self.assertEqual(at(M.COPY_START, M.COPY_LIMIT - M.COPY_START), cut(M.COPY_START, M.COPY_LIMIT))
-        self.assertEqual(at(M.START, M.END - M.START), cut(M.START, M.END))
+        self.assertEqual(at(M.START, M.FREE_TAIL - M.START), cut(M.START, M.FREE_TAIL))   # then shorty_tunnel_clip's fan
         self.assertFalse(any(cut(M.COPY_LIMIT, M.START)))           # the generator leaves added_stages' room alone
         for address, old, new in M.edits(RETAIL):
             self.assertEqual(at(address, len(new)), new, hex(address))
